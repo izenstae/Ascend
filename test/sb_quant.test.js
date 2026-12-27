@@ -3,7 +3,8 @@ var Q = require("../sb/quant.js");
 var n = 0, fails = 0;
 function ok(c, m) { n++; if (!c) { fails++; console.log("  FAIL " + m); } }
 var rnd = require("./steady.js").rnd(99);
-Q.QT_GAMES.forEach(function (G) {
+var ASKED = Q.QT_GAMES.filter(function (G) { return !G.mode; });   /* the brain games have their own rules: sb_quant_brain.test.js */
+ASKED.forEach(function (G) {
   for (var k = 0; k < 400; k++) {
     var q = Q.qtQuestion(G.id, { rnd: rnd });
     ok(q && q.q && isFinite(q.a), G.id + " q" + k + " well formed: " + JSON.stringify(q));
@@ -49,6 +50,7 @@ Q.QT_GAMES.forEach(function (G) {
   [1, 2, 3].forEach(function (st) {
     var A = Q.qtAt(G.id, st);
     ok(A.ver === 100 + st && A.target > 0 && A.about !== G.about, G.id + " step " + st + " has its own record and target");
+    if (G.mode) return;
     for (var k = 0; k < 300; k++) {
       var q = Q.qtQuestion(G.id, { rnd: rnd, step: st });
       ok(isFinite(q.a) && q.expl && !/undefined|NaN/.test(q.q + q.expl), G.id + " step " + st + " well formed: " + JSON.stringify(q));
@@ -65,5 +67,37 @@ ok(Q.qtBest(S3, "sprint") === 0 && Q.qtBest(S3, "sprint", 1) === 27 && Q.qtHisto
 var l3 = Q.qtLevel(S3).score; ok(l3 > 4 && l3 < 4.2, "Guided at the target is worth a quarter of one game: " + l3);
 Q.qtRecord(S3, "sprint", 6, 6, 10); ok(Q.qtLevel(S3).score === l3 && Q.qtStepFor(S3, "sprint") === 4, "a poor run at Full never lowers the level, and Full is where the player now is");
 ok(Q.qtStepFor(S, "sprint") === 4, "runs saved before there were steps stay at Full");
+/* the later games: OpenQuant's settings, the timing, the marks and today's three */
+function solve(x) { return Function("return " + x.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-"))(); }
+["oqarith", "oqpro", "big", "slow"].forEach(function (g) { var below = 0; for (var k = 0; k < 800; k++) { var q = Q.qtQuestion(g, { rnd: rnd, step: 1 + k % 4 }); ok(Math.abs(solve(q.q) - q.a) < 1e-9, g + " answer is right: " + q.q + " = " + q.a); if (q.a < 0) below++; } ok(g === "oqarith" || g === "oqpro" ? below > 0 : below === 0, g + " goes below zero only where it says so: " + below); });
+for (var y4 = 0; y4 < 1500; y4++) {   /* four terms and the answer keep one rule */
+  var q4 = Q.qtQuestion("oqseq", { rnd: rnd }), t4 = q4.q.replace(", ?", "").split(", ").map(Number).concat(q4.a), d4 = t4.slice(1).map(function (v, i) { return v - t4[i]; }), e4 = d4.slice(1).map(function (v, i) { return v - d4[i]; });
+  ok(t4.length === 5 && t4.every(Number.isInteger), "whole terms: " + q4.q);
+  if (q4.kind === "lin4") ok(e4.every(function (v) { return v === 0; }), "steady: " + q4.q);
+  else if (q4.kind === "geo4") ok(t4.slice(1).every(function (v, i) { return Math.abs(v / t4[i] - t4[1] / t4[0]) < 1e-9; }), "one ratio: " + q4.q);
+  else if (q4.kind !== "pow4") ok(e4.every(function (v) { return v === e4[0]; }), "steps change evenly: " + q4.q);
+}
+[["7 + 8", "+ with a carry"], ["12 + 13", "+ no carry"], ["83 − 47", "− with a borrow"], ["88 − 47", "− no borrow"], ["19 − 36", "− below zero"], ["7 × 86", "× 7"], ["86 × 7", "× 7"], ["7 × 12", "× 12"], ["602 ÷ 7", "÷ 7"]].forEach(function (x) { ok(Q.qtFine({ q: x[0] }) === x[1], x[0] + " is " + x[1] + ", got " + Q.qtFine({ q: x[0] })); });
+var S4 = Q.qtNew();
+for (var t = 0; t < 60; t++) Q.qtRecord(S4, "sprint", 50, 50, 5000 + t, 4, { "÷ 7": [2, 80], "+ no carry": [10, 100], "× 3": [1, 5] });
+ok(S4.runs.length === 60 && S4.runs.filter(function (r) { return r.k; }).length === 40, "times are kept on the last 40 timed runs, and no run is dropped");
+var sp = Q.qtSpots(S4); ok(sp[0].f === "÷ 7" && Math.abs(sp[0].secs - 4) < 1e-9 && sp[1].f === "+ no carry" && Math.abs(sp[1].secs - 1) < 1e-9, "slowest first, in seconds: " + JSON.stringify(sp));
+S4.runs.push({ t: 9999, g: "sprint", tier: 10, score: 1, n: 1, k: { "÷ 7": "x", "+ no carry": null } }); ok(Q.qtSpots(S4)[0].f === "÷ 7", "a damaged time is passed over");
+var hit = 0; for (var h = 0; h < 1000; h++) if (Q.qtFine(Q.qtQuestion("slow", { rnd: rnd, spots: ["÷ 7"] })) === "÷ 7") hit++;
+ok(hit > 700 && hit < 850, "slow spots asks the slow kind three times in four: " + hit);
+ok(Q.qtFine(Q.qtQuestion("slow", { rnd: function () { return 0.5; }, spots: ["nothing like it"] })) !== "nothing like it", "an unknown slow kind does not hang the game");
+var S5 = Q.qtNew(); ok(Q.qtNextMark(S5, "sprint") === 60, "the target is the first mark");
+[70, 71, 72].forEach(function (v, i) { Q.qtRecord(S5, "sprint", v, v, i + 1); }); ok(Q.qtNextMark(S5, "sprint") === 80, "80 comes after 60");
+[130, 130, 130].forEach(function (v, i) { Q.qtRecord(S5, "sprint", v, v, i + 10); }); ok(Q.qtNextMark(S5, "sprint") === null, "and there is an end");
+/* the new games never lower a level that was there before them, and never raise it either */
+var S6 = Q.qtNew(); Q.QT_GAMES.filter(function (G) { return G.core; }).forEach(function (G) { Q.qtRecord(S6, G.id, G.target, 1, 1); });
+ok(Q.QT_GAMES.filter(function (G) { return G.core; }).length === 6 && Q.qtLevel(S6).score === 100, "the level stands on the six games it was built on");
+Q.qtRecord(S6, "memory", 1, 1, 2); ok(Q.qtLevel(S6).score === 100, "a brain game leaves the level alone");
+var day = function (t) { return Math.floor(t / 100); }, S7 = Q.qtNew(), T0 = Q.qtToday(S7, 0, day);
+ok(T0.length === 3 && T0[0].id === "sprint" && T0.every(function (x) { return !x.done; }), "a first day starts with Zetamac: " + JSON.stringify(T0));
+T0.forEach(function (x) { Q.qtRecord(S7, x.id, 5, 5, 10, 4, { a: [3, 9], b: [3, 9], c: [3, 9], d: [3, 9], e: [3, 9] }); });
+var T1 = Q.qtToday(S7, 0, day); ok(T1.every(function (x, i) { return x.done && x.id === T0[i].id; }), "playing them does not change today's list: " + JSON.stringify(T1));
+var T2 = Q.qtToday(S7, 1, day); ok(T2[0].id === "slow" && T2[1].id !== "sprint" && T2[2].id !== T0[1].id && T2[2].id !== T0[2].id, "the next day has the slow spots and other games: " + JSON.stringify(T2));
+ok(Q.QT_GAMES.every(function (G) { return Q.QT_SETS.some(function (Z) { return Z.id === G.group; }) && (!G.marks || G.marks[0] === G.target); }), "every game is on a shelf and its marks start at its target");
 console.log("quant: " + (n - fails) + "/" + n + " passed");
 if (fails) process.exit(1);

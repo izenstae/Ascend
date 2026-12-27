@@ -33,6 +33,17 @@
     key("Split a factor into tens and ones, or round it and correct. Same distance from a round number: square it and take off the distance squared."),
     how("Multiplying and dividing", "Type the answer.", ["Is a factor near a round number? Round and correct.", "Are both the same distance from one? Use the squares.", "Otherwise split into tens and ones."], "Check the last digit: 7 × 86 must end in the 2 of 7 × 6.")
   ]);
+  lesson("qf_fast", "qfast", "From quick to fast", "Past 60 on the clock", "You get to about 60 by working answers out quickly. You get past it by not working them out at all.", [
+    p("A score of 60 in two minutes is 2 seconds a question, and typing takes most of one. To reach 80 you have 1.5 seconds. There is no room for a method on 7 × 8 or 100 − 37: the answer has to be there when you see the question. The methods are for the hard third of the questions."),
+    rule("60 = 2.0 seconds a question\n80 = 1.5 seconds\n100 = 1.2 seconds", "In two minutes, typing included."),
+    p("So know these cold: the tables to 12 × 12, what makes 100, doubles, and squares to 25. Each one you no longer work out gives its time to the questions that need it."),
+    rule("100 − 37:  tens make 9, ones make 10 → 63\n× 4:  double twice · × 15:  × 10 and half again\n23 − 61:  61 − 23 = 38, so −38\n23²:  20 × 26 + 3² = 529\n97 × 94:  (97 − 6) hundreds + 3 × 6 = 9118", "For 97 × 94 the distances from 100 are 3 and 6."),
+    p("Three habits make the rest. Type the first digits while you work out the last. Read the next question with your eyes while your fingers finish this one. And never go back over an answer: a wrong one costs a second, and checking them all costs ten."),
+    { t: "ex", title: "Two weeks, ten minutes a day", facts: [["Warm up", "Slow spots, one run"], ["Then", "Arithmetic, one or two runs"], ["Twice a week", "Big numbers instead"]], steps: ["Play Arithmetic once so the page can time you.", "Look at “Where your time goes”. Say the slowest is ÷ 7 at 4 seconds, against 2 on average.", "Slow spots now asks ÷ 7 all the time. When it drops, another kind takes its place."], punch: "Playing the whole game again mostly practises what you can already do." },
+    warn("If more than one answer in twenty is wrong, slow down for a week. Speed on top of errors makes the errors permanent."),
+    key("Past 60, recall beats method. Know tables, tens to 100, doubles and squares cold, and train the slowest kind first."),
+    how("Fast facts", "Type the answer.", ["Do you know it already? Type it.", "If not, is it a pattern: near 100, double, half again?", "Below zero: swap, subtract, put the minus in front."], "The time counts here: aim for five seconds, then three.")
+  ]);
   lesson("qf_pct", "qpct", "Fractions, decimals and percentages", "One number, three costumes", "One eighth, 0.125 and 12.5% are the same number. Knowing the common ones by heart saves more time than any trick.", [
     tbl(["Fraction", "Percent", "Fraction", "Percent"], [["1/2", "50", "1/3", "33.3"], ["1/4", "25", "1/6", "16.7"], ["1/5", "20", "1/7", "14.3"], ["1/8", "12.5", "1/9", "11.1"], ["1/10", "10", "1/11", "9.1"], ["1/16", "6.25", "1/12", "8.3"]]),
     p("Two facts do most of the work. First, a% of b is the same as b% of a, so 16% of 25 is 25% of 16, which is 4. Second, percentage changes multiply. A rise of 20% is × 1.2 and a fall of 20% is × 0.8, and together × 0.96: you have lost 4%."),
@@ -191,12 +202,22 @@
   /* ---- stage 5: the screen ---- */
   add({ id: "qf_screen", mode: "none", title: "The tests and the interview", sub: "What they ask, and how to train for it", gist: "Most trading firms start with a timed arithmetic or sequence test, then move to probability questions and a market-making game.",
     blocks: [
-      tbl(["Round", "What it looks like", "Train it with"], [["Online test", "Arithmetic at speed, number sequences, sometimes both", "The games, at your step, once a day"], ["Phone", "Two or three probability or expected value questions, answered aloud", "Probability and Expected value here, out loud"], ["On site", "Make me a market, betting games with dice and cards, harder puzzles", "Betting and pricing, Market making"]]),
+      tbl(["Round", "What it looks like", "Train it with"], [["Online test", "Arithmetic at speed, number sequences, sometimes both", "Three games a day, the ones the Games page picks"], ["Phone", "Two or three probability or expected value questions, answered aloud", "Probability and Expected value here, out loud"], ["On site", "Make me a market, betting games with dice and cards, harder puzzles", "Betting and pricing, Market making"]]),
       p("Formats differ between firms and change from year to year, and firms do not publish pass marks. Read what the firm itself sends you before you believe a forum, this page included."),
       p("Think aloud. State the simple version first, give an estimate, then work it out. A wrong answer with clear steps can be corrected with a hint. A silent wrong answer cannot."),
       { t: "ex", title: "An answer that works", facts: [["They ask", "I roll two dice and pay you the larger one. What would you pay?"]], steps: ["“It is above 3.5 and below 6. I would guess about 4.5.”", "“The larger is exactly k in 2k − 1 of 36 ways.”", "“So 1 + 6 + 15 + 28 + 45 + 66 = 161, over 36, about 4.47.”"], punch: "The estimate came first, the count checked it, and every step could be followed." },
       { t: "warn", x: "If you do not know, say what you would need to know. Bluffing a probability in front of traders ends badly." },
       key("Estimate first, then count, and say every step out loud.")
+    ] });
+  add({ id: "qf_brain", mode: "none", title: "The brain games", sub: "Memory, risk, flexibility and letters", gist: "Some firms add short games that are not arithmetic. Each has one idea that is worth more than quick reactions.",
+    blocks: [
+      p("All four are under Games, with OpenQuant's rules and an easier step to start on. Here is the idea behind each."),
+      { t: "rule", x: "Memory:  group digits in threes and say them\nRisk:  pump while (1 − p) × 1 > p × points held\nFlexibility:  ink of the right card first, then the left word\nLetters:  single letters and wide pairs first", note: "p is the chance that one more pump pops the balloon." },
+      p("<b>Memory.</b> You can hold about seven things, but a thing can be a group. Hear 482719 as “four eighty-two, seven nineteen” and it is two things. For the reverse round, read your groups back from the last one. For the increasing round, sort as they come: slot each digit into its place in the list you are saying."),
+      { t: "ex", title: "Risk: when to collect", facts: [["Chance of a pop", "10% a pump"], ["Points held", "n"]], steps: ["One more pump gains 1 point 90% of the time: + 0.9.", "It loses n points 10% of the time: − 0.1 × n.", "They balance at n = 9. So collect at about 9 points.", "In general: stop near 1 ÷ p − 1 points."], punch: "With the chances hidden, watch each colour's pops for a few rounds: a colour that pops after about 10 points on average has p near 10%." },
+      p("<b>Flexibility.</b> The words fight the ink because reading is automatic. Do the hard part first: name the ink on the right without reading the word, then check whether the left word says that name."),
+      p("<b>Letter Speed.</b> There is no time to add forty rows. A single letter is worth 13 or 14 on average and a pair only about 9, so count the singles, look for late letters standing alone, and add up only the two options that look closest. Learn five anchors: E 5, J 10, O 15, T 20, Y 25."),
+      key("Group digits. Stop near 1 ÷ p − 1 points. Ink before word. Singles and wide pairs decide a letter total.")
     ] });
   add({ id: "qf_path", mode: "none", title: "The way on", sub: "From here to expert", gist: "What this course covers, what it does not, and where to take each part next.",
     blocks: [
@@ -206,12 +227,12 @@
     ] });
 
   var PATH = [
-    { title: "Arithmetic", sub: "By method, then by speed", blurb: "Adding from the left, splitting products, the fractions worth knowing by heart, and estimating. The games turn it into speed.", ids: ["qf_add", "qf_mul", "qf_pct", "qf_est"] },
+    { title: "Arithmetic", sub: "By method, then by speed", blurb: "Adding from the left, splitting products, the fractions worth knowing by heart, and estimating. The games turn it into speed.", ids: ["qf_add", "qf_mul", "qf_fast", "qf_pct", "qf_est"] },
     { title: "Probability", sub: "Counting to Bayes", blurb: "Equally likely outcomes, choosing, at least one, what news does to a chance, and turning evidence round.", ids: ["qf_count", "qf_comb", "qf_not", "qf_cond", "qf_bayes"] },
     { title: "Expected value", sub: "What it is worth", blurb: "Averages as fair prices, why they always add, waiting times, when to stop, and how far results spread.", ids: ["qf_ev", "qf_lin", "qf_wait", "qf_stop", "qf_var"] },
     { title: "Betting and pricing", sub: "Edge and size", blurb: "Prices as probabilities, profits that need no forecast, and how much of your bankroll a good bet deserves.", ids: ["qf_odds", "qf_arb", "qf_kelly"] },
     { title: "Market making", sub: "Two prices", blurb: "Bid and ask, making a market on anything, what a trade tells you about your price, and handling the position you end up with.", ids: ["qf_quote", "qf_make", "qf_adverse", "qf_inv"] },
-    { title: "The way in", sub: "Tests, interviews, and beyond", blurb: "How firms test, how to answer out loud, and what to study after this.", ids: ["qf_screen", "qf_path"] }
+    { title: "The way in", sub: "Tests, interviews, and beyond", blurb: "How firms test, how to answer out loud, and what to study after this.", ids: ["qf_screen", "qf_brain", "qf_path"] }
   ];
   var FORMULAS = [
     { id: "qf_bayes_f", name: "Bayes in odds", topic: "Probability", lesson: "qf_bayes", f: "odds after = odds before × P(evidence if true) ÷ P(evidence if false)", anchors: [["1 to 99, ratio 18", "18 to 99, 15%"]] },
