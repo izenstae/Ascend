@@ -198,7 +198,7 @@ function askConfidence() {
   var r = $("reveal"); r.innerHTML = ""; r.hidden = false;
   var box = el("div", "confq", "<span>Locked in. How sure were you?</span>");
   CONF.forEach(function (c, i) { box.appendChild(btn(c[1] + "<kbd>" + (i + 1) + "</kbd>", "ghost sm", function () { pickConfidence(c[0]); })); });
-  r.appendChild(box); box.querySelector("button").focus();
+  r.appendChild(box); box.tabIndex = -1; box.setAttribute("role", "group"); box.setAttribute("aria-label", "How sure were you? 1 guessing, 2 fairly sure, 3 sure"); box.focus();
   $("hint").textContent = "1 guessing, 2 fairly sure, 3 sure. Calibration shows on the Skills page; turn this off in Settings.";
 }
 function pickConfidence(k) {
@@ -242,7 +242,7 @@ function drawReveal(ok, said, secs, near) {
   if (L) r.appendChild(el("div", "rlinks", '<a href="#/c/' + q.course + '/learn/' + L.id + '">Lesson: ' + esc(L.title) + ' ›</a>' + (COURSES[q.course].formulas.some(function (f) { return f.lesson === L.id; }) ? '<a href="#/c/' + q.course + '/library">Reference ›</a>' : "")));
   if (q.board && q.kind === "move") { var S0 = chFromFen(q.board.fen), mv = chParseSan(S0, q.answer); if (mv) { var b2 = boardWidget(q.board.fen, { flip: q.board.flip, mark: [chName(mv.from), chName(mv.to)], size: "sm" }); b2.style.marginTop = "12px"; r.appendChild(b2); } }
   var last = (cp && cp.marks.length >= cp.of) || (sess && sessOver());
-  var go = btn(last ? "See the result" : "Next", "", advance); go.style.marginTop = "16px"; r.appendChild(go); typeset(r); go.focus();
+  var go = btn(last ? "See the result" : "Next", "", advance); go.style.marginTop = "16px"; r.appendChild(go); typeset(r); go.classList.add("qf"); go.addEventListener("blur", function () { go.classList.remove("qf"); }, { once: true }); go.focus();
   $("hint").textContent = last ? "Press Enter for your result." : "Press Enter for the next question.";
 }
 function advance() {
