@@ -133,7 +133,7 @@ function trChessFacts(games) {
 /* ---- quant runs, each game on each step by itself ---- */
 function trQuantFacts(runs) {
   var f = { photo: 0, metronome: 0, stairs: 0, sampler: 0, answer: 0 }, by = {}, games = {};
-  (runs || []).slice().sort(function (a, b) { return a.t - b.t; }).forEach(function (r) { games[r.g] = 1; (by[r.g + ":" + r.tier] = by[r.g + ":" + r.tier] || []).push(r.score); if (r.score === 42) f.answer = 1; });
+  (runs || []).filter(function (r) { return r.g !== "block" && r.g !== "real" && r.g !== "stop"; }).sort(function (a, b) { return a.t - b.t; }).forEach(function (r) { games[r.g] = 1; (by[r.g + ":" + r.tier] = by[r.g + ":" + r.tier] || []).push(r.score); if (r.score === 42) f.answer = 1; });
   f.sampler = Object.keys(games).length;
   Object.keys(by).forEach(function (k) {
     var best = null, up = 1, a = by[k];

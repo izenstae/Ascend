@@ -187,7 +187,7 @@ function submit(raw, selfGraded) {
   else { g = gradeAnswer(q, raw, q.lang); if (!g) return; }
   answered = true; cancelAnimationFrame(raf); q.graded = g;
   var ok = g.ok, cid = q.course, skId = q.skill, sk = skillOf(skId), wasDue = Date.now() >= sk.due, lastSeen = sk.last;
-  if (sess) { if (!(skId in sess.from)) sess.from[skId] = sk.box; sess.n++; if (ok) { sess.ok++; sess.pts = (sess.pts || 0) + (LG_STEP_WORTH[q.tier || 0] || 1); } nfAnswered(ok); }
+  if (sess) { if (!(skId in sess.from)) sess.from[skId] = sk.box; sess.n++; (sess.marks = sess.marks || []).push(ok ? 1 : 0); if (ok) { sess.ok++; sess.pts = (sess.pts || 0) + (LG_STEP_WORTH[q.tier || 0] || 1); } nfAnswered(ok); }
   q.helped = !!q.asked;
   if (q.tier && !(cp && cp.placement)) { if (easeWant[skId]) easeSet(sk, easeWant[skId]); q.step = easeRecord(sk, ok, q.helped, q.tier); delete easeWant[skId]; }
   if (!cp || !cp.placement) reviewLog(skId, { box: sk.box, last: lastSeen }, ok, secs, q.helped);
@@ -255,12 +255,23 @@ function drawReveal(ok, said, secs, near) {
   if (q.res) r.appendChild(srsLine());
   var ex = el("div", "expl" + (q.rtl ? " rtl" : "")); (q.explain || []).forEach(function (line) { ex.appendChild(el("p", null, line)); }); r.appendChild(ex);
   if (q.speakAfter) { var sb = btn("🔊 Hear it", "ghost sm", function () { speak(q.speakAfter.text, q.speakAfter.lang); }); sb.style.marginTop = "10px"; r.appendChild(sb); if (ok) (function (now) { setTimeout(function () { if (q === now) speak(now.speakAfter.text, now.speakAfter.lang); }, 120); })(q); }
+  var tired = stopHint(); if (tired) r.appendChild(tired);
   var info = skInfo(q.skill), L = info && info.lesson;
   if (L) r.appendChild(el("div", "rlinks", '<a href="#/c/' + q.course + '/learn/' + L.id + '">Lesson: ' + esc(L.title) + ' ›</a>' + (COURSES[q.course].formulas.some(function (f) { return f.lesson === L.id; }) ? '<a href="#/c/' + q.course + '/library">Reference ›</a>' : "")));
   if (q.board && q.kind === "move") { var S0 = chFromFen(q.board.fen), mv = chParseSan(S0, q.answer); if (mv) { var b2 = boardWidget(q.board.fen, { flip: q.board.flip, mark: [chName(mv.from), chName(mv.to)], size: "sm" }); b2.style.marginTop = "12px"; r.appendChild(b2); } }
   var last = (cp && cp.marks.length >= cp.of) || (sess && sessOver());
   var go = btn(last ? "See the result" : "Next", "", advance); go.style.marginTop = "16px"; r.appendChild(go); typeset(r); go.classList.add("qf"); go.addEventListener("blur", function () { go.classList.remove("qf"); }, { once: true }); go.focus();
   $("hint").textContent = last ? "Press Enter for your result." : "Press Enter for the next question.";
+}
+/* once a session: accuracy well under the usual for this track is a sign to stop, not to push */
+function usualFor(cid) {
+  var u = { n: 0, ok: 0 }, k = todayKey(); for (var i = 1; i <= 30; i++) { var b = ((plog[plKeyAdd(k, -i)] || {}).by || {})[cid]; if (b) { u.n += b.n || 0; u.ok += b.ok || 0; } } return u;
+}
+function stopHint() {
+  if (!sess || sess.warned || easeTimed() || sessOver()) return null;
+  var d = paceDrop(sess.marks || [], usualFor(q.course)); if (!d) return null;
+  sess.warned = 1; var n = el("div", "srsline stophint", "<b>A good place to stop.</b> " + d[0] + " of the last " + d[1] + " were right, and you usually get " + pct(d[2]) + ". What is left keeps until tomorrow. ");
+  n.appendChild(btn("Stop here", "ghost sm", endSession)); return n;
 }
 function advance() {
   if (cp && cp.marks.length >= cp.of) endCp();

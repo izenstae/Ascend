@@ -64,4 +64,12 @@ function paceFit(ids, mins, dueOf, minOf) {
   return out;
 }
 
-if (typeof module !== "undefined") module.exports = { PACE_PRIOR: PACE_PRIOR, PACE_CARD_MIN: PACE_CARD_MIN, paceClean: paceClean, paceAnswers: paceAnswers, paceSkill: paceSkill, paceFactor: paceFactor, paceLearn: paceLearn, paceMerge: paceMerge, paceFit: paceFit };
+/* a block going worse than usual: the last ten answers at least 25 points under the usual accuracy of this track, and at most six right.
+   marks: 1 right, 0 missed, in order. usual: { n, ok } from the days before, or null. Returns [right, of, usual share] or null */
+var PACE_DROP = 0.25;
+function paceDrop(marks, usual) {
+  var last = marks.slice(-10), ok = last.reduce(function (a, x) { return a + x; }, 0);
+  if (last.length < 10 || !usual || usual.n < 40 || ok > 6) return null;
+  var u = usual.ok / usual.n; return ok / 10 <= u - PACE_DROP ? [ok, 10, u] : null;
+}
+if (typeof module !== "undefined") module.exports = { paceDrop: paceDrop, PACE_PRIOR: PACE_PRIOR, PACE_CARD_MIN: PACE_CARD_MIN, paceClean: paceClean, paceAnswers: paceAnswers, paceSkill: paceSkill, paceFactor: paceFactor, paceLearn: paceLearn, paceMerge: paceMerge, paceFit: paceFit };

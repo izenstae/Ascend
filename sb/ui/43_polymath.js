@@ -98,6 +98,15 @@ function drawPolymath(box, parts) {
 
 /* ============================================================ TODAY ============================================================ */
 /* the buttons that log a book: a tap adds, the field sets where you are */
+/* after reading: the book closed, one or two lines on what it said, and once a day what it connects to. This earns the XP, not the pages */
+function pmSay(e) {
+  var f = el("form", "pmsay"); f.noValidate = true;
+  if (e.say) { f.innerHTML = '<p class="pmstat"><b>From memory:</b> ' + esc(e.say) + (e.tie ? "<br><b>Connects to:</b> " + esc(e.tie) : "") + "</p>"; return f; }
+  var a = pmField("Book closed: what did you just read?", "area", "", "pmsaid"), t = pmField("One link to another field (optional)", "text", "", "pmtie"); a.input.rows = 2; f.appendChild(a); f.appendChild(t);
+  var s = btn("Save", "ghost sm"); s.type = "submit"; f.appendChild(s);
+  f.onsubmit = function (ev) { ev.preventDefault(); var x = PM.log[e.id] || e, v = a.input.value.trim(); if (!v) { a.input.focus(); return; } x.say = v.slice(0, 600); x.tie = t.input.value.trim().slice(0, 300); x.at = Date.now(); gmGain("polymath", x.tie ? 8 : 5, "Recalled from memory"); pmDone("pmtpos"); };
+  return f;
+}
 function pmLogger(b, steps, prefix) {
   var w = el("div", "pmlog"), r = el("div", "row pmsteps"), pos = pmPos(PM, b);
   steps.forEach(function (n) { var id = prefix + "add" + n, x = btn("+" + (b.unit === "minutes" ? n + " min" : n), "ghost", function () { pmAdd("read", b.id, n); pmDone(id); }); x.id = id; x.setAttribute("aria-label", "Add " + pmUnits(b, n) + " of " + b.title); r.appendChild(x); });
@@ -114,6 +123,7 @@ function pmLogger(b, steps, prefix) {
   else if (last) { st.textContent = (last.n >= 0 ? pmUnits(b, last.n) + (last.m ? " in " + Math.max(1, Math.round(last.m)) + " min" : "") : "Moved back " + pmUnits(b, -last.n)) + (last.m ? "" : " at " + new Date(last.t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })) + ". "; var u = el("button", "pmlink", "Undo"); u.type = "button"; u.onclick = function () { pmRemove(last); pmDone(prefix + "pos"); }; st.appendChild(u); }
   if (prefix === "pmt") { var x = el("button", "pmlink", tm ? "Cancel" : last ? "Time more" : "Time my reading"); x.type = "button"; x.id = "pmtime"; x.onclick = function () { pmTimerSet(tm ? null : b.id); if (!tm) toast("Reading clock on. Logging your pages stops it.", ""); pmRedraw("pmtime"); }; if (last && !tm) st.appendChild(document.createTextNode(" ")); st.appendChild(x); }
   w.appendChild(st);
+  if (prefix === "pmt" && last && last.n > 0) w.appendChild(pmSay(last));
   return w;
 }
 function pmDrawToday(box, s) {

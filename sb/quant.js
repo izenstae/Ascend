@@ -24,8 +24,10 @@
    Every game has four steps. Full is the real thing; Guided, Easy and
    Medium use smaller numbers and plainer kinds of question, with their
    own targets and their own records. The lessons are in quant_course.js.
-   A game is a few minutes, no stakes: it lives outside the daily
-   budget. Progress is the score over time against a fixed target.
+   A game is a few minutes, no stakes, and it counts in the day's study
+   time like anything else. Progress is the score over time against a
+   fixed target. A day's work is one short block (qtBlock): reviews,
+   untimed practice on the weak kinds, then one timed game.
    ============================================================ */
 
 /* ver tags the runs of a game's current settings, so runs from the old,
@@ -228,9 +230,83 @@ function qtFine(q) {
 /* where the time goes: average seconds for each fine kind over the last runs that were timed, slowest first */
 var QT_TIMED = { sprint: 1, oqarith: 1, slow: 1 };
 function qtSpots(S) {
-  var by = {}, runs = (S && S.runs || []).filter(function (r) { return QT_TIMED[r.g] && r.k; }).slice(-12);
+  var by = {}, runs = (S && S.runs || []).filter(function (r) { return (QT_TIMED[r.g] || r.g === "block" || r.g === "stop") && r.k; }).slice(-12);
   runs.forEach(function (r) { Object.keys(r.k).forEach(function (f) { var x = r.k[f]; if (!Array.isArray(x) || !(x[0] > 0) || !(x[1] >= 0)) return; by[f] = by[f] || [0, 0]; by[f][0] += x[0]; by[f][1] += x[1]; }); });
   return Object.keys(by).filter(function (f) { return by[f][0] >= 3; }).map(function (f) { return { f: f, n: by[f][0], secs: by[f][1] / by[f][0] / 10 }; }).sort(function (a, b) { return b.secs - a.secs; });
+}
+/* ---- accuracy and speed, kept apart, by kind of question ----
+   k[kind] = [asked, tenths of a second], w[kind] = missed the first time. Runs from before w was kept count for speed only */
+function qtKinds(S, from, to) {
+  var by = {};
+  (S && S.runs || []).forEach(function (r) {
+    if (!r.k || from && r.t < from || to && r.t >= to) return;
+    Object.keys(r.k).forEach(function (f) { var x = r.k[f]; if (!Array.isArray(x) || !(x[0] > 0) || !(x[1] >= 0)) return; var b = by[f] = by[f] || { f: f, n: 0, t: 0, m: 0, miss: 0, real: r.g === "real" }; b.n += x[0]; b.t += x[1]; if (r.w) { b.m += x[0]; b.miss += Math.min(x[0], r.w[f] || 0); } });
+  });
+  return Object.keys(by).map(function (f) { var b = by[f]; return { f: f, n: b.n, secs: b.t / b.n / 10, acc: b.m ? 1 - b.miss / b.m : null, real: b.real }; });
+}
+/* what a block should mostly ask: slow kinds and missed kinds, worst first. A miss weighs more than a slow answer */
+function qtWeak(S) {
+  var runs = (S && S.runs || []).filter(function (r) { return (QT_TIMED[r.g] || r.g === "block" || r.g === "stop") && r.k; }).slice(-12), K = qtKinds({ runs: runs }).filter(function (x) { return x.n >= 3; });
+  if (!K.length) return [];
+  var avg = K.reduce(function (a, x) { return a + x.secs * x.n; }, 0) / K.reduce(function (a, x) { return a + x.n; }, 0) || 1, bad = function (x) { return x.secs / avg + 3 * (x.acc == null ? 0 : 1 - x.acc); };
+  return K.sort(function (a, b) { return bad(b) - bad(a) || (a.f < b.f ? -1 : 1); });
+}
+/* how sure the untimed answers are: the last 40 of them. A timed game waits for this */
+var QT_SOLID = 0.85, QT_SOLID_N = 20;
+function qtSolid(S) {
+  var n = 0, miss = 0, runs = (S && S.runs || []).filter(function (r) { return r.g === "block"; });
+  for (var i = runs.length - 1; i >= 0 && n < 40; i--) { n += runs[i].n; miss += runs[i].n - runs[i].score; }
+  return { n: n, acc: n ? 1 - miss / n : null, ok: n >= QT_SOLID_N && 1 - miss / n >= QT_SOLID };
+}
+/* errors climbing: at least half of the last eight missed, and more than in the eight before. marks: 1 right, 0 missed */
+function qtClimb(marks) {
+  var miss = function (a) { return a.filter(function (x) { return !x; }).length; }, last = marks.slice(-8), before = marks.slice(-16, -8);
+  return last.length === 8 && miss(last) >= 4 && (!before.length || miss(last) > miss(before));
+}
+/* today's block: { steps: [{ id: due | mix | real | game, done, ... }], solid }. o: { due: reviews due, untimed: a tired day, key, keyFn, now } */
+var QT_MIX = 12, QT_REAL = 6, QT_GAMES_DAY = 2;
+function qtBlock(S, o) {
+  var runs = S && S.runs || [], today = runs.filter(function (r) { return o.keyFn(r.t) === o.key; }), has = function (g) { return today.some(function (r) { return r.g === g; }); }, solid = qtSolid(S), out = [];
+  if (o.due > 0) out.push({ id: "due", n: o.due, done: false });
+  out.push({ id: "mix", n: QT_MIX, done: has("block") });
+  var real = runs.filter(function (r) { return r.g === "real" && o.keyFn(r.t) !== o.key; }).pop(), blocks = {}; runs.forEach(function (r) { if (r.g === "block" && o.keyFn(r.t) !== o.key) blocks[o.keyFn(r.t)] = 1; });
+  var weekly = has("real") || Object.keys(blocks).length >= 2 && (!real || o.now - real.t > 6.5 * 864e5), timed = today.filter(function (r) { return qtGame(r.g) || r.g === "stop"; });
+  if (weekly) out.push({ id: "real", n: QT_REAL, done: has("real") });
+  else if (!o.untimed && (solid.ok || timed.length)) {
+    var g = timed.length ? (timed.filter(function (r) { return r.g !== "stop"; })[0] || { g: "sprint" }).g : (qtToday(S, o.key, o.keyFn).filter(function (x) { return !x.done && qtGame(x.id).secs <= 180; })[0] || { id: "sprint" }).id;
+    out.push({ id: "game", game: g, done: timed.length > 0 });
+  }
+  return { steps: out, solid: solid, games: timed.length };
+}
+/* an untimed set, or a set stopped early: kept by kind, never as a game's score */
+function qtLogSet(S, g, by, now) {
+  var k = {}, w = {}, n = 0, ok = 0;
+  Object.keys(by).forEach(function (f) { var b = by[f]; n += b[0]; ok += b[0] - b[2]; k[f] = [b[0], b[1]]; if (b[2]) w[f] = b[2]; });
+  if (n) S.runs.push({ t: now, g: g, tier: 0, score: ok, n: n, k: k, w: w });
+  return { n: n, ok: ok };
+}
+
+/* ---- realistic estimates, once a week: the skill used on the numbers it is for. Within 5%, or a point where the answer is a percentage ---- */
+var QT_REAL_KINDS = ["percentages", "growth rates", "multiples", "probabilities", "expected value"];
+function qtReal(rnd, i) {
+  var kind = QT_REAL_KINDS[(i || 0) % QT_REAL_KINDS.length], I = function (a, b) { return qtInt(rnd, a, b); }, P = function (a) { return qtPick(rnd, a); }, q, a, expl, o = {};
+  if (kind === "percentages") {
+    if (rnd() < 0.5) { var rev = I(21, 96) * 10, m = P([12, 15, 18, 22, 24, 35, 45]); q = "A company sells $" + rev + "M and keeps " + m + "% as profit. Profit, in $M?"; a = rev * m / 100; expl = "10% is " + rev / 10 + ", so " + m + "% is about " + qtNum(Math.round(a * 10) / 10); }
+    else { var bill = I(34, 148), t = P([15, 18, 20, 22]); q = "A $" + bill + " bill and a " + t + "% tip. The total?"; a = bill * (1 + t / 100); expl = "10% is " + bill / 10 + "; the tip is about " + qtNum(Math.round(bill * t) / 100) + ", the total " + a.toFixed(2); }
+  } else if (kind === "growth rates") {
+    if (rnd() < 0.5) { var r = P([3, 4, 6, 7, 8, 9, 10, 12]); q = "Something grows " + r + "% a year. Years to double?"; a = Math.log(2) / Math.log(1 + r / 100); o = { abs: true, tol: 0.7 }; expl = "72 ÷ " + r + " = " + qtNum(Math.round(720 / r) / 10) + "; exact " + a.toFixed(1); }
+    else { var f = I(12, 90) * 10, g = P([4, 6, 8, 11, 14, 17, 23]), to = Math.round(f * (1 + g / 100)); q = "Sales went from $" + f + "M to $" + to + "M. Growth, in percent?"; a = 100 * (to - f) / f; o = { abs: true, tol: 1 }; expl = "the rise is " + (to - f) + "; 10% of " + f + " is " + f / 10 + ", so about " + a.toFixed(1) + "%"; }
+  } else if (kind === "multiples") {
+    if (rnd() < 0.5) { var e = I(18, 95), x = P([6, 7, 8, 9, 11, 12, 14]); q = "Profit before interest and tax of $" + e + "M, valued at " + x + " times that. Value, in $M?"; a = e * x; expl = e + " × " + x + " = " + a; }
+    else { var pr = I(42, 240), ep = I(21, 95) / 10; q = "A share costs $" + pr + " and earns $" + ep.toFixed(2) + ". Price over earnings?"; a = pr / ep; expl = pr + " ÷ " + ep + " is about " + a.toFixed(1); }
+  } else if (kind === "probabilities") {
+    if (rnd() < 0.5) { var p = P([60, 70, 80, 90]), n = P([2, 3, 4]); q = "Each of " + n + " independent steps works " + p + "% of the time. The chance all of them work, in percent?"; a = 100 * Math.pow(p / 100, n); expl = "multiply " + p / 100 + " by itself " + n + " times: " + a.toFixed(1) + "%"; }
+    else { var p2 = P([5, 10, 20, 25]), n2 = P([3, 4, 5]); q = "A " + p2 + "% chance each day, " + n2 + " days. The chance it happens at least once, in percent?"; a = 100 * (1 - Math.pow(1 - p2 / 100, n2)); expl = "1 minus the chance it never happens: 1 − " + (1 - p2 / 100) + "^" + n2 + " = " + a.toFixed(1) + "%"; }
+    o = { abs: true, tol: 2 };
+  } else {
+    var w = I(3, 9) * 10, up = I(4, 30) * 10, dn = I(2, 20) * 10; q = "A " + w + "% chance to make $" + up + ", otherwise you lose $" + dn + ". What is it worth on average, in $?"; a = (w * up - (100 - w) * dn) / 100; o = { abs: true, tol: Math.max(2, Math.abs(a) * 0.05) }; expl = w / 100 + " × " + up + " − " + (100 - w) / 100 + " × " + dn + " = " + a;
+  }
+  return Object.assign({ q: q, a: a, tol: 0.05, kind: kind, expl: expl, game: "real" }, o);
 }
 /* three questions in four are one of the slowest kinds; the rest are anything, so nothing goes rusty */
 function qtSlow(T, rnd, spots) {
@@ -381,12 +457,12 @@ function qtNew() { return { runs: [], tier: {}, best: {} }; }
 function qtRuns(S, G, n) { return (S && S.runs || []).filter(function (r) { return r.g === G.id && r.tier === G.ver; }).slice(-(n || 60)); }
 function qtBest(S, gameId, step) { var G = qtAt(gameId, step || QT_TOP); return (S && S.best && S.best[gameId + ":" + G.ver]) || 0; }
 /* times: { fine kind: [questions, tenths of a second] }. Kept on the last 40 timed runs only, so a save stays small */
-function qtRecord(S, gameId, score, n, now, step, times) {
+function qtRecord(S, gameId, score, n, now, step, times, slips) {
   var G = qtAt(gameId, step || QT_TOP);
   var run = { t: now, g: gameId, tier: G.ver, score: score, n: n };
   if (times && Object.keys(times).length) {
-    run.k = times;
-    var timed = S.runs.filter(function (r) { return r.k; }); timed.slice(0, Math.max(0, timed.length - 39)).forEach(function (r) { delete r.k; });
+    run.k = times; if (slips) run.w = slips;
+    var timed = S.runs.filter(function (r) { return r.k; }); timed.slice(0, Math.max(0, timed.length - 39)).forEach(function (r) { delete r.k; delete r.w; });
   }
   S.runs.push(run);
   if (S.runs.length > 2000) S.runs.splice(0, S.runs.length - 2000);
@@ -434,11 +510,11 @@ function qtLevel(S) {
 var QT_PLAN = [
   { title: "How it works", body: "The games follow the practice sites and the formats applicants report. Arithmetic is Zetamac's default game: (2–100) + (2–100), subtraction as addition in reverse, (2–12) × (2–100), division as multiplication in reverse, two minutes, and a right answer moves on the moment it is typed, with no Enter and no skipping. The Optiver game follows the commonly reported 80 in 8: 80 questions in eight minutes, +1 for right and −1 for wrong; here each has four options, which may not match the real test. There is nothing to lose here: no XP penalty, no streak, no place in the daily budget." },
   { title: "The steps", body: "Each game has four steps. Guided uses small numbers and shows the method under each question; Easy and Medium add kinds of question and larger numbers; Full is the real format. Three runs with a median at the target and the next step is offered. You can play any step at any time, and each keeps its own scores." },
-  { title: "The plan", body: "Three short games a day: the slow spots, one arithmetic game, and whichever game you have left longest. The top of this page picks them. Ten minutes every day beats an hour on Sunday." },
+  { title: "The plan", body: "One block of 10 to 15 minutes a day: what is due, then twelve untimed questions, mostly the kinds you are slow at or miss, then one timed game once you are right at least 85% of the time without a clock. About once a week the game gives way to realistic estimates. One or two timed games is enough for a normal day." },
   { title: "Getting past 60", body: "Up to about 60 you get faster at working answers out. Past that, the answers have to arrive without working. So stop playing the whole game over and over: play Slow spots, which asks what costs you the most time, and Big numbers, which makes the normal game feel light. The page after a run shows the seconds each kind took. A score of 60 is 2 seconds a question, 80 is 1.5, and 100 is 1.2, typing included." },
   { title: "Techniques, in the order to learn them", body: "Addition: left to right, tens first, say the running total. Subtraction: add up from the smaller number (47 to 50 is 3, to 83 is 36). Multiplication: break one factor (7 × 86 = 7 × 80 + 7 × 6), squares near 50 and 100, the difference of squares (48 × 52 = 2500 − 4). Division: find the quotient's first digit, multiply back, subtract. Decimals: count the decimal places, multiply as integers, put them back; for 0.078 ÷ 0.006 move both points until the divisor is whole (78 ÷ 6). Fractions: common denominator, then reduce. Sequences: check differences, then ratios, then second differences, then the odd and even places separately." },
   { title: "Targets", body: "Zetamac default in two minutes: the target here is 60. Applicants on forums often describe scores around 50 as decent and 70+ as strong, but firms do not publish cut-offs. The marks past 60 (80, 100, 120) are ours: strong, rare, and exceptional. Optiver 80 in 8: the target here is 60; pass lines are not published, and the numbers applicants report vary widely." },
   { title: "OpenQuant's games", body: "The rules, the clocks and the kinds of question were taken from openquant.co/math-game in December 2026, by reading its rule pages and playing. Its Risk Game does not say how likely each colour is to pop. It does rank them (blue most, then green, red and purple), and the chances here, 10, 8, 7 and 6 in 100 a pump, are estimates from popping 77 of its balloons. The targets are ours. Its leaderboard has impossible scores at the top, so do not measure yourself against it." }
 ];
 
-if (typeof module !== "undefined") module.exports = { QT_SETS: QT_SETS, QT_KIND_NAMES: QT_KIND_NAMES, qtFine: qtFine, qtSpots: qtSpots, qtNextMark: qtNextMark, qtToday: qtToday, QT_STEPS: QT_STEPS, QT_STEP_NAMES: QT_STEP_NAMES, QT_TOP: QT_TOP, QT_TIPS: QT_TIPS, qtAt: qtAt, qtStepFor: qtStepFor, QT_GAMES: QT_GAMES, QT_PLAN: QT_PLAN, QT_LEVELS: QT_LEVELS, qtGame: qtGame, qtQuestion: qtQuestion, qtCheck: qtCheck, qtNew: qtNew, qtRecord: qtRecord, qtBest: qtBest, qtHistory: qtHistory, qtPlayedToday: qtPlayedToday, qtLevel: qtLevel };
+if (typeof module !== "undefined") module.exports = { QT_SETS: QT_SETS, QT_KIND_NAMES: QT_KIND_NAMES, qtFine: qtFine, qtSpots: qtSpots, qtKinds: qtKinds, qtWeak: qtWeak, qtSolid: qtSolid, qtClimb: qtClimb, qtBlock: qtBlock, qtLogSet: qtLogSet, qtReal: qtReal, qtSlow: qtSlow, QT_REAL_KINDS: QT_REAL_KINDS, qtNextMark: qtNextMark, qtToday: qtToday, QT_STEPS: QT_STEPS, QT_STEP_NAMES: QT_STEP_NAMES, QT_TOP: QT_TOP, QT_TIPS: QT_TIPS, qtAt: qtAt, qtStepFor: qtStepFor, QT_GAMES: QT_GAMES, QT_PLAN: QT_PLAN, QT_LEVELS: QT_LEVELS, qtGame: qtGame, qtQuestion: qtQuestion, qtCheck: qtCheck, qtNew: qtNew, qtRecord: qtRecord, qtBest: qtBest, qtHistory: qtHistory, qtPlayedToday: qtPlayedToday, qtLevel: qtLevel };

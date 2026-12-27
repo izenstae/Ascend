@@ -127,7 +127,7 @@ function homeTracks(now) {
   var out = [];
   schOrder(now).forEach(function (sc) { var R = schoolRead(sc), dm = schDemand(sc, R, now), before = schDaysUntil(sc.termStart, now); out.push({ k: "school:" + sc.id, name: sc.code, lv: dm.exam ? dm.exam.label.split("·")[0].trim() + " in " + dm.exam.days + " d" : schDone(sc, now) ? "Finished" : before > 0 ? "Starts in " + before + " d" : "Week " + dm.week, meta: R.native ? courseLessonsPassed(COURSES[sc.native]) + " of " + courseLessonsTotal(COURSES[sc.native]) + " lessons" : R.has ? Math.round(100 * R.mastery) + "% mastered" : "no progress saved yet", due: R.due + R.misses, bar: R.mastery }); });
   var P = pokerRead(); out.push({ k: "poker", name: "Poker", lv: courseLevel("poker").name, meta: P.lessons + " of " + POKER_TOTAL_LESSONS + " lessons", due: P.due, bar: P.lessons / POKER_TOTAL_LESSONS });
-  hubSkills().forEach(function (cid) { var c = COURSES[cid], n = courseLessonsPassed(c), all = courseLessonsTotal(c); out.push({ k: cid, name: c.name, lv: courseLevel(cid).name, meta: n + " of " + all + " lessons" + (cid === "quant" && qtPlayedToday(HUB.quant, todayKey(), dayKey) ? ", played today" : ""), due: dueIds(cid).length, bar: n / all }); });
+  hubSkills().forEach(function (cid) { var c = COURSES[cid], n = courseLessonsPassed(c), all = courseLessonsTotal(c); out.push({ k: cid, name: c.name, lv: paused(cid) ? "Paused" : courseLevel(cid).name, meta: n + " of " + all + " lessons" + (cid === "quant" && qtPlayedToday(HUB.quant, todayKey(), dayKey) ? ", played today" : ""), due: paused(cid) ? 0 : dueIds(cid).length, bar: n / all }); });
   out.push(pmCardData());
   return out;
 }
@@ -178,6 +178,7 @@ function drawHome(box) {
   drawQuote(box, hr < 5 ? "Late night" : hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening", new Date(now).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) + (plan.why ? ", " + esc(plan.why) : "") + ". Study: <b>" + planLine(plan).replace(/ · /g, ", ") + "</b>");
   var life = el("div", "hlife"); var ll = el("div", "hlr"); drawTasks(ll, plan); if (!down) drawHealthCard(ll); life.appendChild(ll); var lr = el("div", "hlr"); drawGoalCard(lr); drawTonight(lr); drawFinCard(lr); life.appendChild(lr); box.appendChild(life);
   drawHomeMarkets(box); drawHomeEcon(box);
+  drawTired(box, plan, todo);
   var pick = drawDeck(box, plan, todo, live, down);
   var q = el("div", "quick"), due = dueIds(null);
   if (due.length) { var mins = dueMinutes(due); if (mins > 12) q.appendChild(btn("10 min of reviews", "ghost", function () { startSession("due", null, null, 10); })); q.appendChild(btn("All reviews (" + due.length + ", " + fmtMin(mins) + ")", "ghost", function () { startSession("due", null); })); }
@@ -191,6 +192,7 @@ function drawHome(box) {
   drawBacklog(main, W, now);
   main.appendChild(el("p", "pnote wkline", clearLine(plan) + nightLine(plan) + paceLine(plan) + weekLine(W) + reviewLine() + ' <a href="#/calendar/week">See the week</a>'));
   main.appendChild(el("details", "help", "<summary>How today was planned</summary><p class=\"pnote\">" + (plan.over ? "<b>This day asks for about " + fmtMin(plan.over) + " more than your limit</b>, because work with a deadline always stays on. " : "") + (plan.waiting >= 5 && !main.querySelector(".backlog") ? "About <b>" + fmtMin(plan.waiting) + "</b> of due reviews wait for another day. " : "") + "Study limit today: <b>" + plan.budget + " min</b> (" + (plan.why || "your normal cap") + ")" + (plan.due && !plan.season ? ", with " + fmtMin(plan.due) + " of it for homework and assignments" : "") + (plan.outside ? ". On top of it: " + fmtMin(plan.outside) + " of " + (plan.season ? "deadline work, project hours and goal steps" : "project hours and goal steps") : "") + ". Times are learned from how long your own sessions take. School goes first, then Swedish and mental math with a few protected minutes each, then one of the two games, then reading in the evening. The hardest work gets your best hours, and nothing demanding goes in the hour before training. The streak counts days you reach your XP goal, and every 7 of them earn a freeze for a missed day. Edit the week, the cap and the priorities in <a href='#/calendar/settings'>Calendar, Settings</a>.</p>"));
+  if (!plan.light || lightDay(todayKey())) main.appendChild(btn(lightDay(todayKey()) ? "Back to a normal day" : "Make today a light day", "ghost sm lightbtn", function () { lightSet(todayKey(), !lightDay(todayKey())); homeRedraw(); }));
   drawGoal(side, now); drawTiles(side, now);
   var foot = el("p", "hfoot"); foot.innerHTML = '<span id="savetag"></span> · <a href="#/sync">Sync, backup and install</a> · <a href="#/method">How this works</a>'; box.appendChild(foot); drawSaveTag();
 }
