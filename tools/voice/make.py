@@ -1,9 +1,11 @@
-"""Records every Swedish text the app can say. Run it from the repository root; see README.md here for the setup.
+"""Records every text the app can say in Swedish or Hebrew. Run it from the repository root; see README.md here for the setup.
+WORK is one folder per language, and a folder whose name ends in "he" is Hebrew.
 
+    python3 tools/voice/make.py sounds WORK   Hebrew only: how each text is said, from its vowel points, into WORK/sounds.json
     python3 tools/voice/make.py speak  WORK   one clip per text into WORK/clips (skips what is there; safe to stop and start)
-    python3 tools/voice/make.py check  WORK   a Swedish speech recognizer listens to the short clips; WORK/doubt.json lists misheard ones
+    python3 tools/voice/make.py check  WORK   a speech recognizer listens to the short clips; WORK/doubt.json lists misheard ones
     python3 tools/voice/make.py again  WORK   records the doubtful ones a few more times and keeps the take that is understood best
-    python3 tools/voice/make.py pack   WORK   writes voice/sv-<hash>/ (the clips joined into packs of about 400 KB, and index.json)
+    python3 tools/voice/make.py pack   WORK   writes voice/<language>-<hash>/ (the clips joined into packs of about 400 KB, and index.json)
 """
 import sys, os, re, json, glob, hashlib, subprocess, difflib, shutil
 from multiprocessing import Pool
@@ -11,7 +13,8 @@ import numpy as np
 
 STEP, WORK = sys.argv[1], sys.argv[2]
 CLIPS, RATE, VOICE, PROCS = WORK + "/clips", 24000, 2, 4
-TEXTS = json.loads(subprocess.check_output(["node", "tools/voice/texts.js"]))
+LANG = "he" if WORK.rstrip("/").endswith("he") else "sv"
+TEXTS = json.loads(subprocess.check_output(["node", "tools/voice/texts.js", LANG]))
 
 # written forms the voice should not have to guess at
 SAY = [(r"\b2-3\b", "två tre"), (r"\b25:e\b", "tjugofemte"), (r"\b55\b", "femtiofem"), (r"\b1900-talet\b", "nittonhundratalet"),
@@ -20,6 +23,7 @@ SAY = [(r"\b2-3\b", "två tre"), (r"\b25:e\b", "tjugofemte"), (r"\b55\b", "femti
 # words it reads with the wrong vowel length or sj-sound as spelled, and the spelling that comes out right
 AS = {"ful": "fuul", "kal": "kaal", "brun": "bruun", "vis": "viis", "viss": "visss", "stjärna": "skärna", "Kakan äts.": "Kaakan äts.", "Kakan åts.": "Kaakan åts."}
 def spoken(t):
+    if LANG == "he": return t
     for a, b in SAY: t = re.sub(a, b, t)
     if re.search(r"\d", t): raise SystemExit("write this number out in SAY: " + t)
     return t if re.search(r"[.!?]$", t) else t + "."
@@ -34,13 +38,27 @@ def voice():
     s = so.OfflineTtsSupertonicModelConfig(*[d + f for f in ["duration_predictor.int8.onnx", "text_encoder.int8.onnx", "vector_estimator.int8.onnx", "vocoder.int8.onnx", "tts.json", "unicode_indexer.bin", "voice.bin"]])
     tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(supertonic=s, num_threads=1)))
     return tts
-def take(text, speed=0.95):
-    """one reading, sentence by sentence, with the silence at both ends cut and the loudness evened out"""
+SOUNDS = json.load(open(WORK + "/sounds.json")) if LANG == "he" and os.path.exists(WORK + "/sounds.json") else {}
+def readings(text, speed):
+    """the sentences of a text, read one by one"""
+    if LANG == "he":
+        global tts
+        if not tts:
+            os.environ["ORT_NUM_THREADS"] = "1"
+            import blue_onnx
+            tts = blue_onnx.BlueTTS(onnx_dir=WORK + "/voice-model/onnx", style_json=WORK + "/voice-model/voices/noa.json")
+        for s in re.findall(r"[^.!?]+[.!?]+", SOUNDS[text]):
+            x, sr = tts.synthesize(s.strip(), lang="he", text_is_phonemes=True, speed=speed)
+            yield np.asarray(x, dtype="f4").ravel(), sr
+        return
     import sherpa_onnx as so
     g = so.GenerationConfig(); g.sid = VOICE; g.num_steps = 10; g.speed = speed; g.extra = {"lang": "sv"}
-    parts = []
     for s in re.findall(r"[^.!?]+[.!?]+", spoken(AS.get(text, text))):
-        a = voice().generate(s.strip(), g); x = np.array(a.samples, dtype="f4"); sr = a.sample_rate
+        a = voice().generate(s.strip(), g); yield np.array(a.samples, dtype="f4"), a.sample_rate
+def take(text, speed=0.9 if LANG == "he" else 0.95):
+    """one reading, sentence by sentence, with the silence at both ends cut and the loudness evened out"""
+    parts = []
+    for x, sr in readings(text, speed):
         n = sr // 100; e = np.sqrt(np.add.reduceat(x * x, np.arange(0, len(x), n)) / n); on = np.where(e > max(e.max() * 0.02, 1e-4))[0]
         x = x[max(0, on[0] * n - sr // 25): min(len(x), (on[-1] + 1) * n + sr // 8)]
         f = sr // 100; x[:f] *= np.linspace(0, 1, f); x[-f * 3:] *= np.linspace(1, 0, f * 3)
@@ -54,12 +72,12 @@ def speak(t): save(t, *take(t)); return 1
 
 ear = None
 def hear(waves):
-    """what a Swedish listener makes of some clips played one after the other"""
+    """what a listener makes of some clips played one after the other"""
     global ear
     import sherpa_onnx as so
     if not ear:
         d = glob.glob(WORK + "/ear-model/*/turbo-encoder.int8.onnx")[0].replace("encoder.int8.onnx", "")
-        ear = so.OfflineRecognizer.from_whisper(encoder=d + "encoder.int8.onnx", decoder=d + "decoder.int8.onnx", tokens=d + "tokens.txt", language="sv", num_threads=PROCS)
+        ear = so.OfflineRecognizer.from_whisper(encoder=d + "encoder.int8.onnx", decoder=d + "decoder.int8.onnx", tokens=d + "tokens.txt", language=LANG, num_threads=PROCS)
     s = ear.create_stream(); s.accept_waveform(16000, np.concatenate(sum([[w, np.zeros(8000, "f4")] for w in waves], []))); ear.decode_stream(s); return s.result.text
 def wave(t): return np.frombuffer(subprocess.check_output(["ffmpeg", "-loglevel", "error", "-i", CLIPS + "/" + name(t) + ".mp3", "-f", "f32le", "-ar", "16000", "-ac", "1", "-"]), dtype="f4")
 ONES = "noll ett två tre fyra fem sex sju åtta nio tio elva tolv tretton fjorton femton sexton sjutton arton nitton".split()
@@ -68,9 +86,14 @@ def number(n):   # the recognizer writes numbers as digits
     if n < 20: return ONES[n]
     if n < 100: return TENS[n // 10 - 2] + (ONES[n % 10] if n % 10 else "")
     return ("" if n < 200 else ONES[n // 100]) + "hundra" + (number(n % 100) if n % 100 else "")
-def words(s): return re.sub(r"[^a-zåäöé ]", "", s.lower().replace("-", " ")).split()
+def words(s):
+    if LANG == "he":   # no points; the vav and yod of full spelling and letters that sound alike (kaf-qof, tet-tav...) do not count
+        s = re.sub(r"[\u0591-\u05bd\u05bf-\u05c7]", "", re.sub(r"\d+", lambda m: NUMBERS.get(m[0], m[0]), s)).translate(str.maketrans("ךםןףץקטעהסח", "כמנפצכתאאשכ"))
+        return [re.sub("[ויא]", "", w) or w for w in re.findall("[א-ת]+", s)]
+    return re.sub(r"[^a-zåäöé ]", "", s.lower().replace("-", " ")).split()
+NUMBERS = json.loads(subprocess.check_output(["node", "-e", "const x=require('./tools/voice/texts.js').load(),o={};for(let i=0;i<1000;i++)o[i]=x.lgNumberWords('he',i);console.log(JSON.stringify(o))"])) if LANG == "he" else {}
 def misheard(ts, text):
-    A = [(w, t) for t in ts for w in words(spoken(t))]; B = words(re.sub(r"\d+", lambda m: number(int(m[0])) if len(m[0]) < 4 else m[0], text))
+    A = [(w, t) for t in ts for w in words(spoken(t))]; B = words(text if LANG == "he" else re.sub(r"\d+", lambda m: number(int(m[0])) if len(m[0]) < 4 else m[0], text))
     ok = set(); [ok.update(range(m.a, m.a + m.size)) for m in difflib.SequenceMatcher(None, [a[0] for a in A], B, False).get_matching_blocks()]
     return list(dict.fromkeys(t for i, (w, t) in enumerate(A) if i not in ok))
 
@@ -86,6 +109,10 @@ def another(a):
 
 if __name__ == "__main__":
     os.makedirs(CLIPS, exist_ok=True); all_ = [x["text"] for x in TEXTS]
+    if STEP == "sounds":
+        import hebrew
+        with Pool(PROCS) as p: got = p.map(hebrew.sounds, all_, 25)
+        json.dump(dict(zip(all_, got)), open(WORK + "/sounds.json", "w"), ensure_ascii=False); print(len(got), "texts")
     if STEP == "speak":
         todo = [t for t in all_ if not os.path.exists(CLIPS + "/" + name(t) + ".mp3")]
         with Pool(PROCS) as p:
@@ -117,8 +144,8 @@ if __name__ == "__main__":
             if cur and len(cur) + len(b) > 400000: packs.append(cur); cur = b""
             at[t] = [len(packs), len(cur), len(b)]; cur += b
         packs.append(cur); h = hashlib.md5(b"".join(packs) + json.dumps(at).encode()).hexdigest()[:8]
-        for d in glob.glob("voice/sv-*"): shutil.rmtree(d)
-        d = "voice/sv-" + h; os.makedirs(d)
+        for d in glob.glob(f"voice/{LANG}-*"): shutil.rmtree(d)
+        d = f"voice/{LANG}-" + h; os.makedirs(d)
         for i, p in enumerate(packs): open(f"{d}/{i:03d}.mp3", "wb").write(p)
         json.dump({"packs": len(packs), "clips": at}, open(d + "/index.json", "w"), ensure_ascii=False, separators=(",", ":"))
         print(d, len(at), "clips", len(packs), "packs", sum(map(len, packs)) // 1000, "KB")
