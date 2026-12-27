@@ -17,7 +17,7 @@ var HW_FULL = 45, HW_REVIEW = 10;           /* a day with this much homework get
 var HW_RETRY = [2, 7], HW_RETRY_MIN = 5;    /* days until each closed-book retry, and minutes it takes */
 var HW_SHOW = 3, HW_ALOUD = 10, HW_ALOUD_DAYS = [3, 1];   /* problems presented; minutes of a rehearsal; days before the presentation */
 
-/* Axler's sections and the lessons (each with a drill of the same name) that teach them */
+/* Axler's sections and the lessons (each with a drill) that teach them */
 var HW_AXLER = { "1A": ["la_vectors"], "1B": ["la_vs"], "1C": ["la_sub", "la_sum", "la_direct"], "2A": ["la_span", "la_indep"], "2B": ["la_basis"], "2C": ["la_dim"],
   "3A": ["la_maps"], "3B": ["la_null", "la_ftlm"], "3C": ["la_matrix", "la_matmul"], "3D": ["la_inv", "la_iso"], "3E": ["la_quot"], "4": ["la_poly"],
   "5A": ["la_eig"], "5B": ["la_minpoly"], "5C": ["la_upper"], "5D": ["la_diag"], "5E": ["la_commute"], "6A": ["la_inner", "la_cs"], "6B": ["la_gs"], "6C": ["la_proj"],
@@ -87,7 +87,7 @@ function hwReadText(text) {
   text = String(text || "").replace(/[–—−]/g, "-");
   var out = [], seen = {}, m;
   function put(s, k) { var id = s + "." + k; if (!seen[id]) { seen[id] = 1; out.push({ s: s, k: k }); } }
-  var re = /\b(\d{1,2}\s?\.?\s?[A-F])\s*(?::|#|\(?(?:problems?|exercises?)\b\s*#?)\s*(\d{1,3}(?:\s*-\s*\d{1,3})?(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+)#?\d{1,3}(?:\s*-\s*\d{1,3})?)*)/g;
+  var re = /\b(\d{1,2}\s?\.?\s?[A-F])\s*(?::|#|\(?(?:problems?|exercises?)\b\s*#?)\s*(\d{1,3}(?!\d|\s?\.?\s?[A-F]\b)(?:\s*-\s*\d{1,3}(?!\d|\s?\.?\s?[A-F]\b))?(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+)#?\d{1,3}(?!\d|\s?\.?\s?[A-F]\b)(?:\s*-\s*\d{1,3}(?!\d|\s?\.?\s?[A-F]\b))?)*)/g;
   while ((m = re.exec(text))) hwParse(hwSec(m[1]) + ": " + m[2]).list.forEach(function (p) { put(p.s, p.k); });
   re = /\b(?:problems?|exercises?)\s+(\d{1,2}[A-F])[. #\t]+(\d{1,3})\b/gi;
   while ((m = re.exec(text))) put(hwSec(m[1]), String(+m[2]));
@@ -139,7 +139,7 @@ function hwMark(set, pid, r, day, now) {
 
 /* ---- minutes ---- */
 function hwLog(set, m, kind, day, now, sid) { set.mins[sid || "m" + now.toString(36)] = { d: day, m: Math.round(m * 10) / 10, k: kind, at: now }; }
-function hwSpent(set, day, kind) { return Object.keys(set.mins).reduce(function (a, k) { var x = set.mins[k]; return a + (x.del || day && x.d !== day || kind && (kind === "aloud") !== (x.k === "aloud") ? 0 : +x.m || 0); }, 0); }
+function hwSpent(set, day, kind) { return Object.keys(set.mins).reduce(function (a, k) { var x = set.mins[k]; return a + (x.del || day && x.d !== day || x.k === "tick" || kind && (kind === "aloud") !== (x.k === "aloud") ? 0 : +x.m || 0); }, 0); }
 /* minutes of homework in a course on a day, rehearsals included */
 function hwDoneOn(H, c, day) { return hwSets(H).reduce(function (a, s) { return a + (c && s.c !== c ? 0 : hwSpent(s, day)); }, 0); }
 /* minutes a problem takes in this course, from the days before today, so today's share does not move while it is being worked */
@@ -216,6 +216,32 @@ function hwAloudOn(set, day, today) {
   return HW_ALOUD_DAYS.some(function (d) { return hwAdd(at, -d) === day; }) ? Math.max(4, Math.round(HW_ALOUD * n / HW_SHOW)) : 0;
 }
 
+/* ---- an hour of homework takes the place of an hour of practice ----
+   items: a course's items for the day (sb/school.js). o: { min: minutes of homework done and planned that day, todo: of those, the ones still to do,
+   retry: minutes of retries that day, exam: days until the course's exam (or null), other: { n, min } reviews due on topics the homework does not cover,
+   due: { n, min } all reviews due }.
+   With HW_FULL minutes or more: no drills and no whiteboard, and at most HW_REVIEW minutes of reviews and retries together, only on other topics.
+   With less: minute for minute, first extra practice, then timed sets, then drills, then reviews on the topics it covers. Lessons always stay */
+function hwTrade(items, o) {
+  if (!(o.min > 0)) return items;
+  var near = o.exam != null && o.exam <= 14, full = o.min >= HW_FULL, out = items.map(function (x) { return Object.assign({}, x); });
+  var rank = function (x) { return x.kind === "lesson" || x.kind === "homework" ? 9 : x.soft ? 0 : x.id === "timed" ? 1 : x.kind === "review" ? 3 : 2; };
+  if (full) return out.filter(function (x) {
+    var r = rank(x); if (r === 9) return true;
+    if (r === 1) return near;   /* exam practice stays in the two weeks before, inside the same limit */
+    if (r !== 3) return false;
+    var m = Math.min(Math.round(o.other.min), HW_REVIEW - (o.retry || 0)); if (!(o.other.n > 0) || m < 3) return false;
+    x.min = m; x.total = Math.round(o.other.min); x.label = "Review " + o.other.n + " skill" + (o.other.n === 1 ? "" : "s") + " the homework does not cover"; x.why = "Ten minutes at most today: the homework is the practice."; return true;
+  });
+  var left = o.min;
+  out.slice().sort(function (a, b) { return rank(a) - rank(b); }).forEach(function (x) {
+    var r = rank(x); if (r === 9 || r === 1 && near) return;
+    var most = r === 3 ? Math.max(0, x.min - o.other.min) : x.min, cut = Math.min(most, r ? left : Math.min(left, o.todo)); if (cut <= 0) return;
+    left -= cut; x.min = Math.round(x.min - cut); if (r === 3) x.why = "The homework practises the rest of what is due.";
+  });
+  return out.filter(function (x) { return x.kind === "lesson" || x.min >= (x.kind === "review" ? 3 : 5); });
+}
+
 /* ---- the same homework on a linked calendar ---- */
 function hwWords(s) { return String(s || "").toLowerCase().replace(/\b(hw|pset|p-set|problem set|homework set|assignment|problems)\b/g, "homework").replace(/[^a-z0-9]+/g, " ").trim(); }
 function hwNums(s) { return (hwWords(s).replace(/\b(math|stat)\s*\d{3}\b/g, " ").match(/\d+/g) || []).filter(function (n) { return n.length < 3; }); }
@@ -239,4 +265,4 @@ function hwSame(set, deadlines, code) {
 }
 
 if (typeof module !== "undefined") module.exports = { HW_KEY: HW_KEY, HW_AXLER: HW_AXLER, HW_FULL: HW_FULL, HW_REVIEW: HW_REVIEW, HW_PER: HW_PER, hwNew: hwNew, hwNorm: hwNorm, hwMerge: hwMerge, hwParse: hwParse, hwReadText: hwReadText, hwLine: hwLine, hwSetList: hwSetList, hwPid: hwPid, hwProbs: hwProbs, hwSets: hwSets,
-  hwMark: hwMark, hwLog: hwLog, hwSpent: hwSpent, hwDoneOn: hwDoneOn, hwPer: hwPer, hwSpread: hwSpread, hwToday: hwToday, hwCovers: hwCovers, hwRetryDay: hwRetryDay, hwRetries: hwRetries, hwRetried: hwRetried, hwAloudOn: hwAloudOn, hwSame: hwSame, hwAdd: hwAdd, hwDays: hwDays, hwTopics: hwTopics, hwAbout: hwAbout, hwShow: hwShow };
+  hwMark: hwMark, hwLog: hwLog, hwSpent: hwSpent, hwDoneOn: hwDoneOn, hwPer: hwPer, hwSpread: hwSpread, hwToday: hwToday, hwCovers: hwCovers, hwRetryDay: hwRetryDay, hwRetries: hwRetries, hwRetried: hwRetried, hwAloudOn: hwAloudOn, hwSame: hwSame, hwTrade: hwTrade, hwLast: hwLast, hwShowDay: hwShowDay, hwAdd: hwAdd, hwDays: hwDays, hwTopics: hwTopics, hwAbout: hwAbout, hwShow: hwShow };

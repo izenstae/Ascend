@@ -287,7 +287,7 @@ function courseLessonsTotal(c) { return c.lessonList.filter(passable).length; }
 /* ---- the day log: seconds, answers and XP, overall and per course ---- */
 function logDay(cid, secs, n, ok) {
   var k = todayKey(), d = plog[k] || (plog[k] = { s: 0, n: 0, ok: 0, x: 0, by: {} });
-  d.s += secs; d.n += n; d.ok += ok;
+  d.s += secs; d.n += n; d.ok += ok; hwRunOther(secs);
   if (cid) { d.by = d.by || {}; var b = d.by[cid] || (d.by[cid] = { s: 0, n: 0, ok: 0, x: 0 }); b.s += secs; b.n += n; b.ok += ok; if (typeof sess !== "undefined" && sess && sess.kind === "due") b.r = (b.r || 0) + secs; }
   if (typeof cp !== "undefined" && cp && !cp.placement) { var lk = cp.course + ":" + cp.id; CLOCK.logged[lk] = (CLOCK.logged[lk] || 0) + secs; }
   if (typeof sess !== "undefined" && sess) sess.secs += secs;
@@ -534,7 +534,7 @@ function learnedOn(c, key) {
 }
 /* ---- what every track needs today, for the planner ---- */
 function buildDemand() {
-  projectWorked(); gradesNeed();
+  projectWorked(); gradesNeed(); hwPlan(todayKey());
   var D = {}, now = Date.now(), key = todayKey(), by = (plog[key] || {}).by || {};
   hubSkills().forEach(function (cid) {
     if (cid === "s63" && HUB.s63.set.passed) return;   /* passed: nothing more to plan */
@@ -562,7 +562,7 @@ function buildDemand() {
 /* school items as plan blocks. sat: minutes of today's review sitting already done */
 function schoolBlocks(k, name, items, sat, examDone, native) {
   return items.map(function (it) {
-    var b = { skill: k, kind: it.kind, min: it.min, label: name + ": " + it.label, href: it.href, why: it.why, id: it.id, school: true }; if (it.need) b.need = true;
+    var b = { skill: k, kind: it.kind, min: it.min, label: name + ": " + it.label, href: it.href, why: it.why, id: it.id, school: true }; if (it.need) b.need = true; if (it.short) b.short = it.short;
     if (it.soft) { b.soft = true; if (extraTicked(k)) b.done = b.marked = true; }
     if (it.kind === "review" && it.total) {   /* one sitting a day, counting what is already done of it */
       var one = native ? schSit() : PL_SIT; if (sat && one - sat < 8) { b.done = true; b.min = sat; } else b.min = Math.max(3, Math.min(one - sat, it.total));
@@ -607,6 +607,7 @@ function mathToday(key) {
   var by = (plog[key] || {}).by || {}, m = 0, at = null, day = rlDay(Date.now()), ids = SCHOOL_COURSES.filter(function (sc) { return sc.native; }).map(function (sc) { return sc.native; });
   ids.forEach(function (c) { m += ((by[c] || {}).s || 0) / 60; });
   rlEach(RLOG, function (id, e) { if (e[0] === day && ids.indexOf(id.split(":")[0]) >= 0) at = Math.max(at || 0, e[4]); });
+  hwSets(HW).forEach(function (s) { Object.keys(s.mins).forEach(function (k) { var x = s.mins[k], d = new Date(x.at); if (!x.del && x.d === key && x.k !== "tick" && dayKey(x.at) === key) at = Math.max(at || 0, d.getHours() * 60 + d.getMinutes()); }); });
   return { min: m, at: at };
 }
 /* today's plan: school blocks come first and are built from the course's own list, not the generic rule. Everything is what is
@@ -623,12 +624,13 @@ function planBuild(now, D, ahead, aheadFor, whole, fits) {   /* whole: the day f
     var sc = SCHOOL_COURSES.filter(function (x) { return "school:" + x.id === k; })[0], R = schoolRead(sc), mins = R.native ? R.minutes : (R.today || 0) * schCardMin(), sat = Math.round(R.native ? ((by[sc.native] || {}).r || 0) / 60 : mins);
     spent += mins; done[k] = mins; if (R.native) delete done[sc.native];
     var pr = S.priority[k] == null ? 4 : S.priority[k]; if (!pr) return;
-    school = school.concat(schoolBlocks(k, D[k].name, D[k].items, sat, R.lastExam && dayKey(R.lastExam.at) === key, R.native));
+    var hd = R.native ? hwDay(sc, key, key, D[k].meta.exam, null) : null;
+    school = school.concat(schoolBlocks(k, D[k].name, hd ? hwTrade(D[k].items, hd.trade) : D[k].items, sat, R.lastExam && dayKey(R.lastExam.at) === key, R.native), hd ? hd.blocks : []);
   });
   var marks = (HUB.gstate.planDone && HUB.gstate.planDone[key]) || {};
   var M = mathToday(key);
-  var plan = plPlan(S, d.getDay(), general, done, key, { did: lastPractised(key), math: M.min, mathAt: whole ? null : M.at, hours: rlHours(RLOG), fixed: assignBlocks(S, key, key).concat(projectBlocks(S, key, key), school, stepBlocks(key, key)), spent: spent, fits: fits, from: whole ? 0 : d.getHours() * 60 + d.getMinutes(), marked: function (b) { return !!marks[planMarkKey(b)]; } });
-  plan.demand = D; plan.done = done;
+  var plan = plPlan(S, d.getDay(), general, done, key, { did: lastPractised(key), math: M.min, mathAt: whole ? null : M.at, hours: rlHours(RLOG), fixed: assignBlocks(S, key, key).concat(projectBlocks(S, key, key), school, stepBlocks(key, key)), spent: spent, hard: hwDoneOn(HW, null, key), fits: fits, from: whole ? 0 : d.getHours() * 60 + d.getMinutes(), marked: function (b) { return !!marks[planMarkKey(b)]; } });
+  plan.demand = D; plan.done = done; plan.clear = schoolDone(plan, key);
   plan.blocks.forEach(function (b, i) { b.i = i; });
   return plan;
 }
@@ -651,6 +653,7 @@ function planMark(b) {
   if (b.soft) { extraTick(b.skill, !b.done); return; }   /* that a course gets extra practice says something about its grade, so its tick stays with the grades */
   var key = todayKey(), PD = HUB.gstate.planDone || (HUB.gstate.planDone = {}), m = PD[key] || (PD[key] = {});
   m[planMarkKey(b)] = !m[planMarkKey(b)];
+  if (b.kind === "homework") hwTick(b, key, m[planMarkKey(b)]);
   var L = (HUB.gstate.planLog || {})[key];   /* a block ticked by hand counts as its minutes done */
   if (L && b.kind !== "step") { L.t = L.t || {}; if (m[planMarkKey(b)]) L.t[planMarkKey(b)] = { s: b.skill, m: b.min, k: didKind(b.skill, b.kind), w: Math.round((didLogged(key)[b.skill + "|" + didKind(b.skill, b.kind)] || 0) * 10) / 10 }; else delete L.t[planMarkKey(b)]; }
   Object.keys(PD).forEach(function (k) { if (k < dayKey(Date.now() - 7 * SRS_DAY)) delete PD[k]; });

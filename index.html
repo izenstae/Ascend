@@ -206,7 +206,7 @@ label.f{display:block; font:12.5px var(--sans); color:var(--ink2); margin-bottom
 .deck .row{margin-top:auto; align-items:center; gap:10px}
 .deck .act{min-height:52px; padding:12px 22px; font-size:16px; border-radius:16px; background:transparent; color:var(--on); border:2px solid var(--on)} .deck .act:hover{background:var(--on); color:var(--tc); filter:none}
 .deck .act.go{background:var(--on); color:var(--tc); padding:12px 28px; font-weight:750} .deck .act.go:hover{transform:translateY(-2px)} .deck .act.go:active{transform:translateY(1px)}
-.deck .act.go svg{width:16px; height:16px; fill:currentColor}
+:is(.deck,.hwtop,.hwtry) .act.go svg{width:16px; height:16px; fill:currentColor}
 .deck .dstep{margin-left:auto; display:flex; align-items:center; gap:8px; font-size:14px; font-weight:650; font-variant-numeric:tabular-nums} .deck .dstep .act{width:48px; min-height:48px; padding:0; border-radius:50%; font-size:20px}
 .deck.in h2,.deck.in .dwhy,.deck.in .dtop{animation:slip .4s var(--out) both} .deck.in .dwhy{animation-delay:.05s} @keyframes slip{from{opacity:0; transform:translateX(26px)}}
 .deck.in.back h2,.deck.in.back .dwhy,.deck.in.back .dtop{animation-name:slipb} @keyframes slipb{from{opacity:0; transform:translateX(-26px)}}
@@ -683,6 +683,30 @@ main.v-polymath a:focus-visible,main.v-polymath button:focus-visible{outline:2px
 .capture{position:fixed; z-index:30; right:28px; bottom:28px; width:62px; height:62px; border:0; border-radius:21px; background:var(--k-poker); color:var(--o-poker); display:grid; place-items:center; cursor:pointer; box-shadow:0 8px 24px rgba(10,17,48,.28); transition:transform .25s var(--pop)} .capture[hidden]{display:none} .capture:hover{transform:translateY(-3px) rotate(6deg)} .capture svg{width:28px; height:28px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round}
 .capsheet{border:0; border-radius:26px; padding:24px; width:min(520px, calc(100vw - 28px)); background:var(--card); color:var(--ink); margin:auto} .capsheet::backdrop{background:rgba(6,11,34,.55)} .capsheet[open]{animation:tin .22s ease-out} .capsheet label.f{font-size:20px; font-weight:750; font-stretch:112%; color:var(--ink)} .capsheet input{font-size:17px; min-height:50px; width:100%; margin-top:10px; background:var(--paper2); color:var(--ink); border:1px solid var(--rule2); border-radius:12px; padding:9px 13px} .capsheet .chips{margin:14px 0} .capsheet .capday{display:flex; align-items:center; gap:12px; margin-bottom:14px} .capsheet .capday[hidden]{display:none} .capsheet .capday input{margin:0; width:auto; flex:1}
 @media(max-width:760px){ .capture{right:16px; bottom:calc(84px + env(safe-area-inset-bottom)); width:58px; height:58px} .capsheet{margin:auto auto calc(12px + env(safe-area-inset-bottom))} .wrap{padding-bottom:calc(160px + env(safe-area-inset-bottom))} }
+/* ---- problem sets ---- */
+.hwband{display:grid; gap:12px; margin-bottom:18px} .hwband .act{min-height:48px; padding:12px 22px; font-size:15px}
+.hwcard{display:grid; grid-template-columns:84px minmax(0,1fr); gap:18px; align-items:center; padding:16px 20px; margin-bottom:12px; border-radius:22px; background:var(--card); color:inherit; text-decoration:none; transition:transform .25s var(--pop)} .hwcard:hover{transform:translateX(5px)}
+.hwdial{width:84px; height:84px; border-radius:50%; display:grid; place-items:center; background:radial-gradient(closest-side, var(--card) 74%, transparent 76%), conic-gradient(var(--tc) calc(var(--p) * 1%), var(--paper2) 0)} .hwdial b{font-size:27px; font-weight:850; font-stretch:112%} .hwdial i{font-style:normal; font-size:15px; color:var(--ink2); font-weight:650}
+.hwct b{display:block; font-size:22px; font-weight:780; font-stretch:112%; line-height:1.15; overflow-wrap:anywhere} .hwct span{font-size:14.5px; color:var(--ink2)} .hwct em{display:block; font-style:normal; font-weight:650; margin-top:4px}
+.hwnew{max-width:720px} .hwnew h2{font-size:32px; font-weight:850; font-stretch:115%; letter-spacing:-.02em; margin-bottom:14px} .hwnew .field{margin-top:14px} .hwnew :is(input[type=text],input[type=date],textarea){min-height:50px; font-size:17px; width:100%} .hwnew textarea{padding:12px 14px; font-size:18px; line-height:1.5} .hwnew .row{margin-top:20px} .hwnew .chip{min-height:42px; padding:8px 16px; font-size:14.5px} .hwnew .bad{color:var(--red)} .hwnew [hidden]{display:none} .hwnew #hwsy:not(:empty){margin-bottom:10px}
+.hwtwo{display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:14px}
+.hwtop{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px 24px; padding:26px 32px 24px; border-radius:28px; background:var(--tc); color:var(--on); margin-bottom:18px} .hwtop h2{font-size:clamp(28px,4vw,44px); font-weight:850; font-stretch:118%; letter-spacing:-.03em; line-height:1.02; overflow-wrap:anywhere} .hwtop p{margin-top:8px; font-size:16px; line-height:1.45; color:inherit}
+.hwclock{text-align:right} .hwclock b{display:block; font-size:clamp(34px,6vw,64px); font-weight:850; font-stretch:112%; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-.02em} .hwclock span{font-size:15px; font-weight:600}
+.hwbar{grid-column:1/-1; display:flex; gap:4px} .hwbar i{flex:1; height:12px; border-radius:4px; background:color-mix(in srgb, var(--on) 22%, transparent); transition:background-color .3s} .hwbar .solo{background:var(--on)} .hwbar .help{background:color-mix(in srgb, var(--on) 62%, transparent)} .hwbar .stuck{background:none; box-shadow:inset 0 0 0 2.5px var(--on)}
+.hwtop > .row,.hwlong{grid-column:1/-1; display:flex; flex-wrap:wrap; gap:10px; align-items:center} .hwtop .act{min-height:50px; padding:10px 22px; font-size:16px; background:none; color:inherit; border:2px solid currentColor} .hwtop .act.go{background:var(--on); color:var(--tc); border-color:var(--on)} .hwhand{display:flex; gap:8px; margin-left:auto} .hwtop input{width:86px; min-height:50px; font-size:17px; background:transparent; color:inherit; border:2px solid currentColor; border-radius:14px; text-align:center} .hwtop input::placeholder{color:inherit; opacity:.75}
+.hwclear{display:flex; gap:14px; align-items:center; padding:16px 22px; margin-bottom:18px; border-radius:20px; background:var(--tint-green); font-size:17px} .hwclear svg{flex:none; width:28px; height:28px; fill:none; stroke:var(--green); stroke-width:3; stroke-linecap:round; stroke-linejoin:round}
+.hwcols{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:22px; align-items:start} .hwcols.one{grid-template-columns:minmax(0,1fr)} .hwcols.one .hwpdf{display:none}
+.hwsec{margin:20px 0 8px; font-size:15px; font-weight:600; color:var(--ink2)} .hwsec:first-child{margin-top:0} .hwsec b{font-size:26px; font-weight:850; font-stretch:115%; color:var(--ink); margin-right:8px} .hwsec a{color:var(--accent); margin-right:8px}
+.hwp{background:var(--card); border-radius:18px; padding:8px 10px 8px 16px; margin-bottom:8px} .hwpr{display:flex; align-items:center; gap:12px} .hwk{flex:0 0 46px; font-size:25px; font-weight:820; font-stretch:110%} .hwr{flex:1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px}
+.hwr button{min-height:48px; border:0; border-radius:13px; background:var(--paper2); color:var(--ink); font:650 14.5px/1.15 var(--sans); cursor:pointer; padding:4px 6px; transition:transform .2s var(--pop), background-color .2s} .hwr button:active{transform:scale(.95)} .hwr .solo[aria-pressed=true]{background:var(--green); color:#fff} .hwr .help[aria-pressed=true]{background:var(--k-poker); color:var(--o-poker)} .hwr .stuck[aria-pressed=true]{background:var(--ink); color:var(--card)}
+.hwstar{flex:0 0 44px; height:44px; border:0; border-radius:13px; background:none; color:var(--ink3); cursor:pointer; display:grid; place-items:center} .hwstar svg{width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round} .hwstar[aria-pressed=true]{background:var(--tc); color:var(--on)}
+.hwtag{margin:8px 0 4px; min-height:42px; width:100%; max-width:360px} .hwstuck{margin:8px 0 6px} .hwstuck summary{font-weight:650; cursor:pointer; padding:8px 0} .hwhelp > div{padding:6px 0 12px} .hwhelp p{margin:4px 0; color:var(--ink2); line-height:1.5} .hwhelp dt{font-weight:700; margin-top:8px} .hwhelp dd{margin:0; color:var(--ink2); line-height:1.5} .hwhelp .row{margin-top:10px}
+.hwpres{display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin-top:16px; font-size:15px} .hwpres input{min-height:44px; width:auto} .hwpres span{flex:1 1 100%; color:var(--ink2); font-size:14px} .hwmore{margin-top:18px}
+.hwpdf{position:sticky; top:14px; background:var(--card); border-radius:22px; padding:16px} .pdfv{max-height:calc(100vh - 120px); overflow:auto; border-radius:12px; background:var(--paper2); display:grid; gap:10px; padding:8px} .pdfv canvas{width:100%; height:auto; border-radius:6px; background:#fff}
+.hwtry h2{font-size:clamp(44px,8vw,80px)} .hwchip{position:fixed; z-index:29; left:50%; transform:translateX(-50%); bottom:24px; display:flex; gap:10px; align-items:center; min-height:48px; padding:0 20px; border-radius:24px; background:var(--inv); color:var(--on-inv); font-weight:650; text-decoration:none; box-shadow:0 8px 24px rgba(10,17,48,.28); white-space:nowrap} .hwchip[hidden]{display:none} .hwchip i{width:11px; height:11px; border-radius:50%; background:var(--ink3)} .hwchip i.on{background:#3ECB88}
+@media(max-width:900px){ .hwcols{grid-template-columns:minmax(0,1fr)} .hwpdf{position:static; order:-1} .pdfv{max-height:52vh} }
+@media(max-width:760px){ .hwtop{grid-template-columns:minmax(0,1fr); padding:22px 20px 20px; border-radius:24px} .hwclock{text-align:left; display:flex; align-items:baseline; gap:10px} .hwhand{margin-left:0} .hwtwo{grid-template-columns:minmax(0,1fr)} .hwp{padding:8px 6px 8px 12px} .hwpr{gap:6px} .hwk{flex-basis:36px; font-size:21px} .hwr{gap:4px} .hwr button{font-size:13px} .hwstar{flex-basis:40px} .hwchip{bottom:calc(92px + env(safe-area-inset-bottom)); left:16px; transform:none} .hwcard{padding:14px 16px; gap:14px} }
+.fluent{color:var(--ink2)}
 /* ---- search ---- */
 .sronly{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
 .find{position:fixed; margin:min(11vh,96px) auto auto; border:0; border-radius:28px; padding:0; width:min(680px, calc(100vw - 28px)); max-height:min(76vh, 720px); overflow:hidden; background:var(--card); color:var(--ink); box-shadow:0 30px 80px rgba(6,11,34,.4)} .find[open]{display:flex; flex-direction:column; animation:fdrop .28s var(--pop)} .find::backdrop{background:rgba(6,11,34,.55)} @keyframes fdrop{from{opacity:0; transform:translateY(-18px) scale(.98)}}
@@ -3650,12 +3674,18 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   fixed.forEach(function (b) { if (b.skill === "project:s63" && live(b) && doneOf("s63") >= 5) { b.min = Math.round(b.min - doneOf("s63")); if (b.min < 10) { b.min = Math.round(doneOf("s63")); b.done = true; } } });
   var cert = fixed.some(function (b) { return b.skill === "project:s63"; });
 
+  /* a lesson's short version, when time is tight: what the class needs, and the checkpoint */
+  function shorten(b) { if (!b.short || b.short.on || b.done) return false; b.min = Math.min(b.min, b.short.min); b.href = b.short.href; b.label += " (short version)"; b.why += " The short version today, because time is tight."; b.short = { on: 1 }; return true; }
   /* what the day needs: all of school, and the two protected minimums */
   var hard = fixed.filter(function (b) { return !plOutside(b) && plDeadline(b); }), soft1 = fixed.filter(function (b) { return !plOutside(b) && !plDeadline(b) && !b.soft; });
   var hardMin = sum(hard.filter(counts)), core = tier(2).filter(function (id) { return id !== "quant"; }), hasQ = tier(2).indexOf("quant") >= 0;
   var cd = tier(1).reduce(function (a, id) { return a + Math.min(PL_SIT, demand[id].dueMin || 0); }, 0);
   var need = spent + hardMin + sum(soft1.filter(counts)) + cd + Math.max(core.length ? PL_SV[1] : 0, core.reduce(function (a, id) { return a + doneOf(id); }, 0)) + Math.max(hasQ ? PL_QT[1] : 0, doneOf("quant"));
   var B = plBudget(S, wd, dayKey, opts.today, sum(fixed.filter(function (b) { return b.kind === "step" && live(b); })), need), budget = B.minutes;
+  if (hard.some(function (b) { return b.short; })) {
+    var tightBy = hardMin + spent + PL_NEED > (S.season ? plFreeMinutes(S, wd, dayKey) : budget);
+    if (tightBy) { hard.forEach(function (b) { if (live(b)) shorten(b); }); hardMin = sum(hard.filter(counts)); }
+  }
   /* in season the deadline work is on top of the limit; otherwise it is the first thing inside it, and stays on even when it is over */
   var top = S.season ? 0 : hardMin + hardDone, left = Math.max(0, budget - top - (spent - hardDone) - doneTotal), start = left, used = 0, blocks = [], waiting = 0, newN = 0, full = [], full0 = {};
   function room() { return Math.max(0, left - used); }
@@ -3682,6 +3712,7 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   var turn1 = { review: 0, retry: 0, lesson: 1, project: 2, apply: 3 };
   soft1.filter(live).sort(function (a, b) { return (turn1[a.kind] == null ? 2 : turn1[a.kind]) - (turn1[b.kind] == null ? 2 : turn1[b.kind]); }).forEach(function (b) {
     var have = Math.floor(room() - kept);
+    if (b.short && b.min > have && have >= b.short.min) shorten(b);
     if (b.min > have && !(b.shrink && have >= (b.kind === "project" ? PL_PROJ_LEAST : 5) && b.shrink(have))) { b.deferred = true; b.why = b.kind === "project" ? "The day is full. These hours move to the other days of the week." : "The day is full without it: deadlines come first, and Swedish and Quant keep their minimum."; return; }
     used += b.min;
   });
@@ -4327,7 +4358,7 @@ function schNativeItems(course, R, now, exam) {
   var todo = c.lessonList.filter(function (L) { return passable(L) && L.due && !R.done(L.id); });
   todo.slice(0, R.quota != null ? R.quota : schPace(todo, R.passedToday, now)).forEach(function (L) {
     var d = schDaysUntil(L.due, now), free = !schClasses(course).length;   /* no syllabus yet: the dates are a suggested pace */
-    items.push({ kind: "lesson", id: L.id, need: !free && d <= 1, min: schFull(L), label: L.title, href: schLink(course, "learn/" + L.id), why: free ? "Suggested pace until the syllabus arrives (" + L.sec + ")." + (d < 0 ? " Later lessons lean on it." : " One at a time keeps you ahead.") : d < 0 ? "Behind: this was for " + L.due.slice(5) + " (" + L.sec + "). Later lessons lean on it." : d <= 1 ? "For class " + (d ? "tomorrow" : "today") + " (" + L.sec + "). Then read the section." : (L.sec === "Before class" ? "Background the book assumes" : L.sec) + ", for class in " + d + " days. One at a time keeps you ahead." });
+    items.push({ kind: "lesson", id: L.id, need: !free && d <= 1, short: { min: Math.max(8, Math.round(schFull(L) * 0.6)), href: schLink(course, "learn/" + L.id + "/short") }, min: schFull(L), label: L.title, href: schLink(course, "learn/" + L.id), why: free ? "Suggested pace until the syllabus arrives (" + L.sec + ")." + (d < 0 ? " Later lessons lean on it." : " One at a time keeps you ahead.") : d < 0 ? "Behind: this was for " + L.due.slice(5) + " (" + L.sec + "). Later lessons lean on it." : d <= 1 ? "For class " + (d ? "tomorrow" : "today") + " (" + L.sec + "). Then read the section." : (L.sec === "Before class" ? "Background the book assumes" : L.sec) + ", for class in " + d + " days. One at a time keeps you ahead." });
   });
   if (exam && exam.days <= 14) items.push({ kind: "apply", id: "timed", need: exam.days <= 2, min: schApply(exam.days <= 3 ? 40 : 25, course.native + ":timed"), label: exam.label.split("·")[0].trim() + (exam.days ? " in " + exam.days + " day" + (exam.days === 1 ? "" : "s") : " today") + ": timed set", href: schLink(course, "apply/timed"), why: "Twelve mixed problems" + (c.boards ? ", then two proofs without hints." : ", with the topic hidden.") });
   /* a proof out loud every other day, on something already learned */
@@ -6818,7 +6849,7 @@ var HW_FULL = 45, HW_REVIEW = 10;           /* a day with this much homework get
 var HW_RETRY = [2, 7], HW_RETRY_MIN = 5;    /* days until each closed-book retry, and minutes it takes */
 var HW_SHOW = 3, HW_ALOUD = 10, HW_ALOUD_DAYS = [3, 1];   /* problems presented; minutes of a rehearsal; days before the presentation */
 
-/* Axler's sections and the lessons (each with a drill of the same name) that teach them */
+/* Axler's sections and the lessons (each with a drill) that teach them */
 var HW_AXLER = { "1A": ["la_vectors"], "1B": ["la_vs"], "1C": ["la_sub", "la_sum", "la_direct"], "2A": ["la_span", "la_indep"], "2B": ["la_basis"], "2C": ["la_dim"],
   "3A": ["la_maps"], "3B": ["la_null", "la_ftlm"], "3C": ["la_matrix", "la_matmul"], "3D": ["la_inv", "la_iso"], "3E": ["la_quot"], "4": ["la_poly"],
   "5A": ["la_eig"], "5B": ["la_minpoly"], "5C": ["la_upper"], "5D": ["la_diag"], "5E": ["la_commute"], "6A": ["la_inner", "la_cs"], "6B": ["la_gs"], "6C": ["la_proj"],
@@ -6888,7 +6919,7 @@ function hwReadText(text) {
   text = String(text || "").replace(/[–—−]/g, "-");
   var out = [], seen = {}, m;
   function put(s, k) { var id = s + "." + k; if (!seen[id]) { seen[id] = 1; out.push({ s: s, k: k }); } }
-  var re = /\b(\d{1,2}\s?\.?\s?[A-F])\s*(?::|#|\(?(?:problems?|exercises?)\b\s*#?)\s*(\d{1,3}(?:\s*-\s*\d{1,3})?(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+)#?\d{1,3}(?:\s*-\s*\d{1,3})?)*)/g;
+  var re = /\b(\d{1,2}\s?\.?\s?[A-F])\s*(?::|#|\(?(?:problems?|exercises?)\b\s*#?)\s*(\d{1,3}(?!\d|\s?\.?\s?[A-F]\b)(?:\s*-\s*\d{1,3}(?!\d|\s?\.?\s?[A-F]\b))?(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+)#?\d{1,3}(?!\d|\s?\.?\s?[A-F]\b)(?:\s*-\s*\d{1,3}(?!\d|\s?\.?\s?[A-F]\b))?)*)/g;
   while ((m = re.exec(text))) hwParse(hwSec(m[1]) + ": " + m[2]).list.forEach(function (p) { put(p.s, p.k); });
   re = /\b(?:problems?|exercises?)\s+(\d{1,2}[A-F])[. #\t]+(\d{1,3})\b/gi;
   while ((m = re.exec(text))) put(hwSec(m[1]), String(+m[2]));
@@ -6940,7 +6971,7 @@ function hwMark(set, pid, r, day, now) {
 
 /* ---- minutes ---- */
 function hwLog(set, m, kind, day, now, sid) { set.mins[sid || "m" + now.toString(36)] = { d: day, m: Math.round(m * 10) / 10, k: kind, at: now }; }
-function hwSpent(set, day, kind) { return Object.keys(set.mins).reduce(function (a, k) { var x = set.mins[k]; return a + (x.del || day && x.d !== day || kind && (kind === "aloud") !== (x.k === "aloud") ? 0 : +x.m || 0); }, 0); }
+function hwSpent(set, day, kind) { return Object.keys(set.mins).reduce(function (a, k) { var x = set.mins[k]; return a + (x.del || day && x.d !== day || x.k === "tick" || kind && (kind === "aloud") !== (x.k === "aloud") ? 0 : +x.m || 0); }, 0); }
 /* minutes of homework in a course on a day, rehearsals included */
 function hwDoneOn(H, c, day) { return hwSets(H).reduce(function (a, s) { return a + (c && s.c !== c ? 0 : hwSpent(s, day)); }, 0); }
 /* minutes a problem takes in this course, from the days before today, so today's share does not move while it is being worked */
@@ -7015,6 +7046,32 @@ function hwAloudOn(set, day, today) {
   var n = hwShow(set).length, at = hwShowDay(set); if (!n || day >= at && !(day === at && today === at && !hwSpent(set, null, "aloud"))) return 0;
   if (day === at) return Math.round(HW_ALOUD * n / HW_SHOW);
   return HW_ALOUD_DAYS.some(function (d) { return hwAdd(at, -d) === day; }) ? Math.max(4, Math.round(HW_ALOUD * n / HW_SHOW)) : 0;
+}
+
+/* ---- an hour of homework takes the place of an hour of practice ----
+   items: a course's items for the day (sb/school.js). o: { min: minutes of homework done and planned that day, todo: of those, the ones still to do,
+   retry: minutes of retries that day, exam: days until the course's exam (or null), other: { n, min } reviews due on topics the homework does not cover,
+   due: { n, min } all reviews due }.
+   With HW_FULL minutes or more: no drills and no whiteboard, and at most HW_REVIEW minutes of reviews and retries together, only on other topics.
+   With less: minute for minute, first extra practice, then timed sets, then drills, then reviews on the topics it covers. Lessons always stay */
+function hwTrade(items, o) {
+  if (!(o.min > 0)) return items;
+  var near = o.exam != null && o.exam <= 14, full = o.min >= HW_FULL, out = items.map(function (x) { return Object.assign({}, x); });
+  var rank = function (x) { return x.kind === "lesson" || x.kind === "homework" ? 9 : x.soft ? 0 : x.id === "timed" ? 1 : x.kind === "review" ? 3 : 2; };
+  if (full) return out.filter(function (x) {
+    var r = rank(x); if (r === 9) return true;
+    if (r === 1) return near;   /* exam practice stays in the two weeks before, inside the same limit */
+    if (r !== 3) return false;
+    var m = Math.min(Math.round(o.other.min), HW_REVIEW - (o.retry || 0)); if (!(o.other.n > 0) || m < 3) return false;
+    x.min = m; x.total = Math.round(o.other.min); x.label = "Review " + o.other.n + " skill" + (o.other.n === 1 ? "" : "s") + " the homework does not cover"; x.why = "Ten minutes at most today: the homework is the practice."; return true;
+  });
+  var left = o.min;
+  out.slice().sort(function (a, b) { return rank(a) - rank(b); }).forEach(function (x) {
+    var r = rank(x); if (r === 9 || r === 1 && near) return;
+    var most = r === 3 ? Math.max(0, x.min - o.other.min) : x.min, cut = Math.min(most, r ? left : Math.min(left, o.todo)); if (cut <= 0) return;
+    left -= cut; x.min = Math.round(x.min - cut); if (r === 3) x.why = "The homework practises the rest of what is due.";
+  });
+  return out.filter(function (x) { return x.kind === "lesson" || x.min >= (x.kind === "review" ? 3 : 5); });
 }
 
 /* ---- the same homework on a linked calendar ---- */
@@ -32540,7 +32597,7 @@ function courseLessonsTotal(c) { return c.lessonList.filter(passable).length; }
 /* ---- the day log: seconds, answers and XP, overall and per course ---- */
 function logDay(cid, secs, n, ok) {
   var k = todayKey(), d = plog[k] || (plog[k] = { s: 0, n: 0, ok: 0, x: 0, by: {} });
-  d.s += secs; d.n += n; d.ok += ok;
+  d.s += secs; d.n += n; d.ok += ok; hwRunOther(secs);
   if (cid) { d.by = d.by || {}; var b = d.by[cid] || (d.by[cid] = { s: 0, n: 0, ok: 0, x: 0 }); b.s += secs; b.n += n; b.ok += ok; if (typeof sess !== "undefined" && sess && sess.kind === "due") b.r = (b.r || 0) + secs; }
   if (typeof cp !== "undefined" && cp && !cp.placement) { var lk = cp.course + ":" + cp.id; CLOCK.logged[lk] = (CLOCK.logged[lk] || 0) + secs; }
   if (typeof sess !== "undefined" && sess) sess.secs += secs;
@@ -32787,7 +32844,7 @@ function learnedOn(c, key) {
 }
 /* ---- what every track needs today, for the planner ---- */
 function buildDemand() {
-  projectWorked(); gradesNeed();
+  projectWorked(); gradesNeed(); hwPlan(todayKey());
   var D = {}, now = Date.now(), key = todayKey(), by = (plog[key] || {}).by || {};
   hubSkills().forEach(function (cid) {
     if (cid === "s63" && HUB.s63.set.passed) return;   /* passed: nothing more to plan */
@@ -32815,7 +32872,7 @@ function buildDemand() {
 /* school items as plan blocks. sat: minutes of today's review sitting already done */
 function schoolBlocks(k, name, items, sat, examDone, native) {
   return items.map(function (it) {
-    var b = { skill: k, kind: it.kind, min: it.min, label: name + ": " + it.label, href: it.href, why: it.why, id: it.id, school: true }; if (it.need) b.need = true;
+    var b = { skill: k, kind: it.kind, min: it.min, label: name + ": " + it.label, href: it.href, why: it.why, id: it.id, school: true }; if (it.need) b.need = true; if (it.short) b.short = it.short;
     if (it.soft) { b.soft = true; if (extraTicked(k)) b.done = b.marked = true; }
     if (it.kind === "review" && it.total) {   /* one sitting a day, counting what is already done of it */
       var one = native ? schSit() : PL_SIT; if (sat && one - sat < 8) { b.done = true; b.min = sat; } else b.min = Math.max(3, Math.min(one - sat, it.total));
@@ -32860,6 +32917,7 @@ function mathToday(key) {
   var by = (plog[key] || {}).by || {}, m = 0, at = null, day = rlDay(Date.now()), ids = SCHOOL_COURSES.filter(function (sc) { return sc.native; }).map(function (sc) { return sc.native; });
   ids.forEach(function (c) { m += ((by[c] || {}).s || 0) / 60; });
   rlEach(RLOG, function (id, e) { if (e[0] === day && ids.indexOf(id.split(":")[0]) >= 0) at = Math.max(at || 0, e[4]); });
+  hwSets(HW).forEach(function (s) { Object.keys(s.mins).forEach(function (k) { var x = s.mins[k], d = new Date(x.at); if (!x.del && x.d === key && x.k !== "tick" && dayKey(x.at) === key) at = Math.max(at || 0, d.getHours() * 60 + d.getMinutes()); }); });
   return { min: m, at: at };
 }
 /* today's plan: school blocks come first and are built from the course's own list, not the generic rule. Everything is what is
@@ -32876,12 +32934,13 @@ function planBuild(now, D, ahead, aheadFor, whole, fits) {   /* whole: the day f
     var sc = SCHOOL_COURSES.filter(function (x) { return "school:" + x.id === k; })[0], R = schoolRead(sc), mins = R.native ? R.minutes : (R.today || 0) * schCardMin(), sat = Math.round(R.native ? ((by[sc.native] || {}).r || 0) / 60 : mins);
     spent += mins; done[k] = mins; if (R.native) delete done[sc.native];
     var pr = S.priority[k] == null ? 4 : S.priority[k]; if (!pr) return;
-    school = school.concat(schoolBlocks(k, D[k].name, D[k].items, sat, R.lastExam && dayKey(R.lastExam.at) === key, R.native));
+    var hd = R.native ? hwDay(sc, key, key, D[k].meta.exam, null) : null;
+    school = school.concat(schoolBlocks(k, D[k].name, hd ? hwTrade(D[k].items, hd.trade) : D[k].items, sat, R.lastExam && dayKey(R.lastExam.at) === key, R.native), hd ? hd.blocks : []);
   });
   var marks = (HUB.gstate.planDone && HUB.gstate.planDone[key]) || {};
   var M = mathToday(key);
-  var plan = plPlan(S, d.getDay(), general, done, key, { did: lastPractised(key), math: M.min, mathAt: whole ? null : M.at, hours: rlHours(RLOG), fixed: assignBlocks(S, key, key).concat(projectBlocks(S, key, key), school, stepBlocks(key, key)), spent: spent, fits: fits, from: whole ? 0 : d.getHours() * 60 + d.getMinutes(), marked: function (b) { return !!marks[planMarkKey(b)]; } });
-  plan.demand = D; plan.done = done;
+  var plan = plPlan(S, d.getDay(), general, done, key, { did: lastPractised(key), math: M.min, mathAt: whole ? null : M.at, hours: rlHours(RLOG), fixed: assignBlocks(S, key, key).concat(projectBlocks(S, key, key), school, stepBlocks(key, key)), spent: spent, hard: hwDoneOn(HW, null, key), fits: fits, from: whole ? 0 : d.getHours() * 60 + d.getMinutes(), marked: function (b) { return !!marks[planMarkKey(b)]; } });
+  plan.demand = D; plan.done = done; plan.clear = schoolDone(plan, key);
   plan.blocks.forEach(function (b, i) { b.i = i; });
   return plan;
 }
@@ -32904,6 +32963,7 @@ function planMark(b) {
   if (b.soft) { extraTick(b.skill, !b.done); return; }   /* that a course gets extra practice says something about its grade, so its tick stays with the grades */
   var key = todayKey(), PD = HUB.gstate.planDone || (HUB.gstate.planDone = {}), m = PD[key] || (PD[key] = {});
   m[planMarkKey(b)] = !m[planMarkKey(b)];
+  if (b.kind === "homework") hwTick(b, key, m[planMarkKey(b)]);
   var L = (HUB.gstate.planLog || {})[key];   /* a block ticked by hand counts as its minutes done */
   if (L && b.kind !== "step") { L.t = L.t || {}; if (m[planMarkKey(b)]) L.t[planMarkKey(b)] = { s: b.skill, m: b.min, k: didKind(b.skill, b.kind), w: Math.round((didLogged(key)[b.skill + "|" + didKind(b.skill, b.kind)] || 0) * 10) / 10 }; else delete L.t[planMarkKey(b)]; }
   Object.keys(PD).forEach(function (k) { if (k < dayKey(Date.now() - 7 * SRS_DAY)) delete PD[k]; });
@@ -33378,8 +33438,8 @@ function endSession() {
   msg += left ? left + " still due, about " + fmtMin(dueMinutes(dueIds(S.course))) + ". They keep until your next sitting." : "Everything due is cleared. The gap before the next review is what makes it stick.";
   d.appendChild(el("p", null, msg));
   var row = el("div", "row");
-  row.appendChild(btn("Back to today", "", function () { location.hash = "#/home"; }));
-  row.appendChild(btn(left ? "Keep going" : "Practise weakest", "ghost", function () { startSession(left ? "due" : "extra", S.course); }));
+  row.appendChild(S.back ? btn("Back to the homework", "go", function () { location.hash = S.back; }) : btn("Back to today", "", function () { location.hash = "#/home"; }));
+  if (!S.back) row.appendChild(btn(left ? "Keep going" : "Practise weakest", "ghost", function () { startSession(left ? "due" : "extra", S.course); }));
   d.appendChild(row);
   hostQ(".table").hidden = true; hostQ(".cpbar").hidden = true; d.hidden = false; window.scrollTo(0, 0);
 }
@@ -33719,7 +33779,7 @@ function route() {
   } catch (e) { main.innerHTML = '<div class="empty">Something went wrong drawing this page: ' + esc(e.message) + '. <a href="#/home">Back to Today</a></div>'; if (window.console) console.error(e); }
   main.querySelectorAll(".subnav [aria-current]").forEach(function (t) { var n = t.parentNode; if (n.scrollWidth > n.clientWidth) n.scrollLeft = t.offsetLeft - n.offsetLeft - (n.clientWidth - t.offsetWidth) / 2; });   /* a phone: the open tab in sight */
   typeset(main); clockTouch(); clockPoker();
-  drawNav(); drawGamePill(); drawCapture(); fndButton();
+  drawNav(); drawGamePill(); drawCapture(); fndButton(); hwChip();
   if (view !== "drill" || from !== "drill") window.scrollTo(0, 0);
   fndLand(main);
   /* keyboard and screen-reader users land on the new view (main has tabindex=-1), unless the view already focused a control */
@@ -33787,10 +33847,12 @@ function drawCourse(box, cid, tab, arg) {
   var tabs = [["learn", "Learn"], ["practice", "Practice"], ["apply", c.kind === "quant" ? "Games" : "Apply"], ["level", "Level"], ["library", "Library"]];
   if (c.kind === "cert") tabs.unshift(["exam", "Exam plan"]);
   if (c.classes) tabs.splice(1, 0, ["syllabus", "Syllabus"]);
+  if (c.kind === "school") tabs.splice(1, 0, ["homework", "Homework"]);
   var nav = el("nav", "subnav"); nav.innerHTML = tabs.map(function (t) { return '<a href="#/c/' + cid + '/' + t[0] + '"' + (tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (t[0] === "practice" && due ? ' <span class="nbadge">' + due + '</span>' : '') + '</a>'; }).join("");
   box.appendChild(nav);
   var body = el("div"); box.appendChild(body);
-  if (tab === "learn") drawPath(body, c);
+  if (tab === "learn") { if (c.kind === "school") hwBand(body, c); drawPath(body, c); }
+  else if (tab === "homework" && c.kind === "school") drawHomework(body, c, arg);
   else if (tab === "exam" && c.kind === "cert") drawExamPlan(body);
   else if (tab === "syllabus" && c.classes) drawSyllabus(body, c);
   else if (tab === "practice") drawPractice(body, c, arg);
@@ -33845,7 +33907,9 @@ function drawPath(box, c) {
 
 /* ---- the reader ---- */
 var SEC_NAME = { proof: "Proof", fig: "Picture", code: "In R", idea: "The idea", formula: "Formula", ex: "Worked examples", warn: "Watch out", key: "Remember", how: "In the drill", tbl: "Reference", board: "Position", verse: "The text", try: "Try one", fx: "Reference cards" };
+var readerAt = null;   /* a section to open the next lesson at */
 function drawReader(box, c, L) {
+  var brief = c.kind === "school" && curHash.split("/")[5] === "short", keep = { rule: 1, key: 1, how: 1 };
   var r = el("article", "reader"), S = c.stages[L.layer], ids = lessonSkillIds(c, L), isPassed = passed(c.id, L.id);
   var h = el("div", "rhead flood");
   h.innerHTML = '<nav class="crumbs">' + homeCrumb(c) + '<span>›</span><a href="#/c/' + c.id + '">' + esc(c.name) + '</a><span>›</span><a href="#/c/' + c.id + '" data-stage="' + S.n + '">Stage ' + S.n + ' · ' + esc(S.title) + '</a><span>›</span>Lesson ' + (L.idx + 1) + ' of ' + L.of_n + '</nav><h1>' + esc(L.title) + '</h1><p class="rsub">' + esc(L.sub || "") + '</p><p class="rgist">' + esc(L.gist) + '</p><div class="rmeta">' + (L.due ? '<span>' + (c.classes ? "For class " : "Suggested by ") + schLocalDate(L.due).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + '</span><span>Goes with: ' + esc(L.sec) + (L.pages ? ', book pp. ' + L.pages : '') + '</span>' : '') + '<span>' + 'About ' + lessonTime(L) + ' min' + (passable(L) ? ' with the checkpoint' : '') + '</span>' + (passable(L) ? '<span>Checkpoint: ' + L.pass + ' of ' + L.of + '</span><span>' + plural(ids.length, "skill") + ' on the schedule when passed</span>' : '<span>No checkpoint: read and use</span>') + (isPassed ? '<span class="ok">✓ Passed</span>' : "") + '</div>';
@@ -33853,7 +33917,8 @@ function drawReader(box, c, L) {
   r.appendChild(h);
   var body = el("div", "rbody"), secs = [], first = {};
   function mark(kind, node) { if (first[kind]) return; first[kind] = 1; node.id = "sec-" + kind; secs.push(kind); }
-  L.blocks.forEach(function (b) { var n = drawBlock(b, c); var kind = b.t === "p" ? "idea" : b.t === "rule" ? "formula" : b.t; if (SEC_NAME[kind]) mark(kind, n); body.appendChild(n); });
+  if (brief) { var bf = el("div", "placebox", "<b>The short version</b><span>What the class needs: the definitions and results, one worked example, then the checkpoint.</span>"); bf.appendChild(btn("Show the whole lesson", "ghost sm", function () { go("#/c/" + c.id + "/learn/" + L.id); })); body.appendChild(bf); }
+  L.blocks.forEach(function (b) { if (brief && !keep[b.t]) { if (b.t !== "ex" || keep.done) return; keep.done = 1; } var n = drawBlock(b, c); var kind = b.t === "p" ? "idea" : b.t === "rule" ? "formula" : b.t; if (SEC_NAME[kind]) mark(kind, n); body.appendChild(n); });
   var fxs = c.formulas.filter(function (f) { return f.lesson === L.id; });
   if (fxs.length) { var fs = el("div", "fxsec"); fs.innerHTML = '<h3 class="sech">Reference cards</h3>' + fxs.map(function (f) { return fxCard(f, c, false); }).join(""); mark("fx", fs); body.appendChild(fs); }
   if (passable(L) && L.mode !== "quiz") { var tc = el("div", "trycard"); mark("try", tc); body.appendChild(tc); miniQ(tc, c, L); }
@@ -33877,6 +33942,7 @@ function drawReader(box, c, L) {
   else f.appendChild(el("div", "rcp", "<b>No checkpoint on this one.</b><span>Read it, keep it, come back to it.</span>"));
   var pn = el("div", "rpn"); pn.innerHTML = (prev ? '<a href="#/c/' + c.id + '/learn/' + prev.id + '"><small>‹ Previous</small>' + esc(prev.title) + '</a>' : '<span></span>') + (nx ? '<a class="nx" href="#/c/' + c.id + '/learn/' + nx.id + '"><small>Next ›</small>' + esc(nx.title) + '</a>' : '<a class="nx" href="#/c/' + c.id + '"><small>Done</small>Back to the path</a>');
   f.appendChild(pn); r.appendChild(f); box.appendChild(r);
+  if (readerAt) { var to = readerAt; readerAt = null; setTimeout(function () { var t = $("sec-" + to); if (t) window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - 110); }, 60); }
 }
 function drawBlock(b, c) {
   if (b.t === "p") { var p = el("p", "prose" + (b.lang === "he" ? " rtl" : b.lang ? " l2" : ""), b.x); if (b.lang) { var sb = btn("🔊", "ghost sm", function () { speak(b.x, LG_LANG[b.lang].code, 0.85); }); sb.setAttribute("aria-label", "Listen"); sb.style.cssText = "margin-left:8px;min-height:28px;padding:2px 8px"; p.appendChild(sb); } return p; }
@@ -34224,7 +34290,7 @@ function drawHome(box) {
   var cols = el("div", "hcols"), main = el("section"), side = el("div", "hside"); cols.appendChild(main); cols.appendChild(side); box.appendChild(cols);
   drawPlan(main, plan, now, fixed, todo);
   drawBacklog(main, W, now);
-  main.appendChild(el("p", "pnote wkline", nightLine(plan) + paceLine(plan) + weekLine(W) + reviewLine() + ' <a href="#/calendar/week">See the week</a>'));
+  main.appendChild(el("p", "pnote wkline", clearLine(plan) + nightLine(plan) + paceLine(plan) + weekLine(W) + reviewLine() + ' <a href="#/calendar/week">See the week</a>'));
   main.appendChild(el("details", "help", "<summary>How today was planned</summary><p class=\"pnote\">" + (plan.over ? "<b>This day asks for about " + fmtMin(plan.over) + " more than your limit</b>, because work with a deadline always stays on. " : "") + (plan.waiting >= 5 && !main.querySelector(".backlog") ? "About <b>" + fmtMin(plan.waiting) + "</b> of due reviews wait for another day. " : "") + "Study limit today: <b>" + plan.budget + " min</b> (" + (plan.why || "your normal cap") + ")" + (plan.due && !plan.season ? ", with " + fmtMin(plan.due) + " of it for homework and assignments" : "") + (plan.outside ? ". On top of it: " + fmtMin(plan.outside) + " of " + (plan.season ? "deadline work, project hours and goal steps" : "project hours and goal steps") : "") + ". Times are learned from how long your own sessions take. School goes first, then Swedish and mental math with a few protected minutes each, then one of the two games, then reading in the evening. The hardest work gets your best hours, and nothing demanding goes in the hour before training. The streak counts days you reach your XP goal, and every 7 of them earn a freeze for a missed day. Edit the week, the cap and the priorities in <a href='#/calendar/settings'>Calendar, Settings</a>.</p>"));
   drawGoal(side, now); drawTiles(side, now);
   var foot = el("p", "hfoot"); foot.innerHTML = '<span id="savetag"></span> · <a href="#/sync">Sync, backup and install</a> · <a href="#/method">How this works</a>'; box.appendChild(foot); drawSaveTag();
@@ -34250,6 +34316,317 @@ function drawProgress(box) {
   side.appendChild(w); var left = el("div", "wside"); left.appendChild(a); drawAhead(left, now); drawBehind(left, now); g.appendChild(left); g.appendChild(side); box.appendChild(g);
   var r2 = el("div", "row"); r2.style.marginTop = "18px"; [["#/calendar/month", "Day by day"], ["#/skills", "Levels"], ["#/trophies", "Trophies"], ["#/calendar/settings", "Change the daily goal"]].forEach(function (x) { var l = el("a", "act ghost", x[1]); l.href = x[0]; r2.appendChild(l); }); box.appendChild(r2);
 }
+
+/* ============================================================
+   UI 4c: problem sets. The new-set form, the page a set is worked
+   on (timer, checklist, the PDF beside it), the closed-book
+   retries and the rehearsals, and what all of it asks of a day.
+   The rules are in sb/homework.js; what syncs is the checklist,
+   the times and the results. A PDF stays in this browser.
+   ============================================================ */
+function hwSchool(cid) { return SCHOOL_COURSES.filter(function (sc) { return sc.native === cid; })[0]; }
+function hwCode(cid) { var sc = hwSchool(cid); return sc ? sc.code : cid; }
+function hwHref(cid, rest) { return "#/c/" + cid + "/homework" + (rest ? "/" + rest : ""); }
+function hwSetOf(id) { var s = HW.sets[id]; return s && !s.del ? s : null; }
+function hwEdit(id, o) { var s = HW.sets[id]; if (!s) return; Object.assign(s, o, { at: Date.now() }); hwSave(); }
+
+/* ---- what the planner reads ---- */
+var hwPlanned = {};   /* { setId: hwSpread } from today */
+function hwFree(k) { var wd = plKeyDate(k).getDay(); return plFreeMinutes(HUB.plan, wd, k) * (plGameDay(HUB.plan, wd, k) ? 0.2 : 1); }
+function hwPlan(today) {
+  hwPlanned = {}; [plHwDays, plHwSame].forEach(function (o) { Object.keys(o).forEach(function (k) { delete o[k]; }); });
+  var sets = hwSets(HW).filter(function (s) { return hwSchool(s.c) && s.due >= hwAdd(today, -30); }); if (!sets.length) return;
+  var dl = plDeadlines(HUB.plan, hwAdd(today, -7), 60);
+  sets.forEach(function (s) {
+    var same = hwSame(s, dl, hwCode(s.c)); if (same) plHwSame[same] = s.id;
+    if (plPriority(HUB.plan, "school:" + hwSchool(s.c).id) === 0) return;
+    var P = hwPlanned[s.id] = hwSpread(HW, s, today, hwFree);
+    Object.keys(P.days).forEach(function (k) { plHwDays[k] = (plHwDays[k] || 0) + P.days[k].min; });
+    for (var i = 0; i < 14; i++) { var k = hwAdd(today, i), m = hwAloudOn(s, k, today); if (m) plHwDays[k] = (plHwDays[k] || 0) + m; }
+  });
+}
+/* one day of a course's homework: its blocks, and what hwTrade needs. due: the day's reviews when it is a rehearsal (sb/week.js), null for today */
+function hwDay(sc, dk, today, exam, due) {
+  var c = sc.native, k = "school:" + sc.id, now = dk === today, blocks = [], todo = 0, covers = {}, spent = now ? hwDoneOn(HW, c, today) : 0;
+  hwSets(HW).forEach(function (s) {
+    if (s.c !== c) return;
+    var P = hwPlanned[s.id], T = now ? hwToday(HW, s, today, hwFree) : P && P.days[dk] ? { min: P.days[dk].min, n: P.days[dk].n, left: P.days[dk].n, done: false } : null;
+    if (T || hwSpent(s, dk)) Object.keys(hwCovers(s)).forEach(function (t) { covers[hwDrill(COURSES[c], t)] = 1; });
+    if (T) {
+      var days = hwDays(dk, s.due), late = s.due < today, n = T.done ? T.n : T.left;
+      blocks.push({ skill: k, kind: "homework", id: s.id, min: T.done ? Math.max(1, Math.round(T.spent || T.all)) : T.min, done: T.done, label: sc.code + ": " + s.n + (n ? ", " + plural(n, "problem") : ""), href: hwHref(c, s.id), school: true,
+        why: (late ? "It was due " + lifeDay(s.due) + "." : "Due " + lifeDay(s.due) + (days > 1 ? ", spread over the days before it so the last problems are done a day early." : ".")) + " It is today's " + sc.code + " practice, not extra." });
+      if (!T.done) todo += T.min;
+    }
+    var a = hwAloudOn(s, dk, today); if (a) { var said = now ? hwSpent(s, today, "aloud") : 0, ok = said >= a - 2; blocks.push({ skill: k, kind: "homework", id: s.id + ":aloud", min: ok ? Math.max(1, Math.round(said)) : Math.max(3, Math.round(a - said)), done: ok, label: sc.code + ": say your " + plural(hwShow(s).length, "problem") + " aloud", href: hwHref(c, s.id), school: true, why: "You present " + (hwShowDay(s) === dk ? "today" : hwDays(dk, hwShowDay(s)) === 1 ? "tomorrow" : "in " + hwDays(dk, hwShowDay(s)) + " days") + ". Standing, without notes." }); if (!ok) todo += a - said; }
+  });
+  var re = hwRetries(HW, c, dk, today); if (!now) re = re.filter(function (r) { return r.day === dk; });
+  if (re.length) blocks.push({ skill: k, kind: "retry", id: "retry", min: re.length * HW_RETRY_MIN, label: sc.code + ": retry " + plural(re.length, "problem") + " you needed help with", href: hwHref(c, "retry"), school: true, why: "Notes closed. One try now shows what stayed; what you solved alone never comes back." });
+  var all = due || { n: 0, min: 0 }, other = all;
+  if (now) { var ids = dueIds(c), rest = ids.filter(function (id) { return !covers[id.split(":").pop()]; }); all = { n: ids.length, min: dueMinutes(ids) }; other = { n: rest.length, min: dueMinutes(rest) }; }
+  return { blocks: blocks, trade: { min: spent + todo, todo: todo, retry: re.length * HW_RETRY_MIN, exam: exam ? exam.days : null, due: all, other: other } };
+}
+/* the courses that are finished for today: something was done, and nothing required is left */
+function schoolDone(plan, key) {
+  return SCHOOL_COURSES.filter(function (sc) {
+    if (!sc.native) return false;
+    var k = "school:" + sc.id, B = plan.blocks.filter(function (b) { return b.skill === k; });
+    return minutesOf(plog, sc.native, key) + B.filter(function (b) { return b.marked; }).length > 0 && !B.some(function (b) { return !b.done && !b.deferred && !b.soft; }) && !B.some(function (b) { return b.deferred && (b.need || b.kind === "homework"); });
+  }).map(function (sc) { return sc.code; });
+}
+function clearLine(plan) { return (plan.clear || []).map(function (c) { return "<b>" + esc(c) + " is done for today.</b> "; }).join(""); }
+/* a homework block ticked on Today: its minutes are kept by the tick; a set without a checklist remembers them too, so tomorrow does not ask again */
+function hwTick(b, key, on) {
+  var s = HW.sets[String(b.id).split(":")[0]]; if (!s || /:aloud$/.test(b.id)) return;
+  if (on) s.mins["tick." + key] = { d: key, m: b.min, k: "tick", at: Date.now() }; else if (s.mins["tick." + key]) s.mins["tick." + key] = { d: key, m: 0, k: "tick", del: 1, at: Date.now() };
+  hwSave();
+}
+
+/* ---- the timer. Only this device knows it is running: { id, kind, at (started or resumed), acc (ms before that), other (seconds drills and lessons logged meanwhile), run } ---- */
+var HW_RUN = "sb-homework-run", hwRun = null, hwLongRun = 100;
+try { hwRun = JSON.parse(STORE.get(HW_RUN) || "null"); } catch (e) {}
+function hwRunSave() { try { if (hwRun) STORE.set(HW_RUN, JSON.stringify(hwRun)); else STORE.del(HW_RUN); } catch (e) {} }
+/* time the app already counted while the timer ran is not counted again */
+function hwRunOther(secs) { if (hwRun && hwRun.run && secs > 0) { hwRun.other = (hwRun.other || 0) + secs; hwRunSave(); } }
+function hwRunMin() { return hwRun ? Math.max(0, ((hwRun.acc || 0) + (hwRun.run ? Date.now() - hwRun.at : 0)) / 60000 - (hwRun.other || 0) / 60) : 0; }
+function hwStart(id, kind) {
+  if (hwRun && (hwRun.id !== id || hwRun.kind !== kind)) hwStop();
+  if (!hwRun) hwRun = { id: id, kind: kind, acc: 0, other: 0 }; hwRun.at = Date.now(); hwRun.run = true; hwRunSave();
+}
+function hwPause() { if (hwRun && hwRun.run) { hwRun.acc = (hwRun.acc || 0) + Date.now() - hwRun.at; hwRun.run = false; hwRunSave(); } }
+/* minutes given to homework: into the set, the course's day, the goal and the streak, once */
+function hwMinutes(id, m, kind) {
+  var s = HW.sets[id]; m = Math.round(m * 10) / 10; if (!s || !(m >= 0.5)) return;
+  hwLog(s, m, kind, todayKey(), Date.now()); hwSave();
+  var was = hwRun; hwRun = null; logDay(s.c, m * 60, 0, 0); hwRun = was;
+  gmGain(s.c, Math.round(m), kind === "aloud" ? "Rehearsal" : "Homework: " + plural(Math.round(m), "minute"));
+}
+function hwStop(min) { if (!hwRun) return; var r = hwRun, m = min == null ? hwRunMin() : min; hwRun = null; hwRunSave(); hwMinutes(r.id, m, r.kind === "aloud" ? "aloud" : "timer"); }
+
+/* ---- results ---- */
+var hwUndo = {};   /* what a tap did to the schedule, so a second tap can take it back while the page is open */
+/* the drill a lesson's checkpoint asks from */
+function hwDrill(c, t) { var L = c.lessonById[t]; return L && c.drills[L.mode] ? L.mode : ""; }
+/* the drill a problem counts for: its tag, or the topic of its section that is due soonest */
+function hwSkills(set, p) { return hwAbout(set, p).map(function (t) { return hwDrill(COURSES[set.c], t); }).filter(Boolean).map(function (m) { return set.c + ":" + m; }).filter(function (id) { return skills[id]; }).sort(function (a, b) { return skills[a].due - skills[b].due; }); }
+function hwTap(id, pid, r) {
+  var s = HW.sets[id], p = s.probs[pid], key = id + "/" + pid, day = todayKey(), off = p.r === r && p.d === day;
+  if (hwUndo[key]) { Object.keys(hwUndo[key]).forEach(function (k) { skills[k] = hwUndo[key][k]; }); delete hwUndo[key]; delete p.cr; }
+  hwMark(s, pid, r, day, Date.now()); p = s.probs[pid];
+  if (!off && p.cr !== day) {
+    var ids = hwSkills(s, p), keep = {}; if (r === "solo") ids = ids.slice(0, 1); if (r === "help") ids = [];
+    ids.forEach(function (k) {
+      keep[k] = JSON.parse(JSON.stringify(skills[k])); var now = Date.now(), sk = skills[k];
+      if (r === "solo") srsCredit(sk, (skInfo(k) || {}).target || 60, now);
+      else if (sk.due > now + SRS_DAY) sk.due = Math.min(sk.due, new Date(new Date(now).setHours(0, 0, 0, 0)).getTime() + 2 * SRS_DAY);   /* stuck: this topic comes back sooner */
+    });
+    if (ids.length) { hwUndo[key] = keep; p.cr = day; }
+  }
+  hwSave(); saveSoon();
+}
+/* where to look when stuck: the lesson, its definitions, a worked example. Never the problem's answer */
+function hwHelp(set, p) {
+  var c = COURSES[set.c], T = hwAbout(set, p).filter(function (t) { return c.lessonById[t]; }), d = el("div", "hwhelp");
+  if (!T.length) { d.innerHTML = "<p>Tag the topic and the lesson for it shows here. " + '<a href="#/c/' + c.id + '/library/glossary">All definitions</a></p>'; return d; }
+  T.forEach(function (t) {
+    var L = c.lessonById[t], defs = (c.glossary || []).filter(function (g) { return g[3] === t; }).slice(0, 4), ex = (L.blocks || []).some(function (b) { return b.t === "ex"; });
+    var x = el("div", "", '<b>' + esc(L.title) + '</b><p>' + L.gist + "</p>" + (defs.length ? "<dl>" + defs.map(function (g) { return "<dt>" + g[0] + "</dt><dd>" + g[2] + "</dd>"; }).join("") + "</dl>" : ""));
+    var r = el("div", "row"); r.appendChild(btn("Open the lesson", "ghost sm", function () { go("#/c/" + c.id + "/learn/" + t); }));
+    if (ex) r.appendChild(btn("A worked example", "ghost sm", function () { readerAt = "ex"; go("#/c/" + c.id + "/learn/" + t); }));
+    if (hwDrill(c, t)) r.appendChild(btn("A similar problem", "ghost sm", function () { hwSimilar(c, t, 1); }));
+    x.appendChild(r); d.appendChild(x);
+  });
+  typeset(d); return d;
+}
+/* problems of the same type from the drills. n: how many */
+function hwSimilar(c, t, n) { clockTouch(); CLOCK.s.sess = 0; sess = { kind: "extra", course: c.id, pool: [c.id + ":" + hwDrill(c, t)], ctx: { last: null, retry: [], idle: 0.6 }, n: 0, ok: 0, secs: 0, cap: n, from: {}, back: curHash }; cp = null; goDrill(); }
+
+/* ============================================================ THE PAGES ============================================================ */
+function drawHomework(box, c, arg) {
+  if (arg === "new") { drawNewSet(box, c, null); return; }
+  if (arg === "retry") { drawRetries(box, c); return; }
+  var id = arg, edit = curHash.split("/")[5] === "edit";
+  if (id && hwSetOf(id)) { if (edit) drawNewSet(box, c, id); else drawSet(box, c, id); return; }
+  var today = todayKey(), S = hwSets(HW).filter(function (s) { return s.c === c.id; }), left = function (s) { return hwProbs(s).filter(function (p) { return !p.r || p.r === "stuck"; }).length; };
+  var open = S.filter(function (s) { return !s.done && (s.due >= today || left(s)) && s.due >= hwAdd(today, -14); }), old = S.filter(function (s) { return open.indexOf(s) < 0; }).reverse();
+  hwBand(box, c, true);
+  open.forEach(function (s) { box.appendChild(hwCard(s)); });
+  if (!S.length) box.appendChild(el("p", "pnote", "Add a set with its name and due date. Its time is then planned into the days before it is due, in place of practice."));
+  if (old.length) { box.appendChild(el("h3", "sech", "Finished")); old.forEach(function (s) { box.appendChild(hwCard(s)); }); }
+}
+function hwCard(s) {
+  var today = todayKey(), P = hwProbs(s), done = P.filter(function (p) { return p.r && p.r !== "stuck"; }).length, m = hwSpent(s), T = (hwPlanned[s.id] || { days: {} }).days[today], a = el("a", "hwcard"), d = hwDays(today, s.due);
+  a.href = hwHref(s.c, s.id);
+  a.innerHTML = '<span class="hwdial" style="--p:' + (P.length ? Math.round(100 * done / P.length) : s.done ? 100 : 0) + '"><b>' + (P.length ? done + "<i>/" + P.length + "</i>" : s.done ? "✓" : "?") + '</b></span><span class="hwct"><b>' + esc(s.n) + "</b><span>" + (d < 0 ? "Was due " : "Due ") + lifeDay(s.due) + (m >= 1 ? " · " + fmtMin(m) + " so far" : "") + "</span>" + (T && !s.done && !(hwToday(HW, s, today, hwFree) || {}).done ? "<em>" + (T.n ? plural(T.n, "problem") + ", about " : "") + fmtMin(T.min) + " today</em>" : "") + "</span>";
+  return a;
+}
+/* the strip on the course's own page: the next set, and the button for a new one */
+function hwBand(box, c, listed) {
+  hwPlan(todayKey());
+  var today = todayKey(), S = hwSets(HW).filter(function (s) { return s.c === c.id && !s.done && s.due >= today; }), b = el("div", "hwband"), re = hwRetries(HW, c.id, today, today);
+  if (!listed && S[0]) b.appendChild(hwCard(S[0]));
+  var r = el("div", "row"); r.appendChild(btn("New problem set", "go", function () { go(hwHref(c.id, "new")); }));
+  if (re.length) r.appendChild(btn("Retry " + plural(re.length, "problem"), "ghost", function () { go(hwHref(c.id, "retry")); }));
+  b.appendChild(r); box.appendChild(b);
+}
+
+/* ---- adding one, or correcting its list ---- */
+var hwFile = null;
+function drawNewSet(box, c, id) {
+  var old = id ? HW.sets[id] : null, today = todayKey(), n = hwSets(HW).filter(function (s) { return s.c === c.id; }).length + 1, src = old ? old.src || "hand" : "book", natives = SCHOOL_COURSES.filter(function (sc) { return sc.native; }); hwFile = null;
+  var f = el("form", "panel hwnew"); f.noValidate = true;
+  f.innerHTML = "<h2>" + (old ? "Edit " + esc(old.n) : "New problem set") + "</h2>" +
+    (!old && natives.length > 1 ? '<div class="chips" id="hwcs" role="group" aria-label="Course">' + natives.map(function (sc) { return '<button type="button" class="chip" data-c="' + sc.native + '" aria-pressed="' + (sc.native === c.id) + '">' + esc(sc.code) + "</button>"; }).join("") + "</div>" : "") +
+    '<div class="hwtwo"><div class="field"><label class="f" for="hwn">Name</label><input id="hwn" type="text" maxlength="80" autocomplete="off" value="' + esc(old ? old.n : "Homework " + n) + '"></div><div class="field"><label class="f" for="hwd">Due</label><input id="hwd" type="date" value="' + (old ? old.due : "") + '"></div></div>' +
+    '<div class="field"><span class="f" id="hwsl">Where the problems are</span><div class="chips" id="hws" role="group" aria-labelledby="hwsl">' + [["book", "Textbook"], ["pdf", "A PDF"], ["hand", "Neither, or later"]].map(function (x) { return '<button type="button" class="chip" data-s="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div></div>" +
+    '<div class="field" id="hwpf"><label class="f" for="hwpdf">The PDF</label><input id="hwpdf" type="file" accept="application/pdf,.pdf"><p class="hint" id="hwps">It stays on this device: not uploaded, not synced.</p></div>' +
+    '<div class="field" id="hwlf"><label class="f" for="hwl">Problems</label><div class="chips" id="hwsy"></div><textarea id="hwl" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="2A: 1, 3, 5-9; 2B: 4"></textarea><p class="hint" id="hwp" aria-live="polite"></p></div>' +
+    '<div class="row"><button class="act go" type="submit">' + (old ? "Save" : "Add it") + '</button><a class="act ghost" href="' + hwHref(c.id, id || "") + '">Cancel</a></div>';
+  box.appendChild(f);
+  var q = function (s) { return f.querySelector(s); }, list = q("#hwl"), say = q("#hwp"), parsed = { list: [], bad: [] };
+  if (old) list.value = hwLine(hwProbs(old));
+  function read() {
+    parsed = hwParse(list.value); var secs = {}; parsed.list.forEach(function (p) { if (p.s) secs[p.s] = 1; });
+    var L = []; Object.keys(secs).forEach(function (s) { hwTopics(c.id, s).forEach(function (t) { if (c.lessonById[t]) L.push(c.lessonById[t].title); }); });
+    say.innerHTML = !list.value.trim() ? "Section and problem numbers are enough. You can also leave it empty and add them later." : (parsed.list.length ? "<b>" + plural(parsed.list.length, "problem") + "</b>: " + esc(hwLine(parsed.list)) + "." + (L.length ? " Linked to " + esc(L.join(", ")) + "." : "") : "No problem numbers yet.") + (parsed.bad.length ? ' <b class="bad">Could not read: ' + esc(parsed.bad.join(", ")) + ".</b>" : "");
+  }
+  function show() { f.querySelectorAll("#hws .chip").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.s === src); }); q("#hwpf").hidden = src !== "pdf"; q("#hwlf").hidden = src === "hand" && !list.value; read(); }
+  f.querySelectorAll("#hws .chip").forEach(function (b) { b.onclick = function () { src = b.dataset.s; show(); }; });
+  if (q("#hwcs")) q("#hwcs").onclick = function (e) { var b = e.target.closest("[data-c]"); if (b && b.dataset.c !== c.id) go(hwHref(b.dataset.c, "new")); };
+  /* what the syllabus already names, one tap each */
+  (c.classes || []).forEach(function (k) { if (!k.hw || old) return; var b = el("button", "chip", "Syllabus: " + esc(k.hw)); b.type = "button"; b.onclick = function () { var t = k.hw.replace("#", ": "); if (list.value.indexOf(t) < 0) list.value = (list.value.trim() ? list.value.trim() + "; " : "") + t; read(); }; q("#hwsy").appendChild(b); });
+  list.oninput = read;
+  q("#hwpdf").onchange = function () {
+    var x = q("#hwpdf").files[0]; hwFile = x || null; if (!x) return; var note = q("#hwps"); note.textContent = "Reading the problem numbers…";
+    x.arrayBuffer().then(pdfText).then(function (t) { return hwReadText(t); }, function () { return null; }).then(function (r) {
+      if (!f.isConnected || hwFile !== x) return;
+      if (r && r.length) { if (!list.value.trim()) list.value = hwLine(r); note.textContent = plural(r.length, "problem") + " found. Check the list below and correct it if it is wrong."; }
+      else note.textContent = r ? "No problem numbers could be read, as with a scan. Type them below; the PDF still opens beside the checklist." : "This PDF could not be read here. Type the numbers below.";
+      read();
+    });
+  };
+  f.onsubmit = function (e) {
+    e.preventDefault(); var name = q("#hwn").value.trim(), due = q("#hwd").value;
+    if (!name) { q("#hwn").focus(); return; } if (!/^\d{4}-\d\d-\d\d$/.test(due)) { toast("Pick the day it is due.", ""); q("#hwd").focus(); return; }
+    read(); var now = Date.now(), sid = id || "h" + lifeId(), s = old ? HW.sets[id] : HW.sets[sid] = { c: c.id, probs: {}, mins: {}, cal: "", show: "" };
+    Object.assign(s, { n: name, due: due, src: src, at: now }); hwSetList(s, parsed.list, now); hwSave();
+    var go2 = function () { hwPlan(today); go(hwHref(c.id, sid)); if (!old) { var dl = Object.keys(plHwSame).filter(function (k) { return plHwSame[k] === sid; })[0]; toast("<b>" + esc(name) + " added.</b> " + (dl ? "It is the same as one on your calendar, so its time is planned once." : "Its time is in your plan."), "goal"); } };
+    if (hwFile) pdfPut(sid, hwFile).then(go2, function () { toast("The PDF could not be kept on this device. The set is saved.", ""); go2(); }); else go2();
+  };
+  show(); if (!old) q("#hwd").focus({ preventScroll: true });
+}
+
+/* ---- working on one ---- */
+var hwOpenHelp = {}, hwTickId = 0;
+function drawSet(box, c, id) {
+  var today = todayKey(), s = HW.sets[id], P = hwProbs(s), now = Date.now(); hwPlan(today);
+  var T = hwToday(HW, s, today, hwFree), done = P.filter(function (p) { return p.r && p.r !== "stuck"; }).length, all = P.length && done === P.length || s.done, on = hwRun && hwRun.id === id, spent = hwSpent(s, today), total = hwSpent(s);
+  var top = el("section", "hwtop flood");
+  top.innerHTML = '<div class="hwh"><h2>' + esc(s.n) + "</h2><p>" + (s.due < today ? "Was due " : "Due ") + lifeDay(s.due) + (P.length ? ". " + done + " of " + plural(P.length, "problem") + " done" : "") + (total >= 1 ? ", " + fmtMin(total) + " in all" : "") + "." + (all ? "" : T ? T.done ? " <b>Today's part is finished.</b>" : " <b>Today: " + (T.n ? plural(T.left, "problem") + ", about " : "about ") + fmtMin(T.min) + ".</b>" : " Nothing is planned for today.") + '</p></div><div class="hwclock"><b id="hwc" aria-live="off"></b><span id="hwcs2"></span></div>';
+  var bar = el("div", "hwbar", P.map(function (p) { return '<i class="' + (p.r || "") + '"></i>'; }).join("")); top.appendChild(bar);
+  var r = el("div", "row"); top.appendChild(r); box.appendChild(top);
+  function clock() { var m = on ? hwRunMin() : 0, t = Math.floor(m * 60); $("hwc").textContent = on ? (t >= 3600 ? Math.floor(t / 3600) + ":" : "") + ("0" + Math.floor(t / 60) % 60).slice(-2) + ":" + ("0" + t % 60).slice(-2) : fmtMin(spent < 1 ? 0 : spent).replace(/^1 min$/, spent < 1 ? "0 min" : "1 min"); $("hwcs2").textContent = on ? (hwRun.run ? hwRun.kind === "aloud" ? "saying it aloud" : "working" : "paused") : "today"; }
+  function again() { hwPlan(today); var y = window.scrollY; route(); window.scrollTo(0, y); }
+  if (on) {
+    r.appendChild(hwRun.run ? btn("Pause", "", function () { hwPause(); again(); }) : btn(PLAY + "Go on", "go", function () { hwStart(id, hwRun.kind); again(); }));
+    r.appendChild(btn("Stop and save", hwRun.run ? "go" : "", function () {
+      var m = hwRunMin(); if (m <= hwLongRun) { hwStop(); again(); return; }
+      /* left running? the person says how long it was */
+      hwPause(); var f = el("form", "hwlong", '<label for="hwlm">The timer ran for ' + fmtMin(m) + ". How many minutes did you work?</label><input id=\"hwlm\" type=\"number\" inputmode=\"numeric\" min=\"0\" max=\"" + Math.ceil(m) + '" value="' + Math.min(60, Math.round(m)) + '">'); var b = btn("Save", "go", null); b.type = "submit"; f.appendChild(b); f.onsubmit = function (e) { e.preventDefault(); hwStop(Math.max(0, Math.min(m, +f.querySelector("input").value || 0))); again(); }; r.replaceWith(f); f.querySelector("input").select();
+    }));
+  } else {
+    r.appendChild(btn(PLAY + "Start", "go", function () { hwStart(id, "work"); again(); }));
+    if (hwShow(s).length) r.appendChild(btn("Say them aloud", "", function () { hwStart(id, "aloud"); again(); }));
+    var hf = el("form", "hwhand"), sure = false; hf.innerHTML = '<label class="sronly" for="hwm">Minutes worked away from the app</label><input id="hwm" type="number" inputmode="numeric" min="1" max="240" placeholder="min">'; var hb = btn("Add minutes", "", null); hb.type = "submit"; hf.appendChild(hb);
+    hf.onsubmit = function (e) { e.preventDefault(); var m = Math.round(+hf.querySelector("input").value); if (!(m >= 1 && m <= 240)) { hf.querySelector("input").focus(); return; } if (m > 120 && !sure) { sure = true; hb.textContent = "Yes, " + m + " minutes"; return; } hwMinutes(id, m, "hand"); again(); }; hf.querySelector("input").oninput = function () { sure = false; hb.textContent = "Add minutes"; }; r.appendChild(hf);
+  }
+  clock(); clearInterval(hwTickId); if (on && hwRun.run) hwTickId = setInterval(function () { if (!top.isConnected) clearInterval(hwTickId); else clock(); }, 1000);
+  var plan = planToday(); if ((plan.clear || []).indexOf(hwCode(c.id)) >= 0) box.appendChild(el("p", "hwclear", TICK + "<span><b>" + esc(hwCode(c.id)) + " is done for today.</b> No more practice is planned for it.</span>"));
+  var dl = Object.keys(plHwSame).filter(function (k) { return plHwSame[k] === id; })[0];
+  if (dl) { var m = el("p", "pnote", "Matched with <b>" + esc(dl.replace(/@\d{4}-\d\d-\d\d$/, "").indexOf("-") > 0 || /@/.test(dl) ? (plDeadlines(HUB.plan, hwAdd(today, -7), 60).filter(function (d) { return d.id === dl; })[0] || { n: "a calendar deadline" }).n : dl) + "</b> on your calendar, so its time is planned once. "); m.appendChild(btn("They are different", "ghost sm", function () { hwEdit(id, { cal: "-" }); again(); })); box.appendChild(m); }
+
+  var cols = el("div", "hwcols"), main = el("section"), side = el("section", "hwpdf"); cols.appendChild(main); cols.appendChild(side); box.appendChild(cols);
+  if (!P.length) {
+    var none = el("div", "panel", "<p>No checklist yet. The plan sets an hour aside until you add the problem numbers.</p>"), nr = el("div", "row"); nr.appendChild(btn("Add the problems", "go", function () { go(hwHref(c.id, id + "/edit")); })); nr.appendChild(btn(s.done ? "Not finished after all" : "The whole set is finished", "ghost", function () { hwEdit(id, { done: s.done ? "" : today }); again(); })); none.appendChild(nr); main.appendChild(none);
+  }
+  var pres = hwShow(s).length, sec = null;
+  P.forEach(function (p) {
+    if (p.s !== sec) { sec = p.s; var T2 = hwTopics(c.id, p.s).filter(function (t) { return c.lessonById[t]; }); if (p.s) main.appendChild(el("h3", "hwsec", "<b>" + esc(p.s) + "</b>" + T2.map(function (t) { return ' <a href="#/c/' + c.id + "/learn/" + t + '">' + esc(c.lessonById[t].title) + "</a>"; }).join(""))); }
+    var d = el("div", "hwp " + (p.r || "")), name = (p.s ? p.s + "." : "Problem ") + p.k;
+    d.innerHTML = '<div class="hwpr"><b class="hwk">' + esc(p.k) + '</b><div class="hwr" role="group" aria-label="' + esc(name) + '"></div></div>';
+    var g = d.querySelector(".hwr");
+    [["solo", "Solved alone"], ["help", "Needed help"], ["stuck", "Stuck"]].forEach(function (x) { var b = el("button", x[0], x[1]); b.type = "button"; b.setAttribute("aria-pressed", p.r === x[0]); b.onclick = function () { hwTap(id, p.id, x[0]); hwOpenHelp[id + p.id] = x[0] === "stuck" && HW.sets[id].probs[p.id].r === "stuck"; again(); }; g.appendChild(b); });
+    var star = el("button", "hwstar", '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v9H3zM10 12v2M6 18l4-4 4 4"/></svg>'); star.type = "button"; star.setAttribute("aria-pressed", !!p.pres); star.title = p.pres ? "You present this one" : "Present this one at the whiteboard"; star.setAttribute("aria-label", star.title + ": " + name);
+    star.onclick = function () { var x = s.probs[p.id]; if (!x.pres && pres >= HW_SHOW) { toast("Three are marked already. Unmark one first.", ""); return; } s.probs[p.id] = Object.assign({}, x, { pres: x.pres ? 0 : 1, at: Date.now() }); hwSave(); again(); }; d.firstChild.appendChild(star);
+    if (!hwTopics(c.id, p.s).length || p.t) { var sel = el("select", "hwtag"); sel.setAttribute("aria-label", "Topic of " + name); sel.innerHTML = '<option value="">Topic (optional)</option>' + c.lessonList.filter(function (L) { return passable(L) && hwDrill(c, L.id); }).map(function (L) { return '<option value="' + L.id + '"' + (p.t === L.id ? " selected" : "") + ">" + esc(L.title) + "</option>"; }).join(""); sel.onchange = function () { s.probs[p.id] = Object.assign({}, s.probs[p.id], { t: sel.value, at: Date.now() }); hwSave(); again(); }; d.appendChild(sel); }
+    if (p.r === "stuck" || hwOpenHelp[id + p.id]) { var h = el("details", "hwstuck", "<summary>Where to look</summary>"); h.open = !!hwOpenHelp[id + p.id]; h.ontoggle = function () { hwOpenHelp[id + p.id] = h.open; }; h.appendChild(hwHelp(s, p)); d.appendChild(h); }
+    main.appendChild(d);
+  });
+  if (P.length) {
+    var pr = el("div", "hwpres"); pr.innerHTML = '<label for="hwsd">' + (pres ? plural(pres, "problem") + " to present on" : "Mark the three you present with the board icon. Presentation day") + '</label><input id="hwsd" type="date" value="' + hwShowDay(s) + '">' + (pres ? "<span>Short rehearsals go in your plan three days before and the day before.</span>" : ""); pr.querySelector("input").onchange = function (e) { hwEdit(id, { show: e.target.value === s.due ? "" : e.target.value }); again(); }; main.appendChild(pr);
+  }
+  var more = el("div", "row hwmore"), ed = el("a", "act ghost sm", "Edit name, date or list"); ed.href = hwHref(c.id, id + "/edit"); more.appendChild(ed);
+  var sure2 = false, del = btn("Delete this set", "ghost sm", function () { if (!sure2) { sure2 = true; del.textContent = "Delete it? Its minutes stay counted"; return; } hwEdit(id, { del: 1 }); if (hwRun && hwRun.id === id) { hwRun = null; hwRunSave(); } pdfDrop(id); toast("Deleted.", ""); go(hwHref(c.id)); }); more.appendChild(del); main.appendChild(more);
+  pdfGet(id).then(function (x) { if (!side.isConnected) return; if (x) drawPdf(side, id, x); else if (s.src === "pdf") pdfMissing(side, id); else cols.classList.add("one"); }, function () { if (s.src === "pdf") pdfMissing(side, id); else cols.classList.add("one"); });
+}
+
+/* ---- closed-book retries ---- */
+var hwTry = null;
+function drawRetries(box, c) {
+  var today = todayKey(), R = hwRetries(HW, c.id, today, today);
+  if (!R.length) { hwTry = null; box.appendChild(el("div", "hero", '<h2>No retries today</h2><p>Only problems you needed help with come back, two days later and again a week after that.</p>')); return; }
+  var x = R[0], s = HW.sets[x.set], key = x.set + "/" + x.p.id, T = hwAbout(s, x.p).filter(function (t) { return hwDrill(c, t); }), p = el("div", "hero hwtry");
+  p.innerHTML = "<h2>" + esc((x.p.s ? x.p.s + "." : "Problem ") + x.p.k) + "</h2><p>From " + esc(x.name) + ". Close your notes and write the solution again from the problem alone. Five minutes is enough to see what stayed." + (R.length > 1 ? " One more after this." : "") + "</p>";
+  var r = el("div", "row");
+  if (!hwTry || hwTry.key !== key) { r.appendChild(btn(PLAY + "Start", "go", function () { hwTry = { key: key, at: Date.now() }; route(); })); if (T.length) r.appendChild(btn("Use a similar problem instead", "", function () { hwTry = { key: key, at: Date.now(), drill: 1 }; hwSimilar(c, T[0], 2); })); }
+  else [["I had it", 1, "go"], ["Not yet", 0, ""]].forEach(function (g) { r.appendChild(btn(g[0], g[2], function () { var m = Math.min(10, (Date.now() - hwTry.at) / 60000); hwRetried(s, x.p.id, g[1], today, Date.now()); hwSave(); if (!hwTry.drill && m >= 0.5) hwMinutes(x.set, m, "retry"); hwTry = null; toast(g[1] ? "<b>It stayed.</b> " + ((HW.sets[x.set].probs[x.p.id].re || []).length > 1 ? "This one is finished." : "Once more in a week.") : "It comes back in two days.", g[1] ? "goal" : ""); hwPlan(today); route(); })); });
+  p.appendChild(r); box.appendChild(p);
+}
+
+/* ============================================================ THE PDF, ON THIS DEVICE ONLY ============================================================ */
+var PDF_DB = "sb-homework-pdf";
+function pdfDb(mode, fn) {
+  return new Promise(function (ok, no) {
+    if (!window.indexedDB) { no(new Error("no storage")); return; }
+    var o = indexedDB.open(PDF_DB, 1); o.onupgradeneeded = function () { o.result.createObjectStore("f"); }; o.onerror = function () { no(o.error); };
+    o.onsuccess = function () { var db = o.result, t = db.transaction("f", mode), r = fn(t.objectStore("f")); t.oncomplete = function () { db.close(); ok(r.result); }; t.onerror = t.onabort = function () { db.close(); no(t.error); }; };
+  });
+}
+function pdfPut(id, file) { return file.arrayBuffer().then(function (b) { return pdfDb("readwrite", function (s) { return s.put({ name: file.name, b: b }, id); }); }); }
+function pdfGet(id) { return pdfDb("readonly", function (s) { return s.get(id); }); }
+function pdfDrop(id) { return pdfDb("readwrite", function (s) { return s.delete(id); }).catch(function () {}); }
+/* the reader (Mozilla's pdf.js, in pdf/) is loaded the first time a PDF is opened */
+var pdfLoading = null;
+function pdfLib() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return pdfLoading || (pdfLoading = new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "pdf/pdf.min.js"; s.onload = function () { window.pdfjsLib.GlobalWorkerOptions.workerSrc = "pdf/pdf.worker.min.js"; ok(window.pdfjsLib); }; s.onerror = function () { pdfLoading = null; no(new Error("the PDF reader did not load")); }; document.head.appendChild(s); }));
+}
+function pdfOpen(buf) { return pdfLib().then(function (L) { return L.getDocument({ data: new Uint8Array(buf.slice(0)), isEvalSupported: false, verbosity: 0 }).promise; }); }
+async function pdfText(buf) {
+  var d = await pdfOpen(buf), out = "";
+  for (var i = 1; i <= Math.min(20, d.numPages); i++) { var t = await (await d.getPage(i)).getTextContent(); out += t.items.map(function (x) { return x.str + (x.hasEOL ? "\n" : ""); }).join("") + "\n"; }
+  d.destroy(); return out;
+}
+function drawPdf(box, id, x) {
+  box.innerHTML = '<div class="ph"><h3>' + esc(x.name || "The PDF") + "</h3><span>on this device only</span></div>"; var v = el("div", "pdfv"); v.tabIndex = 0; v.setAttribute("aria-label", "Pages of the PDF"); box.appendChild(v);
+  pdfOpen(x.b).then(async function (d) {
+    for (var i = 1; i <= d.numPages && v.isConnected; i++) {
+      var pg = await d.getPage(i), w = Math.min(1400, (v.clientWidth || 600) * Math.min(2, window.devicePixelRatio || 1)), vp = pg.getViewport({ scale: w / pg.getViewport({ scale: 1 }).width }), cv = el("canvas");
+      cv.width = vp.width; cv.height = vp.height; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Page " + i + " of " + d.numPages); v.appendChild(cv); await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+    }
+    d.destroy();
+  }).catch(function () { v.innerHTML = '<p class="pnote">This PDF could not be shown here. The checklist still works.</p>'; });
+}
+function pdfMissing(box, id) {
+  box.innerHTML = '<div class="ph"><h3>The PDF</h3></div><p class="pnote">It is not on this device: PDFs are never synced. Attach it here to see it beside the checklist.</p>';
+  var i = el("input"); i.type = "file"; i.accept = "application/pdf,.pdf"; i.setAttribute("aria-label", "Attach the PDF"); i.onchange = function () { if (i.files[0]) pdfPut(id, i.files[0]).then(function () { route(); }, function () { toast("The PDF could not be kept on this device.", ""); }); }; box.appendChild(i);
+}
+/* the timer, on every other page: one tap back to the set */
+function hwChip() {
+  var b = $("hwchip"), on = hwRun && hwSetOf(hwRun.id) && curHash.indexOf(hwHref(HW.sets[hwRun.id].c, hwRun.id)) !== 0 && view !== "drill"; if (!b) { if (!on) return; b = el("a", "hwchip"); b.id = "hwchip"; document.body.appendChild(b); }
+  b.hidden = !on; if (on) { b.href = hwHref(HW.sets[hwRun.id].c, hwRun.id); b.innerHTML = "<i" + (hwRun.run ? ' class="on"' : "") + "></i>" + esc(HW.sets[hwRun.id].n) + ": " + Math.floor(hwRunMin()) + " min" + (hwRun.run ? "" : ", paused"); }
+}
+setInterval(hwChip, 30000);
 
 /* ============================================================
    UI 4b: courses written with LaTeX (kind "school": MATH 250).
@@ -34326,7 +34703,7 @@ function drawSyllabus(box, c) {
   c.classes.forEach(function (k) {
     var d = schDaysUntil(k.date, now), ls = k.lessons.map(function (id) { return c.lessonById[id]; }), need = ls.filter(passable), left = need.filter(function (L) { return !passed(c.id, L.id); }).length;
     var r = el("div", "syrow" + (d < 0 ? " past" : "") + (k === nextC ? " next" : ""));
-    r.innerHTML = '<span class="syd">' + schLocalDate(k.date).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + (k === nextC ? "<small>" + inDays(d) + "</small>" : "") + '</span><span class="syt"><b>' + esc(k.topic) + '</b>' + (k.hw ? '<span class="tag school">homework ' + esc(k.hw) + '</span>' : "") +
+    r.innerHTML = '<span class="syd">' + schLocalDate(k.date).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + (k === nextC ? "<small>" + inDays(d) + "</small>" : "") + '</span><span class="syt"><b>' + esc(k.topic) + '</b>' + (k.hw ? '<a class="tag school" href="#/c/' + c.id + '/homework/new">homework ' + esc(k.hw) + '</a>' : "") +
       (ls.length ? '<span class="syl">' + ls.map(function (L) { return '<a href="#/c/' + c.id + "/learn/" + L.id + '"' + (passed(c.id, L.id) ? ' class="ok"' : "") + ">" + (passed(c.id, L.id) ? "✓ " : "") + esc(L.title) + "</a>"; }).join("") + "</span>" : "") + '</span><span class="sys">' + (need.length ? (left ? left + " to do" : "ready") : "") + "</span>";
     list.appendChild(r);
   });
@@ -35687,7 +36064,7 @@ function drawCapture() {
   if (d.dataset.built) return; d.dataset.built = "1";
   d.innerHTML = '<form method="dialog"><label class="f" for="capin">What is on your mind?</label><input id="capin" type="text" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Essay draft by friday"><div class="chips" role="group" aria-label="What it is"></div><label class="capday" hidden>Due <input id="capdate" type="date"></label><div class="row"><button class="act go" type="submit">Save</button><button class="act ghost" type="button">Cancel</button></div></form>';
   var i = d.querySelector("#capin"), day = d.querySelector("#capdate"), chips = d.querySelector(".chips"), said = null;
-  function show() { [["today", "Today"], ["any", "Any day"], ["due", "Deadline"], ["idea", "Idea"], ["spend", "Money"]].forEach(function (k, n) { var c = chips.children[n]; if (!c) { c = el("button", "chip", k[1]); c.type = "button"; c.onclick = function () { capKind = k[0]; said = null; show(); (k[0] === "due" ? day : i).focus(); }; chips.appendChild(c); } c.setAttribute("aria-pressed", capKind === k[0]); }); d.querySelector(".capday").hidden = capKind !== "due"; }
+  function show() { [["today", "Today"], ["any", "Any day"], ["due", "Deadline"], ["idea", "Idea"], ["spend", "Money"], ["hw", "Problem set"]].forEach(function (k, n) { var c = chips.children[n]; if (!c) { c = el("button", "chip", k[1]); c.type = "button"; c.onclick = function () { if (k[0] === "hw") { d.close(); var sc = SCHOOL_COURSES.filter(function (x) { return x.native && !schDone(x); })[0] || hwSchool("math250"); go(hwHref(sc.native, "new")); return; } capKind = k[0]; said = null; show(); (k[0] === "due" ? day : i).focus(); }; chips.appendChild(c); } c.setAttribute("aria-pressed", capKind === k[0]); }); d.querySelector(".capday").hidden = capKind !== "due"; }
   i.oninput = function () { if (/^\s*[+-]?\s*\$\s*[\d.]/.test(i.value)) { if (capKind !== "spend") { capKind = "spend"; said = null; show(); } return; } if (capKind === "idea" || capKind === "spend") return; var q = lfWords(i.value, todayKey()); if (q.due) { said = q; if (q.by) { capKind = "due"; day.value = q.due; } else capKind = q.due === todayKey() ? "today" : "due"; day.value = q.due; show(); } else if (said) { said = null; capKind = "today"; show(); } };
   b.onclick = function () { capKind = "today"; said = null; i.value = ""; day.min = todayKey(); day.value = lfAdd(todayKey(), 1); show(); d.showModal(); i.focus(); };
   d.querySelector(".ghost").onclick = function () { d.close(); }; d.onclick = function (e) { if (e.target === d) d.close(); };
@@ -37281,7 +37658,7 @@ function weekPlan(now, far, lessonsToo) {   /* lessonsToo: far, but with new les
         var due = st.due(k), again = st.left(k); again.forEach(function (id) { delete x.done[id]; });
         var R = x.c ? Object.assign({}, x.R, { due: due.n, dueMin: due.min, passedToday: 0, extra: 0, lastExam: null, quota: Math.min(SCH_MAX_LESSONS, ((schWeek[x.sc.id] || {}).n || [])[i % PL_WEEK] + again.length || 0), boardLast: x.board || x.R.boardLast, done: function (id) { return x.done[id] || x.R.done(id); } })
           : { due: 0, misses: 0, weak: [] };
-        var b = schoolBlocks(k, x.sc.code, schDemand(x.sc, R, t).items, 0, false, !!x.c); if (!x.c) b = b.filter(function (y) { return y.kind !== "practice"; });
+        var dm = schDemand(x.sc, R, t), hd = x.c ? hwDay(x.sc, dk, key, dm.exam, due) : null, b = schoolBlocks(k, x.sc.code, hd ? hwTrade(dm.items, hd.trade) : dm.items, 0, false, !!x.c); if (hd) b = b.concat(hd.blocks); if (!x.c) b = b.filter(function (y) { return y.kind !== "practice"; });
         weekTook(courses, b, t); out = out.concat(b);
       });
       return out.concat(stepBlocks(dk, key));

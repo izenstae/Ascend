@@ -325,8 +325,8 @@ function endSession() {
   msg += left ? left + " still due, about " + fmtMin(dueMinutes(dueIds(S.course))) + ". They keep until your next sitting." : "Everything due is cleared. The gap before the next review is what makes it stick.";
   d.appendChild(el("p", null, msg));
   var row = el("div", "row");
-  row.appendChild(btn("Back to today", "", function () { location.hash = "#/home"; }));
-  row.appendChild(btn(left ? "Keep going" : "Practise weakest", "ghost", function () { startSession(left ? "due" : "extra", S.course); }));
+  row.appendChild(S.back ? btn("Back to the homework", "go", function () { location.hash = S.back; }) : btn("Back to today", "", function () { location.hash = "#/home"; }));
+  if (!S.back) row.appendChild(btn(left ? "Keep going" : "Practise weakest", "ghost", function () { startSession(left ? "due" : "extra", S.course); }));
   d.appendChild(row);
   hostQ(".table").hidden = true; hostQ(".cpbar").hidden = true; d.hidden = false; window.scrollTo(0, 0);
 }

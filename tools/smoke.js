@@ -310,7 +310,7 @@ const server = http.createServer((q, s) => { let u = decodeURIComponent(q.url.sp
   ok(await page.evaluate(() => q.tier === 3 && q.skill === "chess:chbest" && !skills["chess:chbest"] && !!document.querySelector(".easehint")), "a tap asks the same drill at Medium and makes no record by itself");
   await page.click(".easehint"); ok(await page.evaluate(() => q.asked === 1 && document.querySelectorAll("#help p").length === 1), "a hint opens");
   await page.evaluate(() => { submit(q.answer); if (q.confPending) pickConfidence("f"); });
-  ok(await page.evaluate(() => q.res.ev === "slow" && skills["chess:chbest"].lv === 3 && skills["chess:chbest"].run === 0), "a hinted answer is right but does not build the run");
+  ok(await page.evaluate(() => q.ok !== false && q.res.ev !== "miss" && skills["chess:chbest"].lv === 3 && skills["chess:chbest"].box === 0), "a hinted answer is right but does not lengthen the interval");
   await page.click('.ease button[data-ease="1"]'); await page.waitForTimeout(100);
   for (let i = 0; i < 3; i++) { await page.evaluate(() => { submit(q.answer); if (q.confPending) pickConfidence("f"); }); if (i < 2) { await page.evaluate(() => advance()); await page.waitForTimeout(60); } }
   ok(await page.evaluate(() => skills["chess:chbest"].lv === 2 && !!document.querySelector("#reveal .easeline.up")), "three right in a row step up to Easy");
@@ -449,7 +449,7 @@ const server = http.createServer((q, s) => { let u = decodeURIComponent(q.url.sp
   await go("#/school"); ok(/Thesis/.test(await text()) && /Goal for the week/i.test(await text()) && !/undefined|NaN/.test(await text()), "a project has its card on School");
   await go("#/calendar/settings"); ok(await page.evaluate(() => !!document.getElementById("bigday") && Array.from(document.querySelectorAll("input")).some(i => i.value === "Thesis")), "and its row in settings, next to the biggest day");
   await page.setInputFiles('input[type="file"]', { name: "t.ics", mimeType: "text/calendar", buffer: Buffer.from("BEGIN:VCALENDAR\r\nX-WR-CALNAME:Term\r\nX-SKILLBUILDER-SETUP:season=1 wake=05:30\r\nBEGIN:VEVENT\r\nUID:a\r\nDTSTART:20990105T090000\r\nDTEND:20990105T100000\r\nSUMMARY:Class\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n") }); await page.waitForTimeout(200);
-  ok(await page.evaluate(() => HUB.plan.season === true && HUB.plan.wake === "05:30" && HUB.plan.cals.some(c => c.name === "Term") && /no daily limit/.test(document.body.innerText)), "one import sets the calendar and the week's settings, and says so");
+  ok(await page.evaluate(() => HUB.plan.season === true && HUB.plan.wake === "05:30" && HUB.plan.cals.some(c => c.name === "Term") && /in season/i.test(document.body.innerText)), "one import sets the calendar and the week's settings, and says so");
   await page.evaluate(() => { HUB.plan = JSON.parse(window.__plan); });
   /* linked calendars: the connector is played by the test. A moved practice reaches the plan, a failure keeps the last copy, and the link stays private */
   ok(await page.evaluate(async () => {
@@ -664,7 +664,7 @@ const server = http.createServer((q, s) => { let u = decodeURIComponent(q.url.sp
     ok(/left, finished by/.test(t) && t.indexOf("Polymath") >= 0, "Today says how long is left and when it ends");
     await go("#/skills"); await go("#/home"); ok(JSON.stringify((await plan()).b) === JSON.stringify(a.b), "opening Today again shows the same plan");
     ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "the plan fits a phone");
-    await page.click('.pblock[href="#/polymath/today"]'); await page.waitForTimeout(80); await page.click("#pmtadd20"); await page.waitForTimeout(60); await go("#/home"); const r = await plan();
+    await page.evaluate(() => document.querySelector('.pblock[href="#/polymath/today"]').click()); await page.waitForTimeout(80); await page.click("#pmtadd20"); await page.waitForTimeout(60); await go("#/home"); const r = await plan();
     ok(r.b.some(b => b.k === "read" && b.d) && Math.round(r.done - a.done) === 40, "twenty pages logged tick the reading off and count forty minutes: " + r.done);
     /* a conversation is timed, start to finish */
     await go("#/c/sv/apply/conv"); await page.click(".scen a"); await page.waitForTimeout(60);

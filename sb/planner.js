@@ -511,12 +511,18 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   fixed.forEach(function (b) { if (b.skill === "project:s63" && live(b) && doneOf("s63") >= 5) { b.min = Math.round(b.min - doneOf("s63")); if (b.min < 10) { b.min = Math.round(doneOf("s63")); b.done = true; } } });
   var cert = fixed.some(function (b) { return b.skill === "project:s63"; });
 
+  /* a lesson's short version, when time is tight: what the class needs, and the checkpoint */
+  function shorten(b) { if (!b.short || b.short.on || b.done) return false; b.min = Math.min(b.min, b.short.min); b.href = b.short.href; b.label += " (short version)"; b.why += " The short version today, because time is tight."; b.short = { on: 1 }; return true; }
   /* what the day needs: all of school, and the two protected minimums */
   var hard = fixed.filter(function (b) { return !plOutside(b) && plDeadline(b); }), soft1 = fixed.filter(function (b) { return !plOutside(b) && !plDeadline(b) && !b.soft; });
   var hardMin = sum(hard.filter(counts)), core = tier(2).filter(function (id) { return id !== "quant"; }), hasQ = tier(2).indexOf("quant") >= 0;
   var cd = tier(1).reduce(function (a, id) { return a + Math.min(PL_SIT, demand[id].dueMin || 0); }, 0);
   var need = spent + hardMin + sum(soft1.filter(counts)) + cd + Math.max(core.length ? PL_SV[1] : 0, core.reduce(function (a, id) { return a + doneOf(id); }, 0)) + Math.max(hasQ ? PL_QT[1] : 0, doneOf("quant"));
   var B = plBudget(S, wd, dayKey, opts.today, sum(fixed.filter(function (b) { return b.kind === "step" && live(b); })), need), budget = B.minutes;
+  if (hard.some(function (b) { return b.short; })) {
+    var tightBy = hardMin + spent + PL_NEED > (S.season ? plFreeMinutes(S, wd, dayKey) : budget);
+    if (tightBy) { hard.forEach(function (b) { if (live(b)) shorten(b); }); hardMin = sum(hard.filter(counts)); }
+  }
   /* in season the deadline work is on top of the limit; otherwise it is the first thing inside it, and stays on even when it is over */
   var top = S.season ? 0 : hardMin + hardDone, left = Math.max(0, budget - top - (spent - hardDone) - doneTotal), start = left, used = 0, blocks = [], waiting = 0, newN = 0, full = [], full0 = {};
   function room() { return Math.max(0, left - used); }
@@ -543,6 +549,7 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   var turn1 = { review: 0, retry: 0, lesson: 1, project: 2, apply: 3 };
   soft1.filter(live).sort(function (a, b) { return (turn1[a.kind] == null ? 2 : turn1[a.kind]) - (turn1[b.kind] == null ? 2 : turn1[b.kind]); }).forEach(function (b) {
     var have = Math.floor(room() - kept);
+    if (b.short && b.min > have && have >= b.short.min) shorten(b);
     if (b.min > have && !(b.shrink && have >= (b.kind === "project" ? PL_PROJ_LEAST : 5) && b.shrink(have))) { b.deferred = true; b.why = b.kind === "project" ? "The day is full. These hours move to the other days of the week." : "The day is full without it: deadlines come first, and Swedish and Quant keep their minimum."; return; }
     used += b.min;
   });

@@ -74,7 +74,7 @@ function route() {
   } catch (e) { main.innerHTML = '<div class="empty">Something went wrong drawing this page: ' + esc(e.message) + '. <a href="#/home">Back to Today</a></div>'; if (window.console) console.error(e); }
   main.querySelectorAll(".subnav [aria-current]").forEach(function (t) { var n = t.parentNode; if (n.scrollWidth > n.clientWidth) n.scrollLeft = t.offsetLeft - n.offsetLeft - (n.clientWidth - t.offsetWidth) / 2; });   /* a phone: the open tab in sight */
   typeset(main); clockTouch(); clockPoker();
-  drawNav(); drawGamePill(); drawCapture(); fndButton();
+  drawNav(); drawGamePill(); drawCapture(); fndButton(); hwChip();
   if (view !== "drill" || from !== "drill") window.scrollTo(0, 0);
   fndLand(main);
   /* keyboard and screen-reader users land on the new view (main has tabindex=-1), unless the view already focused a control */
@@ -142,10 +142,12 @@ function drawCourse(box, cid, tab, arg) {
   var tabs = [["learn", "Learn"], ["practice", "Practice"], ["apply", c.kind === "quant" ? "Games" : "Apply"], ["level", "Level"], ["library", "Library"]];
   if (c.kind === "cert") tabs.unshift(["exam", "Exam plan"]);
   if (c.classes) tabs.splice(1, 0, ["syllabus", "Syllabus"]);
+  if (c.kind === "school") tabs.splice(1, 0, ["homework", "Homework"]);
   var nav = el("nav", "subnav"); nav.innerHTML = tabs.map(function (t) { return '<a href="#/c/' + cid + '/' + t[0] + '"' + (tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (t[0] === "practice" && due ? ' <span class="nbadge">' + due + '</span>' : '') + '</a>'; }).join("");
   box.appendChild(nav);
   var body = el("div"); box.appendChild(body);
-  if (tab === "learn") drawPath(body, c);
+  if (tab === "learn") { if (c.kind === "school") hwBand(body, c); drawPath(body, c); }
+  else if (tab === "homework" && c.kind === "school") drawHomework(body, c, arg);
   else if (tab === "exam" && c.kind === "cert") drawExamPlan(body);
   else if (tab === "syllabus" && c.classes) drawSyllabus(body, c);
   else if (tab === "practice") drawPractice(body, c, arg);
@@ -200,7 +202,9 @@ function drawPath(box, c) {
 
 /* ---- the reader ---- */
 var SEC_NAME = { proof: "Proof", fig: "Picture", code: "In R", idea: "The idea", formula: "Formula", ex: "Worked examples", warn: "Watch out", key: "Remember", how: "In the drill", tbl: "Reference", board: "Position", verse: "The text", try: "Try one", fx: "Reference cards" };
+var readerAt = null;   /* a section to open the next lesson at */
 function drawReader(box, c, L) {
+  var brief = c.kind === "school" && curHash.split("/")[5] === "short", keep = { rule: 1, key: 1, how: 1 };
   var r = el("article", "reader"), S = c.stages[L.layer], ids = lessonSkillIds(c, L), isPassed = passed(c.id, L.id);
   var h = el("div", "rhead flood");
   h.innerHTML = '<nav class="crumbs">' + homeCrumb(c) + '<span>›</span><a href="#/c/' + c.id + '">' + esc(c.name) + '</a><span>›</span><a href="#/c/' + c.id + '" data-stage="' + S.n + '">Stage ' + S.n + ' · ' + esc(S.title) + '</a><span>›</span>Lesson ' + (L.idx + 1) + ' of ' + L.of_n + '</nav><h1>' + esc(L.title) + '</h1><p class="rsub">' + esc(L.sub || "") + '</p><p class="rgist">' + esc(L.gist) + '</p><div class="rmeta">' + (L.due ? '<span>' + (c.classes ? "For class " : "Suggested by ") + schLocalDate(L.due).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + '</span><span>Goes with: ' + esc(L.sec) + (L.pages ? ', book pp. ' + L.pages : '') + '</span>' : '') + '<span>' + 'About ' + lessonTime(L) + ' min' + (passable(L) ? ' with the checkpoint' : '') + '</span>' + (passable(L) ? '<span>Checkpoint: ' + L.pass + ' of ' + L.of + '</span><span>' + plural(ids.length, "skill") + ' on the schedule when passed</span>' : '<span>No checkpoint: read and use</span>') + (isPassed ? '<span class="ok">✓ Passed</span>' : "") + '</div>';
@@ -208,7 +212,8 @@ function drawReader(box, c, L) {
   r.appendChild(h);
   var body = el("div", "rbody"), secs = [], first = {};
   function mark(kind, node) { if (first[kind]) return; first[kind] = 1; node.id = "sec-" + kind; secs.push(kind); }
-  L.blocks.forEach(function (b) { var n = drawBlock(b, c); var kind = b.t === "p" ? "idea" : b.t === "rule" ? "formula" : b.t; if (SEC_NAME[kind]) mark(kind, n); body.appendChild(n); });
+  if (brief) { var bf = el("div", "placebox", "<b>The short version</b><span>What the class needs: the definitions and results, one worked example, then the checkpoint.</span>"); bf.appendChild(btn("Show the whole lesson", "ghost sm", function () { go("#/c/" + c.id + "/learn/" + L.id); })); body.appendChild(bf); }
+  L.blocks.forEach(function (b) { if (brief && !keep[b.t]) { if (b.t !== "ex" || keep.done) return; keep.done = 1; } var n = drawBlock(b, c); var kind = b.t === "p" ? "idea" : b.t === "rule" ? "formula" : b.t; if (SEC_NAME[kind]) mark(kind, n); body.appendChild(n); });
   var fxs = c.formulas.filter(function (f) { return f.lesson === L.id; });
   if (fxs.length) { var fs = el("div", "fxsec"); fs.innerHTML = '<h3 class="sech">Reference cards</h3>' + fxs.map(function (f) { return fxCard(f, c, false); }).join(""); mark("fx", fs); body.appendChild(fs); }
   if (passable(L) && L.mode !== "quiz") { var tc = el("div", "trycard"); mark("try", tc); body.appendChild(tc); miniQ(tc, c, L); }
@@ -232,6 +237,7 @@ function drawReader(box, c, L) {
   else f.appendChild(el("div", "rcp", "<b>No checkpoint on this one.</b><span>Read it, keep it, come back to it.</span>"));
   var pn = el("div", "rpn"); pn.innerHTML = (prev ? '<a href="#/c/' + c.id + '/learn/' + prev.id + '"><small>‹ Previous</small>' + esc(prev.title) + '</a>' : '<span></span>') + (nx ? '<a class="nx" href="#/c/' + c.id + '/learn/' + nx.id + '"><small>Next ›</small>' + esc(nx.title) + '</a>' : '<a class="nx" href="#/c/' + c.id + '"><small>Done</small>Back to the path</a>');
   f.appendChild(pn); r.appendChild(f); box.appendChild(r);
+  if (readerAt) { var to = readerAt; readerAt = null; setTimeout(function () { var t = $("sec-" + to); if (t) window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - 110); }, 60); }
 }
 function drawBlock(b, c) {
   if (b.t === "p") { var p = el("p", "prose" + (b.lang === "he" ? " rtl" : b.lang ? " l2" : ""), b.x); if (b.lang) { var sb = btn("🔊", "ghost sm", function () { speak(b.x, LG_LANG[b.lang].code, 0.85); }); sb.setAttribute("aria-label", "Listen"); sb.style.cssText = "margin-left:8px;min-height:28px;padding:2px 8px"; p.appendChild(sb); } return p; }

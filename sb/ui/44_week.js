@@ -105,7 +105,7 @@ function weekPlan(now, far, lessonsToo) {   /* lessonsToo: far, but with new les
         var due = st.due(k), again = st.left(k); again.forEach(function (id) { delete x.done[id]; });
         var R = x.c ? Object.assign({}, x.R, { due: due.n, dueMin: due.min, passedToday: 0, extra: 0, lastExam: null, quota: Math.min(SCH_MAX_LESSONS, ((schWeek[x.sc.id] || {}).n || [])[i % PL_WEEK] + again.length || 0), boardLast: x.board || x.R.boardLast, done: function (id) { return x.done[id] || x.R.done(id); } })
           : { due: 0, misses: 0, weak: [] };
-        var b = schoolBlocks(k, x.sc.code, schDemand(x.sc, R, t).items, 0, false, !!x.c); if (!x.c) b = b.filter(function (y) { return y.kind !== "practice"; });
+        var dm = schDemand(x.sc, R, t), hd = x.c ? hwDay(x.sc, dk, key, dm.exam, due) : null, b = schoolBlocks(k, x.sc.code, hd ? hwTrade(dm.items, hd.trade) : dm.items, 0, false, !!x.c); if (hd) b = b.concat(hd.blocks); if (!x.c) b = b.filter(function (y) { return y.kind !== "practice"; });
         weekTook(courses, b, t); out = out.concat(b);
       });
       return out.concat(stepBlocks(dk, key));
