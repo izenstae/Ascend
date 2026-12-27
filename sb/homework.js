@@ -231,13 +231,13 @@ function hwTrade(items, o) {
     if (r === 1) return near;   /* exam practice stays in the two weeks before, inside the same limit */
     if (r !== 3) return false;
     var m = Math.min(Math.round(o.other.min), HW_REVIEW - (o.retry || 0)); if (!(o.other.n > 0) || m < 3) return false;
-    x.min = m; x.total = Math.round(o.other.min); x.label = "Review " + o.other.n + " skill" + (o.other.n === 1 ? "" : "s") + " the homework does not cover"; x.why = "Ten minutes at most today: the homework is the practice."; return true;
+    x.min = m; x.cap = HW_REVIEW - (o.retry || 0); x.total = Math.round(o.other.min); x.label = "Review " + o.other.n + " skill" + (o.other.n === 1 ? "" : "s") + " the homework does not cover"; x.why = "Ten minutes at most today: the homework is the practice."; return true;
   });
   var left = o.min;
   out.slice().sort(function (a, b) { return rank(a) - rank(b); }).forEach(function (x) {
     var r = rank(x); if (r === 9 || r === 1 && near) return;
     var most = r === 3 ? Math.max(0, x.min - o.other.min) : x.min, cut = Math.min(most, r ? left : Math.min(left, o.todo)); if (cut <= 0) return;
-    left -= cut; x.min = Math.round(x.min - cut); if (r === 3) x.why = "The homework practises the rest of what is due.";
+    left -= cut; x.min = Math.round(x.min - cut); if (r === 3) x.most = x.min, x.why = "The homework practises the rest of what is due.";
   });
   return out.filter(function (x) { return x.kind === "lesson" || x.min >= (x.kind === "review" ? 3 : 5); });
 }

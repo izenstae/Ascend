@@ -214,6 +214,6 @@ function drawProgress(box) {
   a.innerHTML = '<div class="sech2"><h3>Twelve weeks</h3><span>minutes studied</span></div>' + stackChart(cols); drawGoal(side, now);
   var keys = Object.keys(sum).filter(function (c) { return sum[c] >= 1; }).sort(function (x, y) { return sum[y] - sum[x]; }), w = el("section", "panel"); w.innerHTML = '<div class="sech2"><h3>Where it went</h3><span>twelve weeks</span></div>' + (keys.length ? "" : '<p class="pnote">Nothing timed yet. It counts as you study.</p>');
   keys.forEach(function (c) { var r = el(c === "other" ? "div" : "a", "gline", '<span class="gt"><b>' + esc(chartName(c)) + "</b><small>" + fmtMin(Math.round(sum[c])) + '</small><span class="gb"><i style="width:' + Math.round(100 * sum[c] / sum[keys[0]]) + '%"></i></span></span>'); if (c !== "other") r.href = trackHref(c); paint(r, c); w.appendChild(r); });
-  side.appendChild(w); var left = el("div", "wside"); left.appendChild(a); drawAhead(left, now); drawBehind(left, now); g.appendChild(left); g.appendChild(side); box.appendChild(g);
+  side.appendChild(w); var left = el("div", "wside"); left.appendChild(a); drawWorking(left); drawAhead(left, now); drawBehind(left, now); g.appendChild(left); g.appendChild(side); box.appendChild(g);
   var r2 = el("div", "row"); r2.style.marginTop = "18px"; [["#/calendar/month", "Day by day"], ["#/skills", "Levels"], ["#/trophies", "Trophies"], ["#/calendar/settings", "Change the daily goal"]].forEach(function (x) { var l = el("a", "act ghost", x[1]); l.href = x[0]; r2.appendChild(l); }); box.appendChild(r2);
 }

@@ -5930,8 +5930,9 @@ function srsGoal(target, box) {
 
 /* what a kind of skill is, for its review rule: words and rule cards are facts, everything else is a kind of problem */
 function srsKind(kind) { return kind === "rule" || kind === "word" || kind === "fact" ? "fact" : "drill"; }
-/* answers a due review takes */
-function srsNeed(box, kind) { return srsKind(kind) === "fact" ? (box === 0 ? 2 : 1) : 3; }
+/* answers a due review takes. SRS_STRICT: one more of each, a setting of the hub (never set in PokerPro on its own) */
+var SRS_STRICT = 0;
+function srsNeed(box, kind) { return (srsKind(kind) === "fact" ? (box === 0 ? 2 : 1) : 3) + SRS_STRICT; }
 var SRS_GATE = 5;                                     /* the box from which speed counts, where it counts at all */
 
 function srsLevel(s) { return SRS_LEVELS[s ? s.box : 0]; }

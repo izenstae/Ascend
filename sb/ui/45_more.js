@@ -525,7 +525,7 @@ function drawLibrary(box, sub) {
 }
 function drawMethod(box, embedded) {
   if (!embedded) box.innerHTML = '<div class="vhead"><div><h1>How this works</h1><p>The rules the hub runs on, each with the evidence behind it.</p></div></div>';
-  METHOD.forEach(function (m) { var p = el("div", "panel"); p.style.marginBottom = "12px"; p.innerHTML = '<div class="ph"><h3>' + esc(m.title) + '</h3></div><p style="font-size:15px;margin-bottom:8px"><b>' + esc(m.one) + '</b></p><p class="pnote" style="margin-top:0">' + esc(m.body) + '</p><p class="hint">' + esc(m.src) + '</p>'; box.appendChild(p); });
+  METHOD.forEach(function (m) { var p = el("div", "panel"); p.style.marginBottom = "12px"; p.innerHTML = '<div class="ph"><h3>' + esc(m.title) + '</h3></div><p style="font-size:15px;margin-bottom:8px"><b>' + esc(m.one) + '</b></p><p class="pnote" style="margin-top:0">' + esc(m.body) + '</p><ul class="mrules">' + m.rules.map(function (r) { return '<li class="' + r[0] + '"><span>' + METHOD_LABELS[r[0]] + '</span>' + esc(r[1]) + '</li>'; }).join("") + '</ul><p class="hint">' + esc(m.src) + '</p>'; box.appendChild(p); });
 }
 
 /* ============================================================ SYNC, BACKUP, INSTALL, SETTINGS ============================================================ */

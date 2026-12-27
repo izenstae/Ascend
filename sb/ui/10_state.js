@@ -536,6 +536,7 @@ function learnedOn(c, key) {
 }
 /* ---- what every track needs today, for the planner ---- */
 function buildDemand() {
+  reviewRules(); if (!HUB.plan.pvAt) { HUB.plan.pvAt = todayKey(); saveSoon(); }   /* the day the new rules began here: a mark, not a change to the settings */
   lightFill();
   projectWorked(); gradesNeed(); hwPlan(todayKey());
   var D = {}, now = Date.now(), key = todayKey(), by = (plog[key] || {}).by || {};
@@ -569,7 +570,8 @@ function schoolBlocks(k, name, items, sat, examDone, native) {
     var b = { skill: k, kind: it.kind, min: it.min, label: name + ": " + it.label, href: it.href, why: it.why, id: it.id, school: true }; if (it.need) b.need = true; if (it.short) b.short = it.short;
     if (it.soft) { b.soft = true; if (extraTicked(k)) b.done = b.marked = true; }
     if (it.kind === "review" && it.total) {   /* one sitting a day, counting what is already done of it */
-      var one = native ? schSit() : PL_SIT; if (sat && one - sat < 8) { b.done = true; b.min = sat; } else b.min = Math.max(3, Math.min(one - sat, it.total));
+      var one = native ? schSit() : PL_SIT; if (sat && one - sat < 8) { b.done = true; b.min = sat; } else b.min = Math.max(3, Math.min(one - sat, it.total, it.most == null ? one : it.most));
+      if (it.cap) { if (it.cap - sat < 3) { b.done = true; b.min = Math.max(1, Math.round(sat)); } else b.min = Math.min(b.min, Math.round(it.cap - sat)); }   /* a homework day: ten minutes of other reviews in all */
       b.total = it.total;
     }
     if (it.kind === "apply" && examDone && (!native || it.id === "timed")) b.done = true;

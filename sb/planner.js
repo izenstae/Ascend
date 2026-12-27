@@ -76,13 +76,17 @@ function plUpgrade(plan) {
    The newer copy wins as before. A newer copy without the mark is brought up to date but keeps the marked side's priorities: the old
    version's settings page never saw the new ones, so what it saved for them is not a choice */
 function plMergePlans(a, b) {
+  var m = plMerge2(a, b), at = [a && a.pvAt, b && b.pvAt].filter(Boolean).sort()[0];   /* pvAt: the first day any device had the new rules */
+  return m && at && m.pvAt !== at ? Object.assign({}, m, { pvAt: at }) : m;
+}
+function plMerge2(a, b) {
   if (!a || !b) return plUpgrade(a || b) || null;
   var va = +a.pv >= PL_VERSION, vb = +b.pv >= PL_VERSION, ta = +a.at || 0, tb = +b.at || 0;
   if (va === vb) return plUpgrade(tb > ta ? b : a);
   var fresh = va ? a : b, old = va ? b : a;
   if ((+old.at || 0) <= (+fresh.at || 0)) return fresh;
   var m = plUpgrade(old); m.priority = Object.assign({}, m.priority, fresh.priority);
-  ["seasonCap", "back"].forEach(function (k) { if (fresh[k] != null) m[k] = fresh[k]; });
+  ["seasonCap", "back", "fsrs", "fsrsKeep", "strict"].forEach(function (k) { if (fresh[k] != null) m[k] = fresh[k]; });
   return m;
 }
 function plPriority(S, id) { var p = S && S.priority ? S.priority[id] : null; return p == null ? PL_PRIORITY_DEFAULT : (+p || 0); }
@@ -682,6 +686,7 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   if (R) {
     var extra = pr(rid) > 1 && !B.light && !opts.tired ? Math.max(R.ahead || 0, plBig(S, wd) ? Math.ceil(R.goal * 1.5) - Math.max(R.goal, R.done || 0) : 0) : 0;
     var pages = Math.min((pr(rid) > 1 && !B.light ? R.left : Math.min(R.left, R.keep)) + extra, pagesIn(room()));
+    if (extra > (R.ahead || 0)) pages = Math.min(pages, Math.max(R.left + (R.ahead || 0), pagesIn(PL_WORK)));   /* a big day's extra pages stop at one good sitting */
     if (pages < Math.min(R.left, R.keep)) pages = 0;   /* less than keeps the streak is not a sitting */
     if (R.left > 0 || pages > 0) {
       var rb = { skill: rid, kind: "read", href: R.href, deferred: !pages, pages: pages || R.left };
