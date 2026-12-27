@@ -35,21 +35,22 @@ var PL_DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 var PL_KINDS = { class: "Class", hockey: "Hockey", game: "Game or travel", work: "Work", other: "Busy" };
 /* every track the planner knows, with its starting priority (3 focus, 2 normal, 1 light, 0 paused);
    a track missing from a saved priority map counts as 2, the same as the settings page shows it */
-var PL_TRACKS = [["poker", 2], ["chess", 2], ["sv", 3], ["he", 3], ["es", 3], ["polymath", 2], ["quant", 1], ["s63", 2]];
+var PL_TRACKS = [["poker", 2], ["chess", 2], ["sv", 3], ["he", 0], ["es", 0], ["polymath", 2], ["quant", 3], ["s63", 2]];
 var PL_PRIORITY_DEFAULT = 2;
 
 function plDefault() {
   var pr = {};
   PL_TRACKS.forEach(function (t) { pr[t[0]] = t[1]; });
   return {
-    cap: 60, hockeyCap: 40, heavyCap: 45,   /* minutes a day at most: any day, a hockey day, a day with 5+ busy hours */
-    season: false,                           /* in season: no daily limit, the day is its free time */
+    pv: PL_VERSION,                          /* the defaults this plan was last brought up to (plUpgrade) */
+    cap: 180, hockeyCap: 120, heavyCap: 135, /* minutes a day at most, homework included: any day, a hockey day, a day with 5+ busy hours */
+    season: false, seasonCap: 180,           /* in season: no limit on schoolwork with a deadline, this many minutes for everything else */
     share: 15,                               /* percent of the day's free time (after assignments) the skills may take */
     minBlock: 8, buffer: 15,                 /* smallest study block; minutes lost around every commitment */
     wake: "07:00", sleep: "23:00",           /* up by, and the latest bedtime */
     rest: 8.5, wind: 45, recover: 45,        /* hours of sleep a night (0 turns it off); minutes before bed, and after training, with nothing planned */
     gameCap: 25,                             /* minutes on a game or travel day */
-    gap: 5,                                  /* a break between one block and the next */
+    gap: 10,                                 /* a break between one block and the next; 15 minutes after about 45 of work */
     newPerDay: 2, applyMin: 15,
     hold: true,                              /* new lessons wait while any skill's reviews are piled up */
     week: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
@@ -59,6 +60,34 @@ function plDefault() {
     projects: [],                            /* work with a weekly goal and no deadline of its own: [{ id, n, h (hours a week), from, to }] */
     dueEst: {}, dueDone: {}                  /* per deadline id: minutes of work it needs (when changed), finished */
   };
+}
+/* the new defaults of December 2026, applied once to a plan saved before them (pv: the version it has reached). Only what was still
+   the old default moves; the few priorities Evan asked to change (Swedish and Quant up, Hebrew and Spanish paused) are set, and the
+   rest are kept. The plan's own stamp (at) stays, so bringing a plan up to date never looks like a newer change made in Settings */
+var PL_VERSION = 2;
+function plUpgrade(plan) {
+  if (!plan || typeof plan !== "object" || +plan.pv >= PL_VERSION) return plan;
+  var p = Object.assign({}, plan, { pv: PL_VERSION });
+  if (p.cap == null || +p.cap < 180) p.cap = 180;
+  if (p.hockeyCap == null || +p.hockeyCap === 40) p.hockeyCap = 120;
+  if (p.heavyCap == null || +p.heavyCap === 45) p.heavyCap = 135;
+  if (p.seasonCap == null) p.seasonCap = 180;
+  if (p.gap == null || +p.gap === 5) p.gap = 10;
+  p.priority = Object.assign({}, p.priority && typeof p.priority === "object" ? p.priority : {}, { he: 0, es: 0, sv: 3, quant: 3 });
+  return p;
+}
+/* two copies of the plan, one of them perhaps from a device on the old version, which knows nothing of pv and may hold the old priorities.
+   The newer copy wins as before. A newer copy without the mark is brought up to date but keeps the marked side's priorities: the old
+   version's settings page never saw the new ones, so what it saved for them is not a choice */
+function plMergePlans(a, b) {
+  if (!a || !b) return plUpgrade(a || b) || null;
+  var va = +a.pv >= PL_VERSION, vb = +b.pv >= PL_VERSION, ta = +a.at || 0, tb = +b.at || 0;
+  if (va === vb) return plUpgrade(tb > ta ? b : a);
+  var fresh = va ? a : b, old = va ? b : a;
+  if ((+old.at || 0) <= (+fresh.at || 0)) return fresh;
+  var m = plUpgrade(old); m.priority = Object.assign({}, m.priority, fresh.priority);
+  ["seasonCap", "back"].forEach(function (k) { if (fresh[k] != null) m[k] = fresh[k]; });
+  return m;
 }
 function plPriority(S, id) { var p = S && S.priority ? S.priority[id] : null; return p == null ? PL_PRIORITY_DEFAULT : (+p || 0); }
 
@@ -568,7 +597,7 @@ function plWeekLines(S) {
   });
 }
 
-if (typeof module !== "undefined") module.exports = { plDueWorked: plDueWorked, plCals: plCals, plProjectWeek: plProjectWeek, plProjectWork: plProjectWork, plWorked: plWorked, plExtra: plExtra, plBig: plBig,
+if (typeof module !== "undefined") module.exports = { PL_VERSION: PL_VERSION, plUpgrade: plUpgrade, plMergePlans: plMergePlans, plDueWorked: plDueWorked, plCals: plCals, plProjectWeek: plProjectWeek, plProjectWork: plProjectWork, plWorked: plWorked, plExtra: plExtra, plBig: plBig,
   PL_EARLY: PL_EARLY, plEarlyOff: plEarlyOff, plWake: plWake, plNight: plNight, plIsGame: plIsGame, plGameDay: plGameDay, plReady: plReady,
   PL_DAYS: PL_DAYS, PL_DAYS_SHORT: PL_DAYS_SHORT, PL_KINDS: PL_KINDS, PL_TRACKS: PL_TRACKS, plDefault: plDefault, plPriority: plPriority, plMins: plMins, plFmt: plFmt, plFmt24: plFmt24,
   plBusy: plBusy, plBusyRaw: plBusyRaw, plSleepMins: plSleepMins, plHas: plHas, plFree: plFree, plFreeMinutes: plFreeMinutes, plBudget: plBudget, plPlan: plPlan, plPlace: plPlace, plNote: plNote, plForecast: plForecast, plWeekLines: plWeekLines,

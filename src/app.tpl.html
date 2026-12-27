@@ -1956,6 +1956,7 @@ function submit(raw){
   q.helped = !!q.asked && q.tier > 2;      /* on Guided and Easy a hint is free */
   $("help").querySelectorAll("button").forEach(function(b){ b.disabled = true; });
   if(q.tier && !(cp && cp.placement)){ if(easeWant[q.mode]) easeSet(sk, easeWant[q.mode]); q.step = easeRecord(sk, ok, q.helped, q.tier); delete easeWant[q.mode]; }
+  logReview(q.mode, { box: sk.box, last: sk.last }, ok, secs, q.helped);
   /* a right answer that took a hint counts as a slow one: it keeps the skill where it is */
   q.res = srsRecord(sk, ok, q.helped ? Math.max(secs, q.goal + 1) : secs, q.target, Date.now());
   logDay(Math.min(secs, q.target * 3 + 20), 1, ok ? 1 : 0);
@@ -2276,6 +2277,12 @@ var STORE = (function(){
 })();
 
 function canSave(){ return STORE.kind !== "none"; }
+/* the review log (revlog.js), in the store the hub keeps: merged with what is there, under ids of its own. A log is never worth stopping a session for */
+function logReview(id, was, ok, secs, hint){
+  if(STORE.kind !== "local") return;
+  var ls = { get: function(k){ return window.localStorage.getItem(k); }, set: function(k, v){ window.localStorage.setItem(k, v); } };
+  try{ var L = rlLoad(ls); if(rlAdd(L, "poker:" + id, was, ok, secs, hint, Date.now())) rlSave(ls, L); }catch(e){}
+}
 
 async function loadSaved(){
   if(!canSave()){ saveState = "off"; return; }

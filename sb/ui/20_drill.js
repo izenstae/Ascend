@@ -181,6 +181,7 @@ function submit(raw, selfGraded) {
   if (sess) { if (!(skId in sess.from)) sess.from[skId] = sk.box; sess.n++; if (ok) { sess.ok++; sess.pts = (sess.pts || 0) + (LG_STEP_WORTH[q.tier || 0] || 1); } nfAnswered(ok); }
   q.helped = !!q.asked;
   if (q.tier && !(cp && cp.placement)) { if (easeWant[skId]) easeSet(sk, easeWant[skId]); q.step = easeRecord(sk, ok, q.helped, q.tier); delete easeWant[skId]; }
+  if (!cp || !cp.placement) reviewLog(skId, { box: sk.box, last: lastSeen }, ok, secs, q.helped);
   /* a right answer that took a hint counts as a slow one: it keeps the skill where it is */
   q.res = srsRecord(sk, ok, q.helped ? Math.max(secs, q.goal + 1) : secs, q.target, Date.now());
   logDay(cid, Math.min(secs, q.target * 3 + 20), 1, ok ? 1 : 0);

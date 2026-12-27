@@ -1012,6 +1012,90 @@ function srsDayStreak(log, now) {
 }
 
 /* ============================================================
+   REVLOG: one line for every review
+   { v: 1, r: { skillId: [[day, gap, ok, tenths, minute, box, hint], ...] } }
+     day     whole days since 1970, in local time
+     gap     days since this item was last answered, -1 for the first time
+     ok      1 right, 0 missed (the first answer of the day, which is the honest test of memory)
+     tenths  tenths of a second it took
+     minute  minutes into the day, so accuracy can be read by the hour
+     box     the box it was in when it was asked
+     hint    1 when a hint was used
+   One entry per item per day keeps it small. The newest RL_MAX entries stay, so it can never grow past a few hundred KB.
+   Shared by the hub and PokerPro, which write to the same browser storage. Pure functions: two copies merge into the same
+   log whichever comes first.
+   ============================================================ */
+var RL_KEY = "sb-revlog-v1", RL_MAX = 6000;
+
+function rlNew() { return { v: 1, r: {} }; }
+function rlDay(t) { var d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
+function rlRow(x) { return Array.isArray(x) && x.length >= 6 && x.every(function (n) { return typeof n === "number" && isFinite(n); }) && x[0] > 0; }
+function rlNorm(x) {
+  var out = rlNew(), r = x && typeof x === "object" && x.r;
+  if (!r || typeof r !== "object" || Array.isArray(r)) return out;
+  Object.keys(r).forEach(function (id) { var a = Array.isArray(r[id]) ? r[id].filter(rlRow) : []; if (a.length) out.r[id] = a; });
+  return out;
+}
+/* of two entries for one item and day, the earlier answer; a full tie falls to the text, so the order of merging never matters */
+function rlFirst(x, y) { return x[4] !== y[4] ? (x[4] < y[4] ? x : y) : JSON.stringify(x) <= JSON.stringify(y) ? x : y; }
+function rlTrim(L, max) {
+  var all = [];
+  Object.keys(L.r).forEach(function (id) { L.r[id].forEach(function (e) { all.push([e[0], id]); }); });
+  if (all.length <= max) return L;
+  all.sort(function (a, b) { return b[0] - a[0] || (a[1] < b[1] ? -1 : 1); });
+  var out = rlNew(), keep = {};
+  all.slice(0, max).forEach(function (a) { keep[a[1] + "|" + a[0]] = 1; });
+  Object.keys(L.r).forEach(function (id) { var a = L.r[id].filter(function (e) { return keep[id + "|" + e[0]]; }); if (a.length) out.r[id] = a; });
+  return out;
+}
+function rlMerge(a, b) {
+  if (!a && !b) return null;
+  a = rlNorm(a); b = rlNorm(b);
+  var out = rlNew();
+  Object.keys(a.r).concat(Object.keys(b.r)).forEach(function (id) {
+    if (out.r[id]) return;
+    var by = {};
+    (a.r[id] || []).concat(b.r[id] || []).forEach(function (e) { by[e[0]] = by[e[0]] ? rlFirst(by[e[0]], e) : e; });
+    out.r[id] = Object.keys(by).sort(function (x, y) { return x - y; }).map(function (d) { return by[d]; });
+  });
+  return rlTrim(out, RL_MAX);
+}
+/* one answer. s: the skill as it was before the answer. Only the first of the day is kept. Returns true when it was added */
+function rlAdd(L, id, s, ok, secs, hint, now) {
+  var day = rlDay(now), a = L.r[id] || [], last = a[a.length - 1];
+  if (last && last[0] >= day) return false;
+  var d = new Date(now), gap = s && s.last ? Math.max(0, day - rlDay(s.last)) : last ? day - last[0] : -1;
+  (L.r[id] = a).push([day, gap, ok ? 1 : 0, Math.max(0, Math.min(6000, Math.round(secs * 10))), d.getHours() * 60 + d.getMinutes(), s ? s.box || 0 : 0, hint ? 1 : 0]);
+  return true;
+}
+/* save beside whatever another tab or PokerPro has written since: merged, never replaced. store: { get, set } */
+function rlSave(store, L) {
+  var was = null; try { was = JSON.parse(store.get(RL_KEY) || "null"); } catch (e) {}
+  var m = rlMerge(was, L); store.set(RL_KEY, JSON.stringify(m)); return m;
+}
+function rlLoad(store) { try { return rlNorm(JSON.parse(store.get(RL_KEY) || "null")); } catch (e) { return rlNew(); } }
+function rlEach(L, fn) { Object.keys(L.r).forEach(function (id) { L.r[id].forEach(function (e) { fn(id, e); }); }); }
+function rlCount(L) { var n = 0; rlEach(L, function () { n++; }); return n; }
+
+/* accuracy by the hour, for the best study windows: only answers that were a real test (a day or more since the last one).
+   An hour is worked out with its neighbours, and pulled toward the average, so ten lucky answers do not make a best hour.
+   null until there are enough answers in enough hours. { avg, n, hours: { hour: { n, acc } }, best: [hours, best first] } */
+var RL_HOUR_ALL = 300, RL_HOUR_MIN = 40, RL_HOUR_PULL = 40;
+function rlHours(L) {
+  var n = [], ok = [], all = 0, right = 0, h;
+  for (h = 0; h < 24; h++) { n.push(0); ok.push(0); }
+  rlEach(L, function (id, e) { if (e[1] < 1) return; h = Math.floor(e[4] / 60) % 24; n[h]++; ok[h] += e[2]; all++; right += e[2]; });
+  if (all < RL_HOUR_ALL) return null;
+  var avg = right / all, out = { avg: avg, n: all, hours: {}, best: [] };
+  for (h = 0; h < 24; h++) {
+    var m = n[h] + ((n[h - 1] || 0) + (n[h + 1] || 0)) / 2, k = ok[h] + ((ok[h - 1] || 0) + (ok[h + 1] || 0)) / 2;
+    if (n[h] >= RL_HOUR_MIN) out.hours[h] = { n: n[h], acc: (k + RL_HOUR_PULL * avg) / (m + RL_HOUR_PULL) };
+  }
+  out.best = Object.keys(out.hours).map(Number).sort(function (a, b) { return out.hours[b].acc - out.hours[a].acc || a - b; });
+  return out.best.length >= 3 ? out : null;
+}
+
+/* ============================================================
    EASE: how hard a drill asks, separate from when it is due
    Every chess and poker drill has four difficulties. It starts
    Guided (help on screen, fewer choices, plain positions), and
@@ -3029,21 +3113,22 @@ var PL_DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 var PL_KINDS = { class: "Class", hockey: "Hockey", game: "Game or travel", work: "Work", other: "Busy" };
 /* every track the planner knows, with its starting priority (3 focus, 2 normal, 1 light, 0 paused);
    a track missing from a saved priority map counts as 2, the same as the settings page shows it */
-var PL_TRACKS = [["poker", 2], ["chess", 2], ["sv", 3], ["he", 3], ["es", 3], ["polymath", 2], ["quant", 1], ["s63", 2]];
+var PL_TRACKS = [["poker", 2], ["chess", 2], ["sv", 3], ["he", 0], ["es", 0], ["polymath", 2], ["quant", 3], ["s63", 2]];
 var PL_PRIORITY_DEFAULT = 2;
 
 function plDefault() {
   var pr = {};
   PL_TRACKS.forEach(function (t) { pr[t[0]] = t[1]; });
   return {
-    cap: 60, hockeyCap: 40, heavyCap: 45,   /* minutes a day at most: any day, a hockey day, a day with 5+ busy hours */
-    season: false,                           /* in season: no daily limit, the day is its free time */
+    pv: PL_VERSION,                          /* the defaults this plan was last brought up to (plUpgrade) */
+    cap: 180, hockeyCap: 120, heavyCap: 135, /* minutes a day at most, homework included: any day, a hockey day, a day with 5+ busy hours */
+    season: false, seasonCap: 180,           /* in season: no limit on schoolwork with a deadline, this many minutes for everything else */
     share: 15,                               /* percent of the day's free time (after assignments) the skills may take */
     minBlock: 8, buffer: 15,                 /* smallest study block; minutes lost around every commitment */
     wake: "07:00", sleep: "23:00",           /* up by, and the latest bedtime */
     rest: 8.5, wind: 45, recover: 45,        /* hours of sleep a night (0 turns it off); minutes before bed, and after training, with nothing planned */
     gameCap: 25,                             /* minutes on a game or travel day */
-    gap: 5,                                  /* a break between one block and the next */
+    gap: 10,                                 /* a break between one block and the next; 15 minutes after about 45 of work */
     newPerDay: 2, applyMin: 15,
     hold: true,                              /* new lessons wait while any skill's reviews are piled up */
     week: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
@@ -3053,6 +3138,34 @@ function plDefault() {
     projects: [],                            /* work with a weekly goal and no deadline of its own: [{ id, n, h (hours a week), from, to }] */
     dueEst: {}, dueDone: {}                  /* per deadline id: minutes of work it needs (when changed), finished */
   };
+}
+/* the new defaults of December 2026, applied once to a plan saved before them (pv: the version it has reached). Only what was still
+   the old default moves; the few priorities Evan asked to change (Swedish and Quant up, Hebrew and Spanish paused) are set, and the
+   rest are kept. The plan's own stamp (at) stays, so bringing a plan up to date never looks like a newer change made in Settings */
+var PL_VERSION = 2;
+function plUpgrade(plan) {
+  if (!plan || typeof plan !== "object" || +plan.pv >= PL_VERSION) return plan;
+  var p = Object.assign({}, plan, { pv: PL_VERSION });
+  if (p.cap == null || +p.cap < 180) p.cap = 180;
+  if (p.hockeyCap == null || +p.hockeyCap === 40) p.hockeyCap = 120;
+  if (p.heavyCap == null || +p.heavyCap === 45) p.heavyCap = 135;
+  if (p.seasonCap == null) p.seasonCap = 180;
+  if (p.gap == null || +p.gap === 5) p.gap = 10;
+  p.priority = Object.assign({}, p.priority && typeof p.priority === "object" ? p.priority : {}, { he: 0, es: 0, sv: 3, quant: 3 });
+  return p;
+}
+/* two copies of the plan, one of them perhaps from a device on the old version, which knows nothing of pv and may hold the old priorities.
+   The newer copy wins as before. A newer copy without the mark is brought up to date but keeps the marked side's priorities: the old
+   version's settings page never saw the new ones, so what it saved for them is not a choice */
+function plMergePlans(a, b) {
+  if (!a || !b) return plUpgrade(a || b) || null;
+  var va = +a.pv >= PL_VERSION, vb = +b.pv >= PL_VERSION, ta = +a.at || 0, tb = +b.at || 0;
+  if (va === vb) return plUpgrade(tb > ta ? b : a);
+  var fresh = va ? a : b, old = va ? b : a;
+  if ((+old.at || 0) <= (+fresh.at || 0)) return fresh;
+  var m = plUpgrade(old); m.priority = Object.assign({}, m.priority, fresh.priority);
+  ["seasonCap", "back"].forEach(function (k) { if (fresh[k] != null) m[k] = fresh[k]; });
+  return m;
 }
 function plPriority(S, id) { var p = S && S.priority ? S.priority[id] : null; return p == null ? PL_PRIORITY_DEFAULT : (+p || 0); }
 
@@ -6465,6 +6578,246 @@ function nfLevel(st, passed, total) {
     detail: [["Lessons passed", passed + " of " + total], ["Practice exams", R.n], ["Last two exams", R.avg == null ? "–" : Math.round(100 * R.avg) + "%"]] };
 }
 /* ============================================================
+   HOMEWORK: problem sets that take the place of practice
+   One store, `sb-homework-v1`, synced under its own top-level key so a device on an older version passes it through:
+     { v: 1, sets: { id: { c: course id, n: name, due: day key, src: "book" | "pdf" | "hand", at, del, cal, show,
+         probs: { pid: { s: section, k: number, t: topic, r: "solo" | "help" | "stuck", d: day, h: 1 once help was needed,
+                         pres: 1 (one of the three presented), re: [[day, 1 or 0]] (retries), at, del } },
+         mins:  { sid: { d: day, m: minutes, k: "timer" | "hand" | "aloud", at } } } } }
+     cal: the calendar deadline this set is the same as ("-" for none; empty: found by its date and name)
+     show: the day the three problems are presented (empty: the day it is due)
+   Only section and problem numbers are kept, never a problem's text, and a PDF never leaves the device it was attached on.
+   Merging is per problem and per timed stretch, so two devices can work on one set. Pure functions: today is always passed in.
+   ============================================================ */
+var HW_KEY = "sb-homework-v1", HW_SETS = 80;
+var HW_PER = 12, HW_PER_TRUST = 6;          /* minutes a problem takes until yours are timed, and how many timed problems outweigh that guess */
+var HW_SPLIT = 25;                          /* minutes of a set worth giving a day of its own */
+var HW_FULL = 45, HW_REVIEW = 10;           /* a day with this much homework gets no extra drills, and at most this many minutes of overdue reviews */
+var HW_RETRY = [2, 7], HW_RETRY_MIN = 5;    /* days until each closed-book retry, and minutes it takes */
+var HW_SHOW = 3, HW_ALOUD = 10, HW_ALOUD_DAYS = [3, 1];   /* problems presented; minutes of a rehearsal; days before the presentation */
+
+/* Axler's sections and the lessons (each with a drill of the same name) that teach them */
+var HW_AXLER = { "1A": ["la_vectors"], "1B": ["la_vs"], "1C": ["la_sub", "la_sum", "la_direct"], "2A": ["la_span", "la_indep"], "2B": ["la_basis"], "2C": ["la_dim"],
+  "3A": ["la_maps"], "3B": ["la_null", "la_ftlm"], "3C": ["la_matrix", "la_matmul"], "3D": ["la_inv", "la_iso"], "3E": ["la_quot"], "4": ["la_poly"],
+  "5A": ["la_eig"], "5B": ["la_minpoly"], "5C": ["la_upper"], "5D": ["la_diag"], "5E": ["la_commute"], "6A": ["la_inner", "la_cs"], "6B": ["la_gs"], "6C": ["la_proj"],
+  "7A": ["la_adj", "la_sa"], "7B": ["la_spectral"] };
+function hwTopics(c, s) { return c === "math250" && HW_AXLER[s] || []; }
+/* the lessons one problem is about: its tag, or its section's */
+function hwAbout(set, p) { return p.t ? [p.t] : hwTopics(set.c, p.s); }
+
+function hwNew() { return { v: 1, sets: {} }; }
+function hwIs(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
+function hwMap(x) { var o = {}; if (hwIs(x)) Object.keys(x).forEach(function (k) { if (hwIs(x[k])) o[k] = x[k]; }); return o; }
+function hwNorm(x) {
+  var out = hwNew(), S = hwMap(hwIs(x) ? x.sets : null);
+  Object.keys(S).forEach(function (id) { out.sets[id] = Object.assign({}, S[id], { probs: hwMap(S[id].probs), mins: hwMap(S[id].mins) }); });
+  return out;
+}
+function hwText(x) { return x === null || typeof x !== "object" ? JSON.stringify(x) : Array.isArray(x) ? "[" + x.map(hwText).join() + "]" : "{" + Object.keys(x).sort().map(function (k) { return k + ":" + hwText(x[k]); }).join() + "}"; }
+function hwLater(x, y) { if (!x) return y; if (!y) return x; var a = +x.at || 0, b = +y.at || 0; return a !== b ? (a > b ? x : y) : hwText(x) >= hwText(y) ? x : y; }
+function hwEach(a, b) { var o = {}; Object.keys(a).concat(Object.keys(b)).forEach(function (k) { o[k] = hwLater(a[k], b[k]); }); return o; }
+function hwMerge(a, b) {
+  if (!a && !b) return null;
+  a = hwNorm(a); b = hwNorm(b);
+  var out = hwNew();
+  Object.keys(a.sets).concat(Object.keys(b.sets)).forEach(function (id) {
+    var x = a.sets[id], y = b.sets[id]; if (out.sets[id]) return;
+    if (!x || !y) { out.sets[id] = x || y; return; }
+    var top = hwLater(Object.assign({}, x, { probs: 0, mins: 0 }), Object.assign({}, y, { probs: 0, mins: 0 }));
+    out.sets[id] = Object.assign({}, top, { probs: hwEach(x.probs, y.probs), mins: hwEach(x.mins, y.mins) });
+  });
+  var ids = Object.keys(out.sets);
+  if (ids.length > HW_SETS) ids.sort(function (p, q) { var c = String(out.sets[q].due || ""), d = String(out.sets[p].due || ""); return c < d ? -1 : c > d ? 1 : p < q ? -1 : 1; }).slice(HW_SETS).forEach(function (id) { delete out.sets[id]; });
+  return out;
+}
+
+/* ---- day keys ---- */
+function hwDate(k) { var p = String(k).split("-"); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
+function hwAdd(k, n) { var d = hwDate(k); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+function hwDays(a, b) { return Math.round((hwDate(b) - hwDate(a)) / 864e5); }
+
+/* ---- the checklist ---- */
+/* "2A: 1, 3, 5-9; 2B: 4" -> { list: [{ s, k }], bad: [what could not be read] }. Sections are optional; "5-9 odd" and "5a" work */
+var HW_RANGE = 60;
+function hwSec(s) { return s.replace(/[\s§]/g, "").replace(/^(\d+)\.([A-Za-z])$/, "$1$2").toUpperCase(); }
+function hwParse(text) {
+  var out = { list: [], bad: [] }, seen = {}, sec = "";
+  function put(k) { var id = sec + "." + k; if (seen[id]) return; seen[id] = 1; out.list.push({ s: sec, k: k }); }
+  String(text || "").replace(/[–—−]/g, "-").replace(/[,\s]+(?=(?:§|sec(?:tion)?\.?\s*)?\d{1,2}\.?[A-Za-z]\s*:)/gi, ";").split(/[;\n\r]+/).forEach(function (part) {
+    part = part.trim(); if (!part) return;
+    var head = /^(?:axler|book)?[\s,]*(?:§|sec(?:tion|s)?\.?|ch(?:apter|ap)?\.?)?\s*(\d{1,2}\s*\.?\s*[A-Za-z]|\d{1,2}(?:\.\d{1,2})?)\s*(?::|#|(?:problems?|exercises?|ex\.?|prob\.?|nos?\.?)(?=[\s\d#:]))/i.exec(part) || /^(?:axler|book|§|sec(?:tion)?\.?)?\s*(\d{1,2}\.?[A-Z])\s+(?=\d)/.exec(part);
+    if (head) { sec = hwSec(head[1]); part = part.slice(head[0].length); }
+    part = part.replace(/\b(problems?|exercises?|prob\.?|numbers?|nos?\.|and|ex\.)/gi, " ").replace(/[#&]/g, " ").replace(/(\d)\s*(?:-|\bto\b)\s*(\d)/gi, "$1-$2");
+    var last = null;
+    part.split(/[,\s:]+/).forEach(function (w) {
+      if (!w) return; w = w.replace(/[.)]+$/, "").replace(/^\(/, "").replace(/\(([a-z])$/i, "$1");
+      var m = /^(\d{1,3})-(\d{1,3})$/.exec(w);
+      if (m) { var a = +m[1], b = +m[2]; if (b < a || b - a > HW_RANGE) { out.bad.push(w); last = null; return; } last = { at: out.list.length, sec: sec }; for (; a <= b; a++) put(String(a)); return; }
+      if (/^(odds?|evens?)$/i.test(w) && last) { var odd = /^o/i.test(w) ? 1 : 0; out.list = out.list.filter(function (p, i) { var keep = i < last.at || +p.k % 2 === odd; if (!keep) delete seen[p.s + "." + p.k]; return keep; }); last = null; return; }
+      last = null;
+      if (/^\d{1,3}[a-z]?$/i.test(w) && +/^\d+/.exec(w)[0] > 0) put(w.toLowerCase()); else out.bad.push(w);
+    });
+  });
+  return out;
+}
+/* problem numbers from the text of a PDF, or [] when there are none to read (a scan, for example).
+   First "2A: 1, 4" or "2A #1, 4, 5" anywhere; then "Problem 2A.5"; then lines that start 1. 2. 3. and count up */
+function hwReadText(text) {
+  text = String(text || "").replace(/[–—−]/g, "-");
+  var out = [], seen = {}, m;
+  function put(s, k) { var id = s + "." + k; if (!seen[id]) { seen[id] = 1; out.push({ s: s, k: k }); } }
+  var re = /\b(\d{1,2}\s?\.?\s?[A-F])\s*(?::|#|\(?(?:problems?|exercises?)\b\s*#?)\s*(\d{1,3}(?:\s*-\s*\d{1,3})?(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+)#?\d{1,3}(?:\s*-\s*\d{1,3})?)*)/g;
+  while ((m = re.exec(text))) hwParse(hwSec(m[1]) + ": " + m[2]).list.forEach(function (p) { put(p.s, p.k); });
+  re = /\b(?:problems?|exercises?)\s+(\d{1,2}[A-F])[. #\t]+(\d{1,3})\b/gi;
+  while ((m = re.exec(text))) put(hwSec(m[1]), String(+m[2]));
+  re = /\b(?:problems?|exercises?)\s+(\d{1,3}(?:\s*(?:,|and|-)\s*(?:and\s+)?\d{1,3})*)\s*(?:,|in|from|of)*\s*(?:section|§)\s*(\d{1,2}\.?[A-F])\b/gi;
+  while ((m = re.exec(text))) hwParse(hwSec(m[2]) + ": " + m[1]).list.forEach(function (p) { put(p.s, p.k); });
+  if (out.length) return out;
+  var next = 1, sec = "", all = [];
+  text.split(/\n/).forEach(function (line) {
+    var h = /^\s*(?:§|section|exercises?|axler)\s*(\d{1,2}\.?[A-F])\b/i.exec(line); if (h) { sec = hwSec(h[1]); next = 1; }
+    var q = /^\s*(?:problem|exercise|question)\s*#?(\d{1,2})\b/i.exec(line) || /^\s*[(#]?(\d{1,2})[.):]\s/.exec(line + " ");
+    if (q && +q[1] >= next && +q[1] <= next + 12) { all.push([sec, q[1]]); next = +q[1] + 1; }
+  });
+  if (all.length >= 2 || all.length && /problem|exercise|question/i.test(text)) all.forEach(function (x) { put(x[0], String(+x[1])); });
+  return out;
+}
+/* the list as one line to edit: "2A: 1, 3, 5-9; 2B: 4" */
+function hwLine(list) {
+  var by = [], at = {};
+  list.forEach(function (p) { var s = p.s || ""; if (!at[s]) by.push(at[s] = { s: s, k: [] }); at[s].k.push(p.k); });
+  return by.map(function (g) {
+    var out = [], i = 0;
+    while (i < g.k.length) { var j = i; while (/^\d+$/.test(g.k[j]) && g.k[j + 1] === String(+g.k[j] + 1)) j++; if (j - i >= 2) { out.push(g.k[i] + "-" + g.k[j]); i = j + 1; } else out.push(g.k[i++]); }
+    return (g.s ? g.s + ": " : "") + out.join(", ");
+  }).join("; ");
+}
+function hwPid(p) { return (p.s || "p") + "." + p.k; }
+/* put a corrected list on a set: results on problems that stay are kept, dropped ones are marked, never forgotten by a merge */
+function hwSetList(set, list, now) {
+  var want = {}; list.forEach(function (p) { want[hwPid(p)] = p; });
+  Object.keys(set.probs).forEach(function (id) { var p = set.probs[id]; if (!want[id] && !p.del) set.probs[id] = Object.assign({}, p, { del: 1, at: now }); });
+  Object.keys(want).forEach(function (id) { var p = set.probs[id]; if (!p) set.probs[id] = { s: want[id].s || "", k: String(want[id].k), at: now }; else if (p.del) { p = Object.assign({}, p, { at: now }); delete p.del; set.probs[id] = p; } });
+  return set;
+}
+function hwNum(k) { return parseInt(k, 10) || 0; }
+function hwProbs(set) {
+  return Object.keys(set.probs).filter(function (id) { return !set.probs[id].del; }).map(function (id) { return Object.assign({ id: id }, set.probs[id]); })
+    .sort(function (a, b) { return a.s < b.s ? -1 : a.s > b.s ? 1 : hwNum(a.k) - hwNum(b.k) || (a.k < b.k ? -1 : 1); });
+}
+function hwSets(H) { return Object.keys(H.sets).filter(function (id) { var s = H.sets[id]; return !s.del && s.due; }).map(function (id) { return Object.assign({ id: id }, H.sets[id]); }).sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : a.id < b.id ? -1 : 1; }); }
+
+/* one tap. Tapping the same answer again takes it back */
+function hwMark(set, pid, r, day, now) {
+  var p = set.probs[pid]; if (!p) return null;
+  var q = Object.assign({}, p, { at: now });
+  if (p.r === r && p.d === day) { delete q.r; delete q.d; if (r !== "solo" && !q.re) delete q.h; }
+  else { q.r = r; q.d = day; if (r !== "solo") q.h = 1; }
+  return set.probs[pid] = q;
+}
+
+/* ---- minutes ---- */
+function hwLog(set, m, kind, day, now, sid) { set.mins[sid || "m" + now.toString(36)] = { d: day, m: Math.round(m * 10) / 10, k: kind, at: now }; }
+function hwSpent(set, day, kind) { return Object.keys(set.mins).reduce(function (a, k) { var x = set.mins[k]; return a + (x.del || day && x.d !== day || kind && (kind === "aloud") !== (x.k === "aloud") ? 0 : +x.m || 0); }, 0); }
+/* minutes of homework in a course on a day, rehearsals included */
+function hwDoneOn(H, c, day) { return hwSets(H).reduce(function (a, s) { return a + (c && s.c !== c ? 0 : hwSpent(s, day)); }, 0); }
+/* minutes a problem takes in this course, from the days before today, so today's share does not move while it is being worked */
+function hwPer(H, c, today) {
+  var m = 0, n = 0;
+  hwSets(H).forEach(function (s) {
+    if (s.c !== c) return;
+    var days = {}; Object.keys(s.mins).forEach(function (k) { var x = s.mins[k]; if (!x.del && x.k !== "aloud" && x.d < today) days[x.d] = (days[x.d] || 0) + (+x.m || 0); });
+    hwProbs(s).forEach(function (p) { if (p.r && p.d < today) n++; });
+    Object.keys(days).forEach(function (d) { m += days[d]; });
+  });
+  return Math.max(4, Math.min(45, n ? (HW_PER * HW_PER_TRUST + m) / (HW_PER_TRUST + n) : HW_PER));
+}
+
+/* the last day to work on a set: the day before it is due, or today when that has gone by */
+function hwLast(set, today) { var d = hwAdd(set.due, -1); return d < today ? (set.due >= today ? today : d) : d; }
+/* problems still to do as today began: never marked, marked today, or stuck on earlier */
+function hwOpen(set, today) { return hwProbs(set).filter(function (p) { return !p.r || p.d >= today || p.r === "stuck"; }); }
+/* one set over its days. free(day): free minutes. Days worth less than HW_SPLIT are not used, the freest are, and the work follows their free time.
+   A set with no checklist yet asks for an hour in all, less what has been worked. { need, per, days: { day: { min, n } } } */
+var HW_BLIND = 60;
+function hwSpread(H, set, today, free) {
+  var last = hwLast(set, today), out = { need: 0, per: hwPer(H, set.c, today), days: {} };
+  if (last < today) return out;
+  var open = hwOpen(set, today), blind = !hwProbs(set).length, before = 0, days = [], k;
+  if (blind) { Object.keys(set.mins).forEach(function (s) { var x = set.mins[s]; if (!x.del && x.d < today) before += +x.m || 0; }); if (set.done) return out; }
+  out.need = blind ? Math.max(0, HW_BLIND - before) : open.length * out.per;
+  if (out.need < 1) return out;
+  for (k = today; k <= last; k = hwAdd(k, 1)) days.push({ k: k, f: Math.max(0, free(k)) });
+  var n = Math.max(1, Math.min(days.length, Math.floor(out.need / HW_SPLIT)));
+  var pick = days.slice().sort(function (a, b) { return b.f - a.f || (a.k < b.k ? -1 : 1); }).slice(0, n).sort(function (a, b) { return a.k < b.k ? -1 : 1; });
+  var tot = pick.reduce(function (a, d) { return a + d.f; }, 0), left = blind ? Math.round(out.need) : open.length;
+  pick.forEach(function (d, i) {
+    var share = tot ? d.f / tot : 1 / pick.length, m = i === pick.length - 1 ? left : Math.min(left, blind ? Math.round(out.need * share / 5) * 5 : Math.max(1, Math.round(open.length * share)));
+    left -= m; if (m > 0) out.days[d.k] = blind ? { min: m, n: 0 } : { min: Math.round(m * out.per), n: m };
+  });
+  return out;
+}
+/* what is left of today's share: { min, n, all (today's share), done } or null when the set asks for nothing today */
+function hwToday(H, set, today, free) {
+  var P = hwSpread(H, set, today, free), d = P.days[today]; if (!d) return null;
+  var ticked = hwProbs(set).filter(function (p) { return p.r && p.d === today; }).length, spent = hwSpent(set, today, "work"), n = Math.max(0, d.n - ticked);
+  var done = set.done || (d.n ? n === 0 || spent >= d.min : spent >= d.min - 2);
+  return { all: d.min, n: d.n, left: n, done: !!done, min: done ? 0 : Math.max(5, Math.round(d.n ? Math.min(n * P.per, d.min - spent) : d.min - spent)), spent: spent, per: P.per };
+}
+/* the lessons this set is about on the days still to come and today */
+function hwCovers(set) { var o = {}; hwProbs(set).forEach(function (p) { hwAbout(set, p).forEach(function (t) { o[t] = 1; }); }); return o; }
+
+/* ---- making it stick: only what needed help comes back ---- */
+/* the day a problem's next closed-book retry is due, or null. Two in a row right and it is finished; a miss starts again at two days */
+function hwRetryDay(set, p, today) {
+  if (!p.h || !p.r || !p.d) return null;
+  if (p.r === "stuck" && hwLast(set, today) >= today && set.due > today) return null;   /* still being worked on in the set itself */
+  var re = Array.isArray(p.re) ? p.re : [], n = 0; for (var i = re.length - 1; i >= 0 && re[i][1]; i--) n++;
+  if (n >= HW_RETRY.length) return null;
+  return hwAdd(re.length ? re[re.length - 1][0] : p.d, HW_RETRY[n]);
+}
+/* retries due by a day, oldest first, no more than the ten minutes hold. max: minutes left for them */
+function hwRetries(H, c, day, today, max) {
+  var out = [];
+  hwSets(H).forEach(function (s) { if (c && s.c !== c) return; hwProbs(s).forEach(function (p) { var d = hwRetryDay(s, p, today); if (d && d <= day) out.push({ set: s.id, name: s.n, c: s.c, p: p, day: d }); }); });
+  out.sort(function (a, b) { return a.day < b.day ? -1 : a.day > b.day ? 1 : hwPid(a.p) < hwPid(b.p) ? -1 : 1; });
+  return out.slice(0, Math.floor((max == null ? HW_REVIEW : max) / HW_RETRY_MIN));
+}
+function hwRetried(set, pid, ok, day, now) { var p = set.probs[pid]; if (!p) return; set.probs[pid] = Object.assign({}, p, { re: (p.re || []).filter(function (x) { return x[0] !== day; }).concat([[day, ok ? 1 : 0]]).slice(-8), at: now }); }
+
+/* ---- the three presented at the board ---- */
+function hwShow(set) { return hwProbs(set).filter(function (p) { return p.pres; }); }
+function hwShowDay(set) { return set.show || set.due; }
+/* does a day hold a rehearsal: three days before the presentation and the day before it, or the first day left when both have gone by */
+function hwAloudOn(set, day, today) {
+  var n = hwShow(set).length, at = hwShowDay(set); if (!n || day >= at && !(day === at && today === at && !hwSpent(set, null, "aloud"))) return 0;
+  if (day === at) return Math.round(HW_ALOUD * n / HW_SHOW);
+  return HW_ALOUD_DAYS.some(function (d) { return hwAdd(at, -d) === day; }) ? Math.max(4, Math.round(HW_ALOUD * n / HW_SHOW)) : 0;
+}
+
+/* ---- the same homework on a linked calendar ---- */
+function hwWords(s) { return String(s || "").toLowerCase().replace(/\b(hw|pset|p-set|problem set|homework set|assignment|problems)\b/g, "homework").replace(/[^a-z0-9]+/g, " ").trim(); }
+function hwNums(s) { return (hwWords(s).replace(/\b(math|stat)\s*\d{3}\b/g, " ").match(/\d+/g) || []).filter(function (n) { return n.length < 3; }); }
+/* deadlines: from plDeadlines. code: the course's code ("MATH 250"). The id of the one that is this set, or null */
+function hwSame(set, deadlines, code) {
+  if (set.cal === "-") return null;
+  if (set.cal) return set.cal;
+  var mine = hwWords(set.n), nums = hwNums(set.n), num = (/\d{3}/.exec(code || "") || [""])[0], best = null, top = 0;
+  deadlines.forEach(function (d) {
+    if (d.type === "exam" || d.type === "quiz" || Math.abs(hwDays(d.key, set.due)) > 1) return;
+    var w = hwWords(d.n), all = w + " " + hwWords(d.cal), dn = hwNums(d.n), other = /\b(math|stat|econ|hist|phys|chem|biol|engl|psyc|govt|phil|cmsc)\s*(\d{3})\b/.exec(all), score = 0;
+    if (other && num && other[2] !== num && all.indexOf(num) < 0) return;   /* another course's homework */
+    if (nums.length && dn.length && !nums.some(function (n) { return dn.indexOf(n) >= 0; })) return;   /* homework 3 is not homework 4 */
+    if (w === mine) score = 5; else if (mine && (w.indexOf(mine) >= 0 || mine.indexOf(w) >= 0)) score = 4;
+    else if (/homework/.test(w) && num && all.indexOf(num) >= 0) score = 3;
+    else if (/homework/.test(w) && /homework/.test(mine) && nums.length && dn.length) score = 2;
+    if (score && d.key === set.due) score += 0.5;
+    if (score > top) { top = score; best = d.id; }
+  });
+  return best;
+}
+
+/* ============================================================
    HUB SYNC: one gist, every app's progress
    The hub keeps its own progress, PokerPro's three saved keys and
    the Math 340 store in one private GitHub gist file and merges
@@ -6473,7 +6826,7 @@ function nfLevel(st, passed, total) {
    (syncReq, syncFindGist, syncRead, syncWrite) is PokerPro's own
    sync.js with the file name switched; the merges are here.
    Shape of the gist file:
-     { v: 1, hub: <hub snapshot>, poker: <PokerPro snapshot>, pokerGame, pokerSim, math340: <Math 340 store>, polymath: <Polymath store>, life: <goals and tasks, sb/life.js>, devices }
+     { v: 1, hub: <hub snapshot>, poker: <PokerPro snapshot>, pokerGame, pokerSim, math340: <Math 340 store>, polymath: <Polymath store>, life: <goals and tasks, sb/life.js>, homework: <problem sets, sb/homework.js>, revlog: <one line per review, src/revlog.js>, devices }
    Polymath has its own top-level key (not a field of hub) because a device still on an older version
    passes unknown top-level keys through, but drops unknown fields inside hub.
    ============================================================ */
@@ -6484,6 +6837,10 @@ var hsPolyMerge = typeof pmMerge === "function" ? pmMerge : require("./polymath.
 var hsLifeMerge = typeof lfMerge === "function" ? lfMerge : require("./life.js").lfMerge;
 
 var hsS63Merge = typeof nfMerge === "function" ? nfMerge : require("./s63.js").nfMerge;
+
+var hsHwMerge = typeof hwMerge === "function" ? hwMerge : require("./homework.js").hwMerge;
+var hsLogMerge = typeof rlMerge === "function" ? rlMerge : require("../src/revlog.js").rlMerge;
+var hsPlanMerge = typeof plMergePlans === "function" ? plMergePlans : require("./planner.js").plMergePlans;
 
 var HS_FILE = "skillbuilder-progress.json";
 
@@ -6647,7 +7004,7 @@ function hsMergeHub(a, b) {
     m.apply[k] = { n: hsMaxNum(p.n, q.n), sum: hsMaxNum(p.sum, q.sum), best: hsMaxNum(p.best, q.best), last: hsMaxNum(p.last, q.last), done: Object.assign({}, hsObj(p.done), hsObj(q.done)) };
   });
   m.logs = hsUnionBy(a.logs, b.logs, function (x) { return x.id; }, 2000, function (x) { return x.t; });
-  m.plan = hsNewer(a.plan, b.plan, "at");
+  m.plan = hsPlanMerge(a.plan, b.plan); if (m.plan) hsComeBack(m.skills, m.plan.back);
   Object.keys(a.placed).concat(Object.keys(b.placed)).forEach(function (k) { m.placed[k] = hsMaxNum(a.placed[k], b.placed[k]); });
   Object.keys(a.resets).concat(Object.keys(b.resets)).forEach(function (k) { m.resets[k] = hsMaxNum(a.resets[k], b.resets[k]); });
   hsApplyResets(m);
@@ -6726,6 +7083,17 @@ function hsApplyRestart(skills, r) {
   Object.keys(skills).forEach(function (id) { var s = skills[id]; if (!hsIsObj(s) || !(hsNum(s.due) > 0) || s.due >= r.day) return; skills[id] = Object.assign({}, s, { due: hsRestartDue(id, r) }); n++; });
   return n;
 }
+/* a track taken off pause: plan.back[track] = { at, day, days }. What came due while it was paused returns over several weeks, the
+   way a restart does (same dates on every device, only `due` moves), and only in that track */
+function hsComeBack(skills, back) {
+  var n = 0;
+  Object.keys(hsObj(back)).forEach(function (c) {
+    var r = hsRestart(back[c]); if (!r) return;
+    var mine = {}; Object.keys(skills).forEach(function (id) { if (id.indexOf(c + ":") === 0 || id.indexOf("rule:" + c + ":") === 0) mine[id] = skills[id]; });
+    var k = hsApplyRestart(mine, r); n += k; if (k) Object.keys(mine).forEach(function (id) { skills[id] = mine[id]; });
+  });
+  return n;
+}
 /* two devices that each restarted: the first one stands, so opening the second does not push the reviews back again */
 function hsFirstRestart(a, b) { a = hsRestart(a); b = hsRestart(b); if (!a || !b) return a || b; return a.at !== b.at ? (a.at < b.at ? a : b) : hsCanon(a) <= hsCanon(b) ? a : b; }
 
@@ -6760,8 +7128,8 @@ function hsMergeM340(a, b) {
 }
 
 /* the whole gist file */
-var HS_KEYS = ["v", "hub", "poker", "pokerGame", "pokerSim", "math340", "polymath", "life", "devices"];
-function hsEmpty() { return { v: 1, hub: hsEmptyHub(), poker: null, pokerGame: null, pokerSim: null, math340: null, polymath: null, life: null, devices: {} }; }
+var HS_KEYS = ["v", "hub", "poker", "pokerGame", "pokerSim", "math340", "polymath", "life", "homework", "revlog", "devices"];
+function hsEmpty() { return { v: 1, hub: hsEmptyHub(), poker: null, pokerGame: null, pokerSim: null, math340: null, polymath: null, life: null, homework: null, revlog: null, devices: {} }; }
 /* coerce a gist file to its shape; keys this version does not know are kept so a newer schema round-trips */
 function hsNorm(x) {
   var out = Object.assign(hsEmpty(), hsObj(x));
@@ -6772,6 +7140,8 @@ function hsNorm(x) {
   out.math340 = hsNormM340(out.math340);
   out.polymath = hsIsObj(out.polymath) ? out.polymath : null;
   out.life = hsIsObj(out.life) ? out.life : null;
+  out.homework = hsIsObj(out.homework) ? out.homework : null;
+  out.revlog = hsIsObj(out.revlog) ? out.revlog : null;
   out.devices = hsObjOf(out.devices);
   return out;
 }
@@ -6791,6 +7161,8 @@ function hsMergeAll(a, b) {
   out.math340 = hsMergeM340(a.math340, b.math340);
   out.polymath = hsPolyMerge(a.polymath, b.polymath);
   out.life = hsLifeMerge(a.life, b.life);
+  out.homework = hsHwMerge(a.homework, b.homework);
+  out.revlog = hsLogMerge(a.revlog, b.revlog);
   out.devices = syncMergeDevices(a.devices, b.devices);
   return out;
 }
@@ -31706,6 +32078,7 @@ function gstateDefault() { return { goal: 60, goalAt: 0, seen: {}, conf: true, s
 /* the one place a saved hub (or nothing) becomes the live HUB with every default filled in */
 function hubHydrate(st) {
   st = st && typeof st === "object" ? st : {};
+  if (hsIsObj(st.plan)) st = Object.assign({}, st, { plan: plUpgrade(st.plan) });   /* a plan from before the new priorities takes them once */
   HUB = Object.assign(hsEmptyHub(), st);
   HUB.gstate = Object.assign(gstateDefault(), st.gstate || {});
   HUB.plan = Object.assign(plDefault(), st.plan || {});
@@ -32390,6 +32763,57 @@ function voxPlay(lang, text, otherwise) {
 }
 
 /* ============================================================
+   UI 1c: two stores that sync beside the hub
+   HW: problem sets (sb/homework.js). RLOG: one line per review
+   (src/revlog.js), written by PokerPro too, so every save merges
+   with what is stored rather than writing over it.
+   ============================================================ */
+var HW = null, hwHold = false;
+function hwLoad() {
+  var raw = null; hwHold = false;
+  try { raw = STORE.get(HW_KEY); HW = hwNorm(raw ? JSON.parse(raw) : null); }
+  catch (e) { try { STORE.set(HW_KEY + ".corrupt", raw); } catch (e2) {} HW = hwNew(); hwHold = true; }   /* never write over a copy that could not be read */
+}
+function hwSave() {
+  if (hwHold) return;
+  try { var raw = STORE.get(HW_KEY); if (raw) HW = hwMerge(JSON.parse(raw), HW); } catch (e) {}
+  try { STORE.set(HW_KEY, JSON.stringify(HW)); } catch (e) { saveState = "error"; drawSaveTag(); return; }
+  if (typeof syncSoon === "function") syncSoon();
+}
+function hwSnapshot() { return HW && !hwHold && Object.keys(HW.sets).length ? JSON.parse(JSON.stringify(HW)) : null; }
+function hwApplySync(x) { if (!x) return; HW = hwNorm(x); hwHold = false; try { STORE.set(HW_KEY, JSON.stringify(HW)); } catch (e) { saveState = "error"; } }
+hwLoad();
+
+var RLOG = rlLoad(STORE), rlTimer = 0;
+/* s: the skill before the answer */
+function reviewLog(id, s, ok, secs, hint) {
+  if (!rlAdd(RLOG, id, s, ok, secs, hint, Date.now())) return;
+  clearTimeout(rlTimer); rlTimer = setTimeout(reviewLogSave, 500);
+}
+function reviewLogSave() { clearTimeout(rlTimer); rlTimer = 0; try { RLOG = rlSave(STORE, RLOG); } catch (e) { saveState = "error"; drawSaveTag(); } }
+function reviewLogSnapshot() { RLOG = rlMerge(rlLoad(STORE), RLOG); return rlCount(RLOG) ? JSON.parse(JSON.stringify(RLOG)) : null; }
+function reviewLogApply(x) { if (!x) return; RLOG = rlNorm(x); try { STORE.set(RL_KEY, JSON.stringify(RLOG)); } catch (e) { saveState = "error"; } }
+window.addEventListener("pagehide", function () { if (rlTimer) reviewLogSave(); });
+window.addEventListener("storage", function (e) {
+  if (!e.newValue) return;
+  try { if (e.key === HW_KEY) HW = hwMerge(JSON.parse(e.newValue), HW); else if (e.key === RL_KEY) RLOG = rlMerge(JSON.parse(e.newValue), RLOG); } catch (x) {}
+});
+
+/* a track's priority, set by hand. A language taken off pause brings its overdue reviews back over three to six weeks, not all at once */
+var BACK_MIN = 21, BACK_MAX = 42, BACK_SIT = 10;
+function planPriority(id, v) {
+  var S = HUB.plan, was = plPriority(S, id), n = 0;
+  S.priority[id] = v; S.at = Date.now();
+  if (!was && v > 0 && COURSES[id] && COURSES[id].kind === "lang") {
+    var d = new Date(), day = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    S.back = Object.assign({}, S.back); S.back[id] = { at: Date.now(), day: day, days: Math.max(BACK_MIN, Math.min(BACK_MAX, Math.ceil(dueMinutes(dueIds(id)) / BACK_SIT))) };
+    n = hsComeBack(skills, S.back);
+    if (n) toast("<b>" + esc(COURSES[id].name) + " is back.</b> " + plural(n, "overdue review") + " " + (n === 1 ? "is" : "are") + " spread over the next " + Math.round(S.back[id].days / 7) + " weeks.", "goal");
+  }
+  saveSoon(); return n;
+}
+
+/* ============================================================
    UI 2: the drill runner
    One screen asks every kind of question in the hub: a choice,
    a typed word (with an on-screen keyboard for Hebrew and the
@@ -32572,6 +32996,7 @@ function submit(raw, selfGraded) {
   if (sess) { if (!(skId in sess.from)) sess.from[skId] = sk.box; sess.n++; if (ok) { sess.ok++; sess.pts = (sess.pts || 0) + (LG_STEP_WORTH[q.tier || 0] || 1); } nfAnswered(ok); }
   q.helped = !!q.asked;
   if (q.tier && !(cp && cp.placement)) { if (easeWant[skId]) easeSet(sk, easeWant[skId]); q.step = easeRecord(sk, ok, q.helped, q.tier); delete easeWant[skId]; }
+  if (!cp || !cp.placement) reviewLog(skId, { box: sk.box, last: lastSeen }, ok, secs, q.helped);
   /* a right answer that took a hint counts as a slow one: it keeps the skill where it is */
   q.res = srsRecord(sk, ok, q.helped ? Math.max(secs, q.goal + 1) : secs, q.target, Date.now());
   logDay(cid, Math.min(secs, q.target * 3 + 20), 1, ok ? 1 : 0);
@@ -37277,7 +37702,7 @@ function drawCalSettings(box) {
   var pg = el("div", "prio");
   var tracks = [["poker", "Poker"]].concat(hubSkills().map(function (cid) { return [cid, COURSES[cid].name]; })).concat([["polymath", "Polymath"]]);
   SCHOOL_COURSES.forEach(function (sc) { pg.innerHTML += '<span>' + esc(sc.code) + ' · ' + esc(sc.name) + '</span><span class="tag school">school: always first</span>'; });
-  tracks.forEach(function (t) { var lab = el("span", "", esc(t[1])), sel = el("select"); [["3", "3 · focus"], ["2", "2 · normal"], ["1", "1 · light"], ["0", "0 · paused"]].forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; if (String(plPriority(S, t[0])) === o[0]) op.selected = true; sel.appendChild(op); }); sel.onchange = function () { S.priority[t[0]] = +sel.value; S.at = Date.now(); saveSoon(); }; pg.appendChild(lab); pg.appendChild(sel); });
+  tracks.forEach(function (t) { var lab = el("span", "", esc(t[1])), sel = el("select"); [["3", "3 · focus"], ["2", "2 · normal"], ["1", "1 · light"], ["0", "0 · paused"]].forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; if (String(plPriority(S, t[0])) === o[0]) op.selected = true; sel.appendChild(op); }); sel.onchange = function () { planPriority(t[0], +sel.value); }; pg.appendChild(lab); pg.appendChild(sel); });
   pr.appendChild(pg); box.appendChild(pr);
   var pc = el("div", "panel"); pc.style.marginTop = "16px"; pc.innerHTML = '<div class="ph"><h3>Your pace</h3><span>how long work really takes you</span></div><p class="pnote">Reviews, lessons, conversations, dictations, games, timed sets and recall are timed while you are active, and the next estimates move toward what it took. Recent sessions count most. The plan uses these numbers.</p>';
   var names = { review: "reviews", lesson: "lessons", card: "flashcards", conv: "conversations", listen: "dictation", write: "writing", play: "games", rush: "tactics rush", timed: "timed sets", board: "whiteboard", recall: "recall" }, rows = Object.keys(HUB.pace).filter(function (k) { return HUB.pace[k].n; }).sort();
@@ -37556,7 +37981,7 @@ function syncLoadCfg() { try { var c = JSON.parse(STORE.get(SYNC_CFG_KEY) || "nu
 function syncSaveCfg() { storeKeep(SYNC_CFG_KEY, JSON.stringify({ token: sync.token, gist: sync.gist, login: sync.login, auto: sync.auto, device: sync.device, log: sync.log.slice(-40), at: sync.at, last: sync.last })); }
 function guessDevice() { var u = navigator.userAgent || ""; return /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /iPhone/.test(u) ? "iPhone" : /Android/.test(u) ? "Android" : /Macintosh/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows PC" : "Device"; }
 function syncLogAdd(kind, msg) { sync.log.push({ t: Date.now(), k: kind, m: msg }); if (sync.log.length > 40) sync.log.shift(); }
-function syncLocal() { var pr = pokerRaw(); var m3 = null; try { m3 = JSON.parse(STORE.get("math340-progress-v1") || "null"); } catch (e) {} return { v: 1, hub: hubSnapshot(), poker: pr.course ? syncNorm(pr.course) : null, pokerGame: pr.game, pokerSim: pr.sim ? Object.assign({ at: 0 }, pr.sim) : null, math340: m3, polymath: pmSnapshot(), life: lifeSnapshot(), devices: {} }; }
+function syncLocal() { var pr = pokerRaw(); var m3 = null; try { m3 = JSON.parse(STORE.get("math340-progress-v1") || "null"); } catch (e) {} return { v: 1, hub: hubSnapshot(), poker: pr.course ? syncNorm(pr.course) : null, pokerGame: pr.game, pokerSim: pr.sim ? Object.assign({ at: 0 }, pr.sim) : null, math340: m3, polymath: pmSnapshot(), life: lifeSnapshot(), homework: hwSnapshot(), revlog: reviewLogSnapshot(), devices: {} }; }
 /* for the sync file. Goals and tasks are left out here unless the caller locks them before they go (lifeTo) */
 function syncOut(life) { var x = syncLocal(); x.life = life ? lifeSnapshot(true) : null; return x; }
 /* a calendar link is a secret, so the file gets none. Restoring merges, so the links on a device stay */
@@ -37584,7 +38009,7 @@ function saveBackup() {
 }
 function syncApply(merged) {
   var before = hsCanon(syncLocal()), pk = function () { var p = pokerRaw(); return hsCanon([p.course && syncNorm(p.course), p.game, p.sim]); }, pkWas = pk();
-  hubHydrate(merged.hub); saveRelease(); saveNow(); pmApplySync(merged.polymath); lifeApplySync(merged.life);
+  hubHydrate(merged.hub); saveRelease(); saveNow(); pmApplySync(merged.polymath); lifeApplySync(merged.life); hwApplySync(merged.homework); reviewLogApply(merged.revlog);
   try { if (merged.poker) STORE.set(POKER_KEYS.course, JSON.stringify(Object.assign({ openLayer: hsNum(hsObj(pokerRaw().course).openLayer) }, merged.poker))); if (merged.pokerGame) STORE.set(POKER_KEYS.game, JSON.stringify(merged.pokerGame)); if (merged.pokerSim) STORE.set(POKER_KEYS.sim, JSON.stringify(merged.pokerSim)); if (merged.math340) STORE.set("math340-progress-v1", JSON.stringify(merged.math340)); } catch (e) {}
   beginAgain(); restartSchedule();   /* a device with nothing saved can receive the old dates here */
   var changed = hsCanon(syncLocal()) !== before;

@@ -47,6 +47,7 @@ function gstateDefault() { return { goal: 60, goalAt: 0, seen: {}, conf: true, s
 /* the one place a saved hub (or nothing) becomes the live HUB with every default filled in */
 function hubHydrate(st) {
   st = st && typeof st === "object" ? st : {};
+  if (hsIsObj(st.plan)) st = Object.assign({}, st, { plan: plUpgrade(st.plan) });   /* a plan from before the new priorities takes them once */
   HUB = Object.assign(hsEmptyHub(), st);
   HUB.gstate = Object.assign(gstateDefault(), st.gstate || {});
   HUB.plan = Object.assign(plDefault(), st.plan || {});
