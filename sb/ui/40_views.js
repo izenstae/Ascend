@@ -34,7 +34,7 @@ function drawNav() {
 function learnTabs(box, cur) {
   var d = learnDue(), n = el("nav", "subnav"); n.setAttribute("aria-label", "Learn");
   n.innerHTML = [["skills", "Skills", d.skills], ["school", "School", d.school], ["school/grades", "Grades", 0], ["library", "Library", 0], ["trophies", "Trophies", 0]].map(function (t) { return '<a href="#/' + t[0] + '"' + (cur === t[0] ? ' aria-current="page"' : "") + ">" + t[1] + (t[2] ? ' <span class="nbadge">' + t[2] + "</span>" : "") + "</a>"; }).join("");
-  var h = box.querySelector(".vhead"); box.insertBefore(n, h ? h.nextSibling : box.firstChild);
+  var h = box.querySelector(".vhead,.skyhead"); box.insertBefore(n, h ? h.nextSibling : box.firstChild);
 }
 window.addEventListener("hashchange", function () { if (location.hash !== curHash) route(); });
 function route() {
@@ -47,7 +47,7 @@ function route() {
   if (view !== "c" || parts[2] !== "apply") game = game && game.over ? null : game;
   schoolLeave();
   /* PokerPro is already on screen: steer it to the new page rather than reloading it */
-  if (view === "poker" && pokerSteer(parts.slice(1))) { clockTouch(); clockPoker(); drawNav(); drawGamePill(); drawCapture(); fndButton(); fndGoal = null; return; }
+  if (view === "poker" && pokerSteer(parts.slice(1))) { clockTouch(); clockPoker(); drawNav(); drawGamePill(); drawCapture(); fndButton(); fndGoal = null; drawSky($("main"), parts); return; }
   var main = $("main"), tk = trackOnScreen(parts); main.innerHTML = ""; main.className = "wrap v-" + view + (tk ? " tinted" : "");
   if (tk) paint(main, tk); else { main.style.removeProperty("--tc"); main.style.removeProperty("--on"); }
   try {
@@ -75,6 +75,7 @@ function route() {
   main.querySelectorAll(".subnav [aria-current]").forEach(function (t) { var n = t.parentNode; if (n.scrollWidth > n.clientWidth) n.scrollLeft = t.offsetLeft - n.offsetLeft - (n.clientWidth - t.offsetWidth) / 2; });   /* a phone: the open tab in sight */
   typeset(main); clockTouch(); clockPoker();
   drawNav(); drawGamePill(); drawCapture(); fndButton();
+  drawSky(main, parts);
   if (view !== "drill" || from !== "drill") window.scrollTo(0, 0);
   fndLand(main);
   /* keyboard and screen-reader users land on the new view (main has tabindex=-1), unless the view already focused a control */
@@ -113,20 +114,20 @@ function startBlock(b) {
 }
 /* ============================================================ SKILLS OVERVIEW ============================================================ */
 function drawSkills(box) {
-  box.innerHTML = '<div class="vhead"><div><h1>Skill Builder</h1><p>The learning side of Ascend: every track, its level, and what it needs today. Each has the same shape: learn the theory, drill it on a schedule, apply it in a simulated setting, and a level measured from what you actually do.</p></div></div>';
-  learnTabs(box, "skills");
-  var grid = el("div", "cgrid"); grid.style.gridTemplateColumns = "repeat(auto-fill, minmax(290px,1fr))";
-  function card(k, glyph, name, tagline, lv, lines, color, href, due) {
-    var a = el("a", "ccard"); a.href = href; paint(a, k);
-    a.innerHTML = '<div class="cg">' + glyph + '</div><b>' + esc(name) + '</b><div class="lv">' + esc(lv.name) + (lv.count > 1 && !lv.plain ? ' · level ' + (lv.index + 1) + ' of ' + lv.count : '') + '</div><div class="cm">' + esc(tagline) + '</div><div class="lvstrip">' + Array.apply(null, Array(lv.count || 1)).map(function (_, i) { return '<i class="' + (i <= lv.index && lv.name !== "Not yet placed" && lv.name !== "Beginner" || (i < lv.index) ? "on" : "") + '"></i>'; }).join("") + '</div><div class="cm" style="margin-top:8px">' + lines.map(esc).join(" · ") + '</div>' + (due ? '<span class="cdue nbadge">' + due + '</span>' : "");
-    grid.appendChild(a);
-  }
-  var P = pokerRead();
-  card("poker", "♠", "Poker", "Playing optimally: the maths from pot odds to CFR solvers, a graded table.", courseLevel("poker"), [P.lessons + " of " + POKER_TOTAL_LESSONS + " lessons", P.due + " due", P.auto + " skills automatic"], TRACK_COLOR.poker, "#/poker", P.due);
-  hubSkills().forEach(function (cid) { var c = COURSES[cid], d = dueIds(cid).length; card(cid, c.glyph, c.name, c.tagline, courseLevel(cid), [courseLessonsPassed(c) + " of " + courseLessonsTotal(c) + " lessons", d + " due", courseSkillIds(cid).filter(function (id) { return skills[id].box >= 6; }).length + " automatic"].concat(cid === "quant" ? ["Zetamac best " + qtBest(HUB.quant, "sprint")] : []), c.color, "#/c/" + cid, d); });
-  var pmc = pmCardData(); card("polymath", pmc.glyph, "Polymath", "Real depth in two distant fields, a sample of many others, and the notes that connect them.", { name: "Reading: " + pmc.lv, count: 10, index: Math.floor(10 * Math.min(1, pmc.bar)) - 1, plain: true }, [pmc.meta, plural(pmQueue(PM).length, "book") + " queued"], pmc.color, "#/polymath", pmc.due);
-  box.appendChild(grid);
-  drawTrophyBand(box);
+  var P = pokerRead(), pmc = pmCardData(), T = [], head = el("header", "skyhead skhead");
+  head.innerHTML = "<div><h1>Skill Builder</h1><p>Every track is a mountain. The gold line is how far up it you are, and the taller it stands the more there is to learn.</p></div>"; box.appendChild(head);
+  function add(k, glyph, name, tagline, lv, n, of, meta, href, due, f) { T.push({ k: k, glyph: glyph, name: name, tag: tagline, lv: lv, n: of, f: f == null ? n / of : f, meta: meta, href: href, due: due }); }
+  add("poker", "♠", "Poker", "Playing optimally: the maths from pot odds to CFR solvers, a graded table.", courseLevel("poker"), P.lessons, POKER_TOTAL_LESSONS, P.lessons + " of " + POKER_TOTAL_LESSONS + " lessons, " + P.auto + " skills automatic", "#/poker", P.due);
+  hubSkills().forEach(function (cid) { var c = COURSES[cid], n = courseLessonsPassed(c), of = courseLessonsTotal(c); add(cid, c.glyph, c.name, c.tagline, courseLevel(cid), n, of, n + " of " + of + " lessons, " + courseSkillIds(cid).filter(function (id) { return skills[id].box >= 6; }).length + " automatic" + (cid === "quant" ? ", Zetamac best " + qtBest(HUB.quant, "sprint") : ""), "#/c/" + cid, dueIds(cid).length); });
+  add("polymath", pmc.glyph, "Polymath", "Real depth in two distant fields, a sample of many others, and the notes that connect them.", { name: "Reading " + pmc.lv, count: 1, plain: true }, 0, 40, pmc.meta.replace(/ · /g, ", ") + ", " + plural(pmQueue(PM).length, "book") + " queued", "#/polymath", pmc.due, pmc.bar);
+  drawRange(head, T); learnTabs(box, "skills");
+  var list = el("div", "tracks");
+  T.forEach(function (t) {
+    var a = el("a", "track"); a.href = t.href; paint(a, t.k);
+    a.innerHTML = '<span class="tm" aria-hidden="true">' + peakSvg(t.f) + "<i>" + t.glyph + '</i></span><span class="tw1"><b>' + esc(t.name) + "</b><small>" + esc(t.tag) + '</small></span><span class="tw2"><b>' + esc(t.lv.name) + (t.lv.count > 1 && !t.lv.plain ? ", level " + (t.lv.index + 1) + " of " + t.lv.count : "") + "</b><small>" + esc(t.meta) + "</small></span>" + (t.due ? '<span class="tdue"><b>' + t.due + "</b> due</span>" : '<span class="tdue none">nothing due</span>');
+    list.appendChild(a);
+  });
+  box.appendChild(list); drawTrophyBand(box);
 }
 
 /* ============================================================ COURSE HUB ============================================================ */
@@ -283,7 +284,7 @@ function miniQ(box, c, L) {
   var qq = cpQuestion(c, L, { caps: capsFor(c.lang), box: 2, tierOf: function (id) { return easeOf(skills[id]); } });
   var ask = el("div", "ask" + (askRtl(qq) ? " rtl" : ""), qq.question); box.appendChild(ask);
   if (qq.speak) setTimeout(function () { speak(qq.speak.text, qq.speak.lang); }, 100);
-  if (qq.board) box.appendChild(boardWidget(qq.board.fen, { flip: qq.board.flip, mark: (qq.board.mark || []).concat(easeMarks(qq)), size: "sm", interactive: qq.kind === "square" || qq.kind === "move", onSquare: function (sq) { done(gradeAnswer(qq, sq).ok, sq); }, onMove: function (m, S) { done(gradeAnswer(qq, chSan(S, m)).ok, chSan(S, m)); } }));
+  if (qq.board) box.appendChild(boardWidget(qq.board.fen, { flip: qq.board.flip, mark: (qq.board.mark || []).concat(easeMarks(qq)), size: "sm", once: true, interactive: qq.kind === "square" || qq.kind === "move", onSquare: function (sq) { done(gradeAnswer(qq, sq).ok, sq); }, onMove: function (m, S) { done(gradeAnswer(qq, chSan(S, m)).ok, chSan(S, m)); } }));
   if (qq.tier) { var help = el("div", "easehelp"); easeHelp(help, qq, function (sqs) { var b = box.querySelector(".board"); if (b) b.set(qq.board.fen, { mark: (qq.board.mark || []).concat(sqs) }); }); box.appendChild(help); }
   var ctl = el("div", "row"); box.appendChild(ctl);
   function done(ok, said) { ctl.innerHTML = ""; var v = el("div", "verdict"); v.appendChild(el("span", "badge " + (ok ? "ok" : "no"), ok ? "Correct" : "Off")); v.appendChild(el("span", "said", "Answer <b>" + esc(qq.answer) + "</b> · you said " + esc(said))); box.appendChild(v); var ex = el("div", "expl" + (qq.rtl ? " rtl" : "")); (qq.explain || []).forEach(function (l) { ex.appendChild(el("p", null, l)); }); box.appendChild(ex); if (qq.speakAfter) speak(qq.speakAfter.text, qq.speakAfter.lang); var again = btn("Another", "ghost sm", function () { miniQ(box, c, L); }); again.style.marginTop = "10px"; box.appendChild(again); typeset(box); }

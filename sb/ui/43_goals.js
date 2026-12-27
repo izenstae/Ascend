@@ -95,9 +95,9 @@ function lifeStepRow(s) {
 function lifeRemove(part, id, label) { var x = el("button", "tdel", "×"); x.type = "button"; x.setAttribute("aria-label", "Remove: " + label); x.onclick = function () { lifePut(part, id, { del: true }); lifeRedraw(); }; return x; }
 
 /* ============================================================ THE FRONT PAGE'S PIECES ============================================================ */
-function drawQuote(box, hello, line) {
-  var q = lfQuote(LIFE, todayKey(), lifeSkip), s = el("section", "qband"); s.setAttribute("aria-label", "Today");
-  s.innerHTML = "<div class=\"hgreet\"><h1>" + hello + "</h1><p>" + line + '</p></div><figure><blockquote>' + esc(q[0]) + "</blockquote>" + (q[1] ? "<figcaption>" + esc(q[1]) + "</figcaption>" : "") + "</figure>";
+function drawQuote(box) {
+  var q = lfQuote(LIFE, todayKey(), lifeSkip), s = el("section", "qband"); s.setAttribute("aria-label", "Today's quote");
+  s.innerHTML = '<figure><blockquote>' + esc(q[0]) + "</blockquote>" + (q[1] ? "<figcaption>" + esc(q[1]) + "</figcaption>" : "") + "</figure>";
   var r = el("div", "row"); r.appendChild(btn("Another", "sm", function () { lifeSkip++; homeRedraw(); })); var a = el("a", "act sm", "All quotes"); a.href = "#/goals/quotes"; r.appendChild(a); s.appendChild(r); box.appendChild(s);
 }
 /* everything to do today that is not study: to-dos, goal steps, and what the calendar says is due */
