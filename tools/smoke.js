@@ -828,6 +828,11 @@ const server = http.createServer((q, s) => { let u = decodeURIComponent(q.url.sp
     await fr.evaluate(() => { gstate.conf = true; askAgain = "ladder"; next(); window.focus(); }); await fr.press("body", "2");
     ok(await fr.evaluate(() => answered && q.confPending && document.activeElement.className === "confq" && getComputedStyle(document.activeElement).outlineStyle === "none"), "the confidence question opens with nothing picked");
     await p2.keyboard.press("3"); ok(await fr.evaluate(() => q.conf === "s" && document.activeElement.classList.contains("qf") && getComputedStyle(document.activeElement).outlineStyle === "none"), "a key picks, and Enter is ready on Next without a ring");
+    /* the same for the hub's own pages: a sync leaves a lesson, a timed game, a conversation and a search as they are, and updates an overview where it is */
+    const held = [["#/c/chess/learn/ch_board", () => window.scrollTo(0, 600), () => window.scrollY], ["#/quant/sprint", () => { startQuant("sprint"); $("qinp").value = "0.5"; }, () => $("qinp").value + qrun.q.q],
+      ["#/c/sv/apply/conv", () => { startConv(COURSES.sv, COURSES.sv.dialogues[0]); document.querySelector(".convin input").value = "Hej"; }, () => document.querySelector(".convin input").value], ["#/library/glossary", () => { document.querySelector("#main input[type=search]").value = "fork"; }, () => document.querySelector("#main input[type=search]").value], ["#/skills", () => window.scrollTo(0, 300), () => window.scrollY]];
+    const moved = []; for (const [h, prep, see] of held) { await p2.evaluate(x => { location.hash = x; }, h); await p2.waitForTimeout(150); await p2.evaluate(prep); await p2.waitForTimeout(80); const was = await p2.evaluate(see); await p2.evaluate(() => syncDraw()); await p2.waitForTimeout(80); if (!was || await p2.evaluate(see) !== was) moved.push(h); }
+    ok(!moved.length, "a sync does not interrupt: " + moved.join(" "));
     await ctx2.close(); }
   if (fails) console.log("To repeat it: TEST_SEED=" + SEED + (process.env.TEST_NOW ? " TEST_NOW=" + NOW : "") + " node tools/smoke.js");
   await browser.close(); server.close();
