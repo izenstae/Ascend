@@ -688,7 +688,7 @@ if (window.matchMedia) { try { window.matchMedia("(prefers-color-scheme: dark)")
 /* ============================================================ BOOT ============================================================ */
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 (function boot() {
-  hubLoad(); rebind(); speechInit(); syncLoadCfg(); beginAgain(); restartSchedule();
+  hubLoad(); rebind(); speechInit(); voxInit(); syncLoadCfg(); beginAgain(); restartSchedule();
   gmCheckTrophies(); drawSyncPill(); drawThemeBtn();
   route();
   if (sync.token && sync.auto) syncNow("on open");

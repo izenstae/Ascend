@@ -11770,10 +11770,11 @@ var SV_SOUNDS = [
   ["station", "sj-sound", "station"], ["människa", "sj-sound", "human"], ["sjuk", "sj-sound", "ill"], ["skön", "sj-sound", "pleasant"], ["kall", "hard k", "cold"], ["köpa", "soft k (tj-sound)", "buy"]
 ];
 /* minimal pairs: [long vowel word, short vowel word, meaning of each] */
+/* [long, short, meanings, 1 when the two recordings sound too alike to ask which was heard] */
 var SV_PAIRS = [
-  ["vit", "vitt", "white (en) / white (ett)"], ["tak", "tack", "roof / thanks"], ["ful", "full", "ugly / full"], ["mat", "matt", "food / dull"], ["bus", "buss", "mischief / bus"],
-  ["sil", "sill", "strainer / herring"], ["väg", "vägg", "road / wall"], ["hat", "hatt", "hate / hat"], ["glas", "glass", "glass / ice cream"], ["kal", "kall", "bare / cold"],
-  ["lam", "lamm", "paralysed / lamb"], ["vis", "viss", "wise / certain"]
+  ["vit", "vitt", "white (en) / white (ett)"], ["tak", "tack", "roof / thanks"], ["ful", "full", "ugly / full"], ["mat", "matt", "food / dull", 1], ["bus", "buss", "mischief / bus"],
+  ["sil", "sill", "strainer / herring"], ["väg", "vägg", "road / wall", 1], ["hat", "hatt", "hate / hat", 1], ["glas", "glass", "glass / ice cream"], ["kal", "kall", "bare / cold", 1],
+  ["lam", "lamm", "paralysed / lamb", 1], ["vis", "viss", "wise / certain"]
 ];
 var SV_LETTERS = [
   ["å", "'o' as in 'more'; long: 'gå', short: 'gått'"], ["ä", "'e' as in 'bed' (before r more open, like 'air'): 'äta', 'här'"], ["ö", "like French 'eu' / German 'ö', lips rounded: 'öl', 'höra'"],
@@ -12144,7 +12145,7 @@ var SV_MORE = (function () {
         { t: "how", drill: "Vocabulary", ask: "What does this word mean? Which word means this? Type it. Fill the gap. Type what you heard. Say it.",
           steps: ["Each word is its own skill on the schedule. Early reviews ask you to recognise it; later ones make you produce it, spell it into a sentence, hear it and say it.",
             "Typing without the accent is marked wrong on purpose: å, ä and ö are different letters, and har (has) is not här (here).",
-            "If the device has a Swedish voice, the word is spoken; listen first, then look."],
+            "The word is spoken; listen first, then look."],
           tip: "Say the example sentence out loud every time. The word comes back with its company, which is how native speakers hold it." }
       ]) };
   }
@@ -12168,7 +12169,7 @@ var SV_MORE = (function () {
   add({ id: "sv_pairs", mode: "svpair", pass: 7, of: 10, title: "Long or short", sub: "Minimal pairs by ear",
     gist: "Tak or tack, vit or vitt: one sound apart, different words. Hearing the difference is a skill, and it is trained in minutes a day.",
     blocks: [
-      { t: "p", x: "Research on pronunciation training (minimal-pair discrimination, the method Gabriel Wyner builds Fluent Forever around) shows that adults can learn to hear a new contrast in a few hundred quick trials with immediate feedback. That is this drill. The device says one of two words; you pick the spelling. If no Swedish voice is installed, the drill tests the rule instead." },
+      { t: "p", x: "Research on pronunciation training (minimal-pair discrimination, the method Gabriel Wyner builds Fluent Forever around) shows that adults can learn to hear a new contrast in a few hundred quick trials with immediate feedback. That is this drill. The device says one of two words; you pick the spelling." },
       { t: "tbl", head: ["Long vowel", "Short vowel", "Meanings"], rows: SV_PAIRS },
       { t: "rule", x: "double consonant → short vowel\nsingle consonant → long vowel", note: "The spelling tells you the length. Train the ear until you hear it before you read it." },
       { t: "key", x: "Hear the length, not just the letters: short vowels are clipped and the consonant after them is held longer." },
@@ -12374,12 +12375,12 @@ var SV_MORE = (function () {
     blocks: [
       { t: "p", x: "Reading and listening build a passive store; speaking builds the retrieval paths that let you use it under time pressure. Swain's output hypothesis and the interaction research since (Long, Mackey) show that producing language and getting corrected is what turns knowledge into fluency. Without an immersion environment, the substitute is scripted conversation with feedback, which is what the Apply tab holds." },
       { t: "tbl", head: ["Scenario", "Level", "You practise"], rows: SV_DIALOGUES.map(function (d) { return [d.title, d.level, d.setting]; }) },
-      { t: "p", x: "How to use it: read the partner's line (and listen, if a voice is installed), then type your reply, or speak it if the device can listen. The grader checks that your reply does what the turn asks: it is lenient about wording and strict about function. Then compare with the model answer and say it aloud. Repeat the scenario until you can do it without the hints, then without looking at the partner's text." },
+      { t: "p", x: "How to use it: read the partner's line (and listen), then type your reply, or speak it if the device can listen. The grader checks that your reply does what the turn asks: it is lenient about wording and strict about function. Then compare with the model answer and say it aloud. Repeat the scenario until you can do it without the hints, then without looking at the partner's text." },
       { t: "key", x: "A conversation a day. Say every model answer out loud three times. Shadow the partner's lines: repeat them half a second behind the voice." }
     ] });
   add({ id: "sv_shadow", mode: "none", title: "Shadowing and the voice", sub: "Train the mouth, not just the eye", gist: "Shadowing: repeat native speech a half-second behind it, matching rhythm and melody. Twenty minutes a day is one of the most practical ways to improve pronunciation and rhythm on your own.",
     blocks: [
-      { t: "p", x: "Alexander Arguelles' shadowing technique, now backed by a body of research on pronunciation and listening fluency, is simple: play natural speech and speak along with it, slightly behind, copying the melody rather than thinking about the words. Do it walking, at full voice. The app's listening drills and dialogues are shadowable if a Swedish voice is installed; for real speech, the sources below are free." },
+      { t: "p", x: "Alexander Arguelles' shadowing technique, now backed by a body of research on pronunciation and listening fluency, is simple: play natural speech and speak along with it, slightly behind, copying the melody rather than thinking about the words. Do it walking, at full voice. The app's listening drills and dialogues can be shadowed, though the voice reading them is computer-made; for real speech, the sources below are free." },
       { t: "tbl", head: ["Source", "What it is"], rows: [["Sveriges Radio: Radio Sweden på lätt svenska", "News in slow, simple Swedish, daily. The best A2–B1 listening there is."], ["SVT Play: Nyheter på lätt svenska", "Short TV news in easy Swedish, with subtitles."], ["8 Sidor", "A newspaper written in plain Swedish, with audio."], ["UR Språkplay", "Swedish TV with learner subtitles and word lookup."], ["SVT Play, SR", "Everything else: dramas, podcasts, sport. Hockey commentary is excellent shadowing material because you know what is happening."]] },
       { t: "rule", x: "daily: 10 min shadowing + 10 min dialogue + reviews\nweekly: one 30-minute listen without subtitles, logged in the immersion log", note: "Log your minutes on the Level page. The hours count toward your level, because they are the part of the FSI estimate the drills cannot supply." },
       { t: "key", x: "Shadow aloud daily. Log the minutes. The ear and the mouth are muscles." }
@@ -12393,7 +12394,7 @@ var SV_MORE = (function () {
   });
   add({ id: "sv_dict", mode: "svdict", pass: 6, of: 8, title: "Dictation", sub: "Hear it, write it", gist: "Sentences read aloud at natural speed; you type them. Dictation trains the ear, the spelling and the grammar at once.",
     blocks: [
-      { t: "p", x: "Dictation is an old method that modern research keeps vindicating: it forces full attention to every sound and every ending. The sentences rise from A1 to B2. If no Swedish voice is installed, the sentence is shown for a few seconds instead, then hidden: that is a memory-span exercise, also worthwhile." },
+      { t: "p", x: "Dictation is an old method that modern research keeps vindicating: it forces full attention to every sound and every ending. The sentences rise from A1 to B2." },
       { t: "key", x: "Listen twice, write once, then compare letter by letter. The errors are your weak sounds." },
       { t: "how", drill: "Dictation", ask: "Type what you heard.", steps: ["Press play (or read, then wait for the text to hide).", "Type the whole sentence.", "Compare: punctuation and case are ignored, letters are not."], tip: "Say the sentence back to yourself before typing. Holding it in the mouth is easier than in the eye." }
     ] });
@@ -12565,7 +12566,7 @@ var SV_MORE = (function () {
     svpair: { name: "Long or short", target: 6, gen: function (ctx) {
       var p = pick(SV_PAIRS, ctx.rnd), which = ctx.rnd() < 0.5 ? 0 : 1, word = p[which];
       var expl = ["<b>" + p[0] + "</b> (long vowel) / <b>" + p[1] + "</b> (short vowel): " + p[2]];
-      if (ctx.caps && ctx.caps.tts) return { kind: "choice", question: "Listen. Which word did you hear?", options: [p[0], p[1]], answer: word, target: 6, explain: expl, speak: { text: word, lang: "sv-SE" }, hideText: true };
+      if (ctx.caps && ctx.caps.tts && !(ctx.caps.clip && p[3])) return { kind: "choice", question: "Listen. Which word did you hear?", options: [p[0], p[1]], answer: word, target: 6, explain: expl, speak: { text: word, lang: "sv-SE" }, hideText: true };
       return { kind: "choice", question: "Which spelling has the <b>" + (which ? "short" : "long") + "</b> vowel? (" + p[2] + ")", options: [p[0], p[1]], answer: word, target: 6, explain: expl };
     } },
     svsound: { name: "Sound rules", target: 6, gen: function (ctx) {
@@ -12694,6 +12695,39 @@ var SV_MORE = (function () {
     apply: [{ id: "conv", label: "Conversation", blurb: "Ten scenarios, graded turn by turn", min: 12 }, { id: "listen", label: "Dictation", blurb: "Hear it, write it", min: 8 }, { id: "write", label: "Writing", blurb: "Translate into Swedish", min: 8 }, { id: "log", label: "Immersion log", blurb: "Log native input and output", min: 0 }]
   });
 })();
+
+/* ============================================================
+   RECORDED VOICES: which Swedish is recorded, and drills that ask for it
+   The clips are made once by tools/voice/ and kept in voice/<name>/.
+   Everything the Swedish course can say aloud has one. Seven drills
+   build more sentences than can be recorded, so with the recordings
+   present they draw from a fixed set: question n of a drill always
+   comes out the same, because its luck starts from n.
+   After changing Swedish text or a Swedish drill, make the clips again
+   (tools/voice/README.md); test/sb_clips.test.js names what is missing.
+   ============================================================ */
+var VOX_POOL = { svv2: 260, svqn: 220, svtense: 220, svfut: 130, svbiff: 260, svdict: 320, svwrite: 320, svcomp: 130, svnum: 260 };
+
+/* the name a text is filed under */
+function voxKey(text) { return lgStrip(String(text || "")).replace(/\s+/g, " ").trim(); }
+function voxLuck(n) {
+  var a = Math.imul(n + 1, 0x9E3779B1) | 0;
+  return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+/* question n of a drill's recorded set */
+function voxNth(gen, ctx, n) { return gen(Object.assign({}, ctx, { rnd: voxLuck(n) })); }
+/* caps.clip(text) says if a recording exists. Without it a drill is exactly as it was */
+function voxDrills(c, pool) {
+  Object.keys(pool).forEach(function (m) {
+    var d = c.drills[m], gen = d.gen;
+    d.fresh = gen;
+    d.gen = function (ctx) {
+      if (!ctx || !ctx.caps || !ctx.caps.clip) return gen(ctx);
+      return voxNth(gen, ctx, ((ctx.rnd || Math.random)() * pool[m]) | 0);
+    };
+  });
+}
+if (typeof COURSES !== "undefined" && COURSES.sv) voxDrills(COURSES.sv, VOX_POOL);
 
 /* ============================================================
    HEBREW: the vocabulary (modern)
@@ -31362,6 +31396,7 @@ const App = (() => {
 
 SCHOOL_APPS["math340"] = App;
 })();
+var VOX_DIRS = {"sv":"voice/sv-37a1b041"};
 /* ============================================================
    UI 1: state, storage, speech, XP and the bridges
    One saved object (HUB) holds everything the hub learns about
@@ -31733,16 +31768,33 @@ function voiceFor(code) {
   var exact = SPEECH.voices.filter(function (v) { return v.lang && v.lang.toLowerCase().replace("_", "-") === code.toLowerCase(); });
   var any = SPEECH.voices.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf(lang) === 0; });
   var list = exact.length ? exact : any;
-  list.sort(function (a, b) { return (b.localService ? 1 : 0) - (a.localService ? 1 : 0); });
+  /* the fuller voices a person can download first, then those on the device */
+  var rank = function (v) { return (/premium|enhanced|natural/i.test(v.name || "") ? 2 : 0) + (v.localService ? 1 : 0); };
+  list.sort(function (a, b) { return rank(b) - rank(a); });
   return list[0] || null;
 }
+/* clip: only for a language with recordings (sb/vox.js): is there one of this text? */
 function capsFor(lang) {
-  var code = (LG_LANG[lang] || {}).code || "en-US";
-  return { tts: !!voiceFor(code), asr: !!(window.SpeechRecognition || window.webkitSpeechRecognition) && navigator.onLine !== false };
+  var code = (LG_LANG[lang] || {}).code || "en-US", rec = !!(vox[lang] && vox[lang].clips);
+  var caps = { tts: rec || !!voiceFor(code), asr: !!(window.SpeechRecognition || window.webkitSpeechRecognition) && navigator.onLine !== false };
+  if (rec) caps.clip = function (text) { return voxHas(lang, text); };
+  return caps;
 }
+/* a recording where there is one, else the device's voice for the language */
 function speak(text, code, rate) {
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+  if (voxPlay(code.split("-")[0], text, function () { speakDevice(text, code, rate); })) return true;
+  voxStop(); return speakDevice(text, code, rate);
+}
+function speakDevice(text, code, rate) {
   if (!("speechSynthesis" in window)) return false;
-  try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(lgStrip(text)); var v = voiceFor(code); if (v) u.voice = v; u.lang = code; u.rate = rate || 0.9; speechSynthesis.speak(u); return !!v; } catch (e) { return false; }
+  var v = voiceFor(code);
+  /* with no voice for the language a browser reads the words with its English one, which teaches the wrong sounds: stay silent and say why, once */
+  if (!v && SPEECH.voices.length) {
+    if (!SPEECH.told) { SPEECH.told = true; toast("This device has no " + ((LG_LANG[code.split("-")[0]] || {}).name || "matching") + " voice, so nothing is read aloud.", ""); }
+    return false;
+  }
+  try { var u = new SpeechSynthesisUtterance(lgStrip(text)); if (v) u.voice = v; u.lang = code; u.rate = rate || 0.9; speechSynthesis.speak(u); return !!v; } catch (e) { return false; }
 }
 function listen(code, onResult, onErr) {
   var R = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -31948,6 +32000,92 @@ function planRemember(plan) {
 }
 
 /* ============================================================
+   UI 1b: recorded voices (see sb/vox.js)
+   The clips lie joined in packs of about 400 KB. A pack is fetched when a word in it is first played and kept in a cache
+   of its own, which a new build of the app leaves alone; once the course is in use the rest follow, so it all works offline.
+   VOX_DIRS is written by build.js: { sv: "voice/sv-<hash>" }. New recordings get a new folder, so a kept file never goes stale.
+   ============================================================ */
+var VOX_CACHE = "ascend-voice", vox = {}, voxCtx = null, voxNow = null, voxTurn = 0;
+
+function voxStore() { try { return window.caches ? caches.open(VOX_CACHE).catch(function () { return null; }) : Promise.resolve(null); } catch (e) { return Promise.resolve(null); } }
+/* a file from the cache, or from the site and then kept. A full storage only means it is not kept */
+function voxFile(url) {
+  return voxStore().then(function (c) {
+    return (c ? c.match(url) : Promise.resolve(null)).then(function (hit) {
+      return hit || fetch(url).then(function (r) {
+        if (!r.ok) throw new Error("voice " + r.status);
+        return c ? c.put(url, r.clone()).then(function () { return r; }, function () { return r; }) : r;
+      });
+    });
+  });
+}
+function voxLoad(lang) {
+  var v = vox[lang];
+  if (!VOX_DIRS[lang] || (v && (v.clips || v.busy))) return;
+  v = vox[lang] = { dir: VOX_DIRS[lang], clips: null, packs: 0, mem: [], busy: true };
+  voxFile(v.dir + "/index.json").then(function (r) { return r.json(); }).then(function (j) {
+    v.clips = j.clips; v.packs = j.packs; v.busy = false;
+    if (courseLessonsPassed(COURSES[lang]) > 0) setTimeout(function () { voxKeep(v); }, 8000);
+    /* recordings this version no longer uses */
+    voxStore().then(function (c) { if (c) c.keys().then(function (ks) { ks.forEach(function (k) { if (k.url.indexOf("/voice/" + lang + "-") >= 0 && k.url.indexOf("/" + v.dir + "/") < 0) c.delete(k); }); }); });
+  }).catch(function () { v.busy = false; });
+}
+function voxInit() {
+  var all = function () { Object.keys(VOX_DIRS).forEach(voxLoad); };
+  all(); window.addEventListener("online", function () { all(); Object.keys(vox).forEach(function (l) { if (vox[l].wanted) voxKeep(vox[l]); }); });
+  /* iPhone and iPad let a page make sound only after a touch, so the player is opened on the first one and woken on later ones */
+  ["pointerdown", "touchend", "keydown"].forEach(function (k) { document.addEventListener(k, voxWake, { capture: true, passive: true }); });
+}
+function voxWake() {
+  try {
+    var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    if (!voxCtx) voxCtx = new A();
+    if (voxCtx.state !== "running") { var p = voxCtx.resume(); if (p && p.catch) p.catch(function () {}); }
+  } catch (e) {}
+}
+/* the packs not on this device yet, one after the other */
+function voxKeep(v) {
+  v.wanted = true;
+  if (v.keeping || !v.clips || !window.caches || navigator.onLine === false || (navigator.connection && navigator.connection.saveData)) return;
+  v.keeping = true; var i = 0;
+  (function next() {
+    if (i >= v.packs) { v.keeping = v.wanted = false; return; }
+    voxFile(voxPackUrl(v, i++)).then(next, function () { v.keeping = false; });
+  })();
+}
+function voxPackUrl(v, n) { return v.dir + "/" + ("00" + n).slice(-3) + ".mp3"; }
+function voxPack(v, n) {
+  var m = v.mem.filter(function (x) { return x.n === n; })[0];
+  if (!m) {
+    m = { n: n, data: voxFile(voxPackUrl(v, n)).then(function (r) { return r.arrayBuffer(); }) };
+    m.data.catch(function () { v.mem = v.mem.filter(function (x) { return x !== m; }); });
+    v.mem.push(m); if (v.mem.length > 6) v.mem.shift();
+  }
+  return m.data;
+}
+function voxHas(lang, text) { var v = vox[lang]; return !!(v && v.clips && Object.prototype.hasOwnProperty.call(v.clips, voxKey(text))); }
+function voxStop() { voxTurn++; if (voxNow) { try { voxNow.stop(); } catch (e) {} voxNow = null; } }
+/* the ring switch mutes page sounds on iPhone; asked for as playback, a clip is heard like the device's own voice is */
+function voxSession(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} }
+/* plays the recording of a text. otherwise(): when it cannot be had (offline before it was kept) */
+function voxPlay(lang, text, otherwise) {
+  if (!voxHas(lang, text) || !(window.AudioContext || window.webkitAudioContext)) return false;
+  var v = vox[lang], at = v.clips[voxKey(text)], turn;
+  voxStop(); turn = voxTurn; voxWake();
+  voxPack(v, at[0]).then(function (b) { return voxCtx.decodeAudioData(b.slice(at[1], at[1] + at[2])); }).then(function (a) {
+    /* before the first touch the player stays shut: then say nothing, rather than all of it at once later */
+    return Promise.race([voxCtx.state === "running" ? Promise.resolve() : voxCtx.resume(), new Promise(function (z) { setTimeout(z, 500); })]).then(function () {
+      if (turn !== voxTurn || voxCtx.state !== "running") return;
+      voxSession("playback");
+      var s = voxNow = voxCtx.createBufferSource(); s.buffer = a; s.connect(voxCtx.destination);
+      s.onended = function () { if (voxNow === s) { voxNow = null; voxSession("auto"); } };
+      s.start(); v.played = (v.played || 0) + 1; voxKeep(v);
+    });
+  }).catch(function () { if (turn === voxTurn) otherwise(); });
+  return true;
+}
+
+/* ============================================================
    UI 2: the drill runner
    One screen asks every kind of question in the hub: a choice,
    a typed word (with an on-screen keyboard for Hebrew and the
@@ -32050,7 +32188,7 @@ function next() {
   if (q.board) stage.appendChild(boardWidget(q.board.fen, { flip: q.board.flip, mark: (q.board.mark || []).concat(easeMarks(q)), coords: q.board.coords !== false, size: "", interactive: q.kind === "square" || q.kind === "move", onSquare: q.kind === "square" ? function (sq) { submit(sq); } : null, onMove: q.kind === "move" ? function (m, S) { submit(chSan(S, m)); } : null }));
   if (q.lines) { var facts = el("dl", "facts"); q.lines.forEach(function (p) { facts.innerHTML += "<div class='fact'><dt>" + esc(p[0]) + "</dt><dd>" + esc(p[1]) + "</dd></div>"; }); stage.appendChild(facts); }
   var ask = $("ask"); ask.className = "ask" + (askRtl(q) ? " rtl" : ""); ask.innerHTML = q.question || "";
-  if (q.speak) { var sb = el("button", "speakbtn", "🔊"); sb.type = "button"; sb.title = "Play again"; sb.setAttribute("aria-label", "Listen again"); sb.onclick = function () { speak(q.speak.text, q.speak.lang); }; ask.appendChild(document.createTextNode(" ")); ask.appendChild(sb); setTimeout(function () { speak(q.speak.text, q.speak.lang); }, 150); }
+  if (q.speak) { var sb = el("button", "speakbtn", "🔊"); sb.type = "button"; sb.title = "Play again"; sb.setAttribute("aria-label", "Listen again"); sb.onclick = function () { speak(q.speak.text, q.speak.lang); }; ask.appendChild(document.createTextNode(" ")); ask.appendChild(sb); (function (now) { setTimeout(function () { if (q === now) speak(now.speak.text, now.speak.lang); }, 150); })(q); }
   if (q.flash) { var f = el("span", "flashtext" + (q.rtl ? " rtl" : ""), esc(q.flash)); ask.appendChild(f); setTimeout(function () { f.textContent = "…"; }, Math.max(2500, 120 * q.flash.length)); }
   var ez = $("ease"); ez.innerHTML = ""; ez.hidden = !q.tier || !!(cp && cp.placement);
   if (!ez.hidden) ez.appendChild(easeControl(q.tier, !!cp || easeTimed() || !!(sess && sess.kind === "rush"), setEase));
@@ -32186,7 +32324,7 @@ function drawReveal(ok, said, secs, near) {
   if (q.step && q.step.to !== q.step.from) { r.appendChild(el("div", "easeline" + (q.step.to > q.step.from ? " up" : ""), easeLine(q.step, cp ? 3 : 0))); if (!cp || q.step.to <= 3) easeMove(hostQ(".table"), q.step.to); }
   if (q.res) r.appendChild(srsLine());
   var ex = el("div", "expl" + (q.rtl ? " rtl" : "")); (q.explain || []).forEach(function (line) { ex.appendChild(el("p", null, line)); }); r.appendChild(ex);
-  if (q.speakAfter) { var sb = btn("🔊 Hear it", "ghost sm", function () { speak(q.speakAfter.text, q.speakAfter.lang); }); sb.style.marginTop = "10px"; r.appendChild(sb); if (ok) setTimeout(function () { speak(q.speakAfter.text, q.speakAfter.lang); }, 120); }
+  if (q.speakAfter) { var sb = btn("🔊 Hear it", "ghost sm", function () { speak(q.speakAfter.text, q.speakAfter.lang); }); sb.style.marginTop = "10px"; r.appendChild(sb); if (ok) (function (now) { setTimeout(function () { if (q === now) speak(now.speakAfter.text, now.speakAfter.lang); }, 120); })(q); }
   var info = skInfo(q.skill), L = info && info.lesson;
   if (L) r.appendChild(el("div", "rlinks", '<a href="#/c/' + q.course + '/learn/' + L.id + '">Lesson: ' + esc(L.title) + ' ›</a>' + (COURSES[q.course].formulas.some(function (f) { return f.lesson === L.id; }) ? '<a href="#/c/' + q.course + '/library">Reference ›</a>' : "")));
   if (q.board && q.kind === "move") { var S0 = chFromFen(q.board.fen), mv = chParseSan(S0, q.answer); if (mv) { var b2 = boardWidget(q.board.fen, { flip: q.board.flip, mark: [chName(mv.from), chName(mv.to)], size: "sm" }); b2.style.marginTop = "12px"; r.appendChild(b2); } }
@@ -37282,7 +37420,7 @@ if (window.matchMedia) { try { window.matchMedia("(prefers-color-scheme: dark)")
 /* ============================================================ BOOT ============================================================ */
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 (function boot() {
-  hubLoad(); rebind(); speechInit(); syncLoadCfg(); beginAgain(); restartSchedule();
+  hubLoad(); rebind(); speechInit(); voxInit(); syncLoadCfg(); beginAgain(); restartSchedule();
   gmCheckTrophies(); drawSyncPill(); drawThemeBtn();
   route();
   if (sync.token && sync.auto) syncNow("on open");

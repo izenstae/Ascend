@@ -18,7 +18,7 @@
         { t: "how", drill: "Vocabulary", ask: "What does this word mean? Which word means this? Type it. Fill the gap. Type what you heard. Say it.",
           steps: ["Each word is its own skill on the schedule. Early reviews ask you to recognise it; later ones make you produce it, spell it into a sentence, hear it and say it.",
             "Typing without the accent is marked wrong on purpose: å, ä and ö are different letters, and har (has) is not här (here).",
-            "If the device has a Swedish voice, the word is spoken; listen first, then look."],
+            "The word is spoken; listen first, then look."],
           tip: "Say the example sentence out loud every time. The word comes back with its company, which is how native speakers hold it." }
       ]) };
   }
@@ -42,7 +42,7 @@
   add({ id: "sv_pairs", mode: "svpair", pass: 7, of: 10, title: "Long or short", sub: "Minimal pairs by ear",
     gist: "Tak or tack, vit or vitt: one sound apart, different words. Hearing the difference is a skill, and it is trained in minutes a day.",
     blocks: [
-      { t: "p", x: "Research on pronunciation training (minimal-pair discrimination, the method Gabriel Wyner builds Fluent Forever around) shows that adults can learn to hear a new contrast in a few hundred quick trials with immediate feedback. That is this drill. The device says one of two words; you pick the spelling. If no Swedish voice is installed, the drill tests the rule instead." },
+      { t: "p", x: "Research on pronunciation training (minimal-pair discrimination, the method Gabriel Wyner builds Fluent Forever around) shows that adults can learn to hear a new contrast in a few hundred quick trials with immediate feedback. That is this drill. The device says one of two words; you pick the spelling." },
       { t: "tbl", head: ["Long vowel", "Short vowel", "Meanings"], rows: SV_PAIRS },
       { t: "rule", x: "double consonant → short vowel\nsingle consonant → long vowel", note: "The spelling tells you the length. Train the ear until you hear it before you read it." },
       { t: "key", x: "Hear the length, not just the letters: short vowels are clipped and the consonant after them is held longer." },
@@ -248,12 +248,12 @@
     blocks: [
       { t: "p", x: "Reading and listening build a passive store; speaking builds the retrieval paths that let you use it under time pressure. Swain's output hypothesis and the interaction research since (Long, Mackey) show that producing language and getting corrected is what turns knowledge into fluency. Without an immersion environment, the substitute is scripted conversation with feedback, which is what the Apply tab holds." },
       { t: "tbl", head: ["Scenario", "Level", "You practise"], rows: SV_DIALOGUES.map(function (d) { return [d.title, d.level, d.setting]; }) },
-      { t: "p", x: "How to use it: read the partner's line (and listen, if a voice is installed), then type your reply, or speak it if the device can listen. The grader checks that your reply does what the turn asks: it is lenient about wording and strict about function. Then compare with the model answer and say it aloud. Repeat the scenario until you can do it without the hints, then without looking at the partner's text." },
+      { t: "p", x: "How to use it: read the partner's line (and listen), then type your reply, or speak it if the device can listen. The grader checks that your reply does what the turn asks: it is lenient about wording and strict about function. Then compare with the model answer and say it aloud. Repeat the scenario until you can do it without the hints, then without looking at the partner's text." },
       { t: "key", x: "A conversation a day. Say every model answer out loud three times. Shadow the partner's lines: repeat them half a second behind the voice." }
     ] });
   add({ id: "sv_shadow", mode: "none", title: "Shadowing and the voice", sub: "Train the mouth, not just the eye", gist: "Shadowing: repeat native speech a half-second behind it, matching rhythm and melody. Twenty minutes a day is one of the most practical ways to improve pronunciation and rhythm on your own.",
     blocks: [
-      { t: "p", x: "Alexander Arguelles' shadowing technique, now backed by a body of research on pronunciation and listening fluency, is simple: play natural speech and speak along with it, slightly behind, copying the melody rather than thinking about the words. Do it walking, at full voice. The app's listening drills and dialogues are shadowable if a Swedish voice is installed; for real speech, the sources below are free." },
+      { t: "p", x: "Alexander Arguelles' shadowing technique, now backed by a body of research on pronunciation and listening fluency, is simple: play natural speech and speak along with it, slightly behind, copying the melody rather than thinking about the words. Do it walking, at full voice. The app's listening drills and dialogues can be shadowed, though the voice reading them is computer-made; for real speech, the sources below are free." },
       { t: "tbl", head: ["Source", "What it is"], rows: [["Sveriges Radio: Radio Sweden på lätt svenska", "News in slow, simple Swedish, daily. The best A2–B1 listening there is."], ["SVT Play: Nyheter på lätt svenska", "Short TV news in easy Swedish, with subtitles."], ["8 Sidor", "A newspaper written in plain Swedish, with audio."], ["UR Språkplay", "Swedish TV with learner subtitles and word lookup."], ["SVT Play, SR", "Everything else: dramas, podcasts, sport. Hockey commentary is excellent shadowing material because you know what is happening."]] },
       { t: "rule", x: "daily: 10 min shadowing + 10 min dialogue + reviews\nweekly: one 30-minute listen without subtitles, logged in the immersion log", note: "Log your minutes on the Level page. The hours count toward your level, because they are the part of the FSI estimate the drills cannot supply." },
       { t: "key", x: "Shadow aloud daily. Log the minutes. The ear and the mouth are muscles." }
@@ -267,7 +267,7 @@
   });
   add({ id: "sv_dict", mode: "svdict", pass: 6, of: 8, title: "Dictation", sub: "Hear it, write it", gist: "Sentences read aloud at natural speed; you type them. Dictation trains the ear, the spelling and the grammar at once.",
     blocks: [
-      { t: "p", x: "Dictation is an old method that modern research keeps vindicating: it forces full attention to every sound and every ending. The sentences rise from A1 to B2. If no Swedish voice is installed, the sentence is shown for a few seconds instead, then hidden: that is a memory-span exercise, also worthwhile." },
+      { t: "p", x: "Dictation is an old method that modern research keeps vindicating: it forces full attention to every sound and every ending. The sentences rise from A1 to B2." },
       { t: "key", x: "Listen twice, write once, then compare letter by letter. The errors are your weak sounds." },
       { t: "how", drill: "Dictation", ask: "Type what you heard.", steps: ["Press play (or read, then wait for the text to hide).", "Type the whole sentence.", "Compare: punctuation and case are ignored, letters are not."], tip: "Say the sentence back to yourself before typing. Holding it in the mouth is easier than in the eye." }
     ] });
@@ -439,7 +439,7 @@
     svpair: { name: "Long or short", target: 6, gen: function (ctx) {
       var p = pick(SV_PAIRS, ctx.rnd), which = ctx.rnd() < 0.5 ? 0 : 1, word = p[which];
       var expl = ["<b>" + p[0] + "</b> (long vowel) / <b>" + p[1] + "</b> (short vowel): " + p[2]];
-      if (ctx.caps && ctx.caps.tts) return { kind: "choice", question: "Listen. Which word did you hear?", options: [p[0], p[1]], answer: word, target: 6, explain: expl, speak: { text: word, lang: "sv-SE" }, hideText: true };
+      if (ctx.caps && ctx.caps.tts && !(ctx.caps.clip && p[3])) return { kind: "choice", question: "Listen. Which word did you hear?", options: [p[0], p[1]], answer: word, target: 6, explain: expl, speak: { text: word, lang: "sv-SE" }, hideText: true };
       return { kind: "choice", question: "Which spelling has the <b>" + (which ? "short" : "long") + "</b> vowel? (" + p[2] + ")", options: [p[0], p[1]], answer: word, target: 6, explain: expl };
     } },
     svsound: { name: "Sound rules", target: 6, gen: function (ctx) {
