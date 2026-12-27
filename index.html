@@ -6579,9 +6579,10 @@ function hsNormHub(h) {
 }
 function hsMergeHub(a, b) {
   a = hsNormHub(a); b = hsNormHub(b);
+  var bg = hsBegunMax(a, b); a = hsBeginHub(a, bg); b = hsBeginHub(b, bg);
   /* a newer epoch (a deliberate wipe) beats everything older */
   if (a.epoch !== b.epoch) { var w = a.epoch > b.epoch ? a : b; return JSON.parse(JSON.stringify(w)); }
-  var m = hsEmptyHub(); m.epoch = a.epoch;
+  var m = hsEmptyHub(); m.epoch = a.epoch; if (a.begun) m.begun = a.begun;
   /* a passed lesson holds the time it was passed (1 on copies from before stamps), so a later reset can outrank it */
   Object.keys(a.progress).concat(Object.keys(b.progress)).forEach(function (k) { if (a.progress[k] || b.progress[k]) m.progress[k] = Math.max(1, hsMaxNum(a.progress[k], b.progress[k])); });
   Object.keys(a.skills).concat(Object.keys(b.skills)).forEach(function (k) { m.skills[k] = hsNewerSkill(a.skills[k], b.skills[k]); });
@@ -6649,6 +6650,44 @@ function hsApplyResets(h) {
   return h;
 }
 
+/* a track begun again from zero: begun[track] is the moment before which its progress no longer counts. A copy without that mark
+   (a device not updated yet, an old backup, or a file last written by an older version, which drops the mark) loses the track's
+   old progress before it is merged, so it cannot come back. Lessons passed, skills first made and games played after the moment stay.
+   The day log (minutes, answers, XP, streak) is history and is not touched. Inputs are never changed in place. */
+function hsBegunMax(a, b) { var x = hsNumsOf(hsObj(a).begun), y = hsNumsOf(hsObj(b).begun), m = {}; Object.keys(x).concat(Object.keys(y)).forEach(function (k) { m[k] = hsMaxNum(x[k], y[k]); }); return m; }
+function hsBeginHub(h, T) {
+  var had = hsNumsOf(h.begun), todo = Object.keys(T).filter(function (c) { return T[c] > hsNum(had[c]); });
+  if (!todo.length) return h;
+  var out = Object.assign({}, h, { begun: Object.assign({}, had) });
+  todo.forEach(function (c) {
+    var t = T[c], keep = function (m, f) { var o = {}; Object.keys(m).forEach(function (k) { if (f(k, m[k])) o[k] = m[k]; }); return o; };
+    out.begun[c] = t;
+    out.progress = keep(out.progress, function (k, v) { return k.indexOf(c + ":") !== 0 || +v > t; });
+    out.skills = keep(out.skills, function (k, s) { return (k.indexOf(c + ":") !== 0 && k.indexOf("rule:" + c + ":") !== 0) || hsNum(s.at) > t; });
+    out.apply = keep(out.apply, function (k) { return k.indexOf(c + ":") !== 0; });
+    out.placed = keep(out.placed, function (k) { return k !== c; });
+    if (c === "chess" && out.chess) { var g = out.chess.games.filter(function (x) { return hsNum(x.t) > t; }); out.chess = g.length ? { d: out.chess.d.filter(function (x) { return hsIsObj(x) && hsNum(x.t) > t; }), games: g, puzzle: 1000, pn: 0, ph: [] } : null; }
+  });
+  return out;
+}
+/* PokerPro's three stores, begun again at t. Its course carries the moment as its own wipe stamp, which every version honours;
+   the table and the game state have no stamp, so a copy that is unmarked, or whose course is older, loses them too.
+   A course whose every study day is after t was started afresh already and only takes the stamp. */
+function hsBeginPoker(x, t, marked) {
+  var p = hsIsObj(x.poker) ? x.poker : null, old = !!p && hsNum(p.epoch) < t;
+  var out = { poker: x.poker, pokerGame: x.pokerGame, pokerSim: x.pokerSim };
+  if (!t || (marked && !old)) return out;
+  if (old) {
+    var d = new Date(t), day = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2), days = Object.keys(hsObj(p.plog));
+    if (days.length && days.every(function (k) { return k > day; })) { out.poker = Object.assign({}, p, { epoch: t }); return out; }
+    var log = {}; days.forEach(function (k) { var e = hsObj(p.plog[k]); log[k] = { s: hsNum(e.s), n: hsNum(e.n), ok: hsNum(e.ok) }; });
+    out.poker = Object.assign({}, p, { epoch: t, statsEpoch: hsMaxNum(p.statsEpoch, t), progress: {}, skills: {}, stats: null, table: null, openLayer: 0, plog: log });
+  }
+  if (hsIsObj(x.pokerGame)) { out.pokerGame = { seen: {} }; ["goal", "goalAt", "conf"].forEach(function (k) { if (x.pokerGame[k] != null) out.pokerGame[k] = x.pokerGame[k]; }); }
+  if (hsIsObj(x.pokerSim)) out.pokerSim = Object.assign({}, x.pokerSim, { career: null, level: null });
+  return out;
+}
+
 /* a restarted schedule: { at, day, days }. `day` is the local midnight the schedule starts again from, `days` how many days
    the backlog is spread over. Whatever was due before `day` comes back on one of those days, picked from the skill's id, so every
    device lands on the same date whatever order they sync in, and an old copy arriving later is moved again, not brought back.
@@ -6713,6 +6752,8 @@ function hsNorm(x) {
 }
 function hsMergeAll(a, b) {
   a = hsNorm(a); b = hsNorm(b);
+  var bt = hsNum(hsBegunMax(a.hub, b.hub).poker);
+  a = Object.assign({}, a, hsBeginPoker(a, bt, hsNum(hsObj(a.hub.begun).poker) >= bt)); b = Object.assign({}, b, hsBeginPoker(b, bt, hsNum(hsObj(b.hub.begun).poker) >= bt));
   var out = hsEmpty();
   /* unknown top-level keys ride along: whichever side has one, the remote (b) when both do */
   Object.keys(a).concat(Object.keys(b)).forEach(function (k) { if (HS_KEYS.indexOf(k) < 0) out[k] = b[k] !== undefined ? b[k] : a[k]; });
@@ -9723,9 +9764,10 @@ Object.keys(CH_CUES).concat("chtactics", "chendgame").forEach(function (mode) { 
   /* ---------------- stage 0: the board ---------------- */
   add({ id: "ch_board", mode: "chnot", pass: 8, of: 10, title: "The board and the names of the squares", sub: "Files, ranks, algebraic notation", gist: "Sixty-four squares with names, white square on the right, queen on her colour. Learn the names first: every lesson, book and engine speaks in them.",
     blocks: [
+      { t: "p", x: "Start with nothing assumed. Two players, White and Black, take turns moving one piece at a time, and White goes first. You take an enemy piece by moving onto its square. The goal is to trap the other king: attack it so that it cannot get away. That is checkmate, and it ends the game at once. The next two lessons show how each piece moves and what checkmate looks like, so for now you only need the names of the squares." },
       { t: "p", x: "The board is set so each player has a white square in the bottom right corner. Files are the columns, lettered a to h from White's left; ranks are the rows, numbered 1 to 8 from White's side. A square is file then rank: e4 is the fourth square up the e-file. Pieces are written K, Q, R, B, N (knight), and pawns by their square alone." },
       board("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "The starting position. White queen on d1 (a light square), black queen on d8 (dark): queen on her own colour."),
-      { t: "rule", x: "move = piece letter + destination:  Nf3, Bb5, Qxd5 (x = capture), e4 (a pawn)\ncastling: O-O (kingside), O-O-O (queenside) · check: + · mate: #", note: "When two of the same piece can reach a square, add the file or rank: Nbd2, R1e2. Pawn captures name the file they came from: exd5." },
+      { t: "rule", x: "move = piece letter + destination:  Nf3, Bb5, Qxd5 (x = capture), e4 (a pawn)\ncastling: O-O (kingside), O-O-O (queenside) · check: + · mate: #", note: "You do not need this table by heart today; the drill below only asks for squares. When two of the same piece can reach a square, add the file or rank: Nbd2, R1e2. Pawn captures name the file they came from: exd5." },
       { t: "tbl", head: ["Symbol", "Meaning"], rows: [["K Q R B N", "king, queen, rook, bishop, knight"], ["x", "captures"], ["+ / #", "check / checkmate"], ["=Q", "promotes to a queen: e8=Q"], ["O-O / O-O-O", "castles short / long"], ["1-0, 0-1, ½-½", "White wins, Black wins, draw"]] },
       { t: "key", x: "Files a–h left to right from White, ranks 1–8 up from White. Square = file + rank. Piece letter + destination, x for a capture, + and #." },
       { t: "how", drill: "Notation", ask: "Click e4. Which square is marked?", steps: ["Find the file letter along the bottom, the rank number up the side.", "On a flipped board (Black's view) the letters run right to left: find a1 first."], tip: "Say the square name every time you move a piece, in your head, for a week. After that you read notation like prose." }
@@ -31252,6 +31294,31 @@ function restartSchedule() {
   if (n || p) saveSoon();
   return n + p;
 }
+/* Evan asked on December 26, 2026 to begin poker and chess again from zero: what those two tracks earned before that moment is
+   dropped on each device the first time this version opens, and in every copy a sync or a backup brings in (sb/hubsync.js).
+   Every other track, and the record of days studied, stays. What was dropped is kept beside the hub on that device. */
+var BEGIN_AT = Date.UTC(2026, 11, 27, 1, 17, 43), BEGIN = { chess: BEGIN_AT, poker: BEGIN_AT }, BEGIN_KEPT = "sb-before-restart-v1";
+function beginAgain() {
+  if (saveHold) return false;
+  var pr = pokerRaw(), had = hsObj(HUB.begun), marked = +had.poker >= BEGIN.poker;
+  if (marked && +had.chess >= BEGIN.chess && pr.course && +pr.course.epoch >= BEGIN.poker) return false;
+  var was = hubSnapshot(), hub = hsBeginHub(hsNormHub(was), BEGIN), pk = hsBeginPoker({ poker: pr.course, pokerGame: pr.game, pokerSim: pr.sim }, BEGIN.poker, marked);
+  var size = function (h, p) { return Object.keys(h.progress).length + Object.keys(h.skills).length + (h.chess ? h.chess.games.length + 1 : 0) + Object.keys(hsObj(hsObj(p).progress)).length + Object.keys(hsObj(hsObj(p).skills)).length; };
+  var lost = size(was, pr.course) > size(hub, pk.poker);
+  if (lost && !STORE.get(BEGIN_KEPT)) { try { STORE.set(BEGIN_KEPT, JSON.stringify({ at: Date.now(), progress: was.progress, skills: was.skills, chess: was.chess, apply: was.apply, placed: was.placed, poker: pr.course, pokerGame: pr.game, pokerSim: pr.sim })); } catch (e) {} }
+  /* PokerPro first: if its store cannot be written the mark is not set, and the next opening tries again */
+  try {
+    if (pk.poker) STORE.set(POKER_KEYS.course, JSON.stringify(pk.poker));
+    else if (!STORE.get(POKER_KEYS.course)) STORE.set(POKER_KEYS.course, JSON.stringify({ epoch: BEGIN.poker, statsEpoch: BEGIN.poker, progress: {}, skills: {}, plog: {} }));
+    if (pk.pokerGame) STORE.set(POKER_KEYS.game, JSON.stringify(pk.pokerGame));
+    if (pk.pokerSim) STORE.set(POKER_KEYS.sim, JSON.stringify(pk.pokerSim));
+  } catch (e) { return false; }
+  hubHydrate(hub); saveNow();
+  if (lost) toast("<b>Poker and chess start again from zero.</b> The first lesson of each is next. Everything else is as you left it.", "goal");
+  return lost;
+}
+/* a hub cleared by hand keeps the mark, or PokerPro would be begun again with it */
+function begunHere() { var c = pokerRaw().course; return HUB.begun || (c && +c.epoch >= BEGIN.poker ? Object.assign({}, BEGIN) : {}); }
 /* un-pass a stage's lessons and drop their skills; the stamps in HUB.resets make the reset hold through sync */
 function resetStage(c, S) {
   var now = Date.now(), n = 0;
@@ -36567,7 +36634,7 @@ function syncApply(merged) {
   var before = hsCanon(syncLocal());
   hubHydrate(merged.hub); saveRelease(); saveNow(); pmApplySync(merged.polymath); lifeApplySync(merged.life);
   try { if (merged.poker) STORE.set(POKER_KEYS.course, JSON.stringify(merged.poker)); if (merged.pokerGame) STORE.set(POKER_KEYS.game, JSON.stringify(merged.pokerGame)); if (merged.pokerSim) STORE.set(POKER_KEYS.sim, JSON.stringify(merged.pokerSim)); if (merged.math340) STORE.set("math340-progress-v1", JSON.stringify(merged.math340)); } catch (e) {}
-  restartSchedule();   /* a device with nothing saved can receive the old dates here */
+  beginAgain(); restartSchedule();   /* a device with nothing saved can receive the old dates here */
   var changed = hsCanon(syncLocal()) !== before;
   /* the apps that run inside the hub hold their state in memory: hand them the merged store, or their next save would undo it */
   if (changed) { schoolReload(); if (pokerFrame && pokerFrame.isConnected) { try { pokerFrame.contentWindow.location.reload(); } catch (e) {} } if (view === "school" && schoolPage) route(); }
@@ -36655,10 +36722,10 @@ function drawSync(box) {
   var sh = el("div", "ph", "<h3>Settings</h3>"); sh.style.marginTop = "16px"; bk.appendChild(sh);
   var cf = el("div", "row"); cf.appendChild(btn("Confidence prompt: " + (HUB.gstate.conf !== false ? "on" : "off"), "ghost sm", function () { HUB.gstate.conf = HUB.gstate.conf === false; HUB.gstate.confAt = Date.now(); saveSoon(); route(); })); bk.appendChild(cf);
   bk.appendChild(el("p", "pnote", "The prompt after each answer (guessing / fairly sure / sure) builds a calibration score. Turn it off for speed."));
-  var wipe = btn("Clear Skill Builder progress and plan", "danger sm", function () { if (!wipe.dataset.armed) { wipe.dataset.armed = "1"; wipe.textContent = "Sure? Click again"; setTimeout(function () { delete wipe.dataset.armed; wipe.textContent = "Clear Skill Builder progress and plan"; }, 3000); return; } hubHydrate({ epoch: Date.now(), gstate: { goal: HUB.gstate.goal, goalAt: Date.now(), primed: true } }); saveNow(); syncSoon(); toast("Cleared. Poker, MATH 340, your reading, goals, tasks, grades and finances are untouched.", ""); route(); }); wipe.style.marginTop = "12px"; bk.appendChild(wipe);
+  var wipe = btn("Clear Skill Builder progress and plan", "danger sm", function () { if (!wipe.dataset.armed) { wipe.dataset.armed = "1"; wipe.textContent = "Sure? Click again"; setTimeout(function () { delete wipe.dataset.armed; wipe.textContent = "Clear Skill Builder progress and plan"; }, 3000); return; } hubHydrate({ epoch: Date.now(), begun: begunHere(), gstate: { goal: HUB.gstate.goal, goalAt: Date.now(), primed: true } }); saveNow(); syncSoon(); toast("Cleared. Poker, MATH 340, your reading, goals, tasks, grades and finances are untouched.", ""); route(); }); wipe.style.marginTop = "12px"; bk.appendChild(wipe);
   if (saveHold) {
     bk.appendChild(el("p", "pnote", "<b>The saved copy on this device could not be read.</b> It is kept in this browser as <code>" + esc(HUB_KEY) + ".corrupt</code> and nothing is written over it until you choose: sync (merges what the gist has), restore a backup file, or start fresh."));
-    var fresh = btn("Start fresh on this device", "danger sm", function () { saveRelease(); hubHydrate({ epoch: Date.now(), gstate: { primed: true, goalAt: Date.now() } }); saveNow(); syncSoon(); toast("Started fresh. The unreadable copy is still in this browser's storage.", ""); route(); });
+    var fresh = btn("Start fresh on this device", "danger sm", function () { saveRelease(); hubHydrate({ epoch: Date.now(), begun: begunHere(), gstate: { primed: true, goalAt: Date.now() } }); saveNow(); syncSoon(); toast("Started fresh. The unreadable copy is still in this browser's storage.", ""); route(); });
     fresh.style.marginTop = "12px"; bk.appendChild(fresh);
   }
   g.appendChild(bk); box.appendChild(g);
@@ -36691,7 +36758,7 @@ if (window.matchMedia) { try { window.matchMedia("(prefers-color-scheme: dark)")
 /* ============================================================ BOOT ============================================================ */
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 (function boot() {
-  hubLoad(); rebind(); speechInit(); syncLoadCfg(); restartSchedule();
+  hubLoad(); rebind(); speechInit(); syncLoadCfg(); beginAgain(); restartSchedule();
   gmCheckTrophies(); drawSyncPill(); drawThemeBtn();
   route();
   if (sync.token && sync.auto) syncNow("on open");

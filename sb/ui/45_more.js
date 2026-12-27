@@ -520,7 +520,7 @@ function syncApply(merged) {
   var before = hsCanon(syncLocal());
   hubHydrate(merged.hub); saveRelease(); saveNow(); pmApplySync(merged.polymath); lifeApplySync(merged.life);
   try { if (merged.poker) STORE.set(POKER_KEYS.course, JSON.stringify(merged.poker)); if (merged.pokerGame) STORE.set(POKER_KEYS.game, JSON.stringify(merged.pokerGame)); if (merged.pokerSim) STORE.set(POKER_KEYS.sim, JSON.stringify(merged.pokerSim)); if (merged.math340) STORE.set("math340-progress-v1", JSON.stringify(merged.math340)); } catch (e) {}
-  restartSchedule();   /* a device with nothing saved can receive the old dates here */
+  beginAgain(); restartSchedule();   /* a device with nothing saved can receive the old dates here */
   var changed = hsCanon(syncLocal()) !== before;
   /* the apps that run inside the hub hold their state in memory: hand them the merged store, or their next save would undo it */
   if (changed) { schoolReload(); if (pokerFrame && pokerFrame.isConnected) { try { pokerFrame.contentWindow.location.reload(); } catch (e) {} } if (view === "school" && schoolPage) route(); }
@@ -608,10 +608,10 @@ function drawSync(box) {
   var sh = el("div", "ph", "<h3>Settings</h3>"); sh.style.marginTop = "16px"; bk.appendChild(sh);
   var cf = el("div", "row"); cf.appendChild(btn("Confidence prompt: " + (HUB.gstate.conf !== false ? "on" : "off"), "ghost sm", function () { HUB.gstate.conf = HUB.gstate.conf === false; HUB.gstate.confAt = Date.now(); saveSoon(); route(); })); bk.appendChild(cf);
   bk.appendChild(el("p", "pnote", "The prompt after each answer (guessing / fairly sure / sure) builds a calibration score. Turn it off for speed."));
-  var wipe = btn("Clear Skill Builder progress and plan", "danger sm", function () { if (!wipe.dataset.armed) { wipe.dataset.armed = "1"; wipe.textContent = "Sure? Click again"; setTimeout(function () { delete wipe.dataset.armed; wipe.textContent = "Clear Skill Builder progress and plan"; }, 3000); return; } hubHydrate({ epoch: Date.now(), gstate: { goal: HUB.gstate.goal, goalAt: Date.now(), primed: true } }); saveNow(); syncSoon(); toast("Cleared. Poker, MATH 340, your reading, goals, tasks, grades and finances are untouched.", ""); route(); }); wipe.style.marginTop = "12px"; bk.appendChild(wipe);
+  var wipe = btn("Clear Skill Builder progress and plan", "danger sm", function () { if (!wipe.dataset.armed) { wipe.dataset.armed = "1"; wipe.textContent = "Sure? Click again"; setTimeout(function () { delete wipe.dataset.armed; wipe.textContent = "Clear Skill Builder progress and plan"; }, 3000); return; } hubHydrate({ epoch: Date.now(), begun: begunHere(), gstate: { goal: HUB.gstate.goal, goalAt: Date.now(), primed: true } }); saveNow(); syncSoon(); toast("Cleared. Poker, MATH 340, your reading, goals, tasks, grades and finances are untouched.", ""); route(); }); wipe.style.marginTop = "12px"; bk.appendChild(wipe);
   if (saveHold) {
     bk.appendChild(el("p", "pnote", "<b>The saved copy on this device could not be read.</b> It is kept in this browser as <code>" + esc(HUB_KEY) + ".corrupt</code> and nothing is written over it until you choose: sync (merges what the gist has), restore a backup file, or start fresh."));
-    var fresh = btn("Start fresh on this device", "danger sm", function () { saveRelease(); hubHydrate({ epoch: Date.now(), gstate: { primed: true, goalAt: Date.now() } }); saveNow(); syncSoon(); toast("Started fresh. The unreadable copy is still in this browser's storage.", ""); route(); });
+    var fresh = btn("Start fresh on this device", "danger sm", function () { saveRelease(); hubHydrate({ epoch: Date.now(), begun: begunHere(), gstate: { primed: true, goalAt: Date.now() } }); saveNow(); syncSoon(); toast("Started fresh. The unreadable copy is still in this browser's storage.", ""); route(); });
     fresh.style.marginTop = "12px"; bk.appendChild(fresh);
   }
   g.appendChild(bk); box.appendChild(g);
@@ -644,7 +644,7 @@ if (window.matchMedia) { try { window.matchMedia("(prefers-color-scheme: dark)")
 /* ============================================================ BOOT ============================================================ */
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 (function boot() {
-  hubLoad(); rebind(); speechInit(); syncLoadCfg(); restartSchedule();
+  hubLoad(); rebind(); speechInit(); syncLoadCfg(); beginAgain(); restartSchedule();
   gmCheckTrophies(); drawSyncPill(); drawThemeBtn();
   route();
   if (sync.token && sync.auto) syncNow("on open");

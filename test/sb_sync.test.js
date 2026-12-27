@@ -167,5 +167,21 @@ ok(same(ctx.hsMergeAll(S1, second), ctx.hsMergeAll(second, S1)) && ctx.hsMergeAl
 var badR = ctx.hsMergeAll(hub({ restart: "x", skills: oldSk }), stale);
 ok(!badR.hub.restart && badR.hub.skills["sv:w:1"].due === 909 * DAY, "a malformed restart is ignored");
 
+/* poker and chess begun again from zero */
+var T0 = 2000 * DAY, was = { epoch: 0, progress: { "chess:ch_board": 1, "chess:ch_value": T0 - 5, "sv:sv_v1": 1 }, skills: { "chess:chnot": { box: 4, last: T0 - 9, n: 9 }, "rule:chess:ch_board": { box: 2, last: T0 - 9 }, "sv:w:1": { box: 3, last: 5 } }, plog: { "2026-10-01": { s: 60, n: 5, ok: 5, x: 30 } }, chess: { d: [{ t: T0 - 9 }], games: [{ t: T0 - 9 }], puzzle: 1400, pn: 30, ph: [] }, apply: { "chess:play": { n: 3, sum: 2, best: 1, last: 9 }, "sv:conv": { n: 1, sum: 1, best: 1, last: 9 } }, placed: { chess: 3, sv: 1 } };
+var oldC = { hub: was, poker: { epoch: 0, progress: { rules: 1 }, skills: { potodds: { box: 3, last: 9 } }, plog: { "1970-01-05": { s: 90, n: 3, ok: 2, x: 50, g: 1 } }, table: { career: { decisions: 99 } } }, pokerGame: { goal: 90, goalAt: 4, sweeps: 5, seen: { a: 1 } }, pokerSim: { set: { lineup: "tough" }, career: { decisions: 99 }, level: { d: [1] }, at: 0 } }, oldTxt = JSON.stringify(oldC);
+var T = { chess: T0, poker: T0 }, now0 = Object.assign({ hub: ctx.hsBeginHub(ctx.hsNormHub(was), T) }, ctx.hsBeginPoker(oldC, T0, false));
+ok(JSON.stringify(oldC) === oldTxt, "beginning again does not change the copy it read");
+var isZero = function (x) { return Object.keys(x.hub.progress).join() === "sv:sv_v1" && Object.keys(x.hub.skills).join() === "sv:w:1" && !x.hub.chess && Object.keys(x.hub.apply).join() === "sv:conv" && !x.hub.placed.chess && x.hub.placed.sv === 1 && x.hub.plog["2026-10-01"].x === 30 && !Object.keys(x.poker.progress).length && !Object.keys(x.poker.skills).length && x.poker.plog["1970-01-05"].s === 90 && !x.poker.plog["1970-01-05"].x && x.pokerGame.goal === 90 && !x.pokerGame.sweeps && !x.pokerSim.career && x.pokerSim.set.lineup === "tough"; };
+ok(isZero(now0), "chess and poker are at zero; other tracks, the day log and settings stay");
+var Z1 = ctx.hsMergeAll(now0, oldC), Z2 = ctx.hsMergeAll(oldC, now0);
+ok(isZero(Z1) && same(Z1, Z2) && same(ctx.hsMergeAll(Z1, oldC), Z1), "an old copy cannot bring them back, in either order");
+var later = JSON.parse(JSON.stringify(now0)); later.hub.progress["chess:ch_board"] = T0 + 5; later.hub.skills["chess:chnot"] = { box: 1, at: T0 + 4, last: T0 + 5 }; later.hub.chess = { d: [], games: [{ t: T0 + 7 }], puzzle: 1010, pn: 1, ph: [] }; later.poker.progress.rules = 1; later.pokerSim.career = { decisions: 3 };
+var L1 = ctx.hsMergeAll(oldC, later); ok(L1.hub.progress["chess:ch_board"] === T0 + 5 && L1.hub.skills["chess:chnot"].box === 1 && L1.hub.chess.games.length === 1 && L1.hub.chess.puzzle === 1010 && L1.poker.progress.rules && L1.pokerSim.career.decisions === 3, "work done since is kept");
+/* a tab still on the version before this merges the file with its old progress and drops the mark */
+var mixed = JSON.parse(JSON.stringify(L1)); delete mixed.hub.begun; mixed.hub.progress["chess:ch_value"] = T0 - 5; mixed.hub.skills["rule:chess:ch_board"] = was.skills["rule:chess:ch_board"]; mixed.hub.chess.games.push({ t: T0 - 9 }); mixed.hub.chess.puzzle = 1400; mixed.hub.chess.pn = 30; mixed.pokerSim.career = { decisions: 99 };
+ok(same(ctx.hsMergeAll(later, mixed), L1) && same(ctx.hsMergeAll(mixed, later), L1), "a file last written by an older version is cleaned again");
+ok(!ctx.hsMergeAll(oldC, oldC).hub.begun && ctx.hsMergeAll(oldC, oldC).hub.progress["chess:ch_board"], "without a mark nothing is dropped");
+
 console.log("sync: " + (n - fails) + "/" + n + " passed");
 if (fails) process.exit(1);
