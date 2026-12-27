@@ -1135,7 +1135,7 @@ table.pevt{width:100%; border-collapse:collapse; font-size:13px; margin-bottom:1
    the table, everything else sits on plain white (or midnight) cards.
    ============================================================ */
 body{font-size:15px; background:var(--ink)}
-:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px} .qf.qf:focus-visible,.confq:focus-visible{outline:none}
 a{text-underline-offset:2px}
 h1,h2,h3{text-wrap:balance}
 .wrap{max-width:1240px; padding:30px 32px 90px}
@@ -8486,6 +8486,8 @@ function drillSee(node){
 /* the next question, with its cards in view */
 function nextSeen(){ next(); drillSee(document.querySelector("#drillView .table")); }
 
+/* focus moved by the app, so Enter and a screen reader land on the right button: no ring until the person tabs to it */
+function quietFocus(b){ b.classList.add("qf"); b.addEventListener("blur", function(){ b.classList.remove("qf"); }, { once:true }); b.focus({ preventScroll:true }); }
 /* ---- render a question ---- */
 function next(){
   var now = Date.now();
@@ -8564,7 +8566,7 @@ function buildControls(){
     var sh = el("button","act","Show the rule"); sh.type = "button";
     sh.onclick = showRule;
     c.appendChild(sh);
-    sh.focus({ preventScroll: true });
+    quietFocus(sh);
     $("hint").textContent = "Retrieve it before you look. Enter or Space reveals.";
     return;
   }
@@ -8681,7 +8683,8 @@ function askConfidence(){
   });
   r.appendChild(box);
   $("hint").textContent = "1 guessing, 2 fairly sure, 3 sure. You can turn this off on the Skills page.";
-  box.querySelector("button").focus({ preventScroll: true });
+  /* the group, not its first button: a ring there reads as "Guessing" already picked, and Space would pick it */
+  box.tabIndex = -1; box.setAttribute("role", "group"); box.setAttribute("aria-label", "How sure were you? 1 guessing, 2 fairly sure, 3 sure"); box.focus({ preventScroll: true });
   drillSee(r);
 }
 function pickConfidence(k){
@@ -8844,7 +8847,7 @@ function drawReveal(ok, said, secs){
   go.style.marginTop = "16px";
   go.onclick = advance;
   r.appendChild(go);
-  go.focus({ preventScroll: true });
+  quietFocus(go);
   $("hint").textContent = last ? "Press Enter for your result." : "Press Enter for the next hand.";
   drillSee(r);
 }
@@ -9160,6 +9163,18 @@ function syncLog(kind, msg, why){
 }
 function syncLocal(){ return syncNorm(snapshot()); }
 
+/* the hub merged another device's progress into the store: take it into this page as it runs, so a session, a checkpoint or a
+   hand goes on. False when only a reload will do: the progress was cleared elsewhere, or this page is still starting. */
+function hubMerged(c, g, s){
+  if(!tableLoaded || !c || (+c.epoch || 0) !== epoch) return false;
+  var drilling = !$("drillView").hidden;
+  applyState(syncMerge(syncLocal(), c));
+  if(g || s) adoptTable({ career: s && s.career || null, level: s && s.level || null, game: g || null });
+  try{ STORE.set(SAVE_KEY, JSON.stringify(snapshot())); }catch(e){}
+  drawTOC(); drawTape(); drawTrainTab(); drawGamePill(); drawSaveTag(); if(sess) drawSess();
+  if(!drilling) drawTrain();
+  return true;
+}
 function syncDescribe(d){
   var p = [];
   if(d.wiped) p.push("a full progress wipe");
@@ -9653,7 +9668,7 @@ function endSession(){
 
   $("drillView").hidden = true;
   d.hidden = false;
-  back.focus({ preventScroll: true });
+  quietFocus(back);
   window.scrollTo(0,0); drillSee(d);
 }
 
