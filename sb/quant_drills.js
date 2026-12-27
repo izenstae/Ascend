@@ -75,6 +75,24 @@ var QF_DRILLS = (function () {
     [3, "Multiply the factors: up 20% is × 1.2, down 20% is × 0.8."],
     function (r) { var p = pick(r, [10, 20, 30, 40, 50]), a = rd(-p * p / 100, 1); return num("A stock rises " + p + "% and then falls " + p + "%. Overall percent change?", a, (1 + p / 100) + " × " + rd(1 - p / 100) + " = " + rd(1 - p * p / 10000, 4) + ", so " + neg(a) + "%. Up and down by the same percent always loses.", 0.05, "%"); }
   ]);
+  drill("qfast", "Fast facts", 5, [
+    [1, "The tens digits make 9 and the ones digits make 10."],
+    function (r) { var a = ri(r, 11, 89); if (a % 10 === 0) a++; return num("100 − " + a, 100 - a, "The tens make 9 and the ones make 10: " + a + " and " + (100 - a) + "."); },
+    [1, "This one has to be instant. If it is not, say it out loud ten times."],
+    function (r) { var a = ri(r, 6, 12), b = ri(r, 6, 12); return num(a + " × " + b, a * b, a + " × " + b + " = " + a * b + "."); },
+    [1, "Times 4 is double, then double again."],
+    function (r) { var a = ri(r, 13, 49); return num("4 × " + a, 4 * a, "Double " + a + " is " + 2 * a + ", and double that is " + 4 * a + "."); },
+    [2, "Times 15 is times 10, plus half of that."],
+    function (r) { var a = 2 * ri(r, 6, 34); return num("15 × " + a, 15 * a, 10 * a + " + " + 5 * a + " = " + 15 * a + "."); },
+    [2, "The answer is below zero: swap the numbers, subtract, and put a minus in front."],
+    function (r) { var a = ri(r, 5, 48), d = ri(r, 12, 50); return num(a + " − " + (a + d), -d, (a + d) + " − " + a + " = " + d + ", so " + neg(-d) + "."); },
+    [2, "Move the same distance down and up to a round number, multiply, then add that distance squared."],
+    function (r) { var a = ri(r, 13, 39), t = Math.round(a / 10) * 10, d = Math.abs(a - t); return num(a + "²", a * a, d ? (a - d) + " × " + (a + d) + " = " + (a - d) * (a + d) + ", plus " + d + "² = " + d * d + ": " + a * a + "." : a / 10 + "² is " + a * a / 100 + ", with two zeros: " + a * a + "."); },
+    [3, "How far is each below 100? Take one distance from the other number for the hundreds, then multiply the distances."],
+    function (r) { var a = ri(r, 88, 98), b = ri(r, 88, 98), x = 100 - a, y = 100 - b; return num(a + " × " + b, a * b, "The distances are " + x + " and " + y + ". " + a + " − " + y + " = " + (a - y) + " hundreds, plus " + x + " × " + y + " = " + x * y + ": " + a * b + "."); },
+    [3, "Brackets first, then multiply, and only then subtract."],
+    function (r) { var a = ri(r, 12, 31), b = ri(r, 2, 11), c = ri(r, 2, 5), d = ri(r, 3, 7), v = a - (b + c) * d; return num(a + " − (" + b + " + " + c + ") × " + d, v, (b + c) + " × " + d + " = " + (b + c) * d + ", and " + a + " − " + (b + c) * d + " = " + neg(v) + "."); }
+  ]);
   drill("qest", "Estimating", 15, [
     [1, "Round both to one or two figures. If one goes up, let the other go down."],
     function (r) { var a = ri(r, 21, 98), b = ri(r, 21, 98); return num(a + " × " + b + " ≈ ? <small>(within 10%)</small>", a * b, "Rounded: " + Math.round(a / 10) * 10 + " × " + Math.round(b / 10) * 10 + " = " + Math.round(a / 10) * Math.round(b / 10) * 100 + ". Exact: " + a * b + ".", a * b * 0.1); },

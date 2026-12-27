@@ -362,6 +362,27 @@ const server = http.createServer((q, s) => { let u = decodeURIComponent(q.url.sp
   ok(await page.evaluate(() => qrun.n === 4 && qrun.score === 2), "Optiver: three right and one wrong score 2");
   await page.evaluate(() => { qrun.end = Date.now() - 1; }); await page.waitForTimeout(300);
   ok(await page.evaluate(() => HUB.quant.runs.length === 2 && HUB.quant.runs[1].g === "optiver"), "Optiver run recorded");
+  /* the brain games: each plays through by its keys and records a run; the slow spots learn from a timed run */
+  await go("#/quant"); ok(await page.evaluate(() => document.querySelectorAll(".qcard").length === QT_GAMES.length && document.querySelectorAll(".qthree a").length === 3), "every game is on a shelf, and three are picked for today");
+  const quantRuns = () => page.evaluate(() => HUB.quant.runs.map(r => r.g + ":" + r.score));
+  await page.evaluate(() => { qstep.memory = 1; }); await go("#/quant/memory"); await page.click("#main button:text-is('Start')");
+  for (let i = 0; i < 3; i++) { await page.waitForFunction(() => !document.getElementById("qbpad").classList.contains("off"), null, { timeout: 20000 }); const want = await page.evaluate(() => qrun.m.digits); await page.keyboard.type(i ? "" : want); if (i) await page.keyboard.press("0"); await page.keyboard.press("Enter"); await page.waitForTimeout(60); }
+  ok((await quantRuns()).pop() === "memory:1", "memory: one right, two misses, the round ends: " + (await quantRuns()).pop());
+  await page.evaluate(() => { qstep.risk = 1; }); await go("#/quant/risk"); await page.click("#main button:text-is('Start')");
+  for (let i = 0; i < 10; i++) { await page.keyboard.press("ArrowRight"); await page.waitForTimeout(520); }
+  ok((await quantRuns()).pop() === "risk:10" && (await text()).indexOf("Best stop") > 0, "risk: ten balloons collected at once score 10, with the best stops shown");
+  await page.evaluate(() => { qstep.flex = 4; }); await go("#/quant/flex"); await page.click("#main button:has-text('Start (')");
+  for (let i = 0; i < 6; i++) { const yes = await page.evaluate(() => { const b = document.getElementById("qbpair").children, ink = { "rgb(224, 0, 0)": "red", "rgb(10, 43, 255)": "blue", "rgb(0, 0, 0)": "black" }; return b[0].textContent === ink[getComputedStyle(b[1]).color]; }); await page.keyboard.press(yes ? "ArrowRight" : "ArrowLeft"); }
+  await page.evaluate(() => { qrun.end = Date.now() - 1; }); await page.waitForTimeout(300);
+  ok((await quantRuns()).pop() === "flex:6", "flexibility: six right by the ink on screen");
+  await page.evaluate(() => { qstep.letters = 1; }); await go("#/quant/letters"); await page.click("#main button:text-is('Start')");
+  for (let i = 0; i < 10; i++) { await page.waitForFunction(k => qrun.round === k + 1 && qrun.log.length === k, i); const ci = await page.evaluate(() => qrun.L.ci); await page.keyboard.press(String((i === 3 ? (ci + 1) % 4 : ci) + 1)); }
+  await page.waitForFunction(() => qrun.over); ok(await page.evaluate(() => { const r = HUB.quant.runs[HUB.quant.runs.length - 1]; return r.g === "letters" && r.n === 10 && r.score > 270 && r.score <= 360; }), "letter speed: ten rounds, one wrong, scored by the seconds left");
+  await go("#/quant/slow"); ok((await text()).indexOf("Where your time goes") > 0, "slow spots shows what it knows");
+  /* a phone's number pad has no minus: the key types one, and a negative answer is taken */
+  await page.evaluate(() => { qstep.oqarith = 4; }); await go("#/quant/oqarith"); await page.click("#main button:has-text('Start (')");
+  ok(await page.evaluate(() => { qrun.q = { q: "19 − 36", a: -17, kind: "−", game: "oqarith" }; qtShowQ(); const i = document.getElementById("qinp"); i.value = "17"; document.getElementById("qneg").click(); return qrun.score === 1; }), "the ± key makes 17 into −17");
+  await page.evaluate(() => { qrun.end = Date.now() - 1; }); await page.waitForTimeout(300);
   /* play: one engine move */
   await go("#/c/chess/apply"); await page.click("text=Start the game"); await page.waitForTimeout(200);
   await page.evaluate(() => { const m = chLegal(game.s)[0]; heroPlays(m); }); await page.waitForTimeout(800);

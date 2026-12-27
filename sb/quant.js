@@ -15,6 +15,12 @@
      sequences   the next term, at the difficulty of the firms' number
                  logic tests
      estimate, percent, odds   warm-ups for the rest of a screen
+     oqarith, oqpro, oqseq     OpenQuant's own arithmetic, Pro and sequence
+                 games, from a few hundred of its questions (Dec 2026)
+     memory, risk, flex, letters   OpenQuant's four brain games, by the
+                 rules its pages state; how they run is in quant_brain.js
+     slow, big   training past the target: the kinds of question that take
+                 this player longest, and numbers heavier than the test's
    Every game has four steps. Full is the real thing; Guided, Easy and
    Medium use smaller numbers and plainer kinds of question, with their
    own targets and their own records. The lessons are in quant_course.js.
@@ -24,30 +30,74 @@
 
 /* ver tags the runs of a game's current settings, so runs from the old,
    easier tier ladder (tiers 0 to 4) never mix into the median or the best */
+/* set: which shelf a game is on. core: counts toward the quant level (the six the level was built on; the later
+   games keep their own scores, so adding them never lowers a level). neg: answers can be negative, so a phone
+   gets a ± key. marks: the scores past the target, on the Full step */
+var QT_SETS = [
+  { id: "speed", name: "Build speed", sub: "The arithmetic every other game leans on" },
+  { id: "open", name: "OpenQuant's games", sub: "With OpenQuant's rules, beside Optiver above" },
+  { id: "screen", name: "The rest of a screen", sub: "Estimates, percentages and chances" }
+];
 var QT_GAMES = [
-  { id: "sprint", name: "Arithmetic (Zetamac)", secs: 120, ver: 10, target: 60, exact: true, noSkip: true,
+  { id: "sprint", group: "speed", core: true, marks: [60, 80, 100, 120], name: "Arithmetic (Zetamac)", secs: 120, ver: 10, target: 60, exact: true, noSkip: true,
     blurb: "Zetamac's default game: add, subtract, multiply, divide. Two minutes; a right answer moves on as soon as it is typed.",
     about: "(2–100) + (2–100), − in reverse, (2–12) × (2–100), ÷ in reverse",
     set: { add: [2, 100], mulA: [2, 12], mulB: [2, 100] } },
-  { id: "optiver", name: "Optiver 80 in 8", secs: 480, ver: 10, target: 60, mc: true, count: 80,
+  { id: "optiver", group: "speed", core: true, marks: [60, 70, 80], name: "Optiver 80 in 8", secs: 480, ver: 10, target: 60, mc: true, count: 80,
     blurb: "The format applicants commonly report: 80 questions in 8 minutes, +1 right, −1 wrong. Here as four-option multiple choice: integers, decimals, fractions, missing operands.",
     about: "4 options, keys 1–4 or click, no calculator" },
-  { id: "sequences", name: "Sequences", secs: 120, ver: 10, target: 16, exact: true,
+  { id: "sequences", group: "screen", core: true, neg: true, name: "Sequences", secs: 120, ver: 10, target: 16, exact: true,
     blurb: "What comes next? Ratios, powers, second differences, alternating and interleaved rules, primes.",
     about: "number-logic difficulty, exact answers",
     set: { kinds: ["geo", "squares", "diff2", "alt", "fib", "primes", "interleave", "mulAdd", "sqPlus"] } },
-  { id: "estimate", name: "Estimation", secs: 120, ver: 3, target: 16,
+  { id: "estimate", group: "screen", core: true, name: "Estimation", secs: 120, ver: 3, target: 16,
     blurb: "Within 3%: big products, square roots, divisions, powers, Fermi questions.",
     about: "within 3%",
     set: { tol: 0.03, kinds: ["prod", "sqrt", "div", "pow", "fermi"] } },
-  { id: "percent", name: "Percentages", secs: 120, ver: 3, target: 22,
+  { id: "percent", group: "screen", core: true, neg: true, name: "Percentages", secs: 120, ver: 3, target: 22,
     blurb: "Percent of, percent change, reverse percentages, two changes in a row, ratios.",
     about: "to within half a point",
     set: { kinds: ["of", "change", "reverse", "compound", "ratio"] } },
-  { id: "odds", name: "Odds and EV", secs: 120, ver: 3, target: 16,
+  { id: "odds", group: "screen", core: true, neg: true, name: "Odds and EV", secs: 120, ver: 3, target: 16,
     blurb: "Dice, coins, cards, conditional draws, odds and expected values.",
     about: "percent to within 0.6",
-    set: { kinds: ["dice2", "coinN", "ev", "cards", "cond", "odds"] } }
+    set: { kinds: ["dice2", "coinN", "ev", "cards", "cond", "odds"] } },
+  { id: "slow", group: "speed", name: "Slow spots", secs: 120, ver: 10, target: 50, exact: true, noSkip: true, neg: true, marks: [50, 70, 90],
+    blurb: "Arithmetic that keeps asking the kinds you are slowest at, from the timing of your last runs. This is what moves a stuck score.",
+    about: "Zetamac's numbers, weighted to your five slowest kinds",
+    set: { add: [2, 100], mulA: [2, 12], mulB: [2, 100] } },
+  { id: "big", group: "speed", name: "Big numbers", secs: 180, ver: 10, target: 24, exact: true, noSkip: true, marks: [24, 34, 45],
+    blurb: "Heavier than any test: three-digit sums, two digits times two digits, long divisions. After this, the normal game feels light.",
+    about: "(100–999) ± (100–999), (12–99) × (12–99), up to 4 digits ÷ 2 digits",
+    set: { add: [100, 999], mulA: [12, 99], mulB: [12, 99] } },
+  { id: "oqarith", group: "open", name: "Arithmetic", secs: 120, ver: 10, target: 60, exact: true, noSkip: true, neg: true, marks: [60, 80, 100, 120],
+    blurb: "Like Zetamac's, with one difference: subtraction can go below zero, as in 19 − 36.",
+    about: "(2–100) ± (2–100), (2–12) × (2–100) either way round, ÷ in reverse",
+    set: { add: [2, 100], mulA: [2, 12], mulB: [2, 100], neg: true } },
+  { id: "oqpro", group: "open", name: "Arithmetic Pro", secs: 120, ver: 10, target: 30, exact: true, noSkip: true, neg: true, marks: [30, 45, 60, 80],
+    blurb: "Two to four operations in a line, with brackets. Multiply and divide before you add and subtract.",
+    about: "like (10 + 4) × (8 − 2) or 20 − (7 + 3) × (4 + 1)",
+    set: { size: 3, kinds: ["n+1", "(a+b)c", "a+bc", "(a+b)(c−d)", "a+b(c−d)", "a−(b+c)(d+e)", "a/b+c−d", "(a−b)(c+d)+e"] } },
+  { id: "oqseq", group: "open", name: "Sequence Game", secs: 120, ver: 10, target: 35, exact: true, noSkip: true, neg: true, marks: [35, 50, 65],
+    blurb: "Four numbers, what is the fifth? Plainer rules than the Sequences game here, but they run backwards too, so it is a race.",
+    about: "steady steps, ratios up to 9, squares, cubes, triangular numbers, growing steps",
+    set: { kinds: ["lin4", "pow4", "tri4", "geo4", "quad4"], down: true } },
+  { id: "memory", group: "open", name: "Memory Game", mode: "memory", secs: 600, ver: 10, target: 15, marks: [15, 21, 30],
+    blurb: "Digits turn over one at a time, then you type them. Each right answer adds a digit; two misses in a row end the round.",
+    about: "three rounds: in order, in reverse, in increasing order",
+    set: { rounds: ["order", "reverse", "sorted"], ms: 900 } },
+  { id: "risk", group: "open", name: "Risk Game", mode: "risk", secs: 300, ver: 10, target: 90, marks: [90, 110, 130],
+    blurb: "Pump a balloon for a point a time, or collect. If it pops, the round is worth nothing. Each colour has its own chance of popping.",
+    about: "20 balloons, four colours, the chances hidden",
+    set: { rounds: 20, show: 0 } },
+  { id: "flex", group: "open", name: "Flexibility Game", mode: "flex", secs: 60, ver: 10, target: 50, marks: [50, 75, 100],
+    blurb: "Does the meaning of the left word match the ink of the right word? +1 right, −1 wrong.",
+    about: "two words, both in misleading ink, 60 seconds",
+    set: { level: 4 } },
+  { id: "letters", group: "open", name: "Letter Speed", mode: "letters", secs: 300, ver: 10, target: 120, marks: [120, 160, 200],
+    blurb: "Four options, each two columns of letters. Find the highest or lowest total; you score the seconds you had left.",
+    about: "10 rounds, 30 seconds each, 10 rows an option",
+    set: { rounds: 10, rows: 10, secs: 30 } }
 ];
 
 /* ---- the steps: 1 Guided, 2 Easy, 3 Medium, 4 Full (the game above, unchanged) ----
@@ -76,7 +126,43 @@ var QT_STEPS = {
   odds: [
     { target: 14, about: "one die, a few coins, one card", set: { kinds: ["dice1", "coin", "cards"] } },
     { target: 15, about: "two dice, cards, odds, and expected value", set: { kinds: ["dice2", "cards", "odds", "ev"] } },
-    { target: 16, about: "adds exact numbers of heads and drawing without putting back", set: { kinds: ["dice2", "coinN", "ev", "cards", "cond"] } }]
+    { target: 16, about: "adds exact numbers of heads and drawing without putting back", set: { kinds: ["dice2", "coinN", "ev", "cards", "cond"] } }],
+  slow: [
+    { target: 22, about: "small numbers: (2–20) + (2–20), (2–5) × (2–10)", set: { add: [2, 20], mulA: [2, 5], mulB: [2, 10] } },
+    { target: 30, about: "(2–50) + (2–50), (2–9) × (2–12)", set: { add: [2, 50], mulA: [2, 9], mulB: [2, 12] } },
+    { target: 40, about: "(2–100) + (2–100), (2–12) × (2–25)", set: { add: [2, 100], mulA: [2, 12], mulB: [2, 25] } }],
+  big: [
+    { target: 24, about: "two-digit sums past 100, (3–9) × (12–49)", set: { add: [40, 199], mulA: [3, 9], mulB: [12, 49] } },
+    { target: 22, about: "(100–499) ± (100–499), (6–19) × (12–59)", set: { add: [100, 499], mulA: [6, 19], mulB: [12, 59] } },
+    { target: 22, about: "(100–999) ± (100–999), (11–49) × (12–69)", set: { add: [100, 999], mulA: [11, 49], mulB: [12, 69] } }],
+  oqarith: [
+    { target: 25, about: "(2–20) ± (2–20), sometimes below zero, (2–5) × (2–10)", set: { add: [2, 20], mulA: [2, 5], mulB: [2, 10], neg: true } },
+    { target: 35, about: "(2–50) ± (2–50), (2–9) × (2–12)", set: { add: [2, 50], mulA: [2, 9], mulB: [2, 12], neg: true } },
+    { target: 45, about: "(2–100) ± (2–100), (2–12) × (2–25)", set: { add: [2, 100], mulA: [2, 12], mulB: [2, 25], neg: true } }],
+  oqpro: [
+    { target: 14, about: "two operations and small numbers", set: { size: 1, kinds: ["(a+b)c", "a+bc", "n+1"] } },
+    { target: 18, about: "adds two brackets multiplied together", set: { size: 2, kinds: ["n+1", "(a+b)c", "a+bc", "(a+b)(c−d)"] } },
+    { target: 24, about: "adds a bracket inside a sum, and divisions", set: { size: 2, kinds: ["n+1", "(a+b)c", "a+bc", "(a+b)(c−d)", "a+b(c−d)", "a/b+c−d"] } }],
+  oqseq: [
+    { target: 18, about: "steady steps up, and doubling or tripling", set: { kinds: ["lin4", "geo4"], small: 1 } },
+    { target: 24, about: "adds squares and cubes, and steps down", set: { kinds: ["lin4", "geo4", "pow4"], small: 1, down: true } },
+    { target: 28, about: "adds triangular numbers and larger ratios", set: { kinds: ["lin4", "geo4", "pow4", "tri4"], down: true } }],
+  memory: [
+    { target: 4, about: "one round, in order, digits shown for longer", set: { rounds: ["order"], ms: 1300 } },
+    { target: 8, about: "two rounds: in order, then in reverse", set: { rounds: ["order", "reverse"], ms: 1150 } },
+    { target: 12, about: "all three rounds, a little slower", set: { rounds: ["order", "reverse", "sorted"], ms: 1000 } }],
+  risk: [
+    { target: 40, about: "10 balloons, with each chance and the best place to stop shown", set: { rounds: 10, show: 3 } },
+    { target: 85, about: "20 balloons, with each chance shown", set: { rounds: 20, show: 2 } },
+    { target: 85, about: "20 balloons, told only which colour pops most", set: { rounds: 20, show: 1 } }],
+  flex: [
+    { target: 35, about: "a plain word and a patch of colour", set: { level: 1 } },
+    { target: 40, about: "a plain word, and a word in misleading ink", set: { level: 2 } },
+    { target: 45, about: "both words coloured, but the left one never misleads", set: { level: 3 } }],
+  letters: [
+    { target: 200, about: "3 rows an option, 40 seconds, with the letter numbers in view", set: { rounds: 10, rows: 3, secs: 40, strip: true } },
+    { target: 170, about: "5 rows an option, 40 seconds, with the letter numbers in view", set: { rounds: 10, rows: 5, secs: 40, strip: true } },
+    { target: 130, about: "7 rows an option, 30 seconds", set: { rounds: 10, rows: 7, secs: 30 } }]
 };
 var QT_STEP_NAMES = ["", "Guided", "Easy", "Medium", "Full"], QT_TOP = 4;
 /* what a median on each step counts toward the quant level, as a share of the real game */
@@ -88,6 +174,8 @@ var QT_TIPS = {
   lin: "Look at the differences.", geo: "Divide each number by the one before.", geo2: "Divide each number by the one before.", fib: "Add the last two or three numbers.",
   prod: "Round one up and the other down.", sqrt: "Which two squares is it between?",
   of: "10% first. Or turn it round: a% of b is b% of a.", ratio: "Add the parts, find one part, then take the larger share.",
+  lin4: "One step, the same each time.", geo4: "Divide each number by the one before.",
+  "n+1": "Multiply by the big number, then add one more of it.", "(a+b)c": "Bracket first, then multiply.", "a+bc": "Multiply first, then add.",
   dice1: "Count the faces you want, over 6.", coin: "Halve once for each coin.", cards: "Count the cards, over 52. Each card is about 2%."
 };
 function qtVer(G, step) { return step >= QT_TOP ? G.ver : 100 + step; }
@@ -118,13 +206,66 @@ function qtSprint(T, rnd) {
   var op = qtPick(rnd, ["+", "-", "*", "/"]);
   if (op === "+" || op === "-") {
     var a = qtInt(rnd, T.add[0], T.add[1]), b = qtInt(rnd, T.add[0], T.add[1]);
+    /* OpenQuant subtracts any two numbers, so about half the answers are below zero */
+    if (op === "-" && T.neg) return { q: a + " − " + b, a: a - b, kind: "−", expl: a + " − " + b + " = " + (a - b) };
     if (op === "+") return { q: a + " + " + b, a: a + b, kind: "+", expl: a + " + " + b + " = " + (a + b) };
     return { q: (a + b) + " − " + a, a: b, kind: "−", expl: (a + b) + " − " + a + " = " + b };
   }
   var e = qtInt(rnd, T.mulA[0], T.mulA[1]), f = qtInt(rnd, T.mulB[0], T.mulB[1]);
+  if (op === "*" && T.neg && rnd() < 0.5) return { q: f + " × " + e, a: e * f, kind: "×", expl: f + " × " + e + " = " + (e * f) };
   if (op === "*") return { q: e + " × " + f, a: e * f, kind: "×", expl: e + " × " + f + " = " + (e * f) };
   return { q: (e * f) + " ÷ " + e, a: f, kind: "÷", expl: (e * f) + " ÷ " + e + " = " + f };
 }
+/* the finer kind a question is timed under: which table, whether a sum carries, whether it goes below zero */
+function qtFine(q) {
+  var m = /^(\d+) ([+−×÷]) (\d+)$/.exec(q.q); if (!m) return q.kind;
+  var x = +m[1], y = +m[3];
+  if (m[2] === "+") return x % 10 + y % 10 > 9 ? "+ with a carry" : "+ no carry";
+  if (m[2] === "−") return x < y ? "− below zero" : x % 10 < y % 10 ? "− with a borrow" : "− no borrow";
+  if (m[2] === "÷") return "÷ " + y;
+  return "× " + (x <= 12 && y <= 12 ? Math.max(x, y) : Math.min(x, y));
+}
+/* where the time goes: average seconds for each fine kind over the last runs that were timed, slowest first */
+var QT_TIMED = { sprint: 1, oqarith: 1, slow: 1 };
+function qtSpots(S) {
+  var by = {}, runs = (S && S.runs || []).filter(function (r) { return QT_TIMED[r.g] && r.k; }).slice(-12);
+  runs.forEach(function (r) { Object.keys(r.k).forEach(function (f) { var x = r.k[f]; if (!Array.isArray(x) || !(x[0] > 0) || !(x[1] >= 0)) return; by[f] = by[f] || [0, 0]; by[f][0] += x[0]; by[f][1] += x[1]; }); });
+  return Object.keys(by).filter(function (f) { return by[f][0] >= 3; }).map(function (f) { return { f: f, n: by[f][0], secs: by[f][1] / by[f][0] / 10 }; }).sort(function (a, b) { return b.secs - a.secs; });
+}
+/* three questions in four are one of the slowest kinds; the rest are anything, so nothing goes rusty */
+function qtSlow(T, rnd, spots) {
+  if (!spots || !spots.length || rnd() < 0.25) return qtSprint(T, rnd);
+  var want = qtPick(rnd, spots), U = want === "− below zero" ? Object.assign({}, T, { neg: true }) : T, q;
+  for (var i = 0; i < 300; i++) { q = qtSprint(U, rnd); if (qtFine(q) === want) return q; }
+  return qtSprint(T, rnd);
+}
+/* OpenQuant's Arithmetic Pro. The shapes and sizes are those of 200 of its questions */
+function qtPro(T, rnd) {
+  var k = qtPick(rnd, T.kinds), z = T.size, I = function (a, b) { return qtInt(rnd, a, b); }, a, b, c, d, e, q, v;
+  if (k === "n+1") { a = I(2, 7); b = z < 2 ? I(10, 30) : I(7, z < 3 ? 99 : 145); q = a + " × (" + b + " + 1)"; v = a * (b + 1); }
+  else if (k === "(a+b)c") { a = z < 2 ? I(2, 9) : I(5, 87); b = I(1, 10); c = I(2, 5); if (rnd() < 0.3) { e = a; a = b; b = e; } q = "(" + a + " + " + b + ") × " + c; v = (a + b) * c; }
+  else if (k === "a+bc") { a = I(2, 20); b = z < 2 ? I(2, 9) : I(3, 27); c = I(2, z < 2 ? 5 : 8); q = a + " + " + b + " × " + c; v = a + b * c; }
+  else if (k === "(a+b)(c−d)") { a = I(2, z < 3 ? 12 : 29); b = I(1, 9); d = I(1, 6); c = d + I(2, 8); if (rnd() < 0.5) { q = "(" + a + " + " + b + ") × (" + c + " − " + d + ")"; v = (a + b) * (c - d); } else { q = "(" + c + " − " + d + ") × (" + a + " + " + b + ")"; v = (a + b) * (c - d); } }
+  else if (k === "a+b(c−d)") { a = I(2, 12); b = I(5, 14); d = I(1, 4); c = d + I(4, 14); q = a + " + " + b + " × (" + c + " − " + d + ")"; v = a + b * (c - d); }
+  else if (k === "a−(b+c)(d+e)") { a = I(12, 31); b = I(2, 11); c = I(2, 5); d = I(2, 5); e = I(1, 2); q = a + " − (" + b + " + " + c + ") × (" + d + " + " + e + ")"; v = a - (b + c) * (d + e); }
+  else if (k === "a/b+c−d") { b = I(2, 6); e = I(5, 25); a = b * e; c = I(2, z < 3 ? 12 : 33); d = I(1, 3); q = a + " ÷ " + b + " + " + c + " − " + d; v = e + c - d; }
+  else { b = I(1, 5); a = b + I(3, 10); c = I(2, 5); d = I(1, 5); e = I(2, 10); q = "(" + a + " − " + b + ") × (" + c + " + " + d + ") + " + e; v = (a - b) * (c + d) + e; }
+  return { q: q, a: v, kind: k, expl: q + " = " + v };
+}
+/* OpenQuant's Sequence Game: four terms, plain rules, forwards or backwards */
+function qtSeq4(T, rnd) {
+  var k = qtPick(rnd, T.kinds), s = [], i, a, d, e, expl;
+  if (k === "lin4") { d = qtInt(rnd, 2, T.small ? 12 : 20); a = qtInt(rnd, 1, 22); for (i = 0; i < 5; i++) s.push(a + d * i); }
+  else if (k === "geo4") { d = qtInt(rnd, 2, T.small ? 3 : 9); a = qtInt(rnd, 1, T.small ? 9 : 22); for (i = 0; i < 5; i++) s.push(a * Math.pow(d, i)); }
+  else if (k === "pow4") { e = rnd() < 0.5 ? 2 : 3; a = qtInt(rnd, 1, 5); for (i = 0; i < 5; i++) s.push(Math.pow(a + i, e)); }
+  else if (k === "tri4") { a = qtInt(rnd, 1, 5); for (i = 0; i < 5; i++) s.push((a + i) * (a + i + 1) / 2); }
+  else { a = qtInt(rnd, -20, 30); d = qtInt(rnd, -12, 15); e = qtPick(rnd, [2, 4, 6, -2, -4, -6, 8, 10]); for (i = 0; i < 5; i++) { s.push(a); a += d; d += e; } }
+  if (T.down && k !== "quad4" && rnd() < 0.5) s.reverse();
+  var up = s[1] > s[0];
+  expl = k === "lin4" ? (up ? "add " : "take away ") + Math.abs(s[1] - s[0]) + " each time" : k === "geo4" ? (up ? "× " : "÷ ") + d + " each time" : k === "pow4" ? "consecutive " + (e === 2 ? "squares" : "cubes") : k === "tri4" ? "the step changes by 1 each time" : "the step changes by " + e + " each time";
+  return { q: s.slice(0, 4).join(", ") + ", ?", a: s[4], kind: k, expl: expl + " → " + s[4] };
+}
+var QT_KIND_NAMES = { lin4: "steady steps", geo4: "ratios", pow4: "squares and cubes", tri4: "triangular", quad4: "growing steps" };
 var QT_PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103];
 var QT_POLY_KINDS = { lin: 1, squares: 1, diff2: 1, sqPlus: 1 };
 function qtDiff(a) { return a.slice(1).map(function (x, i) { return x - a[i]; }); }
@@ -187,7 +328,7 @@ function qtFr(n, d) { if (d < 0) { n = -n; d = -d; } var g = qtGcd(n, d); return
 function qtFrStr(f) { return f.d === 1 ? String(f.n) : f.n + "/" + f.d; }
 function qtNum(v) { return String(+(+v).toFixed(6)); }
 function qtOptiver(T, rnd) {
-  var small = T && T.small, kind = qtPick(rnd, T && T.kinds || ["mul", "add", "div", "dec", "decdiv", "frac", "miss", "pct"]), q, ans, alts, frac = false, x, y, z;
+  var small = T && T.small, kind = qtPick(rnd, T && T.kinds || ["mul", "add", "div", "dec", "decdiv", "frac", "miss", "miss2", "pct"]), q, ans, alts, frac = false, x, y, z;
   if (kind === "mul") { x = small ? qtInt(rnd, 3, 12) : qtInt(rnd, 12, 99); y = small ? qtInt(rnd, 12, 49) : qtInt(rnd, 12, 99); q = x + " × " + y; ans = x * y; alts = [ans + 10, ans - 10, ans + x, ans - y, ans + 100, ans - 2]; }
   else if (kind === "add") { x = small ? qtInt(rnd, 60, 480) : qtInt(rnd, 1000, 9999); y = small ? qtInt(rnd, 15, 290) : qtInt(rnd, 100, 4999); var plus = rnd() < 0.5; if (!plus && y > x) { z = x; x = y; y = z; } q = x + (plus ? " + " : " − ") + y; ans = plus ? x + y : x - y; alts = [ans + 10, ans - 10, ans + 100, ans - 100, ans + 1, ans - 1]; }
   else if (kind === "div") { x = small ? qtInt(rnd, 3, 9) : qtInt(rnd, 3, 19); y = small ? qtInt(rnd, 12, 49) : qtInt(rnd, 12, 199); q = (x * y) + " ÷ " + x; ans = y; alts = [y + 1, y - 1, y + 2, y - 2, y + 10, y - 10]; }
@@ -204,6 +345,11 @@ function qtOptiver(T, rnd) {
     else { x = qtPick(rnd, [4, 8, 5, 12, 16, 25]); z = qtInt(rnd, 3, 60) / qtPick(rnd, [4, 8]); q = "? ÷ " + x + " = " + qtNum(z); ans = x * z; }
     alts = [ans * 10, ans / 10, ans + 0.1, ans - 0.1, ans + 1, ans - 1];
   }
+  else if (kind === "miss2") {   /* OpenQuant's set asks these too: a missing number in a sum, sometimes past zero */
+    x = qtInt(rnd, 11, 99); y = qtInt(rnd, 11, 99); z = qtInt(rnd, 0, 2);
+    q = z === 0 ? "? + " + x + " = " + (x + y) : z === 1 ? x + " − ? = " + (x - y) : "? − " + x + " = " + (y - x); ans = y;
+    alts = [y + 10, y - 10, y + 1, y - 1, y + 2, y + 20];
+  }
   else { x = qtPick(rnd, small ? [5, 10, 15, 20, 25, 30, 50, 75] : [12.5, 15, 35, 45, 65, 85, 7.5, 2.5, 17.5]); y = qtPick(rnd, [240, 360, 480, 640, 720, 880, 1200, 160]); q = qtNum(x) + "% of " + y; ans = x * y / 100; alts = [ans * 10, ans / 10, ans + 10, ans - 5, ans + 1, ans * 2]; }
   var key = function (v) { return frac ? qtFrStr(v) : qtNum(v); }, seen = {}, opts = [ans], pos = (frac ? ans.n / ans.d : ans) > 0;
   seen[key(ans)] = 1;
@@ -216,7 +362,7 @@ function qtOptiver(T, rnd) {
 }
 function qtQuestion(gameId, ctx) {
   var G = qtAt(gameId, ctx && ctx.step || QT_TOP), T = G.set, rnd = qtRnd(ctx);
-  var q = gameId === "sprint" ? qtSprint(T, rnd) : gameId === "optiver" ? qtOptiver(T, rnd) : gameId === "sequences" ? qtSequence(T, rnd) : gameId === "estimate" ? qtEstimate(T, rnd) : gameId === "percent" ? qtPercent(T, rnd) : qtOdds(T, rnd);
+  var q = gameId === "sprint" || gameId === "big" || gameId === "oqarith" ? qtSprint(T, rnd) : gameId === "slow" ? qtSlow(T, rnd, ctx && ctx.spots) : gameId === "oqpro" ? qtPro(T, rnd) : gameId === "oqseq" ? qtSeq4(T, rnd) : gameId === "optiver" ? qtOptiver(T, rnd) : gameId === "sequences" ? qtSequence(T, rnd) : gameId === "estimate" ? qtEstimate(T, rnd) : gameId === "percent" ? qtPercent(T, rnd) : qtOdds(T, rnd);
   q.game = gameId;
   return q;
 }
@@ -234,14 +380,38 @@ function qtCheck(q, raw) {
 function qtNew() { return { runs: [], tier: {}, best: {} }; }
 function qtRuns(S, G, n) { return (S && S.runs || []).filter(function (r) { return r.g === G.id && r.tier === G.ver; }).slice(-(n || 60)); }
 function qtBest(S, gameId, step) { var G = qtAt(gameId, step || QT_TOP); return (S && S.best && S.best[gameId + ":" + G.ver]) || 0; }
-function qtRecord(S, gameId, score, n, now, step) {
+/* times: { fine kind: [questions, tenths of a second] }. Kept on the last 40 timed runs only, so a save stays small */
+function qtRecord(S, gameId, score, n, now, step, times) {
   var G = qtAt(gameId, step || QT_TOP);
-  S.runs.push({ t: now, g: gameId, tier: G.ver, score: score, n: n });
+  var run = { t: now, g: gameId, tier: G.ver, score: score, n: n };
+  if (times && Object.keys(times).length) {
+    run.k = times;
+    var timed = S.runs.filter(function (r) { return r.k; }); timed.slice(0, Math.max(0, timed.length - 39)).forEach(function (r) { delete r.k; });
+  }
+  S.runs.push(run);
   if (S.runs.length > 2000) S.runs.splice(0, S.runs.length - 2000);
   var key = gameId + ":" + G.ver, prev = S.best[key];
   if (prev == null || score > prev) S.best[key] = score;
   var last = qtRuns(S, G, 5).map(function (r) { return r.score; }).sort(function (a, b) { return a - b; });
   return { median: last.length >= 5 ? last[2] : null, target: G.target, best: S.best[key], newBest: prev == null ? score > 0 : score > prev };
+}
+/* the next score to aim at on the Full step: the target first, then the marks past it. null once every one is reached */
+function qtNextMark(S, gameId) {
+  var G = qtGame(gameId), m = qtMedian(qtRuns(S, G, 5));
+  return (G.marks || [G.target]).filter(function (x) { return x > m; })[0] || null;
+}
+/* today's three: the slow spots (once there is timing to go by), one arithmetic game, and the game left longest */
+function qtToday(S, dayKey, keyFn) {
+  var last = {}, done = {}, arith = ["sprint", "oqarith", "big"];
+  (S && S.runs || []).forEach(function (r) { if (keyFn(r.t) === dayKey) done[r.g] = 1; else last[r.g] = Math.max(last[r.g] || 0, r.t); });
+  /* the pick uses only runs before today, so the list stays put while it is being played */
+  var before = { runs: (S && S.runs || []).filter(function (r) { return keyFn(r.t) !== dayKey; }) };
+  function longest(ids) { return ids.slice().sort(function (a, b) { return (last[a] || 0) - (last[b] || 0); })[0]; }
+  var out = [last.sprint ? longest(arith) : "sprint"];
+  if (qtSpots(before).length >= 5) out.unshift("slow");
+  var rest = QT_GAMES.map(function (G) { return G.id; }).filter(function (id) { return arith.indexOf(id) < 0 && id !== "slow"; });
+  while (out.length < 3) { var id = longest(rest); out.push(id); rest.splice(rest.indexOf(id), 1); }
+  return out.map(function (id) { return { id: id, done: !!done[id] }; });
 }
 /* runs of the current settings only; older runs from the easier ladder stay in S.runs but are not shown */
 function qtHistory(S, gameId, n, step) { return qtRuns(S, qtAt(gameId, step || QT_TOP), n); }
@@ -249,24 +419,26 @@ function qtPlayedToday(S, dayKey, keyFn) { return (S && S.runs || []).some(funct
 /* the overall quant level: the recent median of each game against its target. A lower step counts for part of the game, and only the best step counts */
 var QT_LEVELS = [{ min: 0, name: "Counting on fingers" }, { min: 15, name: "Warming up" }, { min: 30, name: "Quick" }, { min: 50, name: "Fast" }, { min: 70, name: "Second nature" }, { min: 90, name: "Quant" }];
 function qtLevel(S) {
-  var sum = 0, detail = [];
+  var sum = 0, cores = 0, detail = [];
   QT_GAMES.forEach(function (G) {
     var best = 0, at = QT_TOP;
     for (var k = QT_TOP; k >= 1; k--) { var A = qtAt(G.id, k), v = QT_STEP_WORTH[k] * Math.max(0, Math.min(1, qtMedian(qtRuns(S, A, 5)) / A.target)); if (v > best) { best = v; at = k; } }
     var B = qtAt(G.id, at), last = qtRuns(S, B, 5);
-    sum += best; detail.push([G.name, last.length ? (at < QT_TOP ? QT_STEP_NAMES[at] + ": " : "") + "median " + qtMedian(last) + " of " + B.target + (last.length < 5 ? " (" + last.length + " of 5 runs)" : "") : "not played yet"]);
+    if (G.core) { sum += best; cores++; } detail.push([G.group === "open" ? "OpenQuant: " + G.name : G.name, last.length ? (at < QT_TOP ? QT_STEP_NAMES[at] + ": " : "") + "median " + qtMedian(last) + " of " + B.target + (last.length < 5 ? " (" + last.length + " of 5 runs)" : "") : "not played yet"]);
   });
-  var score = 100 * sum / QT_GAMES.length, L = QT_LEVELS[0];
+  var score = 100 * sum / cores, L = QT_LEVELS[0];
   for (var i = 0; i < QT_LEVELS.length; i++) if (score >= QT_LEVELS[i].min) L = QT_LEVELS[i];
   var ix = QT_LEVELS.indexOf(L), nx = QT_LEVELS[ix + 1] || null;
-  return { score: score, name: L.name, about: "Across the games: how your median run compares with its target.", index: ix, count: QT_LEVELS.length, next: nx, toNext: nx ? (score - L.min) / (nx.min - L.min) : 1, detail: detail };
+  return { score: score, name: L.name, about: "Across the six arithmetic and probability games: how your median run compares with its target. OpenQuant's games and the two training games keep their own scores.", index: ix, count: QT_LEVELS.length, next: nx, toNext: nx ? (score - L.min) / (nx.min - L.min) : 1, detail: detail };
 }
 var QT_PLAN = [
   { title: "How it works", body: "The games follow the practice sites and the formats applicants report. Arithmetic is Zetamac's default game: (2–100) + (2–100), subtraction as addition in reverse, (2–12) × (2–100), division as multiplication in reverse, two minutes, and a right answer moves on the moment it is typed, with no Enter and no skipping. The Optiver game follows the commonly reported 80 in 8: 80 questions in eight minutes, +1 for right and −1 for wrong; here each has four options, which may not match the real test. There is nothing to lose here: no XP penalty, no streak, no place in the daily budget." },
   { title: "The steps", body: "Each game has four steps. Guided uses small numbers and shows the method under each question; Easy and Medium add kinds of question and larger numbers; Full is the real format. Three runs with a median at the target and the next step is offered. You can play any step at any time, and each keeps its own scores." },
-  { title: "The plan", body: "One game a day before the first real session, Zetamac most often: it is the most widely practised of these games and the one that transfers to the others. Once a week play the full 80 in 8. Once a week, look at the history chart and the per-operation breakdown and pick the weak operation for an extra run." },
+  { title: "The plan", body: "Three short games a day: the slow spots, one arithmetic game, and whichever game you have left longest. The top of this page picks them. Ten minutes every day beats an hour on Sunday." },
+  { title: "Getting past 60", body: "Up to about 60 you get faster at working answers out. Past that, the answers have to arrive without working. So stop playing the whole game over and over: play Slow spots, which asks what costs you the most time, and Big numbers, which makes the normal game feel light. The page after a run shows the seconds each kind took. A score of 60 is 2 seconds a question, 80 is 1.5, and 100 is 1.2, typing included." },
   { title: "Techniques, in the order to learn them", body: "Addition: left to right, tens first, say the running total. Subtraction: add up from the smaller number (47 to 50 is 3, to 83 is 36). Multiplication: break one factor (7 × 86 = 7 × 80 + 7 × 6), squares near 50 and 100, the difference of squares (48 × 52 = 2500 − 4). Division: find the quotient's first digit, multiply back, subtract. Decimals: count the decimal places, multiply as integers, put them back; for 0.078 ÷ 0.006 move both points until the divisor is whole (78 ÷ 6). Fractions: common denominator, then reduce. Sequences: check differences, then ratios, then second differences, then the odd and even places separately." },
-  { title: "Targets", body: "Zetamac default in two minutes: the target here is 60. Applicants on forums often describe scores around 50 as decent and 70+ as strong, but firms do not publish cut-offs. Optiver 80 in 8: the target here is 60; pass lines are not published, and the numbers applicants report vary widely." }
+  { title: "Targets", body: "Zetamac default in two minutes: the target here is 60. Applicants on forums often describe scores around 50 as decent and 70+ as strong, but firms do not publish cut-offs. The marks past 60 (80, 100, 120) are ours: strong, rare, and exceptional. Optiver 80 in 8: the target here is 60; pass lines are not published, and the numbers applicants report vary widely." },
+  { title: "OpenQuant's games", body: "The rules, the clocks and the kinds of question were taken from openquant.co/math-game in December 2026, by reading its rule pages and playing. Its Risk Game does not say how likely each colour is to pop. It does rank them (blue most, then green, red and purple), and the chances here, 10, 8, 7 and 6 in 100 a pump, are estimates from popping 77 of its balloons. The targets are ours. Its leaderboard has impossible scores at the top, so do not measure yourself against it." }
 ];
 
-if (typeof module !== "undefined") module.exports = { QT_STEPS: QT_STEPS, QT_STEP_NAMES: QT_STEP_NAMES, QT_TOP: QT_TOP, QT_TIPS: QT_TIPS, qtAt: qtAt, qtStepFor: qtStepFor, QT_GAMES: QT_GAMES, QT_PLAN: QT_PLAN, QT_LEVELS: QT_LEVELS, qtGame: qtGame, qtQuestion: qtQuestion, qtCheck: qtCheck, qtNew: qtNew, qtRecord: qtRecord, qtBest: qtBest, qtHistory: qtHistory, qtPlayedToday: qtPlayedToday, qtLevel: qtLevel };
+if (typeof module !== "undefined") module.exports = { QT_SETS: QT_SETS, QT_KIND_NAMES: QT_KIND_NAMES, qtFine: qtFine, qtSpots: qtSpots, qtNextMark: qtNextMark, qtToday: qtToday, QT_STEPS: QT_STEPS, QT_STEP_NAMES: QT_STEP_NAMES, QT_TOP: QT_TOP, QT_TIPS: QT_TIPS, qtAt: qtAt, qtStepFor: qtStepFor, QT_GAMES: QT_GAMES, QT_PLAN: QT_PLAN, QT_LEVELS: QT_LEVELS, qtGame: qtGame, qtQuestion: qtQuestion, qtCheck: qtCheck, qtNew: qtNew, qtRecord: qtRecord, qtBest: qtBest, qtHistory: qtHistory, qtPlayedToday: qtPlayedToday, qtLevel: qtLevel };
