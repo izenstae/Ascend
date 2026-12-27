@@ -176,9 +176,10 @@ function lgFormQ(table, lang, rnd, caps) {
   if (table.note) expl.push(table.note);
   if (table.rule && table.rule[ask]) expl.push(table.rule[ask]);
   var given = table.given == null ? 0 : table.given;
+  var said = lang === "he" && !/[א-ת]/.test(row[ask]) ? row[given] : row[ask];   /* asked for a gender or a pattern's name: say the Hebrew word itself */
   var q = { kind: "text", question: table.q ? table.q.replace("{w}", "<b class='tw'>" + row[given] + "</b>").replace("{g}", row[table.gloss == null ? row.length - 1 : table.gloss]).replace("{form}", table.cols[ask]) :
     "<b class='tw'>" + row[given] + "</b> (" + row[row.length - 1] + "): give the <b>" + table.cols[ask] + "</b>.",
-    answer: row[ask], accept: lgSplit(row[ask]).concat([row[ask]]), target: table.target || 10, explain: expl, lang: lang, rtl: L.rtl, keyboard: lang, speakAfter: caps.tts ? { text: lgSplit(row[ask])[0], lang: L.code } : null };
+    answer: row[ask], accept: lgSplit(row[ask]).concat([row[ask]]), target: table.target || 10, explain: expl, lang: lang, rtl: L.rtl, keyboard: lang, speakAfter: caps.tts ? { text: lgSplit(said)[0], lang: L.code } : null };
   q.near = table.ask.filter(function (i) { return i !== ask; }).map(function (i) { return row[i]; });   /* the other forms of the same word, for the easy steps */
   if (table.choice) {
     /* distractors are the distinct other forms in the table; with fewer than two options the question stays typed */

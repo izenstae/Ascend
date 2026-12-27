@@ -1934,9 +1934,10 @@ function lgFormQ(table, lang, rnd, caps) {
   if (table.note) expl.push(table.note);
   if (table.rule && table.rule[ask]) expl.push(table.rule[ask]);
   var given = table.given == null ? 0 : table.given;
+  var said = lang === "he" && !/[א-ת]/.test(row[ask]) ? row[given] : row[ask];   /* asked for a gender or a pattern's name: say the Hebrew word itself */
   var q = { kind: "text", question: table.q ? table.q.replace("{w}", "<b class='tw'>" + row[given] + "</b>").replace("{g}", row[table.gloss == null ? row.length - 1 : table.gloss]).replace("{form}", table.cols[ask]) :
     "<b class='tw'>" + row[given] + "</b> (" + row[row.length - 1] + "): give the <b>" + table.cols[ask] + "</b>.",
-    answer: row[ask], accept: lgSplit(row[ask]).concat([row[ask]]), target: table.target || 10, explain: expl, lang: lang, rtl: L.rtl, keyboard: lang, speakAfter: caps.tts ? { text: lgSplit(row[ask])[0], lang: L.code } : null };
+    answer: row[ask], accept: lgSplit(row[ask]).concat([row[ask]]), target: table.target || 10, explain: expl, lang: lang, rtl: L.rtl, keyboard: lang, speakAfter: caps.tts ? { text: lgSplit(said)[0], lang: L.code } : null };
   q.near = table.ask.filter(function (i) { return i !== ask; }).map(function (i) { return row[i]; });   /* the other forms of the same word, for the easy steps */
   if (table.choice) {
     /* distractors are the distinct other forms in the table; with fewer than two options the question stays typed */
@@ -12957,19 +12958,22 @@ var SV_MORE = (function () {
 })();
 
 /* ============================================================
-   RECORDED VOICES: which Swedish is recorded, and drills that ask for it
+   RECORDED VOICES: which sentences are recorded, and drills that ask for them
    The clips are made once by tools/voice/ and kept in voice/<name>/.
-   Everything the Swedish course can say aloud has one. Seven drills
-   build more sentences than can be recorded, so with the recordings
+   Everything the Swedish and Hebrew courses can say aloud has one. Some
+   drills build more sentences than can be recorded, so with the recordings
    present they draw from a fixed set: question n of a drill always
    comes out the same, because its luck starts from n.
-   After changing Swedish text or a Swedish drill, make the clips again
+   After changing Swedish or Hebrew text or a drill, make the clips again
    (tools/voice/README.md); test/sb_clips.test.js names what is missing.
    ============================================================ */
-var VOX_POOL = { svv2: 260, svqn: 220, svtense: 220, svfut: 130, svbiff: 260, svdict: 320, svwrite: 320, svcomp: 130, svnum: 260 };
+var VOX_POOL = {
+  sv: { svv2: 260, svqn: 220, svtense: 220, svfut: 130, svbiff: 260, svdict: 320, svwrite: 320, svcomp: 130, svnum: 260 },
+  he: { henum: 260, heinf: 260, hecomp: 260 }
+};
 
-/* the name a text is filed under */
-function voxKey(text) { return lgStrip(String(text || "")).replace(/\s+/g, " ").trim(); }
+/* the name a text is filed under. Hebrew keeps its points: without them okhel (food) and akhal (he ate) are one word */
+function voxKey(text) { return String(text || "").replace(/\s+/g, " ").trim(); }
 function voxLuck(n) {
   var a = Math.imul(n + 1, 0x9E3779B1) | 0;
   return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -12987,7 +12991,7 @@ function voxDrills(c, pool) {
     };
   });
 }
-if (typeof COURSES !== "undefined" && COURSES.sv) voxDrills(COURSES.sv, VOX_POOL);
+if (typeof COURSES !== "undefined") Object.keys(VOX_POOL).forEach(function (l) { if (COURSES[l]) voxDrills(COURSES[l], VOX_POOL[l]); });
 
 /* ============================================================
    HEBREW: the vocabulary (modern)
@@ -14902,7 +14906,7 @@ var HE_MORE = (function () {
     ] });
   add({ id: "he_shadow", mode: "none", title: "Shadowing and native input", sub: "Where to find Hebrew to copy", gist: "Twenty minutes of shadowing a day builds the Israeli rhythm faster than anything else.",
     blocks: [
-      { t: "p", x: "Shadow: play native speech and speak along, half a second behind, copying melody and stress rather than parsing. The sources below are free and graded from easy to native." },
+      { t: "p", x: "Shadow: play native speech and speak along, half a second behind, copying melody and stress rather than parsing. The app's own Hebrew can be shadowed too, though its voice is computer-made; for real speech, the sources below are free and graded from easy to native." },
       { t: "tbl", head: ["Source", "What it is"], rows: [["Kan: Chadashot be'ivrit kala", "Israeli public radio's news in easy Hebrew, weekly, with text."], ["Streetwise Hebrew (podcast)", "Guy Sharett. Ten minutes on one word or idiom, in English, with real Israeli audio."], ["Hebrew Time / Teach Me Hebrew", "Beginner podcasts and videos with transcripts."], ["Kan 11 and Kan Box", "Israeli public TV: news and dramas (Tehran, among others) with Hebrew subtitles."], ["Pealim.com", "Every verb, every binyan, every form. The verb tables of this course, complete."], ["Sefaria", "The entire Hebrew Bible and rabbinic literature with English, free, for the Biblical track."]] },
       { t: "rule", x: "daily: 10 min shadowing + 10 min dialogue + reviews\nweekly: 30 minutes of a show with Hebrew subtitles, logged", note: "Log the minutes on the Level page. Hebrew is FSI category III: the hours matter even more than for Swedish." },
       { t: "key", x: "Shadow aloud daily. Log every minute of real Hebrew." }
@@ -14915,7 +14919,7 @@ var HE_MORE = (function () {
       "Extensive reading is how the vocabulary grows after the first thousand words. Finish the readers, then move to easy news on Kan and children's books from the Israeli library (Gesher le'Ivrit)."));
   });
   add({ id: "he_dict", mode: "hedict", pass: 6, of: 8, title: "Dictation", sub: "Hear it, write it", gist: "Sentences at natural speed; you type them in Hebrew letters. Spelling, grammar and the ear, trained at once.",
-    blocks: [{ t: "p", x: "Type without points. If the device has no Hebrew voice, the sentence shows for a few seconds and hides." }, { t: "key", x: "Listen twice, write once, compare letter by letter." }, { t: "how", drill: "Dictation", ask: "Type what you heard.", steps: ["Play it.", "Type the whole sentence.", "Compare; points and punctuation are ignored, letters are not."], tip: "Say it back before you type it." }] });
+    blocks: [{ t: "p", x: "Type without points. If the recording cannot be fetched and the device has no Hebrew voice, the sentence shows for a few seconds and hides." }, { t: "key", x: "Listen twice, write once, compare letter by letter." }, { t: "how", drill: "Dictation", ask: "Type what you heard.", steps: ["Play it.", "Type the whole sentence.", "Compare; points and punctuation are ignored, letters are not."], tip: "Say it back before you type it." }] });
   add({ id: "he_write", mode: "hewrite", pass: 6, of: 8, title: "Writing: translate the sentence", sub: "English in, Hebrew out", gist: "Short sentences from A1 to B2, each with several accepted answers. Gender, et, the tenses and the suffixes tested together.",
     blocks: [{ t: "p", x: "Write the sentence, then check it: gender agreement? אֶת before a definite object? the right binyan and tense? Both masculine and feminine first-person versions are accepted where it matters." }, { t: "key", x: "Production is the test. Translate, check against the rules, say it aloud." }, { t: "how", drill: "Writing", ask: "Translate into Hebrew.", steps: ["Subject, verb, object.", "Et if the object is definite.", "Agreement everywhere."], tip: "Keep a daily journal of three Hebrew sentences. Thirty seconds, every day." }] });
 
@@ -31656,7 +31660,7 @@ const App = (() => {
 
 SCHOOL_APPS["math340"] = App;
 })();
-var VOX_DIRS = {"sv":"voice/sv-37a1b041"};
+var VOX_DIRS = {"he":"voice/he-cd14658f","sv":"voice/sv-37a1b041"};
 /* ============================================================
    UI 1: state, storage, speech, XP and the bridges
    One saved object (HUB) holds everything the hub learns about
