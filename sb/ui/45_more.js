@@ -243,7 +243,7 @@ function drawCalSettings(box) {
   var tracks = [["poker", "Poker"]].concat(hubSkills().map(function (cid) { return [cid, COURSES[cid].name]; })).concat([["polymath", "Polymath"]]);
   SCHOOL_COURSES.forEach(function (sc) { pg.innerHTML += '<span>' + esc(sc.code) + ' · ' + esc(sc.name) + '</span><span class="tag school">school: always first</span>'; });
   tracks.forEach(function (t) { var lab = el("span", "", esc(t[1])), sel = el("select"); [["3", "3 · focus"], ["2", "2 · normal"], ["1", "1 · light"], ["0", "0 · paused"]].forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; if (String(plPriority(S, t[0])) === o[0]) op.selected = true; sel.appendChild(op); }); sel.onchange = function () { planPriority(t[0], +sel.value); }; pg.appendChild(lab); pg.appendChild(sel); });
-  pr.appendChild(pg); box.appendChild(pr);
+  pr.appendChild(pg); box.appendChild(pr); drawReviewSettings(box);
   var pc = el("div", "panel"); pc.style.marginTop = "16px"; pc.innerHTML = '<div class="ph"><h3>Your pace</h3><span>how long work really takes you</span></div><p class="pnote">Reviews, lessons, conversations, dictations, games, timed sets and recall are timed while you are active, and the next estimates move toward what it took. Recent sessions count most. The plan uses these numbers.</p>';
   var names = { review: "reviews", lesson: "lessons", card: "flashcards", conv: "conversations", listen: "dictation", write: "writing", play: "games", rush: "tactics rush", timed: "timed sets", board: "whiteboard", recall: "recall" }, rows = Object.keys(HUB.pace).filter(function (k) { return HUB.pace[k].n; }).sort();
   var rp = pmReadPace(PM), wt = (pmActive(PM) || {}).id; if (wt) rp.per = pmReadPace(PM, wt).per;

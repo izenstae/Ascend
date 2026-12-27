@@ -193,6 +193,7 @@ function submit(raw, selfGraded) {
   if (!cp || !cp.placement) reviewLog(skId, { box: sk.box, last: lastSeen }, ok, secs, q.helped);
   var kind = (skInfo(skId) || {}).kind;
   q.res = srsRecord(sk, ok, secs, q.target, Date.now(), { kind: kind, hint: q.helped, gate: skGate(skId) });
+  if (!cp) personalGap(skId, sk, q.res, Date.now());
   logDay(cid, Math.min(secs, q.target * 3 + 20), 1, ok ? 1 : 0);
   q.xp = cp ? 0 : gmAnswer(cid, skId, wasDue, ok, secs <= q.goal, q.kind === "recall", q.res.ev === "up" ? q.res.box : 0);
   doneAt = Date.now();

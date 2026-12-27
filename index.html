@@ -8126,6 +8126,66 @@ function qbLetters(rows, rnd) {
 }
 
 /* ============================================================
+   FSRS: personal review timing for words, facts and rule cards
+   The published FSRS-5 formulas with their default weights (the
+   open-spaced-repetition project). Each item has
+     S  stability: days until the chance of recall is 90%
+     D  difficulty, 1 to 10
+   and both are worked out by replaying the item's review log, so
+   nothing new is stored and switching it off loses nothing: the
+   boxes keep moving underneath and are the fallback.
+   Grades here: missed = again, right with a hint = hard, right = good.
+   ============================================================ */
+var FS_W = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925, 1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621];
+var FS_F = 19 / 81, FS_C = -0.5, FS_MAX = 365, FS_KEEP = 90, FS_FAIR = 300;
+
+function fsRecall(days, S) { return Math.pow(1 + FS_F * Math.max(0, days) / S, FS_C); }
+/* days until recall falls to `keep` (0.80 to 0.95) */
+function fsGap(S, keep) { return Math.max(1, Math.min(FS_MAX, Math.round(S / FS_F * (Math.pow(keep, 1 / FS_C) - 1)))); }
+function fsKeep(x) { x = +x; return (x >= 80 && x <= 95 ? x : FS_KEEP) / 100; }
+function fsD(d) { return Math.max(1, Math.min(10, d)); }
+function fsD0(g) { return fsD(FS_W[4] - Math.exp(FS_W[5] * (g - 1)) + 1); }
+function fsGrade(e) { return !e[2] ? 1 : e[6] ? 2 : 3; }
+/* one review `gap` days after the last. m: { S, D } or null for the first */
+function fsStep(m, g, gap) {
+  if (!m) return { S: FS_W[g - 1], D: fsD0(g) };
+  var R = fsRecall(gap, m.S), W = FS_W, S;
+  if (g === 1) S = Math.min(m.S, W[11] * Math.pow(m.D, -W[12]) * (Math.pow(m.S + 1, W[13]) - 1) * Math.exp(W[14] * (1 - R)));
+  else S = m.S * (1 + (11 - m.D) * Math.pow(m.S, -W[9]) * (Math.exp(W[10] * (1 - R)) - 1) * (g === 2 ? W[15] : 1) * Math.exp(W[8]));
+  var D = m.D - W[6] * (g - 3) * (10 - m.D) / 9;
+  return { S: Math.max(0.1, S), D: fsD(W[7] * fsD0(4) + (1 - W[7]) * D) };
+}
+/* an item that was on the schedule before the log began starts from its box: the gap of that box stands in for its stability */
+function fsStart(e, days) { return e[5] > 0 ? { S: Math.max(1, days[e[5]] || 1), D: fsD0(3) } : null; }
+/* replay the log of one item. each(entry, predicted recall): called for every answer that came a day or more after the last */
+function fsReplay(rows, days, each) {
+  var m = null;
+  (rows || []).forEach(function (e, i) {
+    if (!i) m = fsStart(e, days);
+    var gap = Math.max(0, e[1]); if (m && gap >= 1 && each) each(e, fsRecall(gap, m.S));
+    m = fsStep(m, fsGrade(e), gap);
+  });
+  return m;
+}
+/* the next gap in days for an item, or null when there is no log to go by */
+function fsNext(rows, days, keep) { var m = fsReplay(rows, days); return m ? fsGap(m.S, keep) : null; }
+
+/* which one predicts better? Both are asked, before each logged answer, how likely it was to be right. The boxes make their claim
+   through the gap they set: 90% on the day it is due. loss: the average surprise (log loss), lower is better; off: how far the average
+   claim is from what happened, in points. isFact(id): only what this timing would be used for */
+function fsCompare(L, days, isFact) {
+  var out = { n: 0, ok: 0, fs: { loss: 0, sum: 0 }, box: { loss: 0, sum: 0 } }, add = function (o, p, y) { p = Math.max(0.01, Math.min(0.99, p)); o.sum += p; o.loss -= Math.log(y ? p : 1 - p); };
+  Object.keys(L && L.r || {}).forEach(function (id) {
+    if (!isFact(id)) return;
+    fsReplay(L.r[id], days, function (e, p) { out.n++; out.ok += e[2]; add(out.fs, p, e[2]); add(out.box, fsRecall(e[1], Math.max(1, days[e[5]] || 1)), e[2]); });
+  });
+  if (!out.n) return Object.assign(out, { fair: false, better: null });
+  ["fs", "box"].forEach(function (k) { out[k].loss /= out.n; out[k].off = 100 * (out[k].sum - out.ok) / out.n; });
+  out.fair = out.n >= FS_FAIR; out.better = !out.fair || Math.abs(out.fs.loss - out.box.loss) < 0.005 ? null : out.fs.loss < out.box.loss ? "fs" : "box";
+  return out;
+}
+
+/* ============================================================
    IS IT WORKING? The numbers behind the panel on Progress.
    Pure functions over the review log, the day log and the ratings.
    "Before" and "after" are the days on either side of `at`, the day
@@ -33479,6 +33539,7 @@ function submit(raw, selfGraded) {
   if (!cp || !cp.placement) reviewLog(skId, { box: sk.box, last: lastSeen }, ok, secs, q.helped);
   var kind = (skInfo(skId) || {}).kind;
   q.res = srsRecord(sk, ok, secs, q.target, Date.now(), { kind: kind, hint: q.helped, gate: skGate(skId) });
+  if (!cp) personalGap(skId, sk, q.res, Date.now());
   logDay(cid, Math.min(secs, q.target * 3 + 20), 1, ok ? 1 : 0);
   q.xp = cp ? 0 : gmAnswer(cid, skId, wasDue, ok, secs <= q.goal, q.kind === "recall", q.res.ev === "up" ? q.res.box : 0);
   doneAt = Date.now();
@@ -38568,7 +38629,7 @@ function drawCalSettings(box) {
   var tracks = [["poker", "Poker"]].concat(hubSkills().map(function (cid) { return [cid, COURSES[cid].name]; })).concat([["polymath", "Polymath"]]);
   SCHOOL_COURSES.forEach(function (sc) { pg.innerHTML += '<span>' + esc(sc.code) + ' · ' + esc(sc.name) + '</span><span class="tag school">school: always first</span>'; });
   tracks.forEach(function (t) { var lab = el("span", "", esc(t[1])), sel = el("select"); [["3", "3 · focus"], ["2", "2 · normal"], ["1", "1 · light"], ["0", "0 · paused"]].forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; if (String(plPriority(S, t[0])) === o[0]) op.selected = true; sel.appendChild(op); }); sel.onchange = function () { planPriority(t[0], +sel.value); }; pg.appendChild(lab); pg.appendChild(sel); });
-  pr.appendChild(pg); box.appendChild(pr);
+  pr.appendChild(pg); box.appendChild(pr); drawReviewSettings(box);
   var pc = el("div", "panel"); pc.style.marginTop = "16px"; pc.innerHTML = '<div class="ph"><h3>Your pace</h3><span>how long work really takes you</span></div><p class="pnote">Reviews, lessons, conversations, dictations, games, timed sets and recall are timed while you are active, and the next estimates move toward what it took. Recent sessions count most. The plan uses these numbers.</p>';
   var names = { review: "reviews", lesson: "lessons", card: "flashcards", conv: "conversations", listen: "dictation", write: "writing", play: "games", rush: "tactics rush", timed: "timed sets", board: "whiteboard", recall: "recall" }, rows = Object.keys(HUB.pace).filter(function (k) { return HUB.pace[k].n; }).sort();
   var rp = pmReadPace(PM), wt = (pmActive(PM) || {}).id; if (wt) rp.per = pmReadPace(PM, wt).per;
@@ -39496,6 +39557,32 @@ function drawWorking(box) {
   if (B.length) p.appendChild(el("div", "wkq", "<h4>Mental math by kind of question</h4><div class=\"hd\"><span>Kind</span><span>Right first time</span><span>Seconds before</span><span>Now</span></div>" + B.map(function (x) { var o = A[x.f]; return "<div><span>" + esc(x.f) + "</span><b>" + (x.acc == null ? "–" : pct(x.acc)) + "</b><span>" + (o ? o.secs.toFixed(1) : "–") + "</span><b>" + x.secs.toFixed(1) + "</b></div>"; }).join("")));
   p.appendChild(el("p", "pnote", 'Seconds here include reading the question, and untimed sets are slower than games. <a href="#/library/method">Why the rules are what they are</a>'));
   box.appendChild(p);
+}
+
+/* ============================================================
+   UI 8: how reviews are timed. Personal timing (sb/fsrs.js) is off
+   until it is turned on in Calendar, Settings, where it is first
+   compared with the usual gaps on your own answers.
+   ============================================================ */
+/* after a finished review of a word or a rule: the gap from the item's own record, when personal timing is on */
+function personalGap(id, s, res, now) {
+  if (!HUB.plan.fsrs || !res || !(res.ev === "up" || res.held === "top") || !isFact(id)) return;
+  var d = fsNext(RLOG.r[id], SRS_DAYS, fsKeep(HUB.plan.fsrsKeep)); if (!d) return;
+  res.days = d; s.due = now + d * SRS_DAY - SRS_SLACK;
+}
+/* Calendar, Settings: how reviews are timed */
+function drawReviewSettings(box) {
+  var S = HUB.plan, p = el("div", "panel"), C = fsCompare(RLOG, SRS_DAYS, isFact), P1 = function (x) { return (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(Math.round(x)); }; p.style.marginTop = "16px";
+  p.innerHTML = '<div class="ph"><h3>Review timing</h3><span>words, facts and rule cards</span></div><p class="pnote">The gaps are 1, 3, 7, 16, 35, 80 and 180 days. Personal timing sets each gap from your own record on that item instead. It is off, and it can be turned on once there are enough answers for a fair comparison. Turning it off brings the usual gaps back from the next review.</p>';
+  p.appendChild(el("p", "pnote", !C.n ? "<b>Comparison:</b> nothing to compare yet. It needs " + FS_FAIR + " answers that came a day or more after the last one." :
+    "<b>Comparison over " + C.n + " answers" + (C.fair ? "" : ", of " + FS_FAIR + " for a fair one") + ".</b> You were right " + pct(C.ok / C.n) + " of the time. Personal timing expected " + pct(C.fs.sum / C.n) + " (" + P1(C.fs.off) + " points), the usual gaps " + pct(C.box.sum / C.n) + " (" + P1(C.box.off) + " points). Average error: " + C.fs.loss.toFixed(3) + " against " + C.box.loss.toFixed(3) + ", lower is better. " +
+    (!C.fair ? "Too early to choose by." : C.better === "fs" ? "Personal timing predicts you better." : C.better === "box" ? "The usual gaps predict you better." : "The two do about equally well.")));
+  var g = el("div", "sgrid"), f1 = el("div", "field"), f2 = el("div", "field"), f3 = el("div", "field"), s1 = el("select"), i2 = el("input"), s3 = el("select");
+  function opts(s, o, v) { o.forEach(function (x) { var y = el("option", null, x[1]); y.value = x[0]; if (String(v) === x[0]) y.selected = true; s.appendChild(y); }); }
+  f1.innerHTML = '<label class="f" for="fsOn">Gaps</label>'; s1.id = "fsOn"; opts(s1, [["0", "The usual gaps"], ["1", "Personal timing"]], S.fsrs ? 1 : 0); s1.disabled = !C.fair && !S.fsrs; s1.onchange = function () { planSet("fsrs", +s1.value); route(); }; f1.appendChild(s1); g.appendChild(f1);
+  f2.innerHTML = '<label class="f" for="fsKeep">Aim to recall, % (80 to 95)</label>'; i2.id = "fsKeep"; i2.type = "number"; i2.min = 80; i2.max = 95; i2.step = 1; i2.value = Math.round(100 * fsKeep(S.fsrsKeep)); i2.disabled = !S.fsrs; i2.onchange = function () { var v = Math.round(+i2.value); if (v >= 80 && v <= 95) planSet("fsrsKeep", v); i2.value = Math.round(100 * fsKeep(S.fsrsKeep)); }; f2.appendChild(i2); f2.appendChild(el("p", "hint", "Higher means more reviews.")); g.appendChild(f2);
+  f3.innerHTML = '<label class="f" for="fsStrict">Right answers a review takes</label>'; s3.id = "fsStrict"; opts(s3, [["0", "Normal: 1 for a word, 3 problems"], ["1", "Stricter: one more of each"]], S.strict ? 1 : 0); s3.onchange = function () { planSet("strict", +s3.value); }; f3.appendChild(s3); g.appendChild(f3);
+  p.appendChild(g); box.appendChild(p);
 }
 
 /* ============================================================
