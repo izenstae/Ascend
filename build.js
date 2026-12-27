@@ -34,7 +34,7 @@ console.log("built poker/index.html  " + (poker.length / 1024).toFixed(0) + "kb"
 /* ---- the hub ---- */
 const shared = ["srs.js", "ease.js", "ease_ui.js", "game.js", "level.js", "sync.js"].map(f => strip("src", f)).join("\n");
 const sb = ["lang.js", "pace.js", "core.js", "lang_ease.js", "ics.js", "feeds.js", "planner.js", "week.js", "school.js", "method.js", "polymath.js", "polymath_seed.js", "quotes.js", "life.js", "grades.js", "folio.js", "where.js", "finance.js", "health.js", "world.js", "remind.js", "s63.js", "hubsync.js", "quant.js", "quant_brain.js", "chess.js", "chess_drills.js", "chess_bank.js", "chess_more.js", "chess_mid.js", "chess_ease.js", "chess_course.js", "trophies.js",
-  "sv_data.js", "sv_read.js", "sv_more.js", "sv_course.js", "he_data.js", "he_data2.js", "he_words.js", "he_read.js", "he_more.js", "he_course.js", "es_data.js", "es_words.js", "es_read.js", "es_more.js", "es_course.js", "quant_drills.js", "quant_course.js", "s63_drills.js", "s63_course.js",
+  "sv_data.js", "sv_read.js", "sv_more.js", "sv_course.js", "vox.js", "he_data.js", "he_data2.js", "he_words.js", "he_read.js", "he_more.js", "he_course.js", "es_data.js", "es_words.js", "es_read.js", "es_more.js", "es_course.js", "quant_drills.js", "quant_course.js", "s63_drills.js", "s63_course.js",
   "la_drills.js", "la_course1.js", "la_course2.js", "st_drills.js", "st_course.js"].map(f => strip("sb", f)).join("\n");
 /* PokerPro's lessons, terms and formulas as the hub's search lists them: names and one line each, not the lessons themselves */
 const pokerBox = {};
@@ -90,7 +90,10 @@ if (!m340Data.length || !m340App.length) throw new Error("no Math 340 data or ap
 const m340 = m340Data.map(f => read("school/math340", f)).join("\n") +
   "\n(function () {\n" + m340App.map(f => read("school/math340", f)).join("\n") + "\nSCHOOL_APPS[\"math340\"] = App;\n})();";
 const m340Css = scopeCss(read("school/math340", "css/styles.css"), ".m340");
-const ui = fs.readdirSync(path.join(__dirname, "sb", "ui")).filter(f => f.endsWith(".js")).sort().map(f => read("sb/ui", f)).join("\n");
+/* the recorded voices, one folder per language, named by their contents (tools/voice/). The app fetches and keeps them itself */
+const voices = {};
+fs.readdirSync(path.join(__dirname, "voice")).forEach(d => { voices[d.split("-")[0]] = "voice/" + d; });
+const ui = "var VOX_DIRS = " + JSON.stringify(voices) + ";\n" + fs.readdirSync(path.join(__dirname, "sb", "ui")).filter(f => f.endsWith(".js")).sort().map(f => read("sb/ui", f)).join("\n");
 const hub = fill(read("sb", "app.tpl.html"), { "/*__SHARED__*/": shared, "/*__SB__*/": sb + "\n" + search, "/*__MATH340__*/": m340, "/*__MATH340_CSS__*/": m340Css, "/*__UI__*/": ui });
 /* the hub's script is one block from four sources: a name declared twice (the course app's const against a hub var, say)
    would stop the whole page at parse time, so compile it here, where the error names the line */
