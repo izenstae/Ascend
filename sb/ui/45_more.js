@@ -475,7 +475,7 @@ function drawQuantRun(host) {
 /* the clock of a timed run, and its end */
 function qtTick(host) {
   var R = qrun;
-  (function tick() { var c = $("qclock"); if (qrun !== R || R.over || !c || !host.contains(c)) return; var left = Math.max(0, R.end - Date.now()); c.innerHTML = "<b>" + qtClock(left) + "</b>" + (left >= 60000 ? " left" : "s left"); if (left <= 0) { endQuant(host); return; } requestAnimationFrame(tick); })();
+  (function tick() { var c = $("qclock"); if (qrun !== R || R.over || !c || !host.contains(c)) return; var left = Math.max(0, R.end - Date.now()); c.innerHTML = "<b>" + qtClock(left) + "</b>" + (left > 59000 ? " left" : "s left"); if (left <= 0) { endQuant(host); return; } requestAnimationFrame(tick); })();
 }
 function endQuant(host) {
   if (qrun.over) return;
@@ -520,7 +520,7 @@ function syncLoadCfg() { try { var c = JSON.parse(STORE.get(SYNC_CFG_KEY) || "nu
 function syncSaveCfg() { storeKeep(SYNC_CFG_KEY, JSON.stringify({ token: sync.token, gist: sync.gist, login: sync.login, auto: sync.auto, device: sync.device, log: sync.log.slice(-40), at: sync.at, last: sync.last })); }
 function guessDevice() { var u = navigator.userAgent || ""; return /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /iPhone/.test(u) ? "iPhone" : /Android/.test(u) ? "Android" : /Macintosh/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows PC" : "Device"; }
 function syncLogAdd(kind, msg) { sync.log.push({ t: Date.now(), k: kind, m: msg }); if (sync.log.length > 40) sync.log.shift(); }
-function syncLocal() { var pr = pokerRaw(); var m3 = null; try { m3 = JSON.parse(STORE.get("math340-progress-v1") || "null"); } catch (e) {} return { v: 1, hub: hubSnapshot(), poker: pr.course, pokerGame: pr.game, pokerSim: pr.sim ? Object.assign({ at: 0 }, pr.sim) : null, math340: m3, polymath: pmSnapshot(), life: lifeSnapshot(), devices: {} }; }
+function syncLocal() { var pr = pokerRaw(); var m3 = null; try { m3 = JSON.parse(STORE.get("math340-progress-v1") || "null"); } catch (e) {} return { v: 1, hub: hubSnapshot(), poker: pr.course ? syncNorm(pr.course) : null, pokerGame: pr.game, pokerSim: pr.sim ? Object.assign({ at: 0 }, pr.sim) : null, math340: m3, polymath: pmSnapshot(), life: lifeSnapshot(), devices: {} }; }
 /* for the sync file. Goals and tasks are left out here unless the caller locks them before they go (lifeTo) */
 function syncOut(life) { var x = syncLocal(); x.life = life ? lifeSnapshot(true) : null; return x; }
 /* a calendar link is a secret, so the file gets none. Restoring merges, so the links on a device stay */
@@ -547,14 +547,20 @@ function saveBackup() {
   catch (e) { backupSay("warn", "<b>Not saved.</b> The backup could not be made: " + esc(e && e.message || "unknown error") + "."); }
 }
 function syncApply(merged) {
-  var before = hsCanon(syncLocal());
+  var before = hsCanon(syncLocal()), pk = function () { var p = pokerRaw(); return hsCanon([p.course && syncNorm(p.course), p.game, p.sim]); }, pkWas = pk();
   hubHydrate(merged.hub); saveRelease(); saveNow(); pmApplySync(merged.polymath); lifeApplySync(merged.life);
-  try { if (merged.poker) STORE.set(POKER_KEYS.course, JSON.stringify(merged.poker)); if (merged.pokerGame) STORE.set(POKER_KEYS.game, JSON.stringify(merged.pokerGame)); if (merged.pokerSim) STORE.set(POKER_KEYS.sim, JSON.stringify(merged.pokerSim)); if (merged.math340) STORE.set("math340-progress-v1", JSON.stringify(merged.math340)); } catch (e) {}
+  try { if (merged.poker) STORE.set(POKER_KEYS.course, JSON.stringify(Object.assign({ openLayer: hsNum(hsObj(pokerRaw().course).openLayer) }, merged.poker))); if (merged.pokerGame) STORE.set(POKER_KEYS.game, JSON.stringify(merged.pokerGame)); if (merged.pokerSim) STORE.set(POKER_KEYS.sim, JSON.stringify(merged.pokerSim)); if (merged.math340) STORE.set("math340-progress-v1", JSON.stringify(merged.math340)); } catch (e) {}
   beginAgain(); restartSchedule();   /* a device with nothing saved can receive the old dates here */
   var changed = hsCanon(syncLocal()) !== before;
   /* the apps that run inside the hub hold their state in memory: hand them the merged store, or their next save would undo it */
-  if (changed) { schoolReload(); if (pokerFrame && pokerFrame.isConnected) { try { pokerFrame.contentWindow.location.reload(); } catch (e) {} } if (view === "school" && schoolPage) route(); }
+  if (pk() !== pkWas) pokerAdopt();
+  if (changed) { schoolReload(); if (view === "school" && schoolPage) route(); }
   return changed;
+}
+/* PokerPro takes the merge as it runs: a reload would end the session on screen. It reloads only when it says it must */
+function pokerAdopt() {
+  if (!pokerFrame || !pokerFrame.isConnected) return;
+  try { var w = pokerFrame.contentWindow, p = pokerRaw(); if (typeof w.hubMerged !== "function" || !w.hubMerged(p.course, p.game, p.sim)) w.location.reload(); } catch (e) {}
 }
 var SYNC_FILE_HUB = HS_FILE;
 async function hubFindGist(token, seed) {

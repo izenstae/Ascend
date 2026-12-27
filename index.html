@@ -119,7 +119,7 @@ body{padding-left:calc(92px + env(safe-area-inset-left))}
 /* a persistent line under the masthead when saving is off or has failed; drawSaveTag fills it */
 .savebar{position:relative; z-index:1; max-width:1240px; margin:0 auto; padding:10px 32px; font-size:13.5px; font-weight:600; color:var(--red)} .savebar a{color:var(--red)}
 @media(max-width:760px){ .savebar{padding:8px 14px} }
-:focus-visible{outline:3px solid var(--accent); outline-offset:2px} .top :focus-visible{outline-color:var(--k-poker)}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px} .qf.qf:focus-visible,.confq:focus-visible{outline:none} .top :focus-visible{outline-color:var(--k-poker)}
 
 /* ---- shared ---- */
 .panel{background:var(--card); border-radius:22px; padding:22px 24px}
@@ -459,12 +459,15 @@ a.ccard{display:flex; flex-direction:column; min-height:236px; background:var(--
 .qentry{display:flex; justify-content:center} .qentry input{font-size:34px; text-align:center; max-width:280px; font-variant-numeric:tabular-nums; background:transparent; border:0; border-bottom:2px solid var(--ink); border-radius:0; box-shadow:none} .qentry input:focus{border-color:var(--accent); box-shadow:none}
 .qopts{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; max-width:520px; margin:0 auto} .qopt{font-size:24px; padding:14px 10px; background:var(--card); color:var(--ink); border:1px solid var(--rule); border-radius:18px; cursor:pointer; font-variant-numeric:tabular-nums; display:flex; align-items:center; justify-content:center; gap:10px} .qopt:hover{border-color:var(--accent)} .qopt span{font:13px var(--sans); color:var(--ink3)}
 .qset{margin:26px 0 12px} .qset h3{font-size:22px; font-weight:750; font-stretch:112%; letter-spacing:-.01em} .qset span{font-size:14px; color:var(--ink2)}
-.qthree{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:16px} .qthree a{display:block; padding:14px 16px; border-radius:16px; background:var(--card); color:var(--ink); text-decoration:none} .qthree a:hover{transform:translateY(-2px)} .qthree small{display:block; font-size:13px; color:var(--ink2)} .qthree b{font-size:17px; font-weight:750; line-height:1.2} .qthree .done{opacity:.7} .qthree .done small{color:var(--green); font-weight:700} @media(max-width:560px){ .qthree{grid-template-columns:1fr} .qthree a{display:flex; gap:12px; align-items:baseline} }
+.qthree{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:16px} .qthree a{display:block; padding:14px 16px; border-radius:16px; background:var(--paper2); color:var(--ink); text-decoration:none} .qthree a:hover{transform:translateY(-2px)} .qthree small{display:block; font-size:13px; color:var(--ink2)} .qthree b{font-size:17px; font-weight:750; line-height:1.2} .qthree .done{opacity:.7} .qthree .done small{color:var(--green); font-weight:700} @media(max-width:560px){ .qthree{grid-template-columns:1fr} .qthree a{display:flex; gap:12px; align-items:baseline} }
 .qneg{width:52px; margin-left:8px; font-size:24px; border:1px solid var(--rule); border-radius:14px; background:var(--card)} @media(pointer:fine){ .qneg{display:none} }
 .qslow{display:grid; gap:10px; margin:6px 0 14px} .qslow div{display:grid; grid-template-columns:minmax(110px,150px) 1fr 52px; gap:12px; align-items:center; font-size:14.5px} .qslow i{height:12px; border-radius:6px; background:var(--paper2); overflow:hidden} .qslow u{display:block; height:100%; border-radius:6px; background:var(--k-quant)} .qslow b{text-align:right; font-variant-numeric:tabular-nums}
 .qbtop{display:flex; justify-content:space-between; font-size:15px; color:var(--ink2)} .qbtop b{color:var(--ink); font-size:20px; font-variant-numeric:tabular-nums} .qbask{text-align:center; font-size:19px; margin:14px 0}
 .qbcards{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; min-height:76px; margin:18px auto; max-width:640px} .qbcards i{width:50px; height:68px; border-radius:12px; background:var(--k-quant); display:grid; place-items:center; font-style:normal; font-size:34px; font-weight:750; transition:transform .12s} .qbcards i.up{background:var(--card); color:var(--ink); box-shadow:inset 0 0 0 3px var(--k-quant); transform:translateY(-6px)}
 .qbtyped{min-height:46px; font-size:34px; letter-spacing:.16em; text-align:center; font-variant-numeric:tabular-nums; border-bottom:2px solid var(--ink); max-width:360px; margin:0 auto 16px; white-space:pre; overflow:hidden} .qbpad{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; max-width:300px; margin:0 auto; touch-action:manipulation; user-select:none; -webkit-user-select:none} .qbpad button{min-height:50px; font-size:22px; font-weight:650; border:1px solid var(--rule); border-radius:14px; background:var(--card)} .qbpad .ok{background:var(--k-quant); color:var(--o-quant); border-color:transparent} .qbpad.off{opacity:.35} .hint.yes{color:var(--green); font-weight:650} .hint.no{color:var(--red); font-weight:650}
+@media(max-width:560px){ .qbcards{min-height:62px; margin:10px auto; gap:6px} .qbcards i{width:42px; height:56px; font-size:28px} .qbask{font-size:17px; margin:10px 0} .qbtyped{min-height:42px; font-size:28px; margin-bottom:12px} .qbpad button{min-height:46px} .qbopt .lr{height:26px; line-height:26px} }
+/* the add button would cover the keys and letters of a game being played */
+body:has(#qclock) .capture, body:has(.qbtop) .capture{display:none}
 .qbair{height:210px; display:grid; place-items:end center} .qbair svg{height:180px; transform-origin:50% 100%; transition:transform .12s} .qbair svg.pop{transform:scale(1.5)!important; opacity:0; transition:transform .15s, opacity .15s}
 .qbtwo{display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:420px; margin:0 auto; touch-action:manipulation; user-select:none; -webkit-user-select:none} .qbtwo .act{min-height:60px; font-size:19px; justify-content:center}
 .qbpair{display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:560px; margin:20px auto} .qbpair div{height:130px; display:grid; place-items:center; background:#fff; border-radius:20px; font-size:44px; font-weight:750; box-shadow:inset 0 0 0 1px var(--rule)} .qbpair i{width:84px; height:84px; border-radius:16px} .qbpair.yes div{box-shadow:inset 0 0 0 4px #1F9A5B} .qbpair.no div{box-shadow:inset 0 0 0 4px #D7364B}
@@ -32144,7 +32147,7 @@ function askConfidence() {
   var r = $("reveal"); r.innerHTML = ""; r.hidden = false;
   var box = el("div", "confq", "<span>Locked in. How sure were you?</span>");
   CONF.forEach(function (c, i) { box.appendChild(btn(c[1] + "<kbd>" + (i + 1) + "</kbd>", "ghost sm", function () { pickConfidence(c[0]); })); });
-  r.appendChild(box); box.querySelector("button").focus();
+  r.appendChild(box); box.tabIndex = -1; box.setAttribute("role", "group"); box.setAttribute("aria-label", "How sure were you? 1 guessing, 2 fairly sure, 3 sure"); box.focus();
   $("hint").textContent = "1 guessing, 2 fairly sure, 3 sure. Calibration shows on the Skills page; turn this off in Settings.";
 }
 function pickConfidence(k) {
@@ -32188,7 +32191,7 @@ function drawReveal(ok, said, secs, near) {
   if (L) r.appendChild(el("div", "rlinks", '<a href="#/c/' + q.course + '/learn/' + L.id + '">Lesson: ' + esc(L.title) + ' ›</a>' + (COURSES[q.course].formulas.some(function (f) { return f.lesson === L.id; }) ? '<a href="#/c/' + q.course + '/library">Reference ›</a>' : "")));
   if (q.board && q.kind === "move") { var S0 = chFromFen(q.board.fen), mv = chParseSan(S0, q.answer); if (mv) { var b2 = boardWidget(q.board.fen, { flip: q.board.flip, mark: [chName(mv.from), chName(mv.to)], size: "sm" }); b2.style.marginTop = "12px"; r.appendChild(b2); } }
   var last = (cp && cp.marks.length >= cp.of) || (sess && sessOver());
-  var go = btn(last ? "See the result" : "Next", "", advance); go.style.marginTop = "16px"; r.appendChild(go); typeset(r); go.focus();
+  var go = btn(last ? "See the result" : "Next", "", advance); go.style.marginTop = "16px"; r.appendChild(go); typeset(r); go.classList.add("qf"); go.addEventListener("blur", function () { go.classList.remove("qf"); }, { once: true }); go.focus();
   $("hint").textContent = last ? "Press Enter for your result." : "Press Enter for the next question.";
 }
 function advance() {
@@ -37066,7 +37069,7 @@ function drawQuantRun(host) {
 /* the clock of a timed run, and its end */
 function qtTick(host) {
   var R = qrun;
-  (function tick() { var c = $("qclock"); if (qrun !== R || R.over || !c || !host.contains(c)) return; var left = Math.max(0, R.end - Date.now()); c.innerHTML = "<b>" + qtClock(left) + "</b>" + (left >= 60000 ? " left" : "s left"); if (left <= 0) { endQuant(host); return; } requestAnimationFrame(tick); })();
+  (function tick() { var c = $("qclock"); if (qrun !== R || R.over || !c || !host.contains(c)) return; var left = Math.max(0, R.end - Date.now()); c.innerHTML = "<b>" + qtClock(left) + "</b>" + (left > 59000 ? " left" : "s left"); if (left <= 0) { endQuant(host); return; } requestAnimationFrame(tick); })();
 }
 function endQuant(host) {
   if (qrun.over) return;
@@ -37111,7 +37114,7 @@ function syncLoadCfg() { try { var c = JSON.parse(STORE.get(SYNC_CFG_KEY) || "nu
 function syncSaveCfg() { storeKeep(SYNC_CFG_KEY, JSON.stringify({ token: sync.token, gist: sync.gist, login: sync.login, auto: sync.auto, device: sync.device, log: sync.log.slice(-40), at: sync.at, last: sync.last })); }
 function guessDevice() { var u = navigator.userAgent || ""; return /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /iPhone/.test(u) ? "iPhone" : /Android/.test(u) ? "Android" : /Macintosh/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows PC" : "Device"; }
 function syncLogAdd(kind, msg) { sync.log.push({ t: Date.now(), k: kind, m: msg }); if (sync.log.length > 40) sync.log.shift(); }
-function syncLocal() { var pr = pokerRaw(); var m3 = null; try { m3 = JSON.parse(STORE.get("math340-progress-v1") || "null"); } catch (e) {} return { v: 1, hub: hubSnapshot(), poker: pr.course, pokerGame: pr.game, pokerSim: pr.sim ? Object.assign({ at: 0 }, pr.sim) : null, math340: m3, polymath: pmSnapshot(), life: lifeSnapshot(), devices: {} }; }
+function syncLocal() { var pr = pokerRaw(); var m3 = null; try { m3 = JSON.parse(STORE.get("math340-progress-v1") || "null"); } catch (e) {} return { v: 1, hub: hubSnapshot(), poker: pr.course ? syncNorm(pr.course) : null, pokerGame: pr.game, pokerSim: pr.sim ? Object.assign({ at: 0 }, pr.sim) : null, math340: m3, polymath: pmSnapshot(), life: lifeSnapshot(), devices: {} }; }
 /* for the sync file. Goals and tasks are left out here unless the caller locks them before they go (lifeTo) */
 function syncOut(life) { var x = syncLocal(); x.life = life ? lifeSnapshot(true) : null; return x; }
 /* a calendar link is a secret, so the file gets none. Restoring merges, so the links on a device stay */
@@ -37138,14 +37141,20 @@ function saveBackup() {
   catch (e) { backupSay("warn", "<b>Not saved.</b> The backup could not be made: " + esc(e && e.message || "unknown error") + "."); }
 }
 function syncApply(merged) {
-  var before = hsCanon(syncLocal());
+  var before = hsCanon(syncLocal()), pk = function () { var p = pokerRaw(); return hsCanon([p.course && syncNorm(p.course), p.game, p.sim]); }, pkWas = pk();
   hubHydrate(merged.hub); saveRelease(); saveNow(); pmApplySync(merged.polymath); lifeApplySync(merged.life);
-  try { if (merged.poker) STORE.set(POKER_KEYS.course, JSON.stringify(merged.poker)); if (merged.pokerGame) STORE.set(POKER_KEYS.game, JSON.stringify(merged.pokerGame)); if (merged.pokerSim) STORE.set(POKER_KEYS.sim, JSON.stringify(merged.pokerSim)); if (merged.math340) STORE.set("math340-progress-v1", JSON.stringify(merged.math340)); } catch (e) {}
+  try { if (merged.poker) STORE.set(POKER_KEYS.course, JSON.stringify(Object.assign({ openLayer: hsNum(hsObj(pokerRaw().course).openLayer) }, merged.poker))); if (merged.pokerGame) STORE.set(POKER_KEYS.game, JSON.stringify(merged.pokerGame)); if (merged.pokerSim) STORE.set(POKER_KEYS.sim, JSON.stringify(merged.pokerSim)); if (merged.math340) STORE.set("math340-progress-v1", JSON.stringify(merged.math340)); } catch (e) {}
   beginAgain(); restartSchedule();   /* a device with nothing saved can receive the old dates here */
   var changed = hsCanon(syncLocal()) !== before;
   /* the apps that run inside the hub hold their state in memory: hand them the merged store, or their next save would undo it */
-  if (changed) { schoolReload(); if (pokerFrame && pokerFrame.isConnected) { try { pokerFrame.contentWindow.location.reload(); } catch (e) {} } if (view === "school" && schoolPage) route(); }
+  if (pk() !== pkWas) pokerAdopt();
+  if (changed) { schoolReload(); if (view === "school" && schoolPage) route(); }
   return changed;
+}
+/* PokerPro takes the merge as it runs: a reload would end the session on screen. It reloads only when it says it must */
+function pokerAdopt() {
+  if (!pokerFrame || !pokerFrame.isConnected) return;
+  try { var w = pokerFrame.contentWindow, p = pokerRaw(); if (typeof w.hubMerged !== "function" || !w.hubMerged(p.course, p.game, p.sim)) w.location.reload(); } catch (e) {}
 }
 var SYNC_FILE_HUB = HS_FILE;
 async function hubFindGist(token, seed) {

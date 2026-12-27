@@ -819,6 +819,15 @@ const server = http.createServer((q, s) => { let u = decodeURIComponent(q.url.sp
     await p2.evaluate(o => { syncApply(hsMergeAll(hsNorm(JSON.parse(o)), syncLocal())); }, old); await p2.reload(); await p2.waitForTimeout(700); a = await look();
     ok(a.chess === 1 && a.csk > 0 && a.poker.lessons === 1 && !/start again from zero/.test(a.text), "lessons passed since are kept, and it runs once");
     await p2.goto(base + "#/poker/learn"); await p2.waitForTimeout(900); ok(await p2.evaluate(() => /1 of 42/.test(document.querySelector("iframe").contentDocument.body.innerText)), "PokerPro opens on the new progress");
+    /* a sync in the middle of a practice session: the page is not reloaded, so the session and its count stay, and the other device's lesson arrives */
+    const fr = p2.frames()[1];
+    await fr.evaluate(() => { window.__same = true; const k = skillOf("rules"); k.box = 1; k.due = 1; stats.streak = 7; stats.best = 7; startSession("due"); sess.n = 4; sess.ok = 4; plog[srsDayKey(Date.now())] = { s: 60, n: 9, ok: 9, x: 80, g: 1 }; saveSoon(); }); await p2.clock.runFor(600); await p2.waitForTimeout(200);
+    await p2.evaluate(() => { const r = JSON.parse(JSON.stringify(hsNorm(syncLocal()))); syncApply(hsMergeAll(syncLocal(), r)); r.poker.progress.ladder = 1; syncApply(hsMergeAll(syncLocal(), r)); }); await p2.waitForTimeout(300);
+    ok(await fr.evaluate(() => window.__same && sess && sess.n === 4 && !document.querySelector("#drillView").hidden && progress.ladder && stats.streak === 7 && gmStreak(plog, Date.now()).days === 1), "a sync leaves a poker session running and still brings in the other device's lesson");
+    /* answering by key does not put a ring on "Guessing" */
+    await fr.evaluate(() => { gstate.conf = true; askAgain = "ladder"; next(); window.focus(); }); await fr.press("body", "2");
+    ok(await fr.evaluate(() => answered && q.confPending && document.activeElement.className === "confq" && getComputedStyle(document.activeElement).outlineStyle === "none"), "the confidence question opens with nothing picked");
+    await p2.keyboard.press("3"); ok(await fr.evaluate(() => q.conf === "s" && document.activeElement.classList.contains("qf") && getComputedStyle(document.activeElement).outlineStyle === "none"), "a key picks, and Enter is ready on Next without a ring");
     await ctx2.close(); }
   if (fails) console.log("To repeat it: TEST_SEED=" + SEED + (process.env.TEST_NOW ? " TEST_NOW=" + NOW : "") + " node tools/smoke.js");
   await browser.close(); server.close();
