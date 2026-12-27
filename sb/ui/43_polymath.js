@@ -127,7 +127,7 @@ function pmLogger(b, steps, prefix) {
     if (last.say || innerHeight >= 760) w.appendChild(pmSay(last));
     else {   /* a small phone: the two lines open on a tap, so the page still fits */
       var o = el("button", "pmlink", "Recall it"); o.type = "button"; o.setAttribute("aria-label", "Book closed: say what you just read"); o.onclick = function () { o.remove(); var y = pmSay(last); w.appendChild(y); y.querySelector("textarea").focus(); };
-      st.appendChild(document.createTextNode(" ")); st.appendChild(o);
+      w.recall = o;
     }
   }
   return w;
@@ -139,7 +139,7 @@ function pmDrawToday(box, s) {
     var pos = pmPos(PM, b), part = pmPart(PM, b), fin = pmProject(PM, k)[b.id], end = b.pages && pos >= b.pages;
     p.innerHTML = '<div class="pmkick"><span class="kick">' + esc(b.field || "Main book") + '</span><span>' + esc(PM.set.cue) + '</span></div><h2>' + esc(b.title) + '</h2><p class="pmsub">' + (part ? esc(part.title) + ", " + part.at + " of " + part.of + " · " : "") + (b.pages ? pos + " of " + pmUnits(b, b.pages) : pmUnits(b, pos)) + (fin && !end ? " · done about " + pmDate(fin) : "") + '</p><div class="pbar"><span style="width:' + (b.pages ? Math.min(100, 100 * pos / b.pages) : 0) + '%"></span></div>' +
       '<div class="pmcount"><b>' + D.read + '</b><span>of ' + plural(D.goal, "page") + '</span><em>' + (D.goalMet ? "Goal met" : D.kept ? "Streak kept" : s.forgiven ? "Miss forgiven. Read " + D.min + "." : plural(D.min, "page") + " keeps the streak") + '</em></div>';
-    p.appendChild(pmLogger(b, [2, 5, 10, 20], "pmt"));
+    var lg = pmLogger(b, [2, 5, 10, 20], "pmt"), em = p.querySelector(".pmcount em"); if (lg.recall) { em.appendChild(document.createTextNode(" ")); em.appendChild(lg.recall); } p.appendChild(lg);
     if (end) p.appendChild(btn("Finish this book: write the note", "go", function () { go("#/polymath/library/finish/" + b.id); }));
   } else {
     p.innerHTML = '<div class="empty">No main book open. Choose the next one and it appears here with its log buttons.</div>';
