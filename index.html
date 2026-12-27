@@ -622,7 +622,17 @@ main.v-polymath a:focus-visible,main.v-polymath button:focus-visible{outline:2px
 /* things to pick */
 .scen{gap:12px} .scen > a,.qcard{padding:20px; transition:transform .3s var(--pop), background .2s, color .2s} .scen b,.qcard b{font-size:20px} :is(.scen > a,.qcard):hover{transform:translateY(-4px); background:var(--tc); color:var(--on)} :is(.scen > a,.qcard):hover :is(span,.sc,.qb){color:inherit}
 .qask{font-weight:850; font-stretch:115%; font-size:84px} .qask.sm{font-size:38px; font-weight:750} .qopt{border:0; border-radius:18px; min-height:76px; font-weight:700; background:var(--paper2)} .qopt:hover{background:var(--ink); color:var(--card)} .qopt:hover span{color:inherit} .qres b{font-size:110px; font-weight:850} .qentry input{font-weight:700}
-.trophy{opacity:.72} .trophy.got{opacity:1; background:var(--k-poker); color:var(--o-poker)} .trophy.got .cm{color:inherit} .trophy.got .pbar{background:rgba(15,27,61,.2)} .trophy.got .pbar span{background:var(--o-poker)} .pbar{height:7px; border-radius:4px} .pbar span{border-radius:4px}
+.pbar{height:7px; border-radius:4px} .pbar span{border-radius:4px}
+/* the trophy room: a won trophy takes its shelf's colour, the rest wait in outline */
+.vhead.trtop{position:relative; overflow:hidden; isolation:isolate; border-radius:28px; padding:28px 32px; margin-bottom:18px; background:var(--k-poker); color:var(--o-poker); display:flex; flex-wrap:wrap; align-items:flex-end; gap:6px 28px} .trtop:after{content:"🏆"; position:absolute; z-index:-1; right:2%; top:50%; transform:translateY(-50%) rotate(8deg); font-size:210px; line-height:1; opacity:.3} .trtop b{font-size:clamp(76px, 11vw, 124px); font-weight:850; font-stretch:120%; letter-spacing:-.05em; line-height:.85} .trtop h1{font-size:clamp(26px, 3.6vw, 42px); font-weight:850; font-stretch:118%; letter-spacing:-.03em; line-height:1.05} .trtop h1,.trtop p{color:inherit} .trtop p{font-size:16px; font-weight:600; margin-top:6px} .trtop > div{flex:1 1 260px}
+.trshelf{margin-top:34px} .trshelf > header{display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px; margin-bottom:14px} .trshelf h2{font-size:clamp(24px, 3vw, 34px); font-weight:850; font-stretch:116%; letter-spacing:-.025em} .trshelf header p{font-size:15px; color:var(--ink2); flex:1 1 200px} .trshelf header span{font-size:15px; font-weight:700; font-variant-numeric:tabular-nums}
+.trs{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(236px,1fr)); gap:12px}
+.trcard{position:relative; height:100%; min-height:176px; display:flex; flex-direction:column; border-radius:22px; padding:18px; background:var(--card); color:var(--ink); text-decoration:none; overflow:hidden; transition:transform .3s var(--pop)} a.trcard:hover{transform:translateY(-4px)} .trcard .ti{font-size:44px; line-height:1; margin-bottom:14px; transition:transform .4s var(--pop)} .trcard:hover .ti{transform:scale(1.18) rotate(-8deg)} .trcard b{font-size:20px; font-weight:800; font-stretch:112%; letter-spacing:-.015em; line-height:1.12} .trcard p{font-size:14.5px; line-height:1.42; color:var(--ink2); margin:6px 0 12px} .trcard small{margin-top:auto; font-size:13.5px; font-weight:650; font-variant-numeric:tabular-nums} .trcard .pbar{margin:auto 0 7px; background:var(--paper2)} .trcard .pbar + small{margin-top:0} .trcard .pbar span{background:var(--tc)}
+.trcard:not(.got) .ti{filter:grayscale(1); opacity:.55} .trcard.got{background:var(--tc); color:var(--on)} .trcard.got :is(p,small){color:inherit} .trcard.hid{background:none; box-shadow:inset 0 0 0 2px var(--rule2)} .trcard.hid .ti{filter:none; opacity:1; font-weight:850; font-stretch:120%; color:var(--ink2)} .trcard.hid p{font-style:italic; font-size:16px}
+.trcard.new{animation:trin .7s var(--pop) both} .trcard.new:after{content:""; position:absolute; inset:0; background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); transform:translateX(-100%); animation:trshine 1.1s .5s ease-out} @keyframes trin{from{transform:scale(.8) rotate(-3deg)}} @keyframes trshine{to{transform:translateX(100%)}}
+.trband{display:flex; flex-wrap:wrap; align-items:center; gap:14px 24px; margin-top:16px; padding:22px 26px; border-radius:26px; background:var(--k-poker); color:var(--o-poker); text-decoration:none} .trband b{font-size:26px; font-weight:850; font-stretch:116%; letter-spacing:-.02em} .trband p{font-size:15px; font-weight:600; margin-top:3px} .trband > div{flex:1 1 240px} .trband span{font-size:38px; letter-spacing:.14em; line-height:1}
+@media(max-width:760px){ .vhead.trtop{padding:22px 20px} .trtop:after{font-size:88px; right:14px; top:58px} .trshelf header p{flex:1 1 100%; order:3} .trs{grid-template-columns:1fr 1fr; gap:10px} .trcard{padding:14px; min-height:166px} .trcard b{font-size:17px; overflow-wrap:anywhere} .trcard .ti{font-size:36px; margin-bottom:10px} } @media(max-width:350px){ .trs{grid-template-columns:1fr} }
+@media(prefers-reduced-motion:reduce){ .trcard.new,.trcard.new:after{animation:none} }
 /* school */
 .sch{border:0; border-radius:26px; padding:0 24px 24px; overflow:hidden} .schtop{position:relative; overflow:hidden; isolation:isolate; margin:0 -24px 20px; padding:26px 30px} .schtop .code{color:inherit; font-size:15px} .schtop h2{font-size:clamp(30px, 4vw, 46px); font-weight:850; font-stretch:120%; letter-spacing:-.03em; line-height:1.02; margin-top:6px} .schtop .pnote{max-width:66ch} .schtop .cg{position:absolute; z-index:-1; right:3%; top:50%; transform:translateY(-52%); font-size:220px; font-weight:800; line-height:1; opacity:.18; pointer-events:none}
 .stats{border:0; gap:10px} .stat,.stat:last-child{border:0; padding:4px 0} .stat b{font-size:31px; font-weight:800} .stat span{font-size:13px; color:var(--ink2)}
@@ -3502,7 +3512,7 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   blocks.forEach(function (b) {
     if (!live(b) || b.at) return;
     if (fixed.indexOf(b) >= 0 && !b.soft) { b.nofit = true; return; }
-    b.deferred = true; b.why = "No free window left today holds it.";
+    b.deferred = b.late = true; b.why = "No free window left today holds it.";
   });
   blocks.forEach(function (b) { if (b.kind === "review" && b.total && !b.done) waiting += b.deferred ? b.total : b.total - b.min; if (b.again && live(b)) waiting = Math.max(0, waiting - b.min); delete b.n; delete b.shrink; });
   var rank = function (b) { return b.done ? 0 : b.deferred ? 3 : b.at ? 1 : 2; };
@@ -10394,6 +10404,256 @@ Object.keys(CH_CUES).concat("chtactics", "chendgame").forEach(function (mode) { 
     apply: [{ id: "play", label: "Play the engine", blurb: "Six levels, every move graded", min: 15 }, { id: "rush", label: "Tactics rush", blurb: "Ten rated puzzles", min: 8 }]
   });
 })();
+
+/* ============================================================
+   TROPHIES: the ones that tell a story
+   core.js holds the first set, mostly totals. These look at how the
+   work went: a comeback, a game won from behind, a lucky second on
+   the clock, a day that held three languages. Three kinds:
+     - read from the saved record (days, skills, games, runs), so they
+       count what was done before this version too;
+     - moments, seen as they happen (trAnswer, trSure) and kept only as
+       the date they were won, in gstate.seen, which already syncs;
+     - secret ones, which show a riddle until they are won.
+   Nothing about health, money, goals or check-ins may be a trophy: those
+   stay locked on this device, and the list of trophies won does not.
+   Pure functions, tested by test/sb_trophies.test.js.
+   ============================================================ */
+var TR_SHELVES = [
+  { id: "comeback", name: "Comebacks", sub: "Won by getting back up", k: "he" },
+  { id: "ice", name: "On the ice", sub: "Hockey's own statistics, earned at a desk", k: "sv" },
+  { id: "memory", name: "Memory and nerve", sub: "What stuck, and how sure you were", k: "polymath" },
+  { id: "board", name: "The board and the table", sub: "How the game was won, not how many", k: "chess" },
+  { id: "numbers", name: "Quick numbers", sub: "Patterns in your quant runs", k: "quant" },
+  { id: "words", name: "Words and ideas", sub: "Languages, books and proofs", k: "es" },
+  { id: "long", name: "The long road", sub: "Streaks, firsts and big totals", k: "poker" },
+  { id: "secret", name: "Secret", sub: "A riddle each. The name appears when you win it", k: "math250" }
+];
+/* the first set (core.js): its shelf, icon and where it is earned */
+var TR_FIRST = {
+  first: ["long", "🚩", "#/skills"], four: ["long", "🧭", "#/skills"], streak3: ["long", "🔥", "#/home"], streak7: ["long", "🧊", "#/home"], streak30: ["long", "📆", "#/home"], streak100: ["long", "🗿", "#/home"],
+  solid1: ["memory", "🧱", "#/skills"], auto1: ["memory", "⚡", "#/skills"], auto25: ["memory", "🛫", "#/skills"], words100: ["words", "🔤", "#/skills"], words500: ["words", "📖", "#/skills"],
+  ans100: ["long", "💯", "#/skills"], ans1000: ["long", "🏔️", "#/skills"], plan7: ["long", "🗓️", "#/home"], chessWin: ["board", "♟️", "#/c/chess/apply"], chess1500: ["board", "🎯", "#/c/chess/apply/rush"],
+  conv1: ["words", "💬", "#/skills"], bible: ["words", "📜", "#/c/he/apply"], sweep: ["memory", "🧹", "#/skills"], school: ["words", "🎓", "#/school"]
+};
+var TR_DAY = 864e5;
+
+function trDays(plog) { return Object.keys(plog || {}).filter(function (k) { return /^\d{4}-\d\d-\d\d$/.test(k) && plog[k]; }).sort(); }
+function trAt(key) { var p = key.split("-"); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
+function trGap(a, b) { return Math.round((trAt(b) - trAt(a)) / TR_DAY); }
+/* the longest run of days in a row, or of the same weekday when step is 7 */
+function trRun(days, step) {
+  var set = {}, best = 0; days.forEach(function (k) { set[k] = 1; });
+  days.forEach(function (k) { var n = 0, d = trAt(k); while (set[srsDayKey(d.getTime())]) { n++; d.setDate(d.getDate() - step); } best = Math.max(best, n); });
+  return best;
+}
+/* the tracks studied five minutes or more on a day: the hub's log, and PokerPro's own */
+function trTracks(d, pk) {
+  var out = Object.keys(d && d.by || {}).filter(function (c) { return c !== "poker" && (d.by[c].s || 0) >= 300; });
+  if (pk && (pk.s || 0) >= 300) out.push("poker");
+  return out;
+}
+
+/* ---- the days ---- */
+function trDayFacts(plog, pk, today, gameDay) {
+  plog = plog || {}; pk = pk || {};
+  var days = trDays(plog), f = { phoenix: 0, trio: 0, five: 0, week: 0, sat: 0, mirror: 0, quick: 0, game: 0, newYear: 0, sweeps3: 0, early: 0, planRun: 0 };
+  var active = trDays(Object.assign({}, pk, plog)).filter(function (k) { return (plog[k] && (plog[k].n || plog[k].s >= 60)) || (pk[k] && (pk[k].n || pk[k].s >= 60)); });
+  active.forEach(function (k, i) {
+    var d = plog[k] || {}, by = d.by || {}, T = trTracks(d, pk[k]);
+    if (i && trGap(active[i - 1], k) >= 7 && d.g) f.phoenix = 1;
+    f.trio = Math.max(f.trio, ["sv", "he", "es"].filter(function (c) { return by[c] && by[c].ok > 0; }).length);
+    f.five = Math.max(f.five, T.length);
+    var seen = {}; for (var j = i; j >= 0 && trGap(active[j], k) < 7; j--) trTracks(plog[active[j]], pk[active[j]]).forEach(function (c) { seen[c] = 1; });
+    f.week = Math.max(f.week, Object.keys(seen).length);
+    if (d.g && d.s < 900) f.quick = 1;
+    if (d.g && /-01-01$/.test(k)) f.newYear = 1;
+    if (d.g && gameDay && trGap(k, today) <= 1 && gameDay(k)) f.game = 1;
+    /* a day still being lived passes through many totals: only a finished one counts */
+    var x = String(d.x || 0); if (k < today && x.length >= 3 && x === x.split("").reverse().join("")) f.mirror = 1;
+    f.sweeps3 = Math.max(f.sweeps3, d.sw || 0);
+    if (d.pd >= 2) f.early = 1;
+  });
+  f.sat = trRun(days.filter(function (k) { return plog[k].g && trAt(k).getDay() === 6; }), 7);
+  f.planRun = trRun(days.filter(function (k) { return plog[k].pd; }), 1);
+  return f;
+}
+
+/* ---- the skills: rows of { box, lapses, hist, rule } ---- */
+function trSkillFacts(rows) {
+  var f = { nemesis: 0, capsule: 0, reflex: 0 };
+  rows.forEach(function (s) {
+    if (s.lapses >= 4) f.nemesis = Math.max(f.nemesis, s.box);
+    f.capsule = Math.max(f.capsule, s.box);
+    if (s.rule) return;
+    var run = 0; (s.hist || []).forEach(function (x) { run = x >= 0 && x < 0.5 ? run + 1 : 0; f.reflex = Math.max(f.reflex, run); });
+  });
+  return f;
+}
+/* words that mean the same thing in several languages. lists: { language: [{ g: gloss, id }] }; known(id) */
+function trGlosses(g) { return String(g || "").toLowerCase().replace(/\([^)]*\)/g, "").split(/[;,\/]/).map(function (x) { return x.replace(/[?!.]/g, "").trim(); }).filter(Boolean); }
+function trRosetta(lists, known) {
+  var by = {}, best = 0;
+  Object.keys(lists).forEach(function (l) { lists[l].forEach(function (it) { if (!known(it.id)) return; trGlosses(it.g).forEach(function (g) { (Object.prototype.hasOwnProperty.call(by, g) ? by[g] : (by[g] = {}))[l] = 1; }); }); });
+  Object.keys(by).forEach(function (g) { best = Math.max(best, Object.keys(by[g]).length); });
+  return best;
+}
+
+/* ---- chess: the games are kept as moves, so each is played over once to see how it went ---- */
+var TR_GAMES = {};
+function trReplay(g) {
+  var key = g.t + ":" + (g.moves || []).length;
+  if (TR_GAMES[key]) return TR_GAMES[key];
+  var out = { behind: 0, passant: false, under: false }, s = chStart(), ok = true;
+  (g.moves || []).forEach(function (san) {
+    if (!ok) return;
+    var m = chParseSan(s, san), hero = s.side === g.color; if (!m) { ok = false; return; }
+    if (hero && m.flag === "ep") out.passant = true;
+    if (hero && m.promo && Math.abs(m.promo) !== CH_Q) out.under = true;
+    chMake(s, m);
+    /* counted after your own move, so a trade half made is not a deficit */
+    if (hero) out.behind = Math.max(out.behind, -g.color * trPoints(s));
+  });
+  return (TR_GAMES[key] = out);
+}
+function trPoints(s) { var t = 0; for (var i = 21; i <= 98; i++) { var p = s.b[i]; if (p && chOnBoard(i)) t += (p > 0 ? 1 : -1) * CH_POINTS[Math.abs(p)]; } return t; }
+function trChessFacts(games) {
+  var f = { black: 0, clean: 0, pawn: 0, ashes: 0, mini: 0, marathon: 0, rematch: 0, passant: 0, under: 0, winDays: {} }, lost = {};
+  (games || []).slice().sort(function (a, b) { return a.t - b.t; }).forEach(function (g) {
+    var ms = g.moves || [], last = ms[ms.length - 1] || "", win = g.result === "win", R = ms.length ? trReplay(g) : null;
+    if (g.result === "loss") lost[g.level] = 1;
+    if (R && R.passant) f.passant = 1;
+    if (R && R.under) f.under = 1;
+    if (!win) return;
+    f.winDays[srsDayKey(g.t)] = 1;
+    if (g.color === -1) f.black = 1;
+    if (lost[g.level]) f.rematch = 1;
+    var gr = g.grades || {}; if (g.n >= 15 && !gr.Mistake && !gr.Blunder) f.clean = 1;
+    if (/^[a-h].*#$/.test(last)) f.pawn = 1;
+    if (g.n > 0 && g.n <= 15) f.mini = 1;
+    if (g.n >= 60) f.marathon = 1;
+    if (R && R.behind >= 5) f.ashes = 1;
+  });
+  return f;
+}
+
+/* ---- quant runs, each game on each step by itself ---- */
+function trQuantFacts(runs) {
+  var f = { photo: 0, metronome: 0, stairs: 0, sampler: 0, answer: 0 }, by = {}, games = {};
+  (runs || []).slice().sort(function (a, b) { return a.t - b.t; }).forEach(function (r) { games[r.g] = 1; (by[r.g + ":" + r.tier] = by[r.g + ":" + r.tier] || []).push(r.score); if (r.score === 42) f.answer = 1; });
+  f.sampler = Object.keys(games).length;
+  Object.keys(by).forEach(function (k) {
+    var best = null, up = 1, a = by[k];
+    a.forEach(function (x, i) {
+      if (best != null && best >= 5 && x === best + 1) f.photo = 1;
+      best = best == null ? x : Math.max(best, x);
+      up = i && x > a[i - 1] ? up + 1 : 1; if (x > 0) f.stairs = Math.max(f.stairs, up);
+      var w = a.slice(Math.max(0, i - 4), i + 1); if (w.length === 5 && Math.min.apply(null, w) >= 10 && Math.max.apply(null, w) - Math.min.apply(null, w) <= 2) f.metronome = 1;
+    });
+  });
+  return f;
+}
+/* a goal, an assist and a fight in one day: the daily goal, a right answer that took a hint, a win over the engine */
+function trHowe(plog, winDays) { return trDays(plog).reduce(function (b, k) { return Math.max(b, (plog[k].g ? 1 : 0) + (plog[k].as ? 1 : 0) + (winDays[k] ? 1 : 0)); }, 0); }
+
+/* ---- the list. f: { day, sk, ch, qt, howe, rosetta, stage: [done, of, name], owed: [due, skills], calib, conv, convClean, dict, board, books, essays, table: [good, decisions] } ---- */
+function trTrophies(f) {
+  var T = [], D = f.day, S = f.sk, C = f.ch, Q = f.qt, cal = f.calib || {}, sure = cal.s || [0, 0], guess = cal.g || [0, 0];
+  /* riddle: a secret one. note: where you stand, when a plain count would mislead */
+  function add(shelf, id, icon, name, about, cur, max, href, more) { cur = +cur || 0; T.push(Object.assign({ id: id, shelf: shelf, icon: icon, name: name, about: about, cur: Math.max(0, Math.min(cur, max)), max: max, got: cur >= max, href: href || "" }, more || {})); }
+  function moment(shelf, id, icon, name, about, href, riddle) { add(shelf, id, icon, name, about, 0, 1, href, riddle ? { riddle: riddle, moment: true } : { moment: true }); }
+  function secret(id, icon, name, about, won, riddle) { add("secret", id, icon, name, about, won ? 1 : 0, 1, "", { riddle: riddle }); }
+
+  add("comeback", "nemesis", "🐉", "Nemesis", "Take a skill that has knocked you down four times or more all the way up to fluent.", S.nemesis, 5, "#/skills", { unit: "box" });
+  add("comeback", "phoenix", "🐣", "Phoenix", "Come back after a week or more away, and hit your daily goal that same day.", D.phoenix, 1, "#/home");
+  moment("comeback", "shortmem", "🐠", "Goldfish memory", "Miss three in a row, forget about it, and get the next ten right.", "#/skills");
+  add("comeback", "rematch", "🥊", "Rematch", "Beat a level of the chess engine that has beaten you.", C.rematch, 1, "#/c/chess/apply");
+  add("comeback", "ashes", "🌋", "From the ashes", "Win a chess game after being five points or more behind.", C.ashes, 1, "#/c/chess/apply");
+
+  add("ice", "gameday", "🏒", "Two-way player", "Hit your daily goal on a day you also play a game or travel for one.", D.game, 1, "#/calendar/week");
+  add("ice", "hattrick", "🎩", "Hat trick", "Three clean sweeps in one day: review sessions of 10 or more at 90% or better.", D.sweeps3, 3, "#/skills");
+  add("ice", "howe", "🧤", "Gordie Howe hat trick", "A goal, an assist and a fight in one day: your daily goal, a right answer that took a hint, and a win over the chess engine.", f.howe, 3, "#/home");
+  moment("ice", "shutout", "🥅", "Shutout", "Finish a review session of 10 or more without letting one in.", "#/skills");
+  add("ice", "quickshift", "⏱️", "Short shift", "Hit your daily goal with under 15 minutes on the clock.", D.quick, 1, "#/home");
+  moment("ice", "buzzer", "🚨", "Buzzer beater", "Get one right with less than half a second left on the clock.", "#/skills");
+
+  moment("memory", "oldfriend", "🤝", "Old friend", "Answer a skill right and in time, first try, after a month without seeing it.", "#/skills");
+  add("memory", "capsule", "⏳", "Time capsule", "Get a skill to the top box. It has to survive being left alone for 80 days.", S.capsule, 7, "#/skills", { unit: "box" });
+  add("memory", "reflex", "🦎", "Reflex", "Ten right in a row on one skill, each in under half its time.", S.reflex, 10, "#/skills");
+  add("memory", "sure", "🔮", "Called it", "Say you are sure 50 times, and be right at least 90% of them.", sure[0] >= 50 && sure[1] / sure[0] < 0.9 ? 49 : sure[0], 50, "#/skills", { note: sure[0] ? Math.round(100 * sure[1] / sure[0]) + "% right when sure" : "" });
+  moment("memory", "nerves", "❄️", "Ice in the veins", "Say you are sure ten times in a row, and be right every time.", "#/skills");
+  add("memory", "doubt", "🤷", "Honest doubt", "Say you are guessing 20 times, and be right on fewer than half. Knowing what you don't know is a skill.", guess[0] >= 20 && guess[1] / guess[0] >= 0.5 ? 19 : guess[0], 20, "#/skills", { note: guess[0] ? Math.round(100 * guess[1] / guess[0]) + "% right when guessing" : "" });
+  add("memory", "stage", "🏛️", "Load-bearing", "Get every skill in one whole stage of a course to solid or better.", f.stage[0], f.stage[1], "#/skills", { note: f.stage[2] ? "closest: " + f.stage[2] : "" });
+  add("memory", "owed", "🕊️", "Nothing owed", "With 40 skills or more on your schedule, have no review waiting in any track.", f.owed[1] >= 40 && !f.owed[0] ? 1 : 0, 1, "#/skills", { note: f.owed[1] < 40 ? f.owed[1] + " of 40 skills" : f.owed[0] + " waiting" });
+
+  add("board", "blackwin", "🖤", "Black magic", "Beat the engine with the black pieces.", C.black, 1, "#/c/chess/apply");
+  add("board", "cleanwin", "🧼", "Clean hands", "Win a game of 15 moves or more without a mistake or a blunder.", C.clean, 1, "#/c/chess/apply");
+  add("board", "pawnmate", "🐜", "Small but deadly", "Give checkmate with a pawn.", C.pawn, 1, "#/c/chess/apply");
+  add("board", "miniature", "💥", "Over by lunch", "Win a chess game in 15 moves or fewer.", C.mini, 1, "#/c/chess/apply");
+  add("board", "marathon", "🐢", "Triple overtime", "Win a chess game that takes you 60 moves or more.", C.marathon, 1, "#/c/chess/apply");
+  add("board", "tablesense", "🃏", "Table sense", "Over 50 or more poker decisions, make three in four Good or Best. The cards do not matter.", f.table[1] >= 50 && f.table[0] / f.table[1] < 0.75 ? 49 : f.table[1], 50, "#/poker/play", { note: f.table[1] ? Math.round(100 * f.table[0] / f.table[1]) + "% Good or Best" : "" });
+
+  add("numbers", "photo", "📸", "Photo finish", "Beat your best in a quant game by exactly one.", Q.photo, 1, "#/quant");
+  add("numbers", "metronome", "🎼", "Metronome", "Five runs in a row of one game within two points of each other, all 10 or higher.", Q.metronome, 1, "#/quant");
+  add("numbers", "stairs", "🪜", "Staircase", "Four runs in a row of one game, each better than the last.", Q.stairs, 4, "#/quant");
+  add("numbers", "sampler", "🍱", "Tasting menu", "Finish a run of ten different quant games.", Q.sampler, 10, "#/quant");
+
+  add("words", "breakfast", "🥐", "Three-language breakfast", "Get something right in Swedish, Hebrew and Spanish on the same day.", D.trio, 3, "#/skills");
+  add("words", "rosetta", "🪨", "Rosetta stone", "Know the same word in all three languages.", f.rosetta, 3, "#/skills", { unit: "languages" });
+  add("words", "passport", "🛂", "Passport stamps", "Finish a conversation at 80% or better in each of the three languages.", f.conv, 3, "#/skills");
+  add("words", "local", "🏡", "Mistaken for a local", "Finish a conversation with every single reply doing the job.", f.convClean, 1, "#/skills");
+  add("words", "pitch", "👂", "Perfect pitch", "Take a whole dictation on the Full step without one wrong sentence.", f.dict, 1, "#/skills");
+  add("words", "chalk", "🧑‍🏫", "Chalk dust", "Give a whole proof at the whiteboard, clean, with no hints.", f.board, 1, "#/c/math250/apply/board");
+  add("words", "cover", "📕", "Cover to cover", "Finish a book and write its note with the book closed.", f.books, 1, "#/polymath");
+  add("words", "bridge", "🌉", "Bridge builder", "Finish an essay that joins two fields.", f.essays, 1, "#/polymath/fields");
+
+  add("long", "pentathlon", "🏅", "Pentathlon", "Five minutes or more in five different tracks, all in one day.", D.five, 5, "#/skills");
+  add("long", "renaissance", "🎨", "Renaissance week", "Study eight different tracks inside seven days.", D.week, 8, "#/skills");
+  add("long", "saturdays", "🌤️", "Saturday person", "Hit your daily goal four Saturdays in a row.", D.sat, 4, "#/home");
+  add("long", "earlynight", "🌙", "Evening off", "Finish the whole day's plan before 8 pm.", D.early, 1, "#/home");
+  moment("long", "dawn", "🌅", "Before the rink opens", "Finish a review session of 10 or more before 7 in the morning.", "#/skills");
+
+  secret("mirror", "🪞", "Mirror day", "End a day on an XP total that reads the same both ways.", D.mirror, "Some days look the same coming and going.");
+  secret("answer42", "🌌", "The answer", "Score exactly 42 in a quant game.", Q.answer, "Life, the universe and a timed run.");
+  secret("passant", "👻", "It was there a second ago", "Capture en passant.", C.passant, "Take a piece from a square you never land on.");
+  secret("under", "🐴", "Modest ambitions", "Promote a pawn to something other than a queen.", C.under, "Reach the top, and turn down the crown.");
+  secret("newyear", "🎆", "First footing", "Hit your daily goal on January 1.", D.newYear, "Everyone promises to start today. You have to finish today.");
+  moment("secret", "pi", "🥧", "Pi o'clock", "Get a math question right at 3:14 in the afternoon.", "", "A math answer, served at exactly the right minute.");
+  moment("secret", "eleven", "🎸", "This one goes to eleven", "Get one right in exactly 11.0 seconds.", "", "Ten is as loud as most people go. Take a moment more.");
+  return T;
+}
+/* won trophies stay won, whatever slips later; and the last one, which counts the shelves themselves */
+function trAll(first, own, seen) {
+  seen = seen || {};
+  var T = first.map(function (t) { var m = TR_FIRST[t.id] || ["long", "🏆", ""]; return Object.assign({ shelf: m[0], icon: m[1], href: m[2] }, t); }).concat(own);
+  T.forEach(function (t) { if (seen[t.id]) { t.got = true; t.cur = t.max; t.at = seen[t.id]; } });
+  var shelves = TR_SHELVES.length, have = TR_SHELVES.filter(function (S) { return T.some(function (t) { return t.got && t.shelf === S.id; }); }).length;
+  var last = { id: "shelves", shelf: "long", icon: "🗄️", name: "Something on every shelf", about: "Win at least one trophy of each kind, the secret ones too.", cur: have, max: shelves, got: have >= shelves, href: "" };
+  if (seen.shelves) { last.got = true; last.cur = last.max; last.at = seen.shelves; }
+  return T.concat([last]);
+}
+/* the open ones closest to being won, by the share already done; one-off moments have no share */
+function trNear(T, n) { return T.filter(function (t) { return !t.got && !t.riddle && t.max > 1 && t.cur > 0; }).sort(function (a, b) { return b.cur / b.max - a.cur / a.max; }).slice(0, n); }
+
+/* ---- moments. st lives as long as the page is open ---- */
+function trState() { return { miss: 0, back: 0, sure: 0 }; }
+/* one graded answer: { ok, secs, goal, clean: no hint and not self-marked, last: when the skill was last answered, now, course } */
+function trAnswer(st, a) {
+  var out = [];
+  if (a.ok) { if (st.back) { st.back++; if (st.back > 10) { out.push("shortmem"); st.back = 0; } } st.miss = 0; }
+  else { st.miss++; st.back = st.miss >= 3 ? 1 : 0; }
+  if (!a.ok || !a.clean) return out;
+  if (a.secs <= a.goal && a.goal - a.secs < 0.5) out.push("buzzer");
+  if (a.last && a.now - a.last >= 30 * TR_DAY && a.secs <= a.goal) out.push("oldfriend");
+  if (a.secs >= 10.95 && a.secs < 11.05) out.push("eleven");
+  var d = new Date(a.now); if (d.getHours() === 15 && d.getMinutes() === 14 && ["math250", "stat455", "quant"].indexOf(a.course) >= 0) out.push("pi");
+  return out;
+}
+function trSure(st, conf, ok) { if (conf !== "s") return []; st.sure = ok ? st.sure + 1 : 0; return st.sure === 10 ? ["nerves"] : []; }
+function trSession(S, now) {
+  if (S.kind !== "due" || S.n < 10) return [];
+  return (S.ok === S.n ? ["shutout"] : []).concat(new Date(now).getHours() < 7 && new Date(now).getHours() >= 4 ? ["dawn"] : []);
+}
 
 /* ============================================================
    SWEDISH: the data
@@ -31710,14 +31970,58 @@ function trophySummary() {
   var convs = Object.keys(A).filter(function (k) { return /:conv$/.test(k) && A[k].best >= 0.8; }).length;
   return { lessons: Object.keys(progress).length + pokerRead().lessons, coursesStarted: started, bestStreak: gmStreak(plog, Date.now()).best,
     atLeast3: boxes.filter(function (b) { return b >= 3; }).length, atLeast6: boxes.filter(function (b) { return b >= 6; }).length, wordsKnown: words,
-    answers: Object.keys(plog).reduce(function (a, k) { return a + (plog[k].n || 0); }, 0), planStreak: HUB.gstate.planStreak || 0,
-    chessWins: ch ? ch.wins : 0, chessPuzzle: ch ? ch.puzzle : 0, convs: convs, genesis: passed("he", "bh_gen1") ? 1 : 0, sweeps: HUB.gstate.sweeps || 0, schoolClear: HUB.gstate.schoolClear || 0 };
+    answers: Object.keys(plog).reduce(function (a, k) { return a + (plog[k].n || 0); }, 0), planStreak: Math.max(HUB.gstate.planStreak || 0, trophyDays().planRun),
+    chessWins: ch ? ch.wins : 0, chessPuzzle: ch ? ch.puzzle : 0, convs: convs, genesis: passed("he", "bh_gen1") ? 1 : 0, sweeps: HUB.gstate.sweeps || 0, schoolClear: HUB.gstate.schoolClear || schoolCleared() ? 1 : 0 };
+}
+/* what the story trophies (sb/trophies.js) are read from */
+function trophyDays() {
+  return trDayFacts(plog, pokerRead().plog, todayKey(), function (k) { return plGameDay(HUB.plan, plKeyDate(k).getDay(), k); });
+}
+/* a school course studied today with nothing due and nothing to redo */
+function schoolCleared() {
+  var by = (plog[todayKey()] || {}).by || {};
+  return SCHOOL_COURSES.some(function (sc) { var R = schoolRead(sc); return R.has && !R.due && !R.misses && (R.native ? (by[sc.native] || {}).r > 0 : R.today > 0); });
+}
+/* the stage nearest to being solid throughout: [skills solid, skills in it, its name] */
+function trophyStage() {
+  var best = [0, 1, ""];
+  COURSE_ORDER.forEach(function (cid) { var c = COURSES[cid]; c.stages.forEach(function (S) {
+    var ids = {}; S.lessons.forEach(function (L) { lessonSkillIds(c, L).forEach(function (id) { ids[id] = 1; }); }); ids = Object.keys(ids); if (ids.length < 4) return;
+    var n = ids.filter(function (id) { return skills[id] && skills[id].box >= 3; }).length; if (n && n / ids.length > best[0] / best[1]) best = [n, ids.length, c.name + ", " + S.title];
+  }); });
+  return best;
+}
+function trophyFacts() {
+  var A = HUB.apply || {}, P = pokerRead(), langs = COURSE_ORDER.filter(function (cid) { return COURSES[cid].kind === "lang"; }), lists = {}, ids = allSkillIds(), ch = trChessFacts((HUB.chess || {}).games);
+  langs.forEach(function (cid) { var w = COURSES[cid].words; lists[cid] = Object.keys(w).reduce(function (a, k) { return a.concat(w[k]); }, []); });
+  var best = function (kind, min) { return langs.filter(function (cid) { return ((A[cid + ":" + kind] || {}).best || 0) >= min; }).length; };
+  var boards = Object.keys(A).filter(function (k) { return /:board$/.test(k); }).some(function (k) { return A[k].best >= 1; });
+  return { day: trophyDays(), sk: trSkillFacts(ids.map(function (id) { var s = skills[id]; return { box: s.box || 0, lapses: s.lapses || 0, hist: s.hist, rule: skInfo(id).kind === "rule" }; })), ch: ch, qt: trQuantFacts((HUB.quant || {}).runs),
+    howe: trHowe(plog, ch.winDays), rosetta: trRosetta(lists, function (id) { return !!skills[id] && skills[id].box >= 3; }), stage: trophyStage(), owed: [dueIds().length + P.due, ids.length + P.skills],
+    calib: HUB.gstate.calib, conv: best("conv", 0.8), convClean: best("conv", 0.999) ? 1 : 0, dict: best("listen", 0.999) ? 1 : 0, board: boards ? 1 : 0,
+    books: pmNotes(PM).length, essays: pmEssays(PM, true).length, table: P.table };
+}
+/* every trophy, won or not */
+function trophyList() { return trAll(sbTrophies(trophySummary()), trTrophies(trophyFacts()), HUB.gstate.seen); }
+function trophyToast(t) { toast('<span class="ttro">' + t.icon + '</span><b>' + esc(t.name) + '</b> ' + esc(t.about), "trophy"); }
+/* a moment, won as it happens: nothing in the record says so afterwards, so the date it was won is all that is kept */
+var trNow = trState();
+function trophyMoments(ids) {
+  var seen = HUB.gstate.seen || (HUB.gstate.seen = {}), own = null;
+  ids.forEach(function (id) { if (seen[id]) return; seen[id] = Date.now(); own = own || trophyList(); trophyToast(own.filter(function (t) { return t.id === id; })[0]); saveSoon(); });
+}
+/* the day's plan, finished: every block done and none that ran out of time. 2 when that was before 8 pm */
+function planFinished(plan, now) {
+  var live = plan.blocks.filter(function (b) { return !b.deferred; }), d = gmToday(), v = new Date(now).getHours() < 20 ? 2 : 1;
+  if (!live.length || d.pd || live.some(function (b) { return !b.done; }) || plan.blocks.some(function (b) { return b.late; })) return;
+  d.pd = v; saveSoon(); gmCheckTrophies();
 }
 function gmCheckTrophies() {
-  var T = sbTrophies(trophySummary()), seen = HUB.gstate.seen || (HUB.gstate.seen = {}), fresh = [];
-  T.forEach(function (t) { if (t.got && !seen[t.id]) { seen[t.id] = Date.now(); fresh.push(t); } });
+  var seen = HUB.gstate.seen || (HUB.gstate.seen = {}), fresh = [];
+  trophyList().forEach(function (t) { if (t.got && !seen[t.id]) { seen[t.id] = Date.now(); fresh.push(t); } });
   if (!HUB.gstate.primed) { HUB.gstate.primed = true; saveSoon(); return; }
-  fresh.forEach(function (t) { toast('<span class="ttro">🏆</span><b>' + t.name + '</b> ' + t.about, "trophy"); });
+  if (fresh.length > 3) toast('<span class="ttro">🏆</span><b>' + fresh.length + ' trophies won.</b> They are in the trophy room, under Learn.', "trophy");
+  else fresh.forEach(trophyToast);
   if (fresh.length) saveSoon();
 }
 
@@ -31758,7 +32062,7 @@ function listen(code, onResult, onErr) {
 /* ---- PokerPro's saved progress, read from the same browser storage ---- */
 var POKER_TOTAL_LESSONS = 42;
 function pokerRead() {
-  var out = { has: false, lessons: 0, due: 0, dueMin: 0, rawMin: 0, overdue: 0, skills: 0, auto: 0, xp: 0, minutesToday: 0, level: null, streak: 0, hands: 0, quality: null, nextTitle: "", plog: {} };
+  var out = { has: false, lessons: 0, due: 0, dueMin: 0, rawMin: 0, overdue: 0, skills: 0, auto: 0, xp: 0, minutesToday: 0, level: null, streak: 0, hands: 0, quality: null, table: [0, 0], nextTitle: "", plog: {} };
   try {
     var raw = STORE.get(POKER_KEYS.course); if (!raw) return out;
     var st = JSON.parse(raw); out.has = true;
@@ -31776,7 +32080,7 @@ function pokerRead() {
     var tk = out.plog[todayKey()]; out.minutesToday = tk ? tk.s / 60 : 0;
     out.streak = gmStreak(out.plog, now).days;
     var sim = STORE.get(POKER_KEYS.sim);
-    if (sim) { var S = JSON.parse(sim); if (S.level) { var L = lvSummary(S.level); out.level = L; } if (S.career) { out.hands = S.career.hands || 0; out.quality = S.career.decisions ? S.career.quality : null; } }
+    if (sim) { var S = JSON.parse(sim); if (S.level) { var L = lvSummary(S.level); out.level = L; } if (S.career) { var gr = S.career.grades || {}; out.table = [(gr.Best || 0) + (gr.Good || 0), S.career.decisions || 0]; out.hands = S.career.hands || 0; out.quality = S.career.decisions ? S.career.quality : null; } }
   } catch (e) {}
   return out;
 }
@@ -32126,7 +32430,7 @@ function submit(raw, selfGraded) {
   else if (selfGraded) g = { ok: raw === q.answer, said: raw || "(missed)" };
   else { g = gradeAnswer(q, raw, q.lang); if (!g) return; }
   answered = true; cancelAnimationFrame(raf); q.graded = g;
-  var ok = g.ok, cid = q.course, skId = q.skill, sk = skillOf(skId), wasDue = Date.now() >= sk.due;
+  var ok = g.ok, cid = q.course, skId = q.skill, sk = skillOf(skId), wasDue = Date.now() >= sk.due, lastSeen = sk.last;
   if (sess) { if (!(skId in sess.from)) sess.from[skId] = sk.box; sess.n++; if (ok) { sess.ok++; sess.pts = (sess.pts || 0) + (LG_STEP_WORTH[q.tier || 0] || 1); } nfAnswered(ok); }
   q.helped = !!q.asked;
   if (q.tier && !(cp && cp.placement)) { if (easeWant[skId]) easeSet(sk, easeWant[skId]); q.step = easeRecord(sk, ok, q.helped, q.tier); delete easeWant[skId]; }
@@ -32135,6 +32439,8 @@ function submit(raw, selfGraded) {
   logDay(cid, Math.min(secs, q.target * 3 + 20), 1, ok ? 1 : 0);
   q.xp = cp ? 0 : gmAnswer(cid, skId, wasDue, ok, secs <= q.goal, q.kind === "recall", q.res.ev === "up" ? q.res.box : 0);
   doneAt = Date.now();
+  if (ok && q.helped) gmToday().as = 1;   /* an assist */
+  trophyMoments(trAnswer(trNow, { ok: ok, secs: secs, goal: q.goal, clean: !q.helped && !selfGraded && q.kind !== "recall", last: lastSeen, now: doneAt, course: cid }));
   if (!ok && !cp) srsQueueRetry(sess ? sess.ctx : freeCtx, skId);
   if (q.elo && HUB.chess !== undefined && cid === "chess") { HUB.chess = HUB.chess || chlNew(); chlPuzzle(HUB.chess, q.elo, ok); }
   if (cp) { cp.marks.push(ok); if (q.qi != null) cp.asked.push(q.qi); drawCp(); }
@@ -32155,7 +32461,7 @@ function pickConfidence(k) {
   q.confPending = null; q.conf = k;
   var C = HUB.gstate.calib || (HUB.gstate.calib = { g: [0, 0], f: [0, 0], s: [0, 0] });
   C[k][0]++; if (P.ok) C[k][1]++;
-  drawReveal(P.ok, P.said, P.secs, P.near); gmCheckTrophies();
+  drawReveal(P.ok, P.said, P.secs, P.near); trophyMoments(trSure(trNow, k, P.ok)); gmCheckTrophies();
 }
 function srsLine() {
   var r = q.res, s = skills[q.skill], d = el("div", "srsline " + r.ev);
@@ -32245,8 +32551,8 @@ function endSession() {
   var S = sess; if (S) clockSession(S); sess = null; if (!S) { route(); return; }
   var ups = [], downs = [];
   Object.keys(S.from).forEach(function (id) { var b = skills[id].box; if (b > S.from[id]) ups.push(skillName(id) + " → " + srsLevel(skills[id])); else if (b < S.from[id]) downs.push(skillName(id)); });
-  if (S.kind === "due" && S.n >= 10 && S.ok / S.n >= 0.9) { HUB.gstate.sweeps = (HUB.gstate.sweeps || 0) + 1; gmGain(S.course, GM_XP_SWEEP, "Clean sweep"); }
-  saveSoon(); gmCheckTrophies();
+  if (S.kind === "due" && S.n >= 10 && S.ok / S.n >= 0.9) { HUB.gstate.sweeps = (HUB.gstate.sweeps || 0) + 1; gmToday().sw = (gmToday().sw || 0) + 1; gmGain(S.course, GM_XP_SWEEP, "Clean sweep"); }
+  saveSoon(); trophyMoments(trSession(S, Date.now())); gmCheckTrophies();
   var d = hostQ(".cpdone"); if (!d) { route(); return; }
   d.innerHTML = "";
   var left = dueIds(S.course).length;
@@ -32526,7 +32832,7 @@ function startRush() {
    and the course hub (path, reader, practice, level, library)
    ============================================================ */
 var view = "home", curHash = "", openLayer = {};
-var VIEWS = ["home", "calendar", "skills", "c", "poker", "school", "quant", "polymath", "library", "sync", "drill", "method", "goals", "world", "tasks", "progress", "recovery", "health", "reminders", "finances"];
+var VIEWS = ["home", "calendar", "skills", "c", "poker", "school", "quant", "polymath", "library", "sync", "drill", "method", "goals", "world", "tasks", "progress", "recovery", "health", "reminders", "finances", "trophies"];
 var ICON = {
   home: '<svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>',
   calendar: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
@@ -32556,7 +32862,7 @@ function drawNav() {
 /* Skill Builder: skills, school and the library share the Learn tab */
 function learnTabs(box, cur) {
   var d = learnDue(), n = el("nav", "subnav"); n.setAttribute("aria-label", "Learn");
-  n.innerHTML = [["skills", "Skills", d.skills], ["school", "School", d.school], ["school/grades", "Grades", 0], ["library", "Library", 0]].map(function (t) { return '<a href="#/' + t[0] + '"' + (cur === t[0] ? ' aria-current="page"' : "") + ">" + t[1] + (t[2] ? ' <span class="nbadge">' + t[2] + "</span>" : "") + "</a>"; }).join("");
+  n.innerHTML = [["skills", "Skills", d.skills], ["school", "School", d.school], ["school/grades", "Grades", 0], ["library", "Library", 0], ["trophies", "Trophies", 0]].map(function (t) { return '<a href="#/' + t[0] + '"' + (cur === t[0] ? ' aria-current="page"' : "") + ">" + t[1] + (t[2] ? ' <span class="nbadge">' + t[2] + "</span>" : "") + "</a>"; }).join("");
   var h = box.querySelector(".vhead"); box.insertBefore(n, h ? h.nextSibling : box.firstChild);
 }
 window.addEventListener("hashchange", function () { if (location.hash !== curHash) route(); });
@@ -32592,6 +32898,7 @@ function route() {
     else if (view === "progress") drawProgress(main);
     else if (view === "health" || view === "recovery") drawHealth(main, parts[1] || "", parts[2]);   /* recovery: the page before there was a Health section */
     else if (view === "reminders") drawReminders(main);
+    else if (view === "trophies") drawTrophies(main);
     else if (view === "drill") drawDrill(main);
   } catch (e) { main.innerHTML = '<div class="empty">Something went wrong drawing this page: ' + esc(e.message) + '. <a href="#/home">Back to Today</a></div>'; if (window.console) console.error(e); }
   main.querySelectorAll(".subnav [aria-current]").forEach(function (t) { var n = t.parentNode; if (n.scrollWidth > n.clientWidth) n.scrollLeft = t.offsetLeft - n.offsetLeft - (n.clientWidth - t.offsetWidth) / 2; });   /* a phone: the open tab in sight */
@@ -32648,10 +32955,7 @@ function drawSkills(box) {
   hubSkills().forEach(function (cid) { var c = COURSES[cid], d = dueIds(cid).length; card(cid, c.glyph, c.name, c.tagline, courseLevel(cid), [courseLessonsPassed(c) + " of " + courseLessonsTotal(c) + " lessons", d + " due", courseSkillIds(cid).filter(function (id) { return skills[id].box >= 6; }).length + " automatic"].concat(cid === "quant" ? ["Zetamac best " + qtBest(HUB.quant, "sprint")] : []), c.color, "#/c/" + cid, d); });
   var pmc = pmCardData(); card("polymath", pmc.glyph, "Polymath", "Real depth in two distant fields, a sample of many others, and the notes that connect them.", { name: "Reading: " + pmc.lv, count: 10, index: Math.floor(10 * Math.min(1, pmc.bar)) - 1, plain: true }, [pmc.meta, plural(pmQueue(PM).length, "book") + " queued"], pmc.color, "#/polymath", pmc.due);
   box.appendChild(grid);
-  var T = sbTrophies(trophySummary()), got = T.filter(function (t) { return t.got; });
-  var tp = el("div", "panel"); tp.style.marginTop = "16px";
-  tp.innerHTML = '<div class="ph"><h3>Trophies</h3><span>' + got.length + ' of ' + T.length + '</span></div><div class="cgrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin:0">' + T.map(function (t) { return '<div class="ccard trophy' + (t.got ? " got" : "") + '"><b>' + (t.got ? "🏆 " : "") + esc(t.name) + '</b><div class="cm">' + esc(t.about) + '</div><div class="pbar gold" style="margin-top:8px"><span style="width:' + Math.round(100 * t.cur / t.max) + '%"></span></div><div class="cm" style="margin-top:4px">' + t.cur + ' / ' + t.max + '</div></div>'; }).join("") + '</div>';
-  box.appendChild(tp);
+  drawTrophyBand(box);
 }
 
 /* ============================================================ COURSE HUB ============================================================ */
@@ -33083,7 +33387,7 @@ function drawAhead(box, now) {
 
 function drawHome(box) {
   var now = Date.now(), hr = new Date(now).getHours(), W = weekPlan(now), plan = W.rows[0].plan;
-  planRemember(plan); planLog(W, now);
+  planRemember(plan); planLog(W, now); planFinished(plan, now);
   if (homeStill) box.classList.add("still");
   var live = plan.blocks.filter(function (b) { return !b.deferred; }), todo = live.filter(function (b) { return !b.done; }), down = windingDown(plan, now), fixed = dayFixed(now);
   drawQuote(box, hr < 5 ? "Late night" : hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening", new Date(now).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) + (plan.why ? ", " + esc(plan.why) : "") + ". Study: <b>" + planLine(plan).replace(/ · /g, ", ") + "</b>");
@@ -33124,7 +33428,7 @@ function drawProgress(box) {
   var keys = Object.keys(sum).filter(function (c) { return sum[c] >= 1; }).sort(function (x, y) { return sum[y] - sum[x]; }), w = el("section", "panel"); w.innerHTML = '<div class="sech2"><h3>Where it went</h3><span>twelve weeks</span></div>' + (keys.length ? "" : '<p class="pnote">Nothing timed yet. It counts as you study.</p>');
   keys.forEach(function (c) { var r = el(c === "other" ? "div" : "a", "gline", '<span class="gt"><b>' + esc(chartName(c)) + "</b><small>" + fmtMin(Math.round(sum[c])) + '</small><span class="gb"><i style="width:' + Math.round(100 * sum[c] / sum[keys[0]]) + '%"></i></span></span>'); if (c !== "other") r.href = trackHref(c); paint(r, c); w.appendChild(r); });
   side.appendChild(w); var left = el("div", "wside"); left.appendChild(a); drawAhead(left, now); drawBehind(left, now); g.appendChild(left); g.appendChild(side); box.appendChild(g);
-  var r2 = el("div", "row"); r2.style.marginTop = "18px"; [["#/calendar/month", "Day by day"], ["#/skills", "Levels and trophies"], ["#/calendar/settings", "Change the daily goal"]].forEach(function (x) { var l = el("a", "act ghost", x[1]); l.href = x[0]; r2.appendChild(l); }); box.appendChild(r2);
+  var r2 = el("div", "row"); r2.style.marginTop = "18px"; [["#/calendar/month", "Day by day"], ["#/skills", "Levels"], ["#/trophies", "Trophies"], ["#/calendar/settings", "Change the daily goal"]].forEach(function (x) { var l = el("a", "act ghost", x[1]); l.href = x[0]; r2.appendChild(l); }); box.appendChild(r2);
 }
 
 /* ============================================================
@@ -37075,7 +37379,7 @@ function endQuant(host) {
   if (qrun.over) return;
   qrun.over = true; clearTimeout(qwait);
   var G = qtAt(qrun.g, qrun.step), R = qtRecord(HUB.quant, qrun.g, qrun.score, qrun.n, Date.now(), qrun.step, qrun.k), up = qtStepFor(HUB.quant, qrun.g) > qrun.step, secs = Math.min(G.secs, Math.round((Date.now() - qrun.t0) / 1000));
-  gmGain(null, Math.max(0, Math.min(15, Math.round(qrun.score / 3))), null); logDay("quant", secs, 0, 0); saveSoon();
+  gmGain(null, Math.max(0, Math.min(15, Math.round(qrun.score / 3))), null); logDay("quant", secs, 0, 0); saveSoon(); gmCheckTrophies();
   var right = Object.keys(qrun.by).reduce(function (t, k) { return t + qrun.by[k][1]; }, 0);
   host.innerHTML = '<div class="qres"><b>' + qrun.score + '</b><span>' + (G.mode ? { memory: "right answers", risk: "points from " + plural(qrun.n, "balloon"), flex: right + " right, " + (qrun.n - right) + " wrong", letters: right + " of " + qrun.n + " right, points for speed" }[G.mode] : G.mc ? right + ' right, ' + (qrun.n - right) + ' wrong of ' + qrun.n + ' answered in ' + qtClock(secs * 1000) + (secs >= 60 ? '' : 's') : 'right in ' + G.secs + ' seconds, ' + qrun.n + ' attempted') + ' · target ' + G.target + (R.newBest ? ' · <b style="font-size:14px;color:var(--gold)">new best</b>' : '') + '</span></div>' +
     '<p class="pnote" style="text-align:center">' + (R.median != null ? "Median of the last five: " + R.median + " (target " + R.target + ")." : "Five runs set a median; " + (5 - qtHistory(HUB.quant, qrun.g, 5, qrun.step).length) + " more to go.") + (up ? " <b>You have the target: " + QT_STEP_NAMES[qrun.step + 1] + " is next.</b>" : "") + (qrun.step === QT_TOP && G.marks && qrun.score >= G.target ? " " + (qtNextMark(HUB.quant, qrun.g) ? "Next mark: " + qtNextMark(HUB.quant, qrun.g) + (G.noSkip ? ", which is " + (G.secs / qtNextMark(HUB.quant, qrun.g)).toFixed(1) + " seconds a question." : ".") : "Every mark reached.") : "") + '</p>' +
@@ -37439,7 +37743,7 @@ var FND_PAGES = [
   ["calendar/week", "Calendar", "The next seven days", "week plan schedule"], ["calendar/forecast", "Forecast", "Assignments, exams and reviews coming up", "deadlines assignments exams due"], ["calendar/month", "Month", "What you did, day by day", "history"], ["calendar/settings", "Week & settings", "Classes, hockey, sleep, limits and calendars", "settings schedule sleep hockey practice import linked calendars apple outlook canvas ics early mornings in season priorities pace"],
   ["world", "News", "Headlines and what they teach", "wsj espn"], ["world/markets", "Markets", "Prices and rates with their graphs", "stocks bonds yields"], ["world/calendar", "Economic calendar", "Releases and their figures", "economy"], ["world/setup", "News connector", "Live prices and headlines", "setup keys"],
   ["finances", "Finances", "Your money, kept like a company's books", "money spending corporate"], ["finances/income", "Income statement", "Income streams, costs and what is left", "revenue expenses profit income job dividends spending"], ["finances/cash", "Cash and cards", "What you can spend, and when cards are due", "credit card due payment bills cash flow subscriptions rewards"], ["finances/balance", "Balance sheet", "What you own, less what you owe", "net worth accounts assets debt loans ratios"], ["finances/budget", "Budget", "What each line gets in a month", "plan forecast"], ["finances/entries", "Entries", "Every dollar in and out, and bank files", "transactions ledger import csv expense"], ["finances/portfolio", "Portfolio", "What you hold and what it is worth", "stocks schwab bitcoin gemini holdings investments"],
-  ["skills", "Skill Builder", "Every track and its level", "learn skills trophies"], ["school", "School", "Your courses and key dates", "courses classes"], ["school/grades", "Grades", "Where each course stands, and what the final has to be", "grade scores gpa weights final canvas"], ["quant", "Quant games", "Timed games, no stakes", "mental math"],
+  ["skills", "Skill Builder", "Every track and its level", "learn skills"], ["trophies", "Trophies", "What you have won, and what is close", "trophy room achievements badges awards secret"], ["school", "School", "Your courses and key dates", "courses classes"], ["school/grades", "Grades", "Where each course stands, and what the final has to be", "grade scores gpa weights final canvas"], ["quant", "Quant games", "Timed games, no stakes", "mental math"],
   ["polymath", "Polymath", "Reading and depth", "reading pages"], ["polymath/library", "Polymath: Library", "The book you are on, and the queue", "books queue"], ["polymath/fields", "Polymath: Fields", "Deep fields, essays and the map", "essay map"], ["polymath/review", "Polymath: Review", "The quarterly review", ""],
   ["library/all", "Library", "Every reference card", "formulas"], ["library/glossary", "Glossary", "Every term", "definitions"], ["library/reading", "Reading lists", "Books for each skill", ""], ["method", "How this works", "The method and its sources", "the science method"],
   ["c/s63/exam", "Series 63: Exam plan", "The exam date, Knopman hours and scores", "knopman marks nasaa securities exam benchmark"],
@@ -37557,6 +37861,49 @@ function fndLand(main) {
   /* an iPhone's keyboard covers the page rather than shrinking it: the list ends above the keys */
   if (vv) { var fit = function () { d.style.setProperty("--vvh", vv.height + "px"); }; vv.addEventListener("resize", fit); fit(); }
 })();
+
+/* ============================================================
+   UI 4f: the trophy room. The trophies and how each is won are in
+   sb/trophies.js (and the first set in sb/core.js); what they are
+   read from is trophyFacts in 10_state.js.
+   ============================================================ */
+var TR_SEEN_KEY = "sb-trophy-look";   /* when this device last opened the room: what was won since then arrives with a flourish */
+function trophyWhen(t) { return t.at > 1e12 ? "Won " + new Date(t.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "Won"; }
+function trophyCard(t, look) {
+  var hid = t.riddle && !t.got, a = el(!t.got && t.href ? "a" : "div", "trcard" + (t.got ? " got" : "") + (hid ? " hid" : "") + (t.got && look && t.at > look ? " new" : ""));
+  if (a.tagName === "A") a.href = t.href;
+  var pct = Math.round(100 * t.cur / t.max), stand = t.max > 1 ? (t.unit === "box" ? "Box " + t.cur + " of " + t.max : t.cur + " of " + t.max + (t.unit ? " " + t.unit : "")) : "";
+  a.innerHTML = '<span class="ti" aria-hidden="true">' + (hid ? "?" : t.icon) + "</span><b>" + (hid ? "Secret" : esc(t.name)) + "</b><p>" + esc(hid ? t.riddle : t.about) + "</p>" +
+    (t.got ? "<small>" + trophyWhen(t) + "</small>" : hid ? "" : (t.max > 1 ? '<div class="pbar"><span style="width:' + pct + '%"></span></div>' : "") + (stand || t.note ? "<small>" + esc([stand, t.note].filter(Boolean).join(", ")) + "</small>" : ""));
+  return a;
+}
+function trophyShelf(name, sub, count, list, look, tint) {
+  var s = el("section", "trshelf"), ul = el("ul", "trs");
+  s.innerHTML = "<header><h2>" + esc(name) + "</h2><p>" + esc(sub) + "</p><span>" + count + "</span></header>";
+  list.forEach(function (t) { var li = el("li"); li.appendChild(trophyCard(t, look)); paint(li, tint(t)); ul.appendChild(li); });
+  s.appendChild(ul); return s;
+}
+function drawTrophies(box) {
+  gmCheckTrophies();
+  var T = trophyList(), got = T.filter(function (t) { return t.got; }), look = +STORE.get(TR_SEEN_KEY) || 0, near = trNear(T, 4), hue = {}, secret = T.filter(function (t) { return t.riddle && !t.got; }).length;
+  TR_SHELVES.forEach(function (S) { hue[S.id] = S.k; });
+  var tint = function (t) { return hue[t.shelf]; };
+  box.appendChild(el("div", "vhead trtop", "<b>" + got.length + "</b><div><h1>of " + T.length + " trophies</h1><p>" + (secret ? plural(secret, "is", "are") + " secret. " : "") + "A trophy you have won is yours for good.</p></div>"));
+  learnTabs(box, "trophies");
+  if (near.length) box.appendChild(trophyShelf("Closest", "The ones you are already partway to", "", near, 0, tint));
+  TR_SHELVES.forEach(function (S) {
+    var L = T.filter(function (t) { return t.shelf === S.id; }), n = L.filter(function (t) { return t.got; }).length;
+    L.sort(function (a, b) { return (b.got ? 1 : 0) - (a.got ? 1 : 0); });
+    box.appendChild(trophyShelf(S.name, S.sub, n + " of " + L.length, L, look, tint));
+  });
+  try { STORE.set(TR_SEEN_KEY, String(Date.now())); } catch (e) {}
+}
+/* the way in from the Skills page: the last few won, and how many there are */
+function drawTrophyBand(box) {
+  var T = trophyList(), got = T.filter(function (t) { return t.got; }).sort(function (a, b) { return (b.at || 0) - (a.at || 0); }), a = el("a", "trband"); a.href = "#/trophies";
+  a.innerHTML = "<div><b>Trophy room</b><p>" + got.length + " of " + T.length + " won" + (got.length ? ". Latest: " + esc(got[0].name) : "") + "</p></div>" + (got.length ? '<span aria-hidden="true">' + got.slice(0, 5).map(function (t) { return t.icon; }).join("") + "</span>" : "");
+  box.appendChild(a);
+}
 
 /* ============================================================
    UI 5: Apply. The conversation simulator, dictation and writing

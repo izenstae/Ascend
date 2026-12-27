@@ -3,7 +3,7 @@
    and the course hub (path, reader, practice, level, library)
    ============================================================ */
 var view = "home", curHash = "", openLayer = {};
-var VIEWS = ["home", "calendar", "skills", "c", "poker", "school", "quant", "polymath", "library", "sync", "drill", "method", "goals", "world", "tasks", "progress", "recovery", "health", "reminders", "finances"];
+var VIEWS = ["home", "calendar", "skills", "c", "poker", "school", "quant", "polymath", "library", "sync", "drill", "method", "goals", "world", "tasks", "progress", "recovery", "health", "reminders", "finances", "trophies"];
 var ICON = {
   home: '<svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>',
   calendar: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
@@ -33,7 +33,7 @@ function drawNav() {
 /* Skill Builder: skills, school and the library share the Learn tab */
 function learnTabs(box, cur) {
   var d = learnDue(), n = el("nav", "subnav"); n.setAttribute("aria-label", "Learn");
-  n.innerHTML = [["skills", "Skills", d.skills], ["school", "School", d.school], ["school/grades", "Grades", 0], ["library", "Library", 0]].map(function (t) { return '<a href="#/' + t[0] + '"' + (cur === t[0] ? ' aria-current="page"' : "") + ">" + t[1] + (t[2] ? ' <span class="nbadge">' + t[2] + "</span>" : "") + "</a>"; }).join("");
+  n.innerHTML = [["skills", "Skills", d.skills], ["school", "School", d.school], ["school/grades", "Grades", 0], ["library", "Library", 0], ["trophies", "Trophies", 0]].map(function (t) { return '<a href="#/' + t[0] + '"' + (cur === t[0] ? ' aria-current="page"' : "") + ">" + t[1] + (t[2] ? ' <span class="nbadge">' + t[2] + "</span>" : "") + "</a>"; }).join("");
   var h = box.querySelector(".vhead"); box.insertBefore(n, h ? h.nextSibling : box.firstChild);
 }
 window.addEventListener("hashchange", function () { if (location.hash !== curHash) route(); });
@@ -69,6 +69,7 @@ function route() {
     else if (view === "progress") drawProgress(main);
     else if (view === "health" || view === "recovery") drawHealth(main, parts[1] || "", parts[2]);   /* recovery: the page before there was a Health section */
     else if (view === "reminders") drawReminders(main);
+    else if (view === "trophies") drawTrophies(main);
     else if (view === "drill") drawDrill(main);
   } catch (e) { main.innerHTML = '<div class="empty">Something went wrong drawing this page: ' + esc(e.message) + '. <a href="#/home">Back to Today</a></div>'; if (window.console) console.error(e); }
   main.querySelectorAll(".subnav [aria-current]").forEach(function (t) { var n = t.parentNode; if (n.scrollWidth > n.clientWidth) n.scrollLeft = t.offsetLeft - n.offsetLeft - (n.clientWidth - t.offsetWidth) / 2; });   /* a phone: the open tab in sight */
@@ -125,10 +126,7 @@ function drawSkills(box) {
   hubSkills().forEach(function (cid) { var c = COURSES[cid], d = dueIds(cid).length; card(cid, c.glyph, c.name, c.tagline, courseLevel(cid), [courseLessonsPassed(c) + " of " + courseLessonsTotal(c) + " lessons", d + " due", courseSkillIds(cid).filter(function (id) { return skills[id].box >= 6; }).length + " automatic"].concat(cid === "quant" ? ["Zetamac best " + qtBest(HUB.quant, "sprint")] : []), c.color, "#/c/" + cid, d); });
   var pmc = pmCardData(); card("polymath", pmc.glyph, "Polymath", "Real depth in two distant fields, a sample of many others, and the notes that connect them.", { name: "Reading: " + pmc.lv, count: 10, index: Math.floor(10 * Math.min(1, pmc.bar)) - 1, plain: true }, [pmc.meta, plural(pmQueue(PM).length, "book") + " queued"], pmc.color, "#/polymath", pmc.due);
   box.appendChild(grid);
-  var T = sbTrophies(trophySummary()), got = T.filter(function (t) { return t.got; });
-  var tp = el("div", "panel"); tp.style.marginTop = "16px";
-  tp.innerHTML = '<div class="ph"><h3>Trophies</h3><span>' + got.length + ' of ' + T.length + '</span></div><div class="cgrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin:0">' + T.map(function (t) { return '<div class="ccard trophy' + (t.got ? " got" : "") + '"><b>' + (t.got ? "🏆 " : "") + esc(t.name) + '</b><div class="cm">' + esc(t.about) + '</div><div class="pbar gold" style="margin-top:8px"><span style="width:' + Math.round(100 * t.cur / t.max) + '%"></span></div><div class="cm" style="margin-top:4px">' + t.cur + ' / ' + t.max + '</div></div>'; }).join("") + '</div>';
-  box.appendChild(tp);
+  drawTrophyBand(box);
 }
 
 /* ============================================================ COURSE HUB ============================================================ */
