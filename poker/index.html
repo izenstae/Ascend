@@ -7558,8 +7558,11 @@ var L_RULES = {
   sub: "Blinds, actions, raises, the pot",
   gist: "Forced bets start it, four betting rounds build it, the best five cards or the last player standing win it.",
   blocks: [
-    { t:"p", x:"Start with nothing assumed. Six players sit at the table. A plastic disc called the button marks the dealer seat and moves one place clockwise after every hand, so everyone takes turns in every seat." },
+    { t:"p", x:"Start with nothing assumed. Poker is played for the pot, the pile of chips in the middle. There are two ways to win it: everyone else gives up, or you show the best hand at the end. That is the whole game, and you only ever play one hand at a time." },
+    { t:"p", x:"Each player gets two cards that only they can see. Up to five more cards are then turned face up in the middle for everyone to use: three at once (the flop), then one (the turn), then one (the river). Your hand is the best five cards out of those seven. There is a round of betting before the flop, called preflop, and one after each of the three. The next lesson covers which hands beat which, so leave that for now." },
+    { t:"p", x:"Six players sit at the table. A plastic disc called the button marks the dealer seat and moves one place clockwise after every hand, so everyone takes turns in every seat." },
     { t:"p", x:"The two players left of the button post forced bets before any cards are dealt: the small blind, usually half a big blind, and the big blind. Without them nobody would ever need to play a hand. Everything in poker is measured in big blinds, written bb." },
+    { t:"p", x:"Four seats have short names you will see from here on: BTN is the button, SB the small blind, BB the big blind, and CO (the cutoff) the seat just before the button." },
     { t:"tbl", head:["On your turn you may","When"], rows:[
       ["Fold","Give up the hand and anything you have put in."],
       ["Check","Pass, when nobody has bet this round."],
@@ -9043,7 +9046,7 @@ async function wipeSaved(){
   epoch = statsEpoch = Date.now();
   if(canSave()){
     /* keep the new epoch on disk, so the next sync spreads the wipe instead of undoing it */
-    try{ if(sync.token) await STORE.set(SAVE_KEY, JSON.stringify(snapshot())); else await STORE.del(SAVE_KEY); }catch(e){}
+    try{ await STORE.set(SAVE_KEY, JSON.stringify(snapshot())); }catch(e){}
   }
   syncSoon();
   drawTOC(); drawTape(); drawSaveTag(); drawTrain(); drawGamePill();

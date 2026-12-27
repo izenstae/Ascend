@@ -138,9 +138,10 @@ function hsNormHub(h) {
 }
 function hsMergeHub(a, b) {
   a = hsNormHub(a); b = hsNormHub(b);
+  var bg = hsBegunMax(a, b); a = hsBeginHub(a, bg); b = hsBeginHub(b, bg);
   /* a newer epoch (a deliberate wipe) beats everything older */
   if (a.epoch !== b.epoch) { var w = a.epoch > b.epoch ? a : b; return JSON.parse(JSON.stringify(w)); }
-  var m = hsEmptyHub(); m.epoch = a.epoch;
+  var m = hsEmptyHub(); m.epoch = a.epoch; if (a.begun) m.begun = a.begun;
   /* a passed lesson holds the time it was passed (1 on copies from before stamps), so a later reset can outrank it */
   Object.keys(a.progress).concat(Object.keys(b.progress)).forEach(function (k) { if (a.progress[k] || b.progress[k]) m.progress[k] = Math.max(1, hsMaxNum(a.progress[k], b.progress[k])); });
   Object.keys(a.skills).concat(Object.keys(b.skills)).forEach(function (k) { m.skills[k] = hsNewerSkill(a.skills[k], b.skills[k]); });
@@ -208,6 +209,44 @@ function hsApplyResets(h) {
   return h;
 }
 
+/* a track begun again from zero: begun[track] is the moment before which its progress no longer counts. A copy without that mark
+   (a device not updated yet, an old backup, or a file last written by an older version, which drops the mark) loses the track's
+   old progress before it is merged, so it cannot come back. Lessons passed, skills first made and games played after the moment stay.
+   The day log (minutes, answers, XP, streak) is history and is not touched. Inputs are never changed in place. */
+function hsBegunMax(a, b) { var x = hsNumsOf(hsObj(a).begun), y = hsNumsOf(hsObj(b).begun), m = {}; Object.keys(x).concat(Object.keys(y)).forEach(function (k) { m[k] = hsMaxNum(x[k], y[k]); }); return m; }
+function hsBeginHub(h, T) {
+  var had = hsNumsOf(h.begun), todo = Object.keys(T).filter(function (c) { return T[c] > hsNum(had[c]); });
+  if (!todo.length) return h;
+  var out = Object.assign({}, h, { begun: Object.assign({}, had) });
+  todo.forEach(function (c) {
+    var t = T[c], keep = function (m, f) { var o = {}; Object.keys(m).forEach(function (k) { if (f(k, m[k])) o[k] = m[k]; }); return o; };
+    out.begun[c] = t;
+    out.progress = keep(out.progress, function (k, v) { return k.indexOf(c + ":") !== 0 || +v > t; });
+    out.skills = keep(out.skills, function (k, s) { return (k.indexOf(c + ":") !== 0 && k.indexOf("rule:" + c + ":") !== 0) || hsNum(s.at) > t; });
+    out.apply = keep(out.apply, function (k) { return k.indexOf(c + ":") !== 0; });
+    out.placed = keep(out.placed, function (k) { return k !== c; });
+    if (c === "chess" && out.chess) { var g = out.chess.games.filter(function (x) { return hsNum(x.t) > t; }); out.chess = g.length ? { d: out.chess.d.filter(function (x) { return hsIsObj(x) && hsNum(x.t) > t; }), games: g, puzzle: 1000, pn: 0, ph: [] } : null; }
+  });
+  return out;
+}
+/* PokerPro's three stores, begun again at t. Its course carries the moment as its own wipe stamp, which every version honours;
+   the table and the game state have no stamp, so a copy that is unmarked, or whose course is older, loses them too.
+   A course whose every study day is after t was started afresh already and only takes the stamp. */
+function hsBeginPoker(x, t, marked) {
+  var p = hsIsObj(x.poker) ? x.poker : null, old = !!p && hsNum(p.epoch) < t;
+  var out = { poker: x.poker, pokerGame: x.pokerGame, pokerSim: x.pokerSim };
+  if (!t || (marked && !old)) return out;
+  if (old) {
+    var d = new Date(t), day = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2), days = Object.keys(hsObj(p.plog));
+    if (days.length && days.every(function (k) { return k > day; })) { out.poker = Object.assign({}, p, { epoch: t }); return out; }
+    var log = {}; days.forEach(function (k) { var e = hsObj(p.plog[k]); log[k] = { s: hsNum(e.s), n: hsNum(e.n), ok: hsNum(e.ok) }; });
+    out.poker = Object.assign({}, p, { epoch: t, statsEpoch: hsMaxNum(p.statsEpoch, t), progress: {}, skills: {}, stats: null, table: null, openLayer: 0, plog: log });
+  }
+  if (hsIsObj(x.pokerGame)) { out.pokerGame = { seen: {} }; ["goal", "goalAt", "conf"].forEach(function (k) { if (x.pokerGame[k] != null) out.pokerGame[k] = x.pokerGame[k]; }); }
+  if (hsIsObj(x.pokerSim)) out.pokerSim = Object.assign({}, x.pokerSim, { career: null, level: null });
+  return out;
+}
+
 /* a restarted schedule: { at, day, days }. `day` is the local midnight the schedule starts again from, `days` how many days
    the backlog is spread over. Whatever was due before `day` comes back on one of those days, picked from the skill's id, so every
    device lands on the same date whatever order they sync in, and an old copy arriving later is moved again, not brought back.
@@ -272,6 +311,8 @@ function hsNorm(x) {
 }
 function hsMergeAll(a, b) {
   a = hsNorm(a); b = hsNorm(b);
+  var bt = hsNum(hsBegunMax(a.hub, b.hub).poker);
+  a = Object.assign({}, a, hsBeginPoker(a, bt, hsNum(hsObj(a.hub.begun).poker) >= bt)); b = Object.assign({}, b, hsBeginPoker(b, bt, hsNum(hsObj(b.hub.begun).poker) >= bt));
   var out = hsEmpty();
   /* unknown top-level keys ride along: whichever side has one, the remote (b) when both do */
   Object.keys(a).concat(Object.keys(b)).forEach(function (k) { if (HS_KEYS.indexOf(k) < 0) out[k] = b[k] !== undefined ? b[k] : a[k]; });
@@ -310,4 +351,4 @@ function hsCanon(x) {
   return "{" + Object.keys(x).filter(function (k) { return k !== "devices" && x[k] !== undefined; }).sort().map(function (k) { return JSON.stringify(k) + ":" + hsCanon(x[k]); }).join(",") + "}";
 }
 
-if (typeof module !== "undefined") module.exports = { HS_FILE: HS_FILE, hsEmptyHub: hsEmptyHub, hsNormHub: hsNormHub, hsMergeHub: hsMergeHub, hsMergeM340: hsMergeM340, hsEmpty: hsEmpty, hsNorm: hsNorm, hsMergeAll: hsMergeAll, hsDayMerge: hsDayMerge, hsCanon: hsCanon, hsMergePokerGame: hsMergePokerGame, hsUnionBy: hsUnionBy, hsNewerSkill: hsNewerSkill, hsRestart: hsRestart, hsApplyRestart: hsApplyRestart, hsMergePlanDone: hsMergePlanDone };
+if (typeof module !== "undefined") module.exports = { HS_FILE: HS_FILE, hsEmptyHub: hsEmptyHub, hsNormHub: hsNormHub, hsMergeHub: hsMergeHub, hsMergeM340: hsMergeM340, hsEmpty: hsEmpty, hsNorm: hsNorm, hsMergeAll: hsMergeAll, hsDayMerge: hsDayMerge, hsCanon: hsCanon, hsMergePokerGame: hsMergePokerGame, hsUnionBy: hsUnionBy, hsNewerSkill: hsNewerSkill, hsBeginHub: hsBeginHub, hsBeginPoker: hsBeginPoker, hsRestart: hsRestart, hsApplyRestart: hsApplyRestart, hsMergePlanDone: hsMergePlanDone };

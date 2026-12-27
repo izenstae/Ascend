@@ -772,13 +772,32 @@ const server = http.createServer((q, s) => { let u = decodeURIComponent(q.url.sp
     await p2.evaluate(() => { const old = Date.now() - 91 * 864e5, sk = { box: 3, due: old, run: 0, n: 9, ok: 8, lapses: 0, last: old - 7 * 864e5, secs: 90, hist: [] };
       COURSES.he.lessonList.concat(COURSES.chess.lessonList).slice(0, 12).forEach(L => { progress[L.course + ":" + L.id] = old; lessonSkillIds(COURSES[L.course], L).forEach(id => { skills[id] = Object.assign({}, sk); }); });
       skills["chess:chvalue"] = Object.assign({}, sk); plog[dayKey(old)] = { s: 600, n: 9, ok: 8, x: 120, by: {} };
-      STORE.set(POKER_KEYS.course, JSON.stringify({ progress: { price: 1 }, skills: { potodds: Object.assign({}, sk) }, plog: {} })); saveNow(); });
+      STORE.set(POKER_KEYS.course, JSON.stringify({ epoch: BEGIN.poker, progress: { price: 1 }, skills: { potodds: Object.assign({}, sk) }, plog: {} })); saveNow(); });
     const before = await p2.evaluate(() => Object.keys(progress).length);
     await p2.reload(); await p2.waitForTimeout(700); const a = await read();
     ok(a.r && a.late < 1 && !/Overdue by/.test(a.text) && /schedule starts today/.test(a.text), "a 91-day backlog restarts today: " + JSON.stringify(a.r) + " late " + a.late);
     ok(a.box === 3 && a.xp === 120 && a.lessons === before && a.poker === 1, "boxes, XP and lessons are kept");
     await p2.clock.setFixedTime(new Date(2027, 0, 20, 9)); await p2.reload(); await p2.waitForTimeout(700); const b = await read();
     ok(b.r.at === a.r.at && b.late > 5 && !/schedule starts today/.test(b.text), "it runs once: a later backlog is shown as it is");
+    await ctx2.close(); }
+  /* poker and chess begun again: old progress in both goes once, on this device and in an old copy; the rest stays, and new work is kept */
+  { const p2 = await open({ viewport: { width: 1100, height: 900 } }), ctx2 = p2.context(); p2.on("pageerror", e => errors.push("begin: " + e.message));
+    await p2.clock.setFixedTime(new Date(2026, 11, 28, 9)); await p2.goto(base + "#/home");
+    await p2.evaluate(() => { const old = BEGIN_AT - 9 * 864e5, sk = { box: 3, due: old, n: 9, ok: 8, last: old, hist: [] };
+      ["chess", "sv"].forEach(c => COURSES[c].lessonList.slice(0, 6).forEach(L => { progress[c + ":" + L.id] = old; lessonSkillIds(COURSES[c], L).forEach(id => { skills[id] = Object.assign({}, sk); }); }));
+      HUB.chess = { d: [{ t: old, q: 50 }], games: [{ t: old, moves: [] }], puzzle: 1300, pn: 40, ph: [] }; HUB.placed.chess = 2; plog[dayKey(old)] = { s: 600, n: 9, ok: 8, x: 120, by: {} }; delete HUB.begun;
+      STORE.set(POKER_KEYS.course, JSON.stringify({ epoch: 0, progress: { rules: 1, price: 1 }, skills: { potodds: sk }, plog: { [dayKey(old)]: { s: 300, n: 5, ok: 4, x: 90, g: 1 } } }));
+      STORE.set(POKER_KEYS.sim, JSON.stringify({ set: { lineup: "tough" }, career: { hands: 80, decisions: 200 }, level: null })); saveNow(); });
+    const old = await p2.evaluate(() => JSON.stringify(syncLocal()));
+    const look = () => p2.evaluate(() => { const c = k => Object.keys(progress).filter(x => x.indexOf(k + ":") === 0).length; return { chess: c("chess"), sv: c("sv"), csk: courseSkillIds("chess").length, ch: HUB.chess, xp: hubTotalXP(), poker: pokerRead(), next: nextLesson(COURSES.chess).id, kept: !!STORE.get(BEGIN_KEPT), set: pokerRaw().sim.set.lineup, text: document.body.innerText }; });
+    const zero = x => x.chess === 0 && x.csk === 0 && !x.ch && x.sv === 6 && x.xp === 120 && x.poker.lessons === 0 && x.poker.skills === 0 && x.poker.hands === 0 && x.poker.xp === 0 && x.next === "ch_board" && x.set === "tough";
+    await p2.reload(); await p2.waitForTimeout(700); let a = await look();
+    ok(zero(a) && a.kept && /start again from zero/.test(a.text), "poker and chess are at zero, Swedish, XP and settings are not: " + JSON.stringify(Object.assign(a, { text: "" })));
+    await p2.evaluate(o => { syncApply(hsMergeAll(syncLocal(), hsNorm(JSON.parse(o)))); }, old); ok(zero(await look()), "an old copy syncing in does not bring them back");
+    await p2.evaluate(() => { progress["chess:ch_board"] = Date.now(); lessonSkillIds(COURSES.chess, COURSES.chess.lessonById.ch_board).forEach(id => skillOf(id)); saveNow(); const c = pokerRaw().course; c.progress.rules = 1; STORE.set(POKER_KEYS.course, JSON.stringify(c)); });
+    await p2.evaluate(o => { syncApply(hsMergeAll(hsNorm(JSON.parse(o)), syncLocal())); }, old); await p2.reload(); await p2.waitForTimeout(700); a = await look();
+    ok(a.chess === 1 && a.csk > 0 && a.poker.lessons === 1 && !/start again from zero/.test(a.text), "lessons passed since are kept, and it runs once");
+    await p2.goto(base + "#/poker/learn"); await p2.waitForTimeout(900); ok(await p2.evaluate(() => /1 of 42/.test(document.querySelector("iframe").contentDocument.body.innerText)), "PokerPro opens on the new progress");
     await ctx2.close(); }
   if (fails) console.log("To repeat it: TEST_SEED=" + SEED + (process.env.TEST_NOW ? " TEST_NOW=" + NOW : "") + " node tools/smoke.js");
   await browser.close(); server.close();

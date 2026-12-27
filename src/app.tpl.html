@@ -2350,7 +2350,7 @@ async function wipeSaved(){
   epoch = statsEpoch = Date.now();
   if(canSave()){
     /* keep the new epoch on disk, so the next sync spreads the wipe instead of undoing it */
-    try{ if(sync.token) await STORE.set(SAVE_KEY, JSON.stringify(snapshot())); else await STORE.del(SAVE_KEY); }catch(e){}
+    try{ await STORE.set(SAVE_KEY, JSON.stringify(snapshot())); }catch(e){}
   }
   syncSoon();
   drawTOC(); drawTape(); drawSaveTag(); drawTrain(); drawGamePill();

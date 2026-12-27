@@ -241,6 +241,31 @@ function restartSchedule() {
   if (n || p) saveSoon();
   return n + p;
 }
+/* Evan asked on December 26, 2026 to begin poker and chess again from zero: what those two tracks earned before that moment is
+   dropped on each device the first time this version opens, and in every copy a sync or a backup brings in (sb/hubsync.js).
+   Every other track, and the record of days studied, stays. What was dropped is kept beside the hub on that device. */
+var BEGIN_AT = Date.UTC(2026, 11, 27, 1, 17, 43), BEGIN = { chess: BEGIN_AT, poker: BEGIN_AT }, BEGIN_KEPT = "sb-before-restart-v1";
+function beginAgain() {
+  if (saveHold) return false;
+  var pr = pokerRaw(), had = hsObj(HUB.begun), marked = +had.poker >= BEGIN.poker;
+  if (marked && +had.chess >= BEGIN.chess && pr.course && +pr.course.epoch >= BEGIN.poker) return false;
+  var was = hubSnapshot(), hub = hsBeginHub(hsNormHub(was), BEGIN), pk = hsBeginPoker({ poker: pr.course, pokerGame: pr.game, pokerSim: pr.sim }, BEGIN.poker, marked);
+  var size = function (h, p) { return Object.keys(h.progress).length + Object.keys(h.skills).length + (h.chess ? h.chess.games.length + 1 : 0) + Object.keys(hsObj(hsObj(p).progress)).length + Object.keys(hsObj(hsObj(p).skills)).length; };
+  var lost = size(was, pr.course) > size(hub, pk.poker);
+  if (lost && !STORE.get(BEGIN_KEPT)) { try { STORE.set(BEGIN_KEPT, JSON.stringify({ at: Date.now(), progress: was.progress, skills: was.skills, chess: was.chess, apply: was.apply, placed: was.placed, poker: pr.course, pokerGame: pr.game, pokerSim: pr.sim })); } catch (e) {} }
+  /* PokerPro first: if its store cannot be written the mark is not set, and the next opening tries again */
+  try {
+    if (pk.poker) STORE.set(POKER_KEYS.course, JSON.stringify(pk.poker));
+    else if (!STORE.get(POKER_KEYS.course)) STORE.set(POKER_KEYS.course, JSON.stringify({ epoch: BEGIN.poker, statsEpoch: BEGIN.poker, progress: {}, skills: {}, plog: {} }));
+    if (pk.pokerGame) STORE.set(POKER_KEYS.game, JSON.stringify(pk.pokerGame));
+    if (pk.pokerSim) STORE.set(POKER_KEYS.sim, JSON.stringify(pk.pokerSim));
+  } catch (e) { return false; }
+  hubHydrate(hub); saveNow();
+  if (lost) toast("<b>Poker and chess start again from zero.</b> The first lesson of each is next. Everything else is as you left it.", "goal");
+  return lost;
+}
+/* a hub cleared by hand keeps the mark, or PokerPro would be begun again with it */
+function begunHere() { var c = pokerRaw().course; return HUB.begun || (c && +c.epoch >= BEGIN.poker ? Object.assign({}, BEGIN) : {}); }
 /* un-pass a stage's lessons and drop their skills; the stamps in HUB.resets make the reset hold through sync */
 function resetStage(c, S) {
   var now = Date.now(), n = 0;
