@@ -34,6 +34,7 @@ self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;   /* sync (api.github.com) and fonts go straight to the network */
   if (/\/world\/latest\.json$/.test(new URL(req.url).pathname)) return;   /* the day's numbers: always the network; the app keeps its own last copy */
+  if (/\/voice\//.test(new URL(req.url).pathname)) return;   /* recorded voices: the app keeps them in a cache of their own (sb/ui/11_vox.js) */
   if (req.mode === "navigate" || /\.html$/.test(new URL(req.url).pathname) || /\/$/.test(new URL(req.url).pathname)) {
     e.respondWith(fetch(req).then(function (res) {
       if (res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); return res; }

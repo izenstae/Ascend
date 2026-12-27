@@ -140,7 +140,7 @@ const server = http.createServer((q, s) => { let u = decodeURIComponent(q.url.sp
   await go("#/world/e/pce"); ok(await page.evaluate(() => document.querySelectorAll(".wgraphs svg").length === 5 && !!document.querySelector(".wgraphs .ref")), "a release has a graph for each figure, against the Fed's aim"); ok(!(await page.evaluate(() => /NaN|undefined/.test(document.getElementById("main").innerHTML))), "and no broken points");
   /* the connections travel in the locked copy: a new device needs the token and the passphrase, and nothing else */
   await go("#/skills"); ok(await page.evaluate(async () => {
-    const files = { file: null }, real = [hubReadGist, hubWriteGist, sync.token, sync.gist, sync.login, window.fetch], NK = "n".repeat(32), WK = "w".repeat(32), why = [], ck = (c, m) => { if (!c) why.push(m); }, rest = () => new Promise(r => setTimeout(r, 60)), file = () => JSON.parse(files.file).life, inside = async () => (await lifeFrom(file())).life.links;
+    const files = { file: null }, real = [hubReadGist, hubWriteGist, sync.token, sync.gist, sync.login, window.fetch], NK = "n".repeat(32), WK = "w".repeat(32), why = [], ck = (c, m) => { if (!c) why.push(m); }, rest = async () => { const t = performance.now(); do await new Promise(r => setTimeout(r, 60)); while (worldBusy && performance.now() - t < 5000); }, file = () => JSON.parse(files.file).life, inside = async () => (await lifeFrom(file())).life.links;
     hubReadGist = async () => hsNorm(JSON.parse(files.file || "{}")); hubWriteGist = async (t, g, st) => { files.file = JSON.stringify(st); }; sync.token = "t"; sync.gist = "g"; sync.login = "me";
     let newsKeyNow = NK; window.fetch = (u, o) => { u = String(u); const k = o && o.headers && o.headers.authorization, a = (x, s) => Promise.resolve(new Response(JSON.stringify(x), { status: s || 200 })); if (u.indexOf("https://n.workers.dev") === 0) return k === "Bearer " + newsKeyNow ? a(window.__w) : a({ error: "key" }, 401); if (u.indexOf("https://w.workers.dev") === 0) return k === "Bearer " + WK ? a({ day: todayKey(), recovery: 61, slept: 7.1, need: 8.2 }) : a({ error: "key" }, 401); return real[5](u, o); };
     const now = () => ({ L: LIFE, k: lifeLock, n: STORE.get(NEWS_KEY), w: STORE.get(WHOOP_KEY) }), be = d => { LIFE = d ? d.L : lfNew(); lifeLock = d ? d.k : { key: null, seen: null, over: 0 }; lifeBox = null; STORE.set(LIFE_KEY, JSON.stringify(LIFE)); STORE.set(NEWS_KEY, d ? d.n : "{}"); STORE.set(WHOOP_KEY, d ? d.w : "{}"); worldBusy = false; };
@@ -413,6 +413,18 @@ const server = http.createServer((q, s) => { let u = decodeURIComponent(q.url.sp
   }
   await page.evaluate(() => { Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: () => Promise.reject() } }); }); await page.click(".vtalk .act.go"); await page.waitForTimeout(40);
   ok(await page.evaluate(() => String(getSelection()).indexOf("Be my Spanish") >= 0), "and is selected when the browser will not copy");
+  /* the recorded Swedish plays, is kept for offline use, and a language with no voice on the device is not read with an English one */
+  {
+    const wait = f => page.waitForFunction(f, null, { timeout: 15000 }).then(() => true, () => false);
+    ok(await wait(() => vox.sv && vox.sv.clips), "the list of recordings loads");
+    await page.mouse.click(5, 5);
+    ok(await page.evaluate(() => { const was = speakDevice; let dev = 0; speakDevice = () => { dev++; }; const b = vox.sv.played || 0; window.__vox = b; const r = speak("tack", "sv-SE"); speakDevice = was; return r && !dev && capsFor("sv").tts && !!capsFor("sv").clip && !capsFor("es").clip; }), "Swedish is a recording, not the device's voice");
+    ok(await wait(() => vox.sv.played > window.__vox), "and it plays");
+    ok(await wait(() => !vox.sv.keeping && !vox.sv.wanted), "every pack is fetched in the background");
+    ok(await page.evaluate(async () => { const c = await caches.open("ascend-voice"), k = await c.keys(); return k.length === vox.sv.packs + 1; }), "and kept on the device");
+    ok(await page.evaluate(async () => { const real = window.fetch, b = vox.sv.played; window.fetch = () => Promise.reject(new Error("offline")); vox.sv.mem = []; speak("Hon är lärare.", "sv-SE"); for (let i = 0; i < 60 && vox.sv.played === b; i++) await new Promise(z => { const m = new MessageChannel(); m.port1.onmessage = z; setTimeout(() => m.port2.postMessage(0), 50); }); window.fetch = real; return vox.sv.played > b; }), "a recording plays offline");
+    ok(await page.evaluate(() => { const was = SPEECH.voices, say = speechSynthesis.speak; let said = 0; speechSynthesis.speak = () => { said++; }; SPEECH.voices = [{ name: "Samantha", lang: "en-US", localService: true }]; speak("שלום", "he-IL"); const none = said; SPEECH.voices = SPEECH.voices.concat([{ name: "Carmit", lang: "he-IL", localService: true }, { name: "Carmit (Enhanced)", lang: "he-IL", localService: true }]); const best = voiceFor("he-IL").name; SPEECH.voices = was; speechSynthesis.speak = say; return none === 0 && best === "Carmit (Enhanced)"; }), "Hebrew is never read by an English voice, and the fuller voice is preferred");
+  }
   /* conversation: one turn */
   await go("#/c/sv/apply"); await page.click("text=Hello, who are you?"); await page.waitForTimeout(150);
   await page.fill("input[type=text]", "Jag heter Erik"); await page.keyboard.press("Enter"); await page.waitForTimeout(150);

@@ -369,16 +369,33 @@ function voiceFor(code) {
   var exact = SPEECH.voices.filter(function (v) { return v.lang && v.lang.toLowerCase().replace("_", "-") === code.toLowerCase(); });
   var any = SPEECH.voices.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf(lang) === 0; });
   var list = exact.length ? exact : any;
-  list.sort(function (a, b) { return (b.localService ? 1 : 0) - (a.localService ? 1 : 0); });
+  /* the fuller voices a person can download first, then those on the device */
+  var rank = function (v) { return (/premium|enhanced|natural/i.test(v.name || "") ? 2 : 0) + (v.localService ? 1 : 0); };
+  list.sort(function (a, b) { return rank(b) - rank(a); });
   return list[0] || null;
 }
+/* clip: only for a language with recordings (sb/vox.js): is there one of this text? */
 function capsFor(lang) {
-  var code = (LG_LANG[lang] || {}).code || "en-US";
-  return { tts: !!voiceFor(code), asr: !!(window.SpeechRecognition || window.webkitSpeechRecognition) && navigator.onLine !== false };
+  var code = (LG_LANG[lang] || {}).code || "en-US", rec = !!(vox[lang] && vox[lang].clips);
+  var caps = { tts: rec || !!voiceFor(code), asr: !!(window.SpeechRecognition || window.webkitSpeechRecognition) && navigator.onLine !== false };
+  if (rec) caps.clip = function (text) { return voxHas(lang, text); };
+  return caps;
 }
+/* a recording where there is one, else the device's voice for the language */
 function speak(text, code, rate) {
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+  if (voxPlay(code.split("-")[0], text, function () { speakDevice(text, code, rate); })) return true;
+  voxStop(); return speakDevice(text, code, rate);
+}
+function speakDevice(text, code, rate) {
   if (!("speechSynthesis" in window)) return false;
-  try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(lgStrip(text)); var v = voiceFor(code); if (v) u.voice = v; u.lang = code; u.rate = rate || 0.9; speechSynthesis.speak(u); return !!v; } catch (e) { return false; }
+  var v = voiceFor(code);
+  /* with no voice for the language a browser reads the words with its English one, which teaches the wrong sounds: stay silent and say why, once */
+  if (!v && SPEECH.voices.length) {
+    if (!SPEECH.told) { SPEECH.told = true; toast("This device has no " + ((LG_LANG[code.split("-")[0]] || {}).name || "matching") + " voice, so nothing is read aloud.", ""); }
+    return false;
+  }
+  try { var u = new SpeechSynthesisUtterance(lgStrip(text)); if (v) u.voice = v; u.lang = code; u.rate = rate || 0.9; speechSynthesis.speak(u); return !!v; } catch (e) { return false; }
 }
 function listen(code, onResult, onErr) {
   var R = window.SpeechRecognition || window.webkitSpeechRecognition;

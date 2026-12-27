@@ -1373,10 +1373,11 @@ var SV_SOUNDS = [
   ["station", "sj-sound", "station"], ["människa", "sj-sound", "human"], ["sjuk", "sj-sound", "ill"], ["skön", "sj-sound", "pleasant"], ["kall", "hard k", "cold"], ["köpa", "soft k (tj-sound)", "buy"]
 ];
 /* minimal pairs: [long vowel word, short vowel word, meaning of each] */
+/* [long, short, meanings, 1 when the two recordings sound too alike to ask which was heard] */
 var SV_PAIRS = [
-  ["vit", "vitt", "white (en) / white (ett)"], ["tak", "tack", "roof / thanks"], ["ful", "full", "ugly / full"], ["mat", "matt", "food / dull"], ["bus", "buss", "mischief / bus"],
-  ["sil", "sill", "strainer / herring"], ["väg", "vägg", "road / wall"], ["hat", "hatt", "hate / hat"], ["glas", "glass", "glass / ice cream"], ["kal", "kall", "bare / cold"],
-  ["lam", "lamm", "paralysed / lamb"], ["vis", "viss", "wise / certain"]
+  ["vit", "vitt", "white (en) / white (ett)"], ["tak", "tack", "roof / thanks"], ["ful", "full", "ugly / full"], ["mat", "matt", "food / dull", 1], ["bus", "buss", "mischief / bus"],
+  ["sil", "sill", "strainer / herring"], ["väg", "vägg", "road / wall", 1], ["hat", "hatt", "hate / hat", 1], ["glas", "glass", "glass / ice cream"], ["kal", "kall", "bare / cold", 1],
+  ["lam", "lamm", "paralysed / lamb", 1], ["vis", "viss", "wise / certain"]
 ];
 var SV_LETTERS = [
   ["å", "'o' as in 'more'; long: 'gå', short: 'gått'"], ["ä", "'e' as in 'bed' (before r more open, like 'air'): 'äta', 'här'"], ["ö", "like French 'eu' / German 'ö', lips rounded: 'öl', 'höra'"],
