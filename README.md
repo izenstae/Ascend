@@ -4,7 +4,7 @@ The place to run your day. One front page for tasks, goals, a line to get you go
 
 **Open it:** <https://izenstae.github.io/Ascend/> (the old address, `/SkillBuilder/`, forwards here from the `izenstae.github.io` repository)
 
-![The front page: quote, tasks, goals, markets and the economic calendar](docs/img/home.webp)
+![The front page: what is next, the day as a climb, the quote and tasks](docs/img/home.webp)
 
 *Every screenshot uses made-up tasks, goals, headlines and prices.*
 
@@ -111,7 +111,7 @@ On the question of the best way to learn a language without immersion: what peop
 index.html              the hub, built from sb/ (do not edit; run node build.js); the Math 340 app is inlined into it
 sw.js                   the service worker, generated: every file the hub and PokerPro need offline
 voice/                  the recorded Swedish: 4,881 clips in packs, made by tools/voice/ and kept offline by the app
-fonts/                  Archivo (OFL), the one typeface, cached offline with the rest
+fonts/                  Sofia Sans and Sofia Sans Extra Condensed (OFL), cached offline with the rest
 site/                   the hub's manifest, icon and the service-worker template
 poker/                  PokerPro, built from src/, shown inside the hub's frame at #/poker (and still a page of its own)
 school/math340/         the MATH 340 Probability Studio: its content and app, inlined into the hub, and its own tests and standalone page
