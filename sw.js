@@ -1,7 +1,7 @@
 /* Ascend service worker: the hub, PokerPro and the Math 340 tool all work offline after one visit.
    Pages: network first (the newest version when online), falling back to the cache. Everything else: cache first.
    The cache name carries a hash of the build, so a new build replaces the old cache on the next load. */
-var CACHE = "skillbuilder-f03077c9d5";
+var CACHE = "skillbuilder-74c09acc54";
 var CORE = [
  "./",
  "./index.html",
@@ -16,7 +16,10 @@ var CORE = [
  "./poker/icon-180.png",
  "./school/math340/",
  "./school/math340/index.html",
- "./fonts/archivo.woff2",
+ "./fonts/sofia.woff2",
+ "./fonts/sofia-ext.woff2",
+ "./fonts/sofia-tall.woff2",
+ "./fonts/sofia-tall-ext.woff2",
  "./fonts/symbols.woff2",
  "./pdf/pdf.min.js",
  "./pdf/pdf.worker.min.js",
