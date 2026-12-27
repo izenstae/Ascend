@@ -35,20 +35,20 @@ var schWeek = {};
 function schQuota(sc, R, now) {
   if (!R.native) return R;
   var S = HUB.plan, key = dayKey(now), c = COURSES[sc.native], id = "school:" + sc.id, p = Math.min(SCH_MAX_LESSONS, R.passedToday), d0 = new Date(now), nowMin = d0.getHours() * 60 + d0.getMinutes();
-  var todo = c.lessonList.filter(function (L) { return passable(L) && L.due && !R.done(L.id); }), mine = weekItems(key).filter(function (x) { return x.skill === id; }), rooms = [], sits = [];
+  var todo = c.lessonList.filter(function (L) { return passable(L) && L.due && !R.done(L.id); }), mine = weekItems(key).filter(function (x) { return x.skill === id; }), rooms = [], sits = [], shut = [];
   var before = [], all = schOrder(now); all = all.slice(0, Math.max(0, all.map(function (x) { return x.id; }).indexOf(sc.id)));
   all.forEach(function (x) { if (!x.native || plPriority(S, "school:" + x.id) === 0) return; if (!schWeek[x.id] || schWeek[x.id].key !== key) schQuota(x, schoolRead(x), now); before.push(schWeek[x.id].min); });
   for (var i = 0; i < PL_WEEK; i++) {
     var k = plKeyAdd(key, i), wd = plKeyDate(k).getDay(), rev = mine.filter(function (x) { return i ? x.day === i : x.day <= 0; }).reduce(function (a, x) { return a + x.min; }, 0) + (i ? 0 : (((plog[key] || {}).by || {})[c.id] || {}).r / 60 || 0);
     var sit = Math.min(schSit(), rev), room = plBudget(S, wd, k, key).room - plProjectWork(S, k, key).reduce(function (a, p) { return a + (p.id === "s63" ? Math.min(p.min, 45) : 0); }, 0) - sit - before.reduce(function (a, m) { return a + m[i]; }, 0);
-    sits.push(sit);
+    sits.push(sit); shut.push(!!plExamHold(k));
     if (plBig(S, wd) && !plGameDay(S, wd, k)) room *= 2;   /* a lesson that could go on any day goes on the big one */
     if (!i) room = Math.min(room, plFree(S, wd, k).reduce(function (a, w) { return a + Math.max(0, w.t - Math.max(w.f, nowMin)); }, 0));   /* late in the evening there is only the evening */
     rooms.push(room);
   }
   var due = todo.map(function (L) { return schDaysUntil(L.due, now); }), first = due.length ? Math.max(1, due[0]) : 1;
   for (i = 0; i < p; i++) due.unshift(first);
-  var q = plQuota(due, PL_WEEK), plan = plSpread(rooms, q.by.slice(p).map(function (by, j) { return { by: by, min: schFull(todo[j]) }; }), SCH_MAX_LESSONS, p);
+  var q = plQuota(due, PL_WEEK), plan = plSpread(rooms, q.by.slice(p).map(function (by, j) { return { by: by, min: schFull(todo[j]) }; }), SCH_MAX_LESSONS, p, shut);
   R.quota = Math.max(0, plan.n[0] - p);
   var at = 0; schWeek[sc.id] = { key: key, n: plan.n, late: plan.late, min: plan.n.map(function (n, d) { var m = sits[d]; for (var j = d ? 0 : p; j < n && at < todo.length; j++) m += schFull(todo[at++]); return m; }) };
   return R;

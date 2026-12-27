@@ -26,13 +26,13 @@ function plQuota(due, n) {
   return { count: q, by: by };
 }
 /* give each lesson the day with the most room left, no later than its day and no more than max a day.
-   had: lessons already done today, which take today's places.    rooms: minutes free for them each day. lessons: [{ min, by }] in order. { n: lessons per day, late: how many had no day in time } */
-function plSpread(rooms, lessons, max, had) {
+   shut: days that take none (around an exam). had: lessons already done today, which take today's places.    rooms: minutes free for them each day. lessons: [{ min, by }] in order. { n: lessons per day, late: how many had no day in time } */
+function plSpread(rooms, lessons, max, had, shut) {
   var room = rooms.slice(), n = rooms.map(function (r, i) { return i ? 0 : had || 0; }), late = 0;
   lessons.forEach(function (L) {
     var best = -1;
-    for (var d = 0; d <= L.by && d < n.length; d++) if (n[d] < max && (best < 0 || room[d] > room[best])) best = d;
-    if (best < 0) { late++; for (d = L.by + 1; d < n.length; d++) if (n[d] < max) { best = d; break; } }
+    for (var d = 0; d <= L.by && d < n.length; d++) if (!(shut && shut[d]) && n[d] < max && (best < 0 || room[d] > room[best])) best = d;
+    if (best < 0) { late++; for (d = L.by + 1; d < n.length; d++) if (!(shut && shut[d]) && n[d] < max) { best = d; break; } }
     if (best >= 0) { n[best]++; room[best] -= L.min; }
   });
   return { n: n, late: late };

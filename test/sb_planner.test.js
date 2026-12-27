@@ -2,8 +2,8 @@
 process.env.TZ = "America/Chicago";   /* before any Date use: the forecast is checked across the Nov 1 2026 fall-back */
 var P = require("../sb/planner.js");
 var fresh = P.plDefault;
-/* these cases are about how a limit is applied, not which one, so they keep the small numbers they were written with. The new defaults and the rules of the protocol have a suite of their own, sb_plan_rules.test.js */
-var withSleep = function () { return Object.assign(fresh(), { cap: 60, hockeyCap: 40, heavyCap: 45, share: 0, gap: 5, priority: Object.assign(fresh().priority, { he: 3, es: 3, quant: 2 }) }); };
+/* these cases are about how a limit is applied, not which one, so they keep the small numbers they were written with. Meals and travel are off here for the same reason. The new defaults and the rules of the protocol have a suite of their own, sb_plan_rules.test.js */
+var withSleep = function () { return Object.assign(fresh(), { cap: 60, hockeyCap: 40, heavyCap: 45, share: 0, gap: 5, meals: null, travel: null, priority: Object.assign(fresh().priority, { he: 3, es: 3, quant: 2 }) }); };
 P = Object.assign({}, P, { plDefault: function () { var S = withSleep(); S.rest = 0; return S; } });   /* and they set their own days; sleep is checked on its own */
 var n = 0, fails = 0;
 function ok(cond, msg) { n++; if (!cond) { fails++; console.log("  FAIL " + msg); } }

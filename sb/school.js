@@ -191,10 +191,12 @@ function schApply(min, key) { return typeof HUB !== "undefined" && HUB ? Math.ro
 function schFull(L) { return Math.max(5, Math.round(lessonFull(L) * (typeof HUB !== "undefined" && HUB ? paceFactor(HUB.pace, L.course + ":lesson") : 1.25))); }
 /* minutes of reviews one course may ask of a day: a sitting, or two in season */
 function schSit() { return 25; }
+function schKey(t) { var d = new Date(t); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
 function schNativeItems(course, R, now, exam) {
   var c = COURSES[course.native], items = [];
   if (R.due) items.push({ kind: "review", min: Math.max(5, Math.min(schSit(), Math.round(R.dueMin || R.due * 0.5))), total: Math.round(R.dueMin || R.due * 0.5), label: "Review " + R.due + " skill" + (R.due === 1 ? "" : "s") + schInAll(R.dueMin || R.due * 0.5), href: schLink(course, "practice"), why: schClasses(course).length ? "Due today. Definitions and problem types you can recall without looking are what the reading quiz asks for." : "Due today. Recalling it now is what makes it last." });
   var todo = c.lessonList.filter(function (L) { return passable(L) && L.due && !R.done(L.id); });
+  if (typeof plExamHold === "function" && plExamHold(schKey(now))) todo = [];   /* the day before an exam and the day itself take no new lesson */
   todo.slice(0, R.quota != null ? R.quota : schPace(todo, R.passedToday, now)).forEach(function (L) {
     var d = schDaysUntil(L.due, now), free = !schClasses(course).length;   /* no syllabus yet: the dates are a suggested pace */
     items.push({ kind: "lesson", id: L.id, need: !free && d <= 1, short: { min: Math.max(8, Math.round(schFull(L) * 0.6)), href: schLink(course, "learn/" + L.id + "/short") }, min: schFull(L), label: L.title, href: schLink(course, "learn/" + L.id), why: free ? "Suggested pace until the syllabus arrives (" + L.sec + ")." + (d < 0 ? " Later lessons lean on it." : " One at a time keeps you ahead.") : d < 0 ? "Behind: this was for " + L.due.slice(5) + " (" + L.sec + "). Later lessons lean on it." : d <= 1 ? "For class " + (d ? "tomorrow" : "today") + " (" + L.sec + "). Then read the section." : (L.sec === "Before class" ? "Background the book assumes" : L.sec) + ", for class in " + d + " days. One at a time keeps you ahead." });

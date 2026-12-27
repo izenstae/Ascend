@@ -34,6 +34,10 @@ var PL_KINDS = { class: "Class", hockey: "Hockey", game: "Game or travel", work:
 var PL_TRACKS = [["poker", 2], ["chess", 2], ["sv", 3], ["he", 0], ["es", 0], ["polymath", 2], ["quant", 3], ["s63", 2]];
 var PL_PRIORITY_DEFAULT = 2;
 
+/* mwf: Monday, Wednesday and Friday, which have their own times; the rest is for the other days */
+function plMealsNew() { var s = function (lunch) { return { b: { at: "08:30", m: 45 }, l: { at: lunch, m: 50 }, d: { at: "18:00", m: 40 } }; }; return Object.assign(s("12:00"), { mwf: s("11:10") }); }
+function plMealSet(S, wd) { return (wd === 1 || wd === 3 || wd === 5) && S.meals.mwf || S.meals; }
+function plTravelNew() { return { class: 10, practice: 15, workout: 15, meeting: 10 }; }
 function plDefault() {
   var pr = {};
   PL_TRACKS.forEach(function (t) { pr[t[0]] = t[1]; });
@@ -45,6 +49,8 @@ function plDefault() {
     minBlock: 8, buffer: 15,                 /* smallest study block; minutes lost around every commitment */
     wake: "07:00", sleep: "23:00",           /* up by, and the latest bedtime */
     rest: 8.5, wind: 45, recover: 45,        /* hours of sleep a night (0 turns it off); minutes before bed, and after training, with nothing planned */
+    meals: plMealsNew(),                     /* breakfast, lunch and dinner: the usual time and how long, 0 minutes for none */
+    travel: plTravelNew(),                   /* minutes each way, to and from: class, practice, workouts, team meetings */
     gameCap: 25,                             /* minutes on a game or travel day */
     gap: 10,                                 /* a break between one block and the next; 15 minutes after about 45 of work */
     newPerDay: 2, applyMin: 15,
@@ -68,6 +74,8 @@ function plUpgrade(plan) {
   if (p.hockeyCap == null || +p.hockeyCap === 40) p.hockeyCap = 120;
   if (p.heavyCap == null || +p.heavyCap === 45) p.heavyCap = 135;
   if (p.seasonCap == null) p.seasonCap = 180;
+  if (!p.meals) p.meals = plMealsNew();
+  if (!p.travel) p.travel = plTravelNew();
   if (p.gap == null || +p.gap === 5) p.gap = 10;
   p.priority = Object.assign({}, p.priority && typeof p.priority === "object" ? p.priority : {}, { he: 0, es: 0, sv: 3, quant: 3 });
   return p;
@@ -86,7 +94,7 @@ function plMerge2(a, b) {
   var fresh = va ? a : b, old = va ? b : a;
   if ((+old.at || 0) <= (+fresh.at || 0)) return fresh;
   var m = plUpgrade(old); m.priority = Object.assign({}, m.priority, fresh.priority);
-  ["seasonCap", "back", "fsrs", "fsrsKeep", "strict"].forEach(function (k) { if (fresh[k] != null) m[k] = fresh[k]; });
+  ["seasonCap", "meals", "travel", "back", "fsrs", "fsrsKeep", "strict"].forEach(function (k) { if (fresh[k] != null) m[k] = fresh[k]; });
   return m;
 }
 function plPriority(S, id) { var p = S && S.priority ? S.priority[id] : null; return p == null ? PL_PRIORITY_DEFAULT : (+p || 0); }
@@ -167,7 +175,7 @@ function plNight(S, wd, dk) {
   var wake = plWake(S, dk), latest = plSleepMins(S), need = (S.rest == null ? 8.5 : +S.rest || 0) * 60, wind = S.wind == null ? 45 : Math.max(0, +S.wind || 0);
   if (!need) return { start: wake, bed: latest, end: latest, short: 0, late: false };
   function list(o) { return plBusy(S, (wd + o + 7) % 7, dk ? plKeyAdd(dk, o) : null); }
-  function first(L) { return L.reduce(function (a, b) { return b.f >= 180 ? Math.min(a, b.f) : a; }, Infinity); }
+  function first(L) { return L.reduce(function (a, b) { return b.f >= 180 ? Math.min(a, b.f - Math.max(0, plTrip(S, b) - 15)) : a; }, Infinity); }   /* a longer way there is an earlier start */
   function up(L, o) { return Math.min(plWake(S, dk ? plKeyAdd(dk, o) : null), first(L) - PL_UP); }
   function last(o, L, next) {   /* when the evening's last commitment ends, past midnight if it does */
     var t = L.reduce(function (a, b) { return b.f >= 180 ? Math.max(a, b.t) : a; }, 0);
@@ -182,21 +190,83 @@ function plNight(S, wd, dk) {
   return { start: Math.round(start), bed: Math.round(bed), end: Math.round(bed - wind), short: short >= 30 ? Math.round(short / 6) / 10 : 0, late: went + 1440 > planned };
 }
 
+/* ---- the way there and back ----
+   Minutes each way for an event, from S.travel by what it is. 0 for a trip itself, something online, or a plan without travel times */
+var PL_SETTLE = 5;
+function plTripKind(b) {
+  var n = b.n || "";
+  if (/\b(online|zoom|virtual|call|travel|bus|flight|road trip)\b/i.test(n)) return "";
+  if (b.k === "class") return "class";
+  if (/\b(lift|gym|workout|work out|strength|conditioning|training)\b/i.test(n)) return "workout";
+  if (/\b(meeting|film|video|team talk)\b/i.test(n)) return "meeting";
+  return b.k === "hockey" || b.k === "game" || /\b(practice|skate|hockey)\b/i.test(n) ? "practice" : "";
+}
+function plTrip(S, b) { var k = S.travel && plTripKind(b); return k ? Math.max(0, +S.travel[k] || 0) : 0; }
+/* a day's trips, to draw: [{ f, t, n, to: true on the way there }]. Two events close together share the way between them */
+function plTravel(S, wd, dk) {
+  var L = plBusy(S, wd, dk), out = [];
+  L.forEach(function (b) {
+    var g = plTrip(S, b); if (!g) return;
+    var before = 0, next = 1440; L.forEach(function (x) { if (x === b) return; if (x.t <= b.f) before = Math.max(before, x.t); if (x.f >= b.t) next = Math.min(next, x.f); if (x.f < b.f && x.t > b.f) before = b.f; if (x.f < b.t && x.t > b.t) next = b.t; });
+    var f = Math.max(before, b.f - g), t = Math.min(next, b.t + g), prev = out.filter(function (x) { return x.t > f && x.f < b.f; })[0];
+    if (prev) prev.t = Math.max(prev.t, b.f); else if (b.f > f) out.push({ n: "Travel", k: "travel", f: f, t: b.f, to: true });
+    if (t > b.t && !out.some(function (x) { return x.f === b.t && !x.to; })) out.push({ n: "Travel", k: "travel", f: b.t, t: t, to: false });
+  });
+  return out.sort(function (a, b) { return a.f - b.f; });
+}
+/* ---- meals ----
+   Each goes as near its usual time as the day allows: clear of every event and the way to it, not right before training, and without
+   leaving scraps of free time too short to use when it has to move. Shorter when nothing longer fits. After training it may use the recovery time.
+   A meal already in the calendar is not planned twice. [{ id, n, k: "meal", f, t }] */
+var PL_MEALS = [["b", "Breakfast", /\b(breakfast|brunch)\b/i], ["l", "Lunch", /\b(lunch|brunch)\b/i], ["d", "Dinner", /\b(dinner|supper|banquet)\b/i]], PL_TEAM_MEAL = /\b(team|pre-?game|post-?game) meal\b/i;
+function plMeals(S, wd, dk, nt) {
+  if (!S.meals) return [];
+  nt = nt || plNight(S, wd, dk);
+  var L = plBusy(S, wd, dk), train = L.filter(function (b) { return b.k === "hockey" || b.k === "game" || plTripKind(b) === "workout"; }), games = L.filter(plIsGame), out = [];
+  var taken = L.map(function (b) { var g = plTrip(S, b); return { f: b.f - g, t: b.t + g }; });
+  PL_MEALS.forEach(function (M) {
+    var set = plMealSet(S, wd)[M[0]], m = set ? +set.m || 0 : 0; if (m < 5) return;
+    var at = Math.max(plMins(set.at), M[0] === "b" ? nt.start + 10 : nt.start), best = null;
+    if (L.some(function (b) { return M[2].test(b.n) || PL_TEAM_MEAL.test(b.n) && Math.abs(b.f - at) <= 120; })) return;
+    var sizes = [m, 45, 30, 20, 15].filter(function (x, i) { return !i || x < m; });
+    for (var i = 0; i < sizes.length && !best; i++) for (var f = Math.ceil(Math.max(nt.start, at - 90) / 5) * 5; f <= at + 150 && f + sizes[i] <= nt.bed - 15; f += 5) {
+      var t = f + sizes[i]; if (taken.some(function (x) { return f < x.t && t > x.f; })) continue;
+      var lo = nt.start, hi = nt.end; taken.forEach(function (x) { if (x.t <= f) lo = Math.max(lo, x.t); if (x.f >= t) hi = Math.min(hi, x.f); });
+      var c = (f < at ? 1.2 : 1) * Math.abs(f - at) + (f !== at && f - lo > 0 && f - lo < 30 ? 12 : 0) + (f !== at && hi - t > 0 && hi - t < 30 ? 12 : 0) + (train.some(function (x) { return x.f >= t && x.f - t < 60; }) ? 30 : 0) + (games.some(function (x) { return x.f >= t && x.f - t < 100; }) ? 200 : 0);
+      if (!best || c < best.c) best = { c: c, f: f, t: t };
+    }
+    if (!best) return;
+    out.push({ id: M[0], n: M[1], k: "meal", f: best.f, t: best.t }); taken.push({ f: best.f, t: best.t });
+  });
+  return out.sort(function (a, b) { return a.f - b.f; });
+}
+
+/* ---- around an exam ----
+   plExams: { day: name }, the exams of the courses, set by the hub. The day before one and the day itself take nothing new, in any subject:
+   reviews and exam practice only. The day before also has no project session; those hours move to other days of the week */
+var plExams = {};
+function plExamEve(dk) { return dk && plExams[plKeyAdd(dk, 1)] || ""; }
+function plExamHold(dk) { return dk && (plExams[dk] || plExamEve(dk)) || ""; }
+
 /* free windows between getting up and winding down, with a buffer around every commitment and longer after training.
    Minutes run past 1440 when the cutoff is after midnight; plFmt wraps them. */
 function plFree(S, wd, dk) {
   var nt = plNight(S, wd, dk), wake = nt.start, sleep = nt.end, buf = S.buffer || 0;
   var busy = [];
-  function after(b) { return b.k === "hockey" || b.k === "game" ? Math.max(buf, S.rest === 0 ? 0 : S.recover == null ? 45 : +S.recover || 0) : buf; }
+  /* a team meeting is not training: only the way back follows it */
+  function near(b) { var g = plTrip(S, b); return g ? Math.max(buf, g + PL_SETTLE) : buf; }   /* the way there, and a moment to pack up or sit down */
+  function after(b) { return (b.k === "hockey" || b.k === "game") && plTripKind(b) !== "meeting" ? Math.max(near(b), S.rest === 0 ? 0 : S.recover == null ? 45 : +S.recover || 0) : near(b); }
   plBusyRaw(S, wd, dk).forEach(function (b) {
-    busy.push({ f: b.f, t: b.t, a: after(b) });                                  /* whole, running past midnight if it does */
-    if (b.cross && b.t > 1440) busy.push({ f: 0, t: b.t - 1440, a: after(b) });  /* and its early-morning part on this day */
+    busy.push({ f: b.f, t: b.t, a: after(b), b: near(b) });                      /* whole, running past midnight if it does */
+    if (b.cross && b.t > 1440) busy.push({ f: 0, t: b.t - 1440, a: after(b), b: 0 });  /* and its early-morning part on this day */
   });
-  plImported(S, dk).forEach(function (b) { busy.push({ f: b.f, t: b.t, a: after(b) }); });
+  plImported(S, dk).forEach(function (b) { busy.push({ f: b.f, t: b.t, a: after(b), b: near(b) }); });
+  /* meals need no buffer. The few minutes between getting up and breakfast are for getting up */
+  var up = wake; plMeals(S, wd, dk, nt).forEach(function (b) { busy.push({ f: b.f, t: b.t, a: 0, b: 0 }); if (b.id === "b" && b.f - wake <= PL_UP) up = b.t; });
   busy.sort(function (a, b) { return a.f - b.f; });
-  var out = [], cur = wake;
+  var out = [], cur = up;
   busy.forEach(function (b) {
-    var f = Math.max(wake, b.f - buf), t = Math.min(sleep, b.t + b.a);
+    var f = Math.max(wake, b.f - b.b), t = Math.min(sleep, b.t + b.a);
     if (f > cur) out.push({ f: cur, t: f });
     if (t > cur) cur = t;
   });
@@ -293,8 +363,8 @@ function plProjectWeek(S, dk, today) {
     }
     /* p.max: the longest session a project takes on a day. When the week cannot hold the hours that way, a little more each day */
     var most = p.max || PL_PROJ_MAX, days = on.filter(function (k) { return room[k].cap >= PL_PROJ_LEAST; }).length; if (p.max && need > p.max * days) most = Math.min(2 * p.max, Math.ceil(need / Math.max(1, days) / 5) * 5 + 5);
-    var capOf = function (k) { return Math.min(room[k].cap, most); }, few = p.max ? PL_PROJ_LEAST : PL_PROJ_MIN;
-    var best = on.filter(function (k) { return room[k].cap >= Math.min(few, need); }).sort(function (a, b) { return share(b) - share(a) || room[b].free - room[a].free || (a < b ? -1 : 1); });
+    var capOf = function (k) { return p.id !== "s63" && plExamEve(k) ? 0 : Math.min(room[k].cap, most); }, few = p.max ? PL_PROJ_LEAST : PL_PROJ_MIN;
+    var best = on.filter(function (k) { return capOf(k) >= Math.min(few, need, most); }).sort(function (a, b) { return share(b) - share(a) || room[b].free - room[a].free || (a < b ? -1 : 1); });
     for (var n = 1; n <= best.length; n++) {
       if (n < best.length && sum(best.slice(0, n)) < Math.round(need / Math.min(PL_PROJ_SIT, most))) continue;
       var left = need, days = {}, pick = best.slice(0, n).sort(function (a, b) { return capOf(a) - capOf(b); });
@@ -384,13 +454,34 @@ var PL_WORK = 45, PL_LONG_BREAK = 5, PL_PART = 25, PL_BEFORE = 60, PL_QUANT_CLEA
 var PL_MATH_CLASS = /\b(math|stat)\s*-?\s*\d{3}\b/i;
 /* a long block is worked in parts of 25 to 45 minutes */
 function plParts(m, most) { most = most || PL_WORK; if (m <= most + 5) return [m]; var n = Math.ceil(m / most), out = []; for (var i = 0; i < n; i++) { var p = i === n - 1 ? m : Math.round(m / (n - i) / 5) * 5; out.push(p); m -= p; } return out; }
+/* ---- the class-day routine ----
+   Monday, Wednesday and Friday with two classes or more keep one shape: the same work in the same slot, so the day runs itself. Course work
+   comes first in the morning, the first class's lesson just before it, Swedish and then Quant after lunch, course reviews before the
+   afternoon class, Series 63 after the last one, and the senior project after dinner. The rules above still hold; a slot that is taken
+   sends the work to the nearest time. { block's slot, in minutes } or null on any other day */
+function plRoutineDay(wd, busy) { return (wd === 1 || wd === 3 || wd === 5) && busy.filter(function (b) { return b.k === "class"; }).length >= 2; }
+function plRoutine(wd, busy, meals, start) {
+  if (!plRoutineDay(wd, busy)) return null;
+  var cls = busy.filter(function (b) { return b.k === "class"; }), last = cls[cls.length - 1], meal = function (id, or) { var m = meals.filter(function (x) { return x.id === id; })[0]; return m ? m.t : or; };
+  var one = cls[0].f, noon = meal("l", 750), eve = meal("d", 1120), early = meal("b", start), code = function (b) { return String(b.skill).replace(/^school:/, "").toLowerCase(); };
+  var isFirst = function (b) { return String(cls[0].n || "").toLowerCase().replace(/[^a-z0-9]/g, "").indexOf(code(b)) >= 0; };
+  return function (b) {
+    var y = plType(b);
+    if (y === "math") return b.kind === "review" || b.kind === "retry" ? Math.max(noon + 100, last.f - 60) : isFirst(b) ? Math.min(Math.max(early, one - 60), one) : [start, last.f - 90];   /* what the morning cannot hold goes before the afternoon class, not into the Swedish slot */
+    if (y === "lang") return b.kind === "review" ? noon + 40 : noon;
+    if (y === "quant") return noon + 65;
+    if (y === "cert") return last.t + 15;
+    if (y === "game") return last.t + 60;
+    return eve;   /* the project, reading, a goal's steps */
+  };
+}
 function plSpans(b) { return b.parts && b.parts.length ? b.parts : b.at ? [b.at] : []; }
 function plLayout(wins, blocks, ctx) {
   var S = ctx.S, gap = S.gap == null ? 10 : Math.max(0, +S.gap || 0), from = ctx.from || 0, weekend = ctx.wd === 0 || ctx.wd === 6, night = ctx.night || { start: 420, end: 1380 }, late = night.end - PL_NIGHT;
   var room = wins.map(function (w) { return { f: Math.max(w.f, Math.ceil(from / 5) * 5), t: w.t }; }).filter(function (w) { return w.t > w.f; });
   var train = (ctx.busy || []).filter(function (b) { return b.k === "hockey" || b.k === "game" || /\b(lift|practice|skate|gym)\b/i.test(b.n || ""); }).map(function (b) { return b.f; });
   var maths = (ctx.busy || []).filter(function (b) { return PL_MATH_CLASS.test(b.n || ""); }).map(function (b) { return b.t; }).concat(ctx.mathAt != null ? [ctx.mathAt] : []);
-  var H = ctx.hours, first = room.length ? Math.max(night.start, wins[0].f) : night.start, day = [];
+  var slot = plRoutine(ctx.wd, ctx.busy || [], ctx.meals || [], room.length ? Math.max(night.start, wins[0].f) : night.start), H = ctx.hours, first = room.length ? Math.max(night.start, wins[0].f) : night.start, day = [];
   var todo = blocks.filter(function (b) { b.at = null; delete b.parts; return !b.deferred && !b.done; });
   /* do these stretches keep the breaks and Quant's rules? last: whether the day is complete, so what ends the evening is known */
   function holds(list, last) {
@@ -415,11 +506,12 @@ function plLayout(wins, blocks, ctx) {
   }
   function cost(b, y, f, t) {
     var c = 0, h = (f - first) / 60, top = plHardest(b), eff = plEffort(b);
-    if (top || b.skill === "quant") {
+    if (slot) { var want = slot(b); c += (want.length ? Math.min(Math.abs(f - want[0]), Math.abs(f - want[1]) + 30) : Math.abs(f - want)) / 10; }
+    else if (top || b.skill === "quant") {
       if (H) { var mid = Math.floor((f + t) / 120) % 24, best = H.hours[H.best[0]].acc, a = H.hours[mid] ? H.hours[mid].acc : H.avg - 0.02; c += (best - a) * (top ? 150 : 90) + h * 0.2; }
       else c += Math.max(0, h) * (top ? 2.2 : 1.2);
     } else c += (H ? H.best.slice(0, 3).indexOf(Math.floor(f / 60) % 24) >= 0 : h < PL_FIRST) && !eff ? 1.6 + h * 0.5 : Math.max(0, h) * 0.8;
-    if (eff && t > late) c += 8;
+    if (eff && t > late && !slot) c += 8;
     day.forEach(function (x) {
       var near = f >= x.t ? f - x.t : x.f - t; if (near < 45 && x.y === y) c += 5;
       if (b.kind === "lesson" && x.b.kind === "review" && x.b.skill === b.skill && x.f > f) c += 2;
@@ -449,13 +541,15 @@ function plLayout(wins, blocks, ctx) {
       if (tight && b.min > 15 && plParts(b.min, 20).every(function (m) { return put(b, m, loose, sure); })) return true;
       drop(b);
       if (put(b, b.min, loose, sure)) return true;
+      /* a packed day: a lesson goes into the gaps between events, in shorter parts */
+      if (b.kind === "lesson" && b.skill !== "quant" && b.min > 15 && [20, 12].some(function (most) { if (plParts(b.min, most).every(function (m) { return put(b, m, loose, sure); })) return true; drop(b); return false; })) return true;
     }
     /* a sitting can be shorter: as much as a time that keeps the rules still holds */
     if (b.shrink) for (var m = Math.floor((b.min - 1) / 5) * 5; m >= 5; m -= 5) { var was = b.min; if (put(b, m, 0, sure)) { if (b.shrink(m) && b.min <= m) { day.forEach(function (x) { if (x.b === b) x.t = x.f + b.min; }); return true; } drop(b); b.min = was; } }
     return false;
   }
   /* the hard work picks first, then the rest by tier; Quant goes in once the others show where it can. Where that leaves it no place, it picks before the work that can move */
-  var turn = function (b) { return plDeadline(b) ? 0 : b.kind === "lesson" && plTier(b.skill) <= 2 ? 1 : b.soft ? 6 : plOutside(b) ? 5.5 : 1 + plTier(b.skill) + (b.skill === "polymath" ? 3 : 0); };
+  var turn = function (b) { return slot && plType(b) === "lang" && b.kind !== "review" ? -1 : plDeadline(b) ? 0 : b.kind === "lesson" && plTier(b.skill) <= 2 ? 1 : b.soft ? 6 : plOutside(b) ? 5.5 : 1 + plTier(b.skill) + (b.skill === "polymath" ? 3 : 0); };
   var order = todo.map(function (b, i) { return [b, i]; }).sort(function (x, y) { return turn(x[0]) - turn(y[0]) || x[1] - y[1]; }).map(function (x) { return x[0]; });
   var quant = order.filter(function (b) { return b.skill === "quant"; }), others = order.filter(function (b) { return b.skill !== "quant"; }), was0 = todo.map(function (b) { return { min: b.min, label: b.label, why: b.why, pages: b.pages }; });
   function run(list, sure) { day = []; todo.forEach(function (b, i) { Object.keys(was0[i]).forEach(function (k) { if (was0[i][k] !== undefined) b[k] = was0[i][k]; }); }); var bad = 0; list.forEach(function (b) { if (!place(b, sure === true || b.skill === "quant" && sure !== false)) bad++; }); return bad; }
@@ -581,7 +675,7 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   /* the lesson a skill is due, in `most` minutes: all of it, or a start on it. 0 when it has to wait */
   function lesson(id, most, least) {
     var D = demand[id], L = D.lesson; if (B.light || opts.tired || slots >= maxNew || D.learned || held.length && held.some(function (h) { return plTier(h) === plTier(id); })) return 0;
-    if (!L || D.pause || pr(id) < 2) return 0;
+    if (!L || D.pause || pr(id) < 2 || plExamHold(dayKey)) return 0;
     if (opts.fits && S.hold !== false && !opts.fits.ok(id)) { if (!full0[id]) { full0[id] = 1; full.push(id); } return 0; }
     var m = Math.max(small, L.full || (L.min || 5) + 5), part = ""; most = Math.floor(Math.min(most, room()));
     if (m > most) { if (!L.full || most < (least || 15)) return 0; part = " (first " + most + " of about " + m + " min)"; m = most; }
@@ -712,11 +806,11 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   blocks = fixed.concat(blocks);
 
   /* into the free windows. A block no window can hold any more is not for today */
-  plLayout(plFree(S, wd, dayKey), blocks, { S: S, wd: wd, from: opts.from, night: B.night, busy: plBusy(S, wd, dayKey), hours: opts.hours, mathAt: opts.mathAt });
+  plLayout(plFree(S, wd, dayKey), blocks, { S: S, wd: wd, from: opts.from, night: B.night, busy: plBusy(S, wd, dayKey), meals: plMeals(S, wd, dayKey), hours: opts.hours, mathAt: opts.mathAt });
   blocks.forEach(function (b) {
     if (!live(b) || b.at) return;
-    if (fixed.indexOf(b) >= 0 && !b.soft) { b.nofit = true; return; }
-    b.deferred = b.late = true; b.why = b.skill === "quant" ? "No good time for it is left today: it does not go right after math, right before training or last at night." : b.skill === "polymath" && wd !== 0 && wd !== 6 ? "Reading is for the evening on a weekday, and tonight has no time for it." : "No free window left today holds it.";
+    if (fixed.indexOf(b) >= 0 && !b.soft && (plDeadline(b) || plOutside(b) || opts.from)) { b.nofit = true; return; }
+    b.deferred = b.late = true; b.why = b.skill === "quant" ? "No good time for it is left today: it does not go right after math, right before training or last at night." : b.skill === "polymath" && wd !== 0 && wd !== 6 ? "Reading is for the evening on a weekday, and tonight has no time for it." : "No gap between today's events holds it.";
   });
   blocks.forEach(function (b) { if (b.kind === "review" && b.total && !b.done && !b.turn) waiting += b.deferred ? b.total : Math.max(0, b.total - b.min); if (b.again && live(b)) waiting = Math.max(0, waiting - b.min); delete b.n; delete b.shrink; });
   var rank = function (b) { return b.done ? 0 : b.deferred ? 3 : b.at ? 1 : 2; };
@@ -724,7 +818,7 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   var todo = blocks.filter(live), own = todo.filter(function (b) { return fixed.indexOf(b) < 0; }), spans = todo.reduce(function (a, b) { return a.concat(plSpans(b)); }, []);
   var over = function (b) { return plOutside(b) || S.season && plDeadline(b); }, inside = sum(todo.filter(function (b) { return !over(b); }));
   return { budget: budget, left: start, used: sum(own), free: B.free, due: B.due, why: B.why, blocks: blocks, newN: newN, light: B.light, season: B.season, night: B.night, held: held, full: full,   /* full: skills whose next lesson waits because the weeks ahead are full */
-    tight: tight, dropped: dropped, tired: !!opts.tired,
+    tight: tight, dropped: dropped, tired: !!opts.tired, routine: plRoutineDay(wd, plBusy(S, wd, dayKey)), exam: plExamHold(dayKey), examEve: !!plExamEve(dayKey),
     doneTotal: doneTotal + spent,                             /* minutes done today */
     todo: sum(todo),                                          /* minutes still to do, homework and assignments included */
     outside: sum(todo.filter(over)),                          /* of those, the ones on top of the limit */
@@ -767,7 +861,7 @@ function plWeekLines(S) {
   });
 }
 
-if (typeof module !== "undefined") module.exports = { PL_VERSION: PL_VERSION, plUpgrade: plUpgrade, plMergePlans: plMergePlans, plDueWorked: plDueWorked, plCals: plCals, plProjectWeek: plProjectWeek, plProjectWork: plProjectWork, plWorked: plWorked, plExtra: plExtra, plBig: plBig,
+if (typeof module !== "undefined") module.exports = { PL_VERSION: PL_VERSION, plMeals: plMeals, plTravel: plTravel, plTrip: plTrip, plTripKind: plTripKind, plExams: plExams, plExamEve: plExamEve, plExamHold: plExamHold, plUpgrade: plUpgrade, plMergePlans: plMergePlans, plDueWorked: plDueWorked, plCals: plCals, plProjectWeek: plProjectWeek, plProjectWork: plProjectWork, plWorked: plWorked, plExtra: plExtra, plBig: plBig,
   PL_EARLY: PL_EARLY, plEarlyOff: plEarlyOff, plWake: plWake, plNight: plNight, plIsGame: plIsGame, plGameDay: plGameDay, plReady: plReady,
   PL_DAYS: PL_DAYS, PL_DAYS_SHORT: PL_DAYS_SHORT, PL_KINDS: PL_KINDS, PL_TRACKS: PL_TRACKS, plDefault: plDefault, plPriority: plPriority, plMins: plMins, plFmt: plFmt, plFmt24: plFmt24,
   plBusy: plBusy, plBusyRaw: plBusyRaw, plSleepMins: plSleepMins, plHas: plHas, plFree: plFree, plFreeMinutes: plFreeMinutes, plBudget: plBudget, plPlan: plPlan, plLayout: plLayout, plParts: plParts, plSpans: plSpans, plTier: plTier, plType: plType, plEffort: plEffort, plDeadline: plDeadline, plOutside: plOutside, plEasy: plEasy, plHwDays: plHwDays, plHwSame: plHwSame, plNote: plNote, plForecast: plForecast, plWeekLines: plWeekLines,

@@ -27,14 +27,14 @@ function drawWeek(box) {
   for (d = 0; d < 7; d++) {
     var col = el("div", "col" + (d === wd ? " today" : "")); col.style.height = (endH - startH) * hourPx + "px";
     if (S.rest !== 0) { var nt = plNight(S, d, dks[d]); if (nt.start > plMins(S.wake)) band(col, startH * 60, nt.start, "sleep"); band(col, nt.end, nt.bed, "wind down"); band(col, nt.bed, endH * 60, "sleep"); }
-    plBusy(S, d, dks[d]).forEach(function (b) { if (b.t / 60 <= startH || b.f / 60 >= endH) return; var e = el("div", "evt " + b.k, "<b>" + esc(b.n) + "</b>" + plFmt(b.f) + "–" + plFmt(b.t)); e.style.top = ((Math.max(b.f / 60, startH) - startH) * hourPx) + "px"; e.style.height = Math.max(14, (Math.min(b.t / 60, endH) - Math.max(b.f / 60, startH)) * hourPx - 2) + "px"; e.title = b.n + " " + plFmt(b.f) + "–" + plFmt(b.t) + (b.cal ? " · " + b.cal : ""); col.appendChild(e); });
+    plTravel(S, d, dks[d]).concat(plBusy(S, d, dks[d]), plMeals(S, d, dks[d])).forEach(function (b) { if (b.t / 60 <= startH || b.f / 60 >= endH) return; var e = el("div", "evt " + b.k, "<b>" + esc(b.n) + "</b>" + plFmt(b.f) + "–" + plFmt(b.t)); e.style.top = ((Math.max(b.f / 60, startH) - startH) * hourPx) + "px"; e.style.height = Math.max(14, (Math.min(b.t / 60, endH) - Math.max(b.f / 60, startH)) * hourPx - 2) + "px"; e.title = b.n + " " + plFmt(b.f) + "–" + plFmt(b.t) + (b.cal ? " · " + b.cal : ""); col.appendChild(e); });
     if (d === wd) plan.blocks.forEach(function (b) { if (!b.at) return; var e = el("div", "evt study on" + (b.school ? " school" : "") + (b.deferred ? " deferred" : ""), "<b>" + esc(blockLabel(b)) + "</b>" + b.min + " min"); e.style.top = ((b.at.f / 60 - startH) * hourPx) + "px"; e.style.height = Math.max(14, b.min / 60 * hourPx - 2) + "px"; paint(e, b.skill); e.title = blockLabel(b) + " · " + plFmt(b.at.f) + "–" + plFmt(b.at.t); col.appendChild(e); });
     else if (planned[dks[d]]) weekSpans(planned[dks[d]]).forEach(function (x) { var e = el("div", "evt study next", "<b>Study " + fmtMin(x.min) + "</b>" + plFmt(x.f) + "–" + plFmt(x.t)); e.style.top = ((x.f / 60 - startH) * hourPx) + "px"; e.style.height = Math.max(14, (x.t - x.f) / 60 * hourPx - 2) + "px"; e.title = x.names.join(", "); col.appendChild(e); });
     else { var free = plFree(S, d, dks[d]); free.forEach(function (f) { var e = el("div", "evt study", "<b>free</b>" + plFmt(f.f) + "–" + plFmt(f.t)); e.style.opacity = ".35"; e.style.top = ((f.f / 60 - startH) * hourPx) + "px"; e.style.height = Math.max(14, (f.t - f.f) / 60 * hourPx - 2) + "px"; col.appendChild(e); }); }
     w.appendChild(col);
   }
   var ww = el("div", "weekwrap"); ww.appendChild(w); box.appendChild(ww);
-  box.appendChild(el("div", "legend", '<span><i class="dot k-class"></i>class</span><span><i class="dot k-hockey"></i>training, game or travel</span><span>study blocks are in their track\'s color; pale ones are planned or free time on other days</span>'));
+  box.appendChild(el("div", "legend", '<span><i class="dot k-class"></i>class</span><span><i class="dot k-hockey"></i>training, game or travel</span><span><i class="dot k-meal"></i>meal</span><span><i class="dot k-travel"></i>getting there and back</span><span>study blocks are in their track\'s color; pale ones are planned or free time on other days</span>'));
   var p = el("div", "panel"); p.style.marginTop = "16px";
   p.innerHTML = '<div class="ph"><h3>Today\'s blocks</h3><a href="#/home">Today ›</a></div><div class="clist">' + (plan.blocks.length ? plan.blocks.map(function (b) { return '<div><span>' + (b.at ? plFmt(b.at.f) + "–" + plFmt(b.at.t) + " · " : "") + esc(blockLabel(b)) + '<small>' + esc(b.why) + '</small></span><b>' + b.min + ' min</b></div>'; }).join("") : '<div><span>No blocks today.</span></div>') + '</div><p class="pnote">Blocks are placed in your free windows from now onward and never split. Mark them done on Today; a block also counts as done once its track has logged that many minutes.</p>';
   box.appendChild(p);
@@ -177,6 +177,24 @@ function projectCard(p, today) {
     (W.short >= 15 ? '<p class="pnote">' + plHours(Math.round(W.short)) + ' of the goal has no free time this week.</p>' : "") + '</div>';
   return c;
 }
+/* meals and the way to things: both are kept free, and study goes in the gaps that are left */
+function drawMeals(S) {
+  var p = el("div", "panel"); p.style.marginTop = "16px"; p.id = "meals";
+  p.innerHTML = '<div class="ph"><h3>Meals and travel</h3><span>kept free every day</span></div><p class="pnote">A meal goes as near its usual time as your classes and training allow, and gets shorter only when nothing longer fits. Study goes in the gaps that are left. 0 minutes turns a meal or a trip off.</p>';
+  function save() { S.at = Date.now(); saveSoon(); }
+  function num(v, most, name, put) { var i = el("input"); i.type = "number"; i.min = 0; i.max = most; i.step = 5; i.value = v; i.setAttribute("aria-label", name); i.onchange = function () { var x = Math.max(0, Math.min(most, Math.round(+i.value || 0))); i.value = x; put(x); save(); }; return i; }
+  var M = S.meals || (S.meals = plMealsNew()), T = S.travel || (S.travel = plTravelNew()), g = el("div", "mealsets");
+  if (!M.mwf) M.mwf = plMealsNew().mwf;
+  [["Monday, Wednesday, Friday", M.mwf, plMealsNew().mwf], ["Other days", M, plMealsNew()]].forEach(function (G) { var sec = el("div", "mealg"); sec.appendChild(el("h4", "", G[0])); g.appendChild(sec); PL_MEALS.forEach(function (x) {
+    var m = G[1][x[0]] || (G[1][x[0]] = G[2][x[0]]), r = el("div"), t = el("input"); t.type = "time"; t.value = m.at; t.setAttribute("aria-label", x[1] + ", usual time, " + G[0]); t.onchange = function () { if (!t.value) { t.value = m.at; return; } m.at = t.value; save(); };
+    r.appendChild(el("b", "", x[1])); r.appendChild(t); r.appendChild(num(m.m, 120, x[1] + ", minutes, " + G[0], function (v) { m.m = v; })); r.appendChild(el("span", "", "min")); sec.appendChild(r);
+  }); });
+  p.appendChild(g);
+  var h = el("div", "mealg trip"); h.appendChild(el("h4", "", "Getting there")); [["class", "To class"], ["practice", "To practice and games"], ["workout", "To workouts"], ["meeting", "To team meetings"]].forEach(function (x) { var r = el("div"); r.appendChild(el("b", "", x[1])); r.appendChild(num(T[x[0]] == null ? plTravelNew()[x[0]] : T[x[0]], 120, x[1] + ", minutes each way", function (v) { T[x[0]] = v; })); r.appendChild(el("span", "", "min each way")); h.appendChild(r); });
+  p.appendChild(h);
+  p.appendChild(el("p", "pnote", "Workouts and team meetings are told apart by their name in your calendar: lift, gym or workout; meeting, film or video. The numbers here are guesses until you change them."));
+  return p;
+}
 function drawCalSettings(box) {
   var S = HUB.plan;
   var wk = el("div", "panel"); wk.innerHTML = '<div class="ph"><h3>Your week</h3><span>classes, hockey and anything fixed</span></div><p class="pnote">Add every recurring commitment with its day and time. The planner leaves a buffer around each one, keeps study out of them, lowers the daily cap on hockey days and on days with five or more busy hours, and never schedules anything after your sleep cutoff.</p>';
@@ -196,6 +214,7 @@ function drawCalSettings(box) {
   form.appendChild(btn("Add", "go sm", function () { if (!nm.value.trim() || !f.value || !t.value) return; var ds = { one: [curD], mwf: [1, 3, 5], tth: [2, 4], wk: [1, 2, 3, 4, 5], all: [0, 1, 2, 3, 4, 5, 6] }[days.value]; ds.forEach(function (d) { S.week[d] = S.week[d] || []; S.week[d].push({ n: nm.value.trim(), k: kind.value, f: f.value, t: t.value }); }); S.at = Date.now(); saveSoon(); route(); }));
   wk.appendChild(form);
   box.appendChild(wk);
+  box.appendChild(drawMeals(S));
   box.appendChild(drawFeeds(S));
   box.appendChild(drawImported(S));
   box.appendChild(drawProjects(S));
@@ -221,11 +240,11 @@ function drawCalSettings(box) {
   var hw = el("div", "field"); hw.innerHTML = '<label class="f" for="holdnew">New lessons and the reviews they bring</label><select id="holdnew"><option value="1">add a lesson when its reviews will fit</option><option value="0">always add lessons</option></select><div class="hint">A new lesson waits when the next five weeks cannot hold the reviews it brings. While a skill has more reviews due than one sitting can finish, it gets a second sitting in place of a new lesson, and no skill starts new lessons. School courses are never held.</div>';
   var hs = hw.querySelector("select"); hs.value = S.hold === false ? "0" : "1"; hs.onchange = function () { S.hold = hs.value === "1"; S.at = Date.now(); saveSoon(); }; g.appendChild(hw);
   g.appendChild(num("Smallest block, minutes", "minBlock", 5, 30, 1, ""));
-  g.appendChild(num("Buffer around commitments, minutes", "buffer", 0, 60, 5, "Getting there and back."));
+  g.appendChild(num("Buffer around commitments, minutes", "buffer", 0, 60, 5, "Kept free on both sides of every event. Where the travel time below is longer, that is used instead."));
   g.appendChild(num("Break between blocks, minutes", "gap", 0, 30, 5, "Five minutes longer after about 45 minutes of work. Counted in the time the plan says you will finish."));
   g.appendChild(num("Hours of sleep a night", "rest", 0, 11, 0.5, "Kept free every night. An early morning brings bedtime forward, and a late game moves the next day's start. 0 turns this off."));
   g.appendChild(num("Wind-down before bed, minutes", "wind", 0, 180, 15, "Nothing is planned in it."));
-  g.appendChild(num("Recovery after training, minutes", "recover", 0, 180, 15, "Shower, eat, get home. Nothing is planned in it."));
+  g.appendChild(num("Recovery after training, minutes", "recover", 0, 180, 15, "Shower and get home. Nothing is planned in it, though a meal may be."));
   g.appendChild(time("Up by", "wake", "No block before this, and none before training that starts within two hours of it."));
   function early(label, key, type, help) { var w = el("div", "field"); w.innerHTML = '<label class="f" for="early_' + key + '">' + label + '</label>'; var i = el("input"); i.type = type; i.id = "early_" + key; i.value = (S.early || {})[key] || ""; i.onchange = function () { if (key === "wake" && !i.value) { i.value = (S.early || PL_EARLY).wake; return; } S.early = Object.assign({ from: "", to: "", wake: PL_EARLY.wake }, S.early); S.early[key] = i.value; S.at = Date.now(); saveSoon(); }; w.appendChild(i); w.appendChild(el("div", "hint", help)); return w; }
   g.appendChild(early("Early mornings start", "from", "date", "Before this date, mornings start at the later time below, and hockey before it (practice, lift, film) is left out. Games and trips always stay. Blank: no start date."));

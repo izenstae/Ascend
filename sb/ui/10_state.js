@@ -599,6 +599,8 @@ function projectWorked() {
   Object.keys(L).forEach(function (k) { var t = (L[k] || {}).t || {}; Object.keys(t).forEach(function (f) { var x = t[f]; if (!x || !x.s) return; if (x.s.indexOf("due:") === 0) { var u = due[x.s.slice(4)] || (due[x.s.slice(4)] = {}); u[k] = (u[k] || 0) + (+x.m || 0); } else if (x.s.indexOf("project:") === 0) { var id = x.s.slice(8), o = out[id] || (out[id] = {}); o[k] = (o[k] || 0) + (+x.m || 0); } }); });
   var log = nfLogged(HUB.s63); if (Object.keys(log).length) { out.s63 = out.s63 || {}; Object.keys(log).forEach(function (k) { out.s63[k] = (out.s63[k] || 0) + log[k]; }); }
   plWorked = out; plDueWorked = due;
+  Object.keys(plExams).forEach(function (k) { delete plExams[k]; });
+  SCHOOL_COURSES.forEach(function (sc) { if (plPriority(HUB.plan, "school:" + sc.id) === 0) return; (sc.keyDates || []).forEach(function (k) { if (k.kind === "exam") plExams[k.date] = sc.code + " " + k.label.split("·")[0].trim().toLowerCase(); }); });
   var x = nfPlan(HUB.s63, out.s63, todayKey()).project; plExtra.length = 0; if (x && HUB.plan.priority.s63 !== 0) plExtra.push(x);   /* paused in the settings: its hours too */
 }
 /* the last day each skill was practised before today, and the last day of each kind of use ("sv:listen") */

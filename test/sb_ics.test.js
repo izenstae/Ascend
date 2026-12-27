@@ -64,7 +64,7 @@ eq(again[0].k, "work", "other calendars untouched");
 
 /* the planner: imported events are busy on their date and change the day's budget */
 /* the numbers these cases were written with; the new default limits are checked in sb_plan_rules.test.js */
-var small = function () { return Object.assign(P.plDefault(), { cap: 60, hockeyCap: 40, heavyCap: 45, gap: 5 }); }, NEED = 35;
+var small = function () { return Object.assign(P.plDefault(), { cap: 60, hockeyCap: 40, heavyCap: 45, gap: 5, meals: null, travel: null }); }, NEED = 35;
 var S = small(); S.share = 0; S.cals = I.icsMerge([], parsed, 3);
 eq(P.plBudget(S, 4).minutes, 60, "Thursday template alone: normal cap");
 eq(P.plBudget(S, 4, "2026-10-08").minutes, 40, "imported hockey makes Thursday a hockey day");

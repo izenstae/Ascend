@@ -749,6 +749,10 @@ const server = http.createServer((q, s) => { let u = decodeURIComponent(q.url.sp
     await ph.evaluate(() => { HUB.plan.rest = 8.5; location.hash = "#/calendar/settings"; }); await ph.waitForSelector("#season"); await ph.selectOption("#season", "1"); await ph.waitForTimeout(100);
     ok(await ph.evaluate(() => HUB.plan.season === true && !/Cap on hockey days/.test(document.querySelector("#main").textContent) && weekPlan().rows.every(x => x.plan.over === 0 && !/limit/.test(weekGist(x)))), "in season there is no daily limit, and the limit settings step aside");
     await ph.selectOption("#season", "0"); await ph.waitForTimeout(100); ok(/Cap on hockey days/.test(await hero()), "and they come back after");
+    /* meals and travel: kept free, and changed in the settings */
+    ok(await ph.evaluate(() => document.querySelectorAll("#meals input").length === 16), "the settings hold three meals for two kinds of day and four trips"); await ph.fill('#meals input[type="time"] >> nth=4', "13:00"); await ph.fill('#meals [aria-label^="To class"]', "20"); await ph.keyboard.press("Tab");
+    ok(await ph.evaluate(() => { HUB.plan.week[2] = [{ n: "CHEM 1", k: "class", f: "10:00", t: "11:00" }]; const m = plMeals(HUB.plan, 2, "2027-01-12"), f = plFree(HUB.plan, 2, "2027-01-12"); return m[1].f === 780 && plTravel(HUB.plan, 2, "2027-01-12")[0].f === 580 && !f.some(w => m.some(x => w.f < x.t && w.t > x.f)); }), "a changed lunch and a longer walk move the free time");
+    await ph.evaluate(() => { location.hash = "#/home"; }); await ph.waitForTimeout(200); ok(/Lunch/.test(await hero()) && await ph.evaluate(() => !!document.querySelector(".day .k-travel") && document.documentElement.scrollWidth <= innerWidth), "and Today shows both");
     /* WHOOP, with the connector played by the test */
     let day = { status: 409, body: { error: "signin" } }, keys = [], hr = null, asks = [];
     const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization" };
