@@ -37,5 +37,5 @@ var top = Object.assign(S.srsNew(), { box: 7, due: t - 1 }); for (i = 0; i < 3; 
 var C = PL.plDefault(), D = { sv: { name: "Swedish", due: 40, dueMin: 70, overdue: 1, drill: { href: "#" } } };
 var b = PL.plPlan(C, 0, D, {}, "2026-12-27").blocks[0]; ok(b.min === 25 && /1\.2 h in all/.test(b.label), "a 70-minute backlog is a 25-minute sitting and says so: " + b.label);
 C.cap = 30; D = { sv: { name: "Swedish", due: 0, lesson: { id: "l", title: "Long", full: 50, href: "#" } } };
-b = PL.plPlan(C, 0, D, {}, "2026-12-27").blocks[0]; ok(b && b.kind === "lesson" && b.min === 27 && /first 27 of about 50/.test(b.label), "a 50-minute lesson is started in a 30-minute day");
+b = PL.plPlan(C, 0, D, {}, "2026-12-27").blocks[0]; ok(b && b.kind === "lesson" && b.min === 30 && /first 30 of about 50/.test(b.label), "a 50-minute lesson is started in a 30-minute day");
 console.log("pace: " + (n - fails) + "/" + n + " passed"); if (fails) process.exit(1);

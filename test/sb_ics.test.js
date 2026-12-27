@@ -63,7 +63,9 @@ eq(again[1].on, false, "and keeps it off");
 eq(again[0].k, "work", "other calendars untouched");
 
 /* the planner: imported events are busy on their date and change the day's budget */
-var S = P.plDefault(); S.cals = I.icsMerge([], parsed, 3);
+/* the numbers these cases were written with; the new default limits are checked in sb_plan_rules.test.js */
+var small = function () { return Object.assign(P.plDefault(), { cap: 60, hockeyCap: 40, heavyCap: 45, gap: 5 }); }, NEED = 35;
+var S = small(); S.share = 0; S.cals = I.icsMerge([], parsed, 3);
 eq(P.plBudget(S, 4).minutes, 60, "Thursday template alone: normal cap");
 eq(P.plBudget(S, 4, "2026-10-08").minutes, 40, "imported hockey makes Thursday a hockey day");
 eq(P.plBudget(S, 4, "2026-10-15").minutes, 60, "the off week is not");
@@ -92,7 +94,7 @@ eq(busy(mixed, "2026-10-16").join(), "ECON 101 Midterm 09:00-11:00", "an exam is
 eq(busy(mixed, "2026-10-08").join(), "Lab 3 section 13:00-16:00", "a three-hour lab section is a class, not a deadline");
 
 /* spreading the work and the dynamic budget */
-var D = P.plDefault(); D.cals = mixed; D.cap = 120;
+var D = small(); D.cals = mixed; D.cap = 120;
 var all = P.plDueAll(D, "2026-10-07");
 var ps = all.filter(function (d) { return d.n === "Problem Set 4"; })[0];
 eq(ps.days.map(function (x) { return x.key; }).join(), "2026-10-08,2026-10-09,2026-10-10,2026-10-11,2026-10-12", "due 11:59pm Monday: from four days before through Monday evening");
@@ -109,13 +111,13 @@ ok(wk.some(function (d) { return d.type === "exam"; }) && wk.some(function (d) {
 var b0 = P.plBudget(D, 3, "2026-10-07", "2026-10-07"), bA = P.plBudget(D, 0, "2026-10-11", "2026-10-07");
 eq(b0.due, P.plDueWork(D, "2026-10-07").reduce(function (a, d) { return a + d.min; }, 0), "today carries part of Friday's reading response");
 var E = P.plDefault(); E.cap = 300; E.week[2] = [{ n: "Work", k: "work", f: "09:00", t: "12:00" }, { n: "Lab", k: "class", f: "13:00", t: "14:00" }];
-eq(P.plBudget(E, 2).minutes, Math.round(P.plFreeMinutes(E, 2) * 0.15 / 5) * 5, "budget is 15% of the free time");
+eq(P.plBudget(E, 2).minutes, Math.round((NEED + P.plFreeMinutes(E, 2) * 0.15) / 5) * 5, "budget is what school and the core skills need and 15% of the free time");
 ok(P.plBudget(E, 2).minutes < P.plBudget(E, 0).minutes, "a busier day gets less than an open one");
 E.cap = 60; eq(P.plBudget(E, 0).minutes, 60, "an open day is held to the cap");
-ok(bA.due > 0 && bA.minutes === Math.min(120, Math.round((bA.free - bA.due) * 0.15 / 5) * 5), "with assignments the share comes from what is left: " + bA.minutes + " of " + bA.free + " free, " + bA.due + " due");
+ok(bA.due > 0 && bA.minutes === Math.min(120, Math.round((bA.due + NEED + bA.free * 0.15) / 5) * 5), "assignments are inside the budget, and the share never cuts into them: " + bA.minutes + " of " + bA.free + " free, " + bA.due + " due");
 D.cap = 300; var bB = P.plBudget(D, 0, "2026-10-11", "2026-10-07");
-eq(bB.minutes, Math.round((bB.free - bB.due) * 0.15 / 5) * 5, "under a high cap the share decides");
-ok(/assignments: 15% of/.test(bB.why), "the reason names the assignments: " + bB.why); D.cap = 120;
+eq(bB.minutes, Math.round((bB.due + NEED + bB.free * 0.15) / 5) * 5, "under a high cap the share decides");
+ok(/school and your core skills need, and 15% of/.test(bB.why), "the reason says what it is made of: " + bB.why); D.cap = 120;
 D.dueDone = {}; D.dueDone[ps.id] = 1;
 ok(!P.plDueAll(D, "2026-10-07").some(function (d) { return d.id === ps.id; }), "a finished assignment drops out");
 D.dueEst = {}; D.dueEst[mt.id] = 600;
@@ -128,7 +130,7 @@ eq(asked, 90, "done day by day, 90 minutes of homework is 90 minutes");
 P.plDueWorked[ps.id] = { "2026-10-08": 200 }; var spentAll = P.plDueAll(D, "2026-10-09").filter(function (d) { return d.id === ps.id; })[0];
 ok(spentAll && spentAll.days.every(function (x) { return x.min === 0; }), "with its hours done it is still on the list, and asks for no more time");
 P.plDueWorked[ps.id] = {}; eq([9, 10, 11, 12].reduce(function (a, n) { return a + dayMin(ps.id, "2026-10-" + (n < 10 ? "0" : "") + n, "2026-10-09"); }, 0), 90, "a missed day moves its share to the days left"); delete P.plDueWorked[ps.id];
-var Z = P.plDefault(); Z.share = 0; eq(P.plBudget(Z, 0).minutes, 60, "share 0: every day gets the cap");
+var Z = small(); Z.share = 0; eq(P.plBudget(Z, 0).minutes, 60, "share 0: every day gets the cap");
 
 /* week settings carried by a file: only known keys with sensible values */
 var SU = I.icsParse(["BEGIN:VCALENDAR", "X-WR-CALNAME:Term", "X-SKILLBUILDER-SETUP:season=1 wake=05:30 rest=8.5 big=0 cap=9999 sleep=99:00 __proto__=1", "BEGIN:VEVENT", "UID:a", "DTSTART:20261005T090000", "DTEND:20261005T100000", "SUMMARY:Class", "END:VEVENT", "END:VCALENDAR"].join("\r\n"), "f", "2026-10-01")[0];

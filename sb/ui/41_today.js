@@ -39,7 +39,7 @@ function drawDeck(box, plan, todo, live, down) {
     var b = todo[i], first = i === 0, name = blockTask(b); deckAt = first ? null : planMarkKey(b);
     paint(d, b.skill);
     d.className = "deck in" + (dir < 0 ? " back" : "") + (name.length > 24 ? " long" : "");
-    d.innerHTML = '<div class="dglyph" aria-hidden="true"><i>' + trackGlyph(b.skill) + '</i></div><div class="dtop"><span>' + (first ? "Next: " : "") + esc(trackName(b.skill)) + "</span></div><h2>" + esc(name) + '</h2><p class="dwhy">' + esc(b.why) + (b.at ? " Suggested " + plFmt(b.at.f) + " to " + plFmt(b.at.t) + "." : "") + "</p>";
+    d.innerHTML = '<div class="dglyph" aria-hidden="true"><i>' + trackGlyph(b.skill) + '</i></div><div class="dtop"><span>' + (first ? "Next: " : "") + esc(trackName(b.skill)) + "</span></div><h2>" + esc(name) + '</h2><p class="dwhy">' + esc(b.why) + (b.at ? " Suggested " + blockTimes(b) + "." : "") + "</p>";
     var row = el("div", "row"), s = btn(PLAY + "Start, " + b.min + " min", "go", function () { startBlock(b); }), m = btn("Mark done", "", function () { markBlock(b, m); });
     row.appendChild(s); row.appendChild(m);
     if (todo.length > 1) {
@@ -71,8 +71,10 @@ function drawDayStrip(box, plan, now, fixed, pick) {
   if (nt.bed < to && nt.bed > from) h += '<div class="bed" style="left:' + x(nt.bed) + '" title="Bed by ' + plFmt(nt.bed) + '">Bed</div>';
   d.innerHTML = h + '<div class="now" title="Now"></div>';
   blocks.forEach(function (b, i) {
-    var s = el("button", "st", b.at.t - b.at.f >= 24 ? trackGlyph(b.skill) : ""); s.type = "button"; s.dataset.k = planMarkKey(b); paint(s, b.skill); s.style.setProperty("--i", i); s.style.left = x(b.at.f); s.style.width = w(b.at.f, b.at.t);
-    s.title = blockLabel(b) + ", " + plFmt(b.at.f) + " to " + plFmt(b.at.t); s.setAttribute("aria-label", s.title); s.onclick = function () { pick(b); }; d.appendChild(s);
+   plSpans(b).forEach(function (sp) {
+    var s = el("button", "st", sp.t - sp.f >= 24 ? trackGlyph(b.skill) : ""); s.type = "button"; s.dataset.k = planMarkKey(b); paint(s, b.skill); s.style.setProperty("--i", i); s.style.left = x(sp.f); s.style.width = w(sp.f, sp.t);
+    s.title = blockLabel(b) + ", " + plFmt(sp.f) + " to " + plFmt(sp.t); s.setAttribute("aria-label", s.title); s.onclick = function () { pick(b); }; d.appendChild(s);
+   });
   });
   wrap.appendChild(d); box.appendChild(wrap);
   function tick() { var n = nowMinutes(Date.now()); if (n < 180 && to > 1440) n += 1440; var on = n >= from && n <= to; d.querySelector(".now").hidden = !on; d.querySelector(".now").style.left = x(n); d.querySelector(".past").style.width = "calc(" + x(n) + " + 26px)"; return n; }
@@ -83,7 +85,7 @@ function drawDayStrip(box, plan, now, fixed, pick) {
 /* ---- the plan ---- */
 function planRow(b) {
   var a = el("a", "pblock" + (b.done ? " done" : "") + (b.deferred ? " deferred" : "")); a.href = b.href || "#/home"; paint(a, b.skill); if (blockSitting(b)) a.onclick = function (e) { e.preventDefault(); startBlock(b); };
-  a.innerHTML = '<span class="pg" aria-hidden="true">' + trackGlyph(b.skill) + '</span><span class="pbt"><span class="tk">' + esc(trackName(b.skill)) + "</span><b>" + esc(blockTask(b)) + '</b><span class="why">' + esc(b.why) + '</span></span><span class="pbat"><b>' + b.min + " min</b><span>" + (b.done ? "" : b.at ? plFmt(b.at.f) + " to " + plFmt(b.at.t) : b.deferred ? "later" : "no window left") + "</span></span>";
+  a.innerHTML = '<span class="pg" aria-hidden="true">' + trackGlyph(b.skill) + '</span><span class="pbt"><span class="tk">' + esc(trackName(b.skill)) + "</span><b>" + esc(blockTask(b)) + '</b><span class="why">' + esc(b.why) + '</span></span><span class="pbat"><b>' + b.min + " min</b><span>" + (b.done ? "" : b.at ? blockTimes(b) : b.deferred ? "later" : "no window left") + "</span></span>";
   if (!b.done || b.marked) {
     var k = el("button", "pck", "<i>" + TICK + "</i>"); k.type = "button"; k.setAttribute("aria-label", (b.done ? "Undo: " : "Mark done: ") + blockLabel(b)); k.title = b.done ? "Done. Tap to undo" : "Mark done"; k.setAttribute("aria-pressed", !!b.done);
     k.onclick = function (e) { e.preventDefault(); e.stopPropagation(); a.classList.toggle("done", !b.done); markBlock(b, k); }; a.appendChild(k);
@@ -188,7 +190,7 @@ function drawHome(box) {
   drawPlan(main, plan, now, fixed, todo);
   drawBacklog(main, W, now);
   main.appendChild(el("p", "pnote wkline", nightLine(plan) + paceLine(plan) + weekLine(W) + reviewLine() + ' <a href="#/calendar/week">See the week</a>'));
-  main.appendChild(el("details", "help", "<summary>How today was planned</summary><p class=\"pnote\">" + (plan.over ? "<b>This day asks for about " + fmtMin(plan.over) + " more than your limit</b>, because schoolwork always stays on. " : "") + (plan.waiting >= 5 && !main.querySelector(".backlog") ? "About <b>" + fmtMin(plan.waiting) + "</b> of due reviews wait for another day. " : "") + "Study limit today: <b>" + plan.budget + " min</b> (" + (plan.why || "your normal cap") + ")" + (plan.due ? ", after " + Math.round(plan.due) + " min of assignment work" : "") + (plan.outside ? ". Homework and assignments come on top: " + fmtMin(plan.outside) + " today" : "") + ". Times are learned from how long your own sessions take. Schoolwork goes first, then reviews by how overdue they are, new lessons, reading, and one applied session. The streak counts days you reach your XP goal, and every 7 of them earn a freeze for a missed day. Edit the week, the cap and the priorities in <a href='#/calendar/settings'>Calendar, Settings</a>.</p>"));
+  main.appendChild(el("details", "help", "<summary>How today was planned</summary><p class=\"pnote\">" + (plan.over ? "<b>This day asks for about " + fmtMin(plan.over) + " more than your limit</b>, because work with a deadline always stays on. " : "") + (plan.waiting >= 5 && !main.querySelector(".backlog") ? "About <b>" + fmtMin(plan.waiting) + "</b> of due reviews wait for another day. " : "") + "Study limit today: <b>" + plan.budget + " min</b> (" + (plan.why || "your normal cap") + ")" + (plan.due && !plan.season ? ", with " + fmtMin(plan.due) + " of it for homework and assignments" : "") + (plan.outside ? ". On top of it: " + fmtMin(plan.outside) + " of " + (plan.season ? "deadline work, project hours and goal steps" : "project hours and goal steps") : "") + ". Times are learned from how long your own sessions take. School goes first, then Swedish and mental math with a few protected minutes each, then one of the two games, then reading in the evening. The hardest work gets your best hours, and nothing demanding goes in the hour before training. The streak counts days you reach your XP goal, and every 7 of them earn a freeze for a missed day. Edit the week, the cap and the priorities in <a href='#/calendar/settings'>Calendar, Settings</a>.</p>"));
   drawGoal(side, now); drawTiles(side, now);
   var foot = el("p", "hfoot"); foot.innerHTML = '<span id="savetag"></span> · <a href="#/sync">Sync, backup and install</a> · <a href="#/method">How this works</a>'; box.appendChild(foot); drawSaveTag();
 }

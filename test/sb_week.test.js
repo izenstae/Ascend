@@ -1,7 +1,8 @@
 /* The week ahead: lessons and pages move to the days with room, reviews stay on theirs, and the rehearsal agrees with the planner. */
 process.env.TZ = "America/Chicago";
 var P = require("../sb/planner.js"), fs = require("fs"), path = require("path"), vm = require("vm");
-var withSleep = P.plDefault; P = Object.assign({}, P, { plDefault: function () { var S = withSleep(); S.rest = 0; return S; } });   /* these cases set their own days; sleep is checked on its own */
+var fresh = P.plDefault, withSleep = function () { return Object.assign(fresh(), { cap: 60, hockeyCap: 40, heavyCap: 45, gap: 5 }); };   /* the numbers these cases were written with */
+P = Object.assign({}, P, { plDefault: function () { var S = withSleep(); S.rest = 0; return S; } });   /* these cases set their own days; sleep is checked on its own */
 var ctx = Object.assign({ console: console, module: undefined }, P); vm.createContext(ctx);
 ["../sb/ics.js", "../sb/planner.js", "../sb/week.js"].forEach(function (f) { vm.runInContext(fs.readFileSync(path.join(__dirname, f), "utf8").replace(/\nif \(typeof module[\s\S]*$/, ""), ctx, { filename: f }); });
 var n = 0, fails = 0; function ok(c, m) { n++; if (!c) { fails++; console.log("  FAIL " + m); } }
@@ -38,7 +39,7 @@ function src(S, x) {
       var p = ctx.plPlan(S, 1, D, { polymath: (x.got || 0) * 2 }, key, { fixed: x.fixed ? x.fixed(0, { left: function () { return []; }, due: function () { return { n: 0, min: 0 }; } }) : [] }); p.demand = D; return p;
     } };
 }
-var S = P.plDefault(); S.week[4] = [{ n: "Work", k: "work", f: "07:00", t: "22:20" }];   /* Thursday: 25 minutes free */
+var S = P.plDefault(); S.cap = 80; S.week[4] = [{ n: "Work", k: "work", f: "07:00", t: "22:20" }];   /* Thursday: 25 minutes free */
 var W = ctx.plWeek(src(S)); eq(W.rows.length, 7, "seven days"); eq(W.rows[0].key + " " + W.rows[6].key, "2027-01-04 2027-01-10", "from today");
 var thu = W.rows[3]; ok(thu.goal === 20 && thu.pages < 20 && thu.short === 0 && thu.covered === 20 - thu.pages, "Thursday's missing pages are read before it: " + J([thu.pages, thu.covered, W.ahead]));
 ok(W.rows[4].pages === 20 && W.ahead[3] + W.ahead[4] + W.ahead[5] + W.ahead[6] === 0, "and never after it"); ok(W.rows.every(function (x) { return x.plan.used <= x.plan.budget; }), "no day goes over its limit for them");
@@ -46,8 +47,8 @@ ok(/ahead, because Thursday is short/.test(W.rows.filter(function (x) { return x
 eq(ctx.plWeekNotes(W).length, 0, "a week that holds everything has nothing to say");
 var W2 = ctx.plWeek(src(S, { bank: 18 })); eq(W2.ahead.reduce(function (a, b) { return a + b; }, 0) + 18 >= 20 - thu.pages, true, "pages ahead already count"); ok(W2.ahead[0] + W2.ahead[1] + W2.ahead[2] < W.ahead[0] + W.ahead[1] + W.ahead[2], "so fewer are asked for");
 var W3 = ctx.plWeek(src(S, { got: 40 })); eq(W3.ahead[0], 0, "forty read today: nothing more is asked of today"); eq(W3.rows[3].short, 0, "and Thursday is covered");
-var full = P.plDefault(); full.cap = 30; var W4 = ctx.plWeek(src(full)), t4 = ctx.plWeekSum(W4); eq(W4.ahead.join(""), "0000000", "with no room anywhere nothing moves"); eq(t4.short, 7 * 5, "the shortfall is counted"); ok(/35 of 140 pages do not fit. About 10 more minutes a day would hold them, or a goal of 15 pages a day/.test(ctx.plWeekNotes(W4)[0].text), ctx.plWeekNotes(W4)[0].text);
-var light = P.plDefault(); light.priority.polymath = 1; light.week[4] = S.week[4]; eq(ctx.plWeekSum(ctx.plWeek(src(light))).short, 0, "a light track asks only for its minimum"); light.priority.polymath = 0; eq(ctx.plWeekSum(ctx.plWeek(src(light))).goal, 0, "a paused one for nothing");
+var full = P.plDefault(); full.cap = 30; var W4 = ctx.plWeek(src(full)), t4 = ctx.plWeekSum(W4); eq(W4.ahead.join(""), "0000000", "with no room anywhere nothing moves"); eq(t4.short, 7 * 15, "the shortfall is counted, after the twenty minutes of Swedish that come first"); ok(/105 of 140 pages do not fit. About 30 more minutes a day would hold them, or a goal of 5 pages a day/.test(ctx.plWeekNotes(W4)[0].text), ctx.plWeekNotes(W4)[0].text);
+var light = P.plDefault(); light.priority.polymath = 1; light.week[4] = S.week[4]; eq(ctx.plWeekSum(ctx.plWeek(src(light))).short, 2, "a light track asks only for its minimum, which Thursday's full evening cannot hold"); light.priority.polymath = 0; eq(ctx.plWeekSum(ctx.plWeek(src(light))).goal, 0, "a paused one for nothing");
 var busy = ctx.plWeek(src(P.plDefault(), { read: function (i) { return { goal: i === 2 ? 2 : 20, keep: 2, busy: i === 2, per: 2, title: "M", href: "#" }; } })); eq(busy.rows[2].pages, 2, "a Busy Mode day is two pages");
 
 /* reviews: what a day cannot reach rolls on, cleared ones come back, lessons bring theirs the next day */
@@ -59,8 +60,8 @@ eq(names.join("|"), "a|b|||||", "each lesson once, in order"); eq(LW.rows[1].pla
 var long = P.plDefault(); long.cap = 30; var LL = ctx.plWeek(src(long, { lessons: [{ id: "x", title: "Long", full: 50, href: "#x" }] })); ok(LL.rows[0].plan.blocks.some(function (b) { return b.id === "x" && /first/.test(b.label); }) && LL.rows[1].plan.demand.sv.lesson.full < 50, "a long lesson carries on where it stopped");
 
 /* school: over the limit is said, and a lesson with no window is asked for again */
-var asked = []; var SW = ctx.plWeek(src(P.plDefault(), { fixed: function (i, st) { asked.push(st.left("school:m").join()); return i === 1 ? [{ skill: "school:m", kind: "apply", min: 90, label: "Mock", school: true }] : []; } }));
-eq(SW.rows[1].plan.over, 34, "thirty over, and the two pages that keep the streak on top"); ok(/Tomorrow is 34 min over your limit. Schoolwork always stays on/.test(ctx.plWeekNotes(SW)[0].text), ctx.plWeekNotes(SW)[0].text);
+var asked = []; var SW = ctx.plWeek(src(P.plDefault(), { fixed: function (i, st) { asked.push(st.left("school:m").join()); return i === 1 ? [{ skill: "school:m", kind: "homework", min: 90, label: "Set 1", school: true }] : []; } }));
+eq(SW.rows[1].plan.over, 30, "thirty over, and nothing optional on top"); ok(/Tomorrow is 30 min over your limit. Work with a deadline always stays on/.test(ctx.plWeekNotes(SW)[0].text), ctx.plWeekNotes(SW)[0].text);
 var none = P.plDefault(); none.week[2] = [{ n: "x", k: "work", f: "07:00", t: "22:55" }]; asked = []; ctx.plWeek(src(none, { fixed: function (i, st) { asked.push(st.left("school:m").join()); return i === 1 ? [{ skill: "school:m", kind: "lesson", id: "L1", min: 20, label: "L", school: true }] : []; } }));
 eq(asked[2], "L1", "a lesson no window could hold is handed to the next day");
 ok(/2 MATH 250 lessons have no day left/.test(ctx.plWeekNotes(W, { late: [{ name: "MATH 250", n: 2 }], work: [{ name: "Essay", min: 90 }] })[0].text) && /1.5 h of Essay does not fit/.test(ctx.plWeekNotes(W, { work: [{ name: "Essay", min: 90 }] })[0].text), "late lessons and work with no room");
@@ -77,7 +78,7 @@ ok(!ctx.plBacklog(W).on, "no backlog, nothing said"); var ps = P.plDefault(); ps
 var far = src(P.plDefault(), { items: pile(600) }); far.days = 56; far.quick = true; var FW = ctx.plWeek(far); ok(FW.rows.length === 56 && ctx.plBacklog(FW).caught.i > 7, "looking further finds the day: " + ctx.plBacklog(FW).caught.i);
 /* planned against done */
 var ask = ctx.plAsk({ demand: { sv: {}, poker: {} }, done: { sv: 10.4, quant: 50 }, blocks: [{ skill: "sv", kind: "review", min: 15 }, { skill: "sv", kind: "review", min: 9, done: true }, { skill: "poker", kind: "lesson", min: 20, deferred: true }, { skill: "due:x", kind: "assignment", min: 60 }] });
-eq(J(ask), J({ p: 25, by: { sv: 25 } }), "a day asks for what is done and what is still to do, no homework, nothing put off");
+eq(J(ask), J({ p: 85, by: { sv: 25, due: 60 } }), "a day asks for what is done and what is still to do, homework and assignments too, nothing put off");
 var lg = { "2026-10-30": { p: 60, by: { sv: 60 } }, "2026-10-31": { p: 60, by: { sv: 40, he: 20 }, e: 1 }, "2026-11-01": { p: 30, by: { sv: 30 } }, "2026-11-02": { p: 90, by: { sv: 90 } } }, dd = { "2026-10-29": { sv: 500 }, "2026-10-30": { sv: 30 }, "2026-11-01": { sv: 20, poker: 15 }, "2026-11-02": { sv: 9 } };
 var RV = ctx.plReview(lg, function (k) { return dd[k] || {}; }, "2026-11-02", 6);
 eq(RV.weeks.map(function (w) { return [w.start, w.days, w.plan, w.real].join(":"); }).join(" "), "2026-11-01:1:30:35 2026-10-25:2:120:30", "weeks from Sunday, over a clock change, today and unrecorded days left out"); eq(J(RV.weeks[1].by), J({ sv: [100, 30], he: [20, 0] }), "by track, a missed day included");
