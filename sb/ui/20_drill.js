@@ -177,7 +177,7 @@ function submit(raw, selfGraded) {
   else if (selfGraded) g = { ok: raw === q.answer, said: raw || "(missed)" };
   else { g = gradeAnswer(q, raw, q.lang); if (!g) return; }
   answered = true; cancelAnimationFrame(raf); q.graded = g;
-  var ok = g.ok, cid = q.course, skId = q.skill, sk = skillOf(skId), wasDue = Date.now() >= sk.due;
+  var ok = g.ok, cid = q.course, skId = q.skill, sk = skillOf(skId), wasDue = Date.now() >= sk.due, lastSeen = sk.last;
   if (sess) { if (!(skId in sess.from)) sess.from[skId] = sk.box; sess.n++; if (ok) { sess.ok++; sess.pts = (sess.pts || 0) + (LG_STEP_WORTH[q.tier || 0] || 1); } nfAnswered(ok); }
   q.helped = !!q.asked;
   if (q.tier && !(cp && cp.placement)) { if (easeWant[skId]) easeSet(sk, easeWant[skId]); q.step = easeRecord(sk, ok, q.helped, q.tier); delete easeWant[skId]; }
@@ -186,6 +186,8 @@ function submit(raw, selfGraded) {
   logDay(cid, Math.min(secs, q.target * 3 + 20), 1, ok ? 1 : 0);
   q.xp = cp ? 0 : gmAnswer(cid, skId, wasDue, ok, secs <= q.goal, q.kind === "recall", q.res.ev === "up" ? q.res.box : 0);
   doneAt = Date.now();
+  if (ok && q.helped) gmToday().as = 1;   /* an assist */
+  trophyMoments(trAnswer(trNow, { ok: ok, secs: secs, goal: q.goal, clean: !q.helped && !selfGraded && q.kind !== "recall", last: lastSeen, now: doneAt, course: cid }));
   if (!ok && !cp) srsQueueRetry(sess ? sess.ctx : freeCtx, skId);
   if (q.elo && HUB.chess !== undefined && cid === "chess") { HUB.chess = HUB.chess || chlNew(); chlPuzzle(HUB.chess, q.elo, ok); }
   if (cp) { cp.marks.push(ok); if (q.qi != null) cp.asked.push(q.qi); drawCp(); }
@@ -206,7 +208,7 @@ function pickConfidence(k) {
   q.confPending = null; q.conf = k;
   var C = HUB.gstate.calib || (HUB.gstate.calib = { g: [0, 0], f: [0, 0], s: [0, 0] });
   C[k][0]++; if (P.ok) C[k][1]++;
-  drawReveal(P.ok, P.said, P.secs, P.near); gmCheckTrophies();
+  drawReveal(P.ok, P.said, P.secs, P.near); trophyMoments(trSure(trNow, k, P.ok)); gmCheckTrophies();
 }
 function srsLine() {
   var r = q.res, s = skills[q.skill], d = el("div", "srsline " + r.ev);
@@ -296,8 +298,8 @@ function endSession() {
   var S = sess; if (S) clockSession(S); sess = null; if (!S) { route(); return; }
   var ups = [], downs = [];
   Object.keys(S.from).forEach(function (id) { var b = skills[id].box; if (b > S.from[id]) ups.push(skillName(id) + " → " + srsLevel(skills[id])); else if (b < S.from[id]) downs.push(skillName(id)); });
-  if (S.kind === "due" && S.n >= 10 && S.ok / S.n >= 0.9) { HUB.gstate.sweeps = (HUB.gstate.sweeps || 0) + 1; gmGain(S.course, GM_XP_SWEEP, "Clean sweep"); }
-  saveSoon(); gmCheckTrophies();
+  if (S.kind === "due" && S.n >= 10 && S.ok / S.n >= 0.9) { HUB.gstate.sweeps = (HUB.gstate.sweeps || 0) + 1; gmToday().sw = (gmToday().sw || 0) + 1; gmGain(S.course, GM_XP_SWEEP, "Clean sweep"); }
+  saveSoon(); trophyMoments(trSession(S, Date.now())); gmCheckTrophies();
   var d = hostQ(".cpdone"); if (!d) { route(); return; }
   d.innerHTML = "";
   var left = dueIds(S.course).length;

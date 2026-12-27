@@ -518,7 +518,7 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   blocks.forEach(function (b) {
     if (!live(b) || b.at) return;
     if (fixed.indexOf(b) >= 0 && !b.soft) { b.nofit = true; return; }
-    b.deferred = true; b.why = "No free window left today holds it.";
+    b.deferred = b.late = true; b.why = "No free window left today holds it.";
   });
   blocks.forEach(function (b) { if (b.kind === "review" && b.total && !b.done) waiting += b.deferred ? b.total : b.total - b.min; if (b.again && live(b)) waiting = Math.max(0, waiting - b.min); delete b.n; delete b.shrink; });
   var rank = function (b) { return b.done ? 0 : b.deferred ? 3 : b.at ? 1 : 2; };

@@ -34,7 +34,7 @@ const server = http.createServer((q, s) => { let u = decodeURIComponent(q.url.sp
   await page.goto(base + "#/home", { waitUntil: "load" });
   await page.waitForTimeout(300);
   ok((await text()).indexOf("Today") >= 0 || (await text()).indexOf("plan") >= 0, "home draws");
-  const routes = ["#/calendar/week", "#/calendar/forecast", "#/calendar/month", "#/calendar/settings", "#/skills", "#/c/s63", "#/c/s63/learn", "#/c/s63/practice", "#/c/s63/apply", "#/c/s63/level", "#/c/s63/library", "#/c/s63/library/glossary", "#/school", "#/quant", "#/c/quant", "#/c/quant/practice", "#/c/quant/level", "#/c/quant/library", "#/c/quant/learn/qf_bayes",
+  const routes = ["#/calendar/week", "#/calendar/forecast", "#/calendar/month", "#/calendar/settings", "#/skills", "#/trophies", "#/c/s63", "#/c/s63/learn", "#/c/s63/practice", "#/c/s63/apply", "#/c/s63/level", "#/c/s63/library", "#/c/s63/library/glossary", "#/school", "#/quant", "#/c/quant", "#/c/quant/practice", "#/c/quant/level", "#/c/quant/library", "#/c/quant/learn/qf_bayes",
     "#/school/math340", "#/school/math340/flashcards", "#/school/math340/practice", "#/school/math340/exam", "#/school/math340/reference", "#/school/math340/schedule", "#/school/math340/progress", "#/library/all", "#/library/glossary", "#/library/reading", "#/library/method", "#/sync", "#/method",
     "#/c/chess", "#/c/chess/practice", "#/c/chess/apply", "#/c/chess/apply/rush", "#/c/chess/level", "#/c/chess/library", "#/c/chess/library/glossary", "#/c/chess/library/reading",
     "#/c/sv", "#/c/sv/practice", "#/c/sv/apply", "#/c/sv/apply/listen", "#/c/sv/apply/write", "#/c/sv/apply/log", "#/c/sv/level", "#/c/sv/library",
@@ -393,6 +393,16 @@ const server = http.createServer((q, s) => { let u = decodeURIComponent(q.url.sp
   /* a message is styled as a message, not as the page element that shares its name */
   ok(await page.evaluate(() => ["", "goal", "trophy"].every(c => { toast("t", c); const t = document.getElementById("toasts").lastChild, a = t.getAnimations(); a.forEach(x => x.finish()); const s = getComputedStyle(t), ok = s.opacity === "1" && s.display === "block" && s.backgroundColor !== getComputedStyle(document.querySelector(".panel")).backgroundColor; t.remove(); return ok; })), "goal and trophy messages are solid and readable");
   ok(await page.evaluate(() => { const b = document.getElementById("toasts"); b.innerHTML = ""; toast("keep"); for (let i = 0; i < 6; i++) toast("t" + i, "trophy"); const n = b.children.length, first = b.firstChild.textContent; b.innerHTML = ""; return n === 4 && first === "keep"; }), "a run of trophies keeps three, and leaves a plain notice alone");
+  /* the trophy room: every trophy on a shelf, secrets kept, a moment won once and kept */
+  const tro = await page.evaluate(() => {
+    const seen = HUB.gstate.seen, was = JSON.stringify(seen), box = document.getElementById("toasts"); delete seen.buzzer; box.innerHTML = "";
+    trophyMoments(["buzzer"]); trophyMoments(["buzzer"]); const said = [...box.children].filter(t => /Buzzer beater/.test(t.textContent)).length;
+    location.hash = "#/trophies"; route(); const T = trophyList(), cards = document.querySelectorAll(".trshelf .trcard").length, near = trNear(T, 4).length, text = document.getElementById("main").textContent;
+    const out = { said, all: cards === T.length + near, ids: new Set(T.map(t => t.id)).size === T.length, won: /Buzzer beater/.test(text) && T.find(t => t.id === "buzzer").got, secret: T.filter(t => t.riddle && !t.got).every(t => !text.includes(t.name) && text.includes(t.riddle)), links: T.every(t => !t.href || VIEWS.includes(t.href.split("/")[1])) };
+    HUB.gstate.seen = JSON.parse(was); box.innerHTML = ""; return out;
+  });
+  ok(tro.said === 1 && tro.all && tro.ids && tro.won && tro.secret && tro.links, "trophy room: " + JSON.stringify(tro));
+  await go("#/c/chess/apply"); await page.waitForTimeout(100);
   /* a phone on its side: the whole board fits between the edges of the screen */
   await page.setViewportSize({ width: 734, height: 343 }); await page.waitForTimeout(80);
   ok(await page.evaluate(() => { window.scrollTo(0, 1e4); showBoard(); const b = gameBoard.getBoundingClientRect(), n = document.getElementById("nav").getBoundingClientRect(); return b.top >= 0 && b.bottom <= n.top && b.width > 200; }), "play: the whole board fits on a phone held sideways");

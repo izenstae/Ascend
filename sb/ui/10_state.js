@@ -346,14 +346,58 @@ function trophySummary() {
   var convs = Object.keys(A).filter(function (k) { return /:conv$/.test(k) && A[k].best >= 0.8; }).length;
   return { lessons: Object.keys(progress).length + pokerRead().lessons, coursesStarted: started, bestStreak: gmStreak(plog, Date.now()).best,
     atLeast3: boxes.filter(function (b) { return b >= 3; }).length, atLeast6: boxes.filter(function (b) { return b >= 6; }).length, wordsKnown: words,
-    answers: Object.keys(plog).reduce(function (a, k) { return a + (plog[k].n || 0); }, 0), planStreak: HUB.gstate.planStreak || 0,
-    chessWins: ch ? ch.wins : 0, chessPuzzle: ch ? ch.puzzle : 0, convs: convs, genesis: passed("he", "bh_gen1") ? 1 : 0, sweeps: HUB.gstate.sweeps || 0, schoolClear: HUB.gstate.schoolClear || 0 };
+    answers: Object.keys(plog).reduce(function (a, k) { return a + (plog[k].n || 0); }, 0), planStreak: Math.max(HUB.gstate.planStreak || 0, trophyDays().planRun),
+    chessWins: ch ? ch.wins : 0, chessPuzzle: ch ? ch.puzzle : 0, convs: convs, genesis: passed("he", "bh_gen1") ? 1 : 0, sweeps: HUB.gstate.sweeps || 0, schoolClear: HUB.gstate.schoolClear || schoolCleared() ? 1 : 0 };
+}
+/* what the story trophies (sb/trophies.js) are read from */
+function trophyDays() {
+  return trDayFacts(plog, pokerRead().plog, todayKey(), function (k) { return plGameDay(HUB.plan, plKeyDate(k).getDay(), k); });
+}
+/* a school course studied today with nothing due and nothing to redo */
+function schoolCleared() {
+  var by = (plog[todayKey()] || {}).by || {};
+  return SCHOOL_COURSES.some(function (sc) { var R = schoolRead(sc); return R.has && !R.due && !R.misses && (R.native ? (by[sc.native] || {}).r > 0 : R.today > 0); });
+}
+/* the stage nearest to being solid throughout: [skills solid, skills in it, its name] */
+function trophyStage() {
+  var best = [0, 1, ""];
+  COURSE_ORDER.forEach(function (cid) { var c = COURSES[cid]; c.stages.forEach(function (S) {
+    var ids = {}; S.lessons.forEach(function (L) { lessonSkillIds(c, L).forEach(function (id) { ids[id] = 1; }); }); ids = Object.keys(ids); if (ids.length < 4) return;
+    var n = ids.filter(function (id) { return skills[id] && skills[id].box >= 3; }).length; if (n && n / ids.length > best[0] / best[1]) best = [n, ids.length, c.name + ", " + S.title];
+  }); });
+  return best;
+}
+function trophyFacts() {
+  var A = HUB.apply || {}, P = pokerRead(), langs = COURSE_ORDER.filter(function (cid) { return COURSES[cid].kind === "lang"; }), lists = {}, ids = allSkillIds(), ch = trChessFacts((HUB.chess || {}).games);
+  langs.forEach(function (cid) { var w = COURSES[cid].words; lists[cid] = Object.keys(w).reduce(function (a, k) { return a.concat(w[k]); }, []); });
+  var best = function (kind, min) { return langs.filter(function (cid) { return ((A[cid + ":" + kind] || {}).best || 0) >= min; }).length; };
+  var boards = Object.keys(A).filter(function (k) { return /:board$/.test(k); }).some(function (k) { return A[k].best >= 1; });
+  return { day: trophyDays(), sk: trSkillFacts(ids.map(function (id) { var s = skills[id]; return { box: s.box || 0, lapses: s.lapses || 0, hist: s.hist, rule: skInfo(id).kind === "rule" }; })), ch: ch, qt: trQuantFacts((HUB.quant || {}).runs),
+    howe: trHowe(plog, ch.winDays), rosetta: trRosetta(lists, function (id) { return !!skills[id] && skills[id].box >= 3; }), stage: trophyStage(), owed: [dueIds().length + P.due, ids.length + P.skills],
+    calib: HUB.gstate.calib, conv: best("conv", 0.8), convClean: best("conv", 0.999) ? 1 : 0, dict: best("listen", 0.999) ? 1 : 0, board: boards ? 1 : 0,
+    books: pmNotes(PM).length, essays: pmEssays(PM, true).length, table: P.table };
+}
+/* every trophy, won or not */
+function trophyList() { return trAll(sbTrophies(trophySummary()), trTrophies(trophyFacts()), HUB.gstate.seen); }
+function trophyToast(t) { toast('<span class="ttro">' + t.icon + '</span><b>' + esc(t.name) + '</b> ' + esc(t.about), "trophy"); }
+/* a moment, won as it happens: nothing in the record says so afterwards, so the date it was won is all that is kept */
+var trNow = trState();
+function trophyMoments(ids) {
+  var seen = HUB.gstate.seen || (HUB.gstate.seen = {}), own = null;
+  ids.forEach(function (id) { if (seen[id]) return; seen[id] = Date.now(); own = own || trophyList(); trophyToast(own.filter(function (t) { return t.id === id; })[0]); saveSoon(); });
+}
+/* the day's plan, finished: every block done and none that ran out of time. 2 when that was before 8 pm */
+function planFinished(plan, now) {
+  var live = plan.blocks.filter(function (b) { return !b.deferred; }), d = gmToday(), v = new Date(now).getHours() < 20 ? 2 : 1;
+  if (!live.length || d.pd || live.some(function (b) { return !b.done; }) || plan.blocks.some(function (b) { return b.late; })) return;
+  d.pd = v; saveSoon(); gmCheckTrophies();
 }
 function gmCheckTrophies() {
-  var T = sbTrophies(trophySummary()), seen = HUB.gstate.seen || (HUB.gstate.seen = {}), fresh = [];
-  T.forEach(function (t) { if (t.got && !seen[t.id]) { seen[t.id] = Date.now(); fresh.push(t); } });
+  var seen = HUB.gstate.seen || (HUB.gstate.seen = {}), fresh = [];
+  trophyList().forEach(function (t) { if (t.got && !seen[t.id]) { seen[t.id] = Date.now(); fresh.push(t); } });
   if (!HUB.gstate.primed) { HUB.gstate.primed = true; saveSoon(); return; }
-  fresh.forEach(function (t) { toast('<span class="ttro">🏆</span><b>' + t.name + '</b> ' + t.about, "trophy"); });
+  if (fresh.length > 3) toast('<span class="ttro">🏆</span><b>' + fresh.length + ' trophies won.</b> They are in the trophy room, under Learn.', "trophy");
+  else fresh.forEach(trophyToast);
   if (fresh.length) saveSoon();
 }
 
@@ -411,7 +455,7 @@ function listen(code, onResult, onErr) {
 /* ---- PokerPro's saved progress, read from the same browser storage ---- */
 var POKER_TOTAL_LESSONS = 42;
 function pokerRead() {
-  var out = { has: false, lessons: 0, due: 0, dueMin: 0, rawMin: 0, overdue: 0, skills: 0, auto: 0, xp: 0, minutesToday: 0, level: null, streak: 0, hands: 0, quality: null, nextTitle: "", plog: {} };
+  var out = { has: false, lessons: 0, due: 0, dueMin: 0, rawMin: 0, overdue: 0, skills: 0, auto: 0, xp: 0, minutesToday: 0, level: null, streak: 0, hands: 0, quality: null, table: [0, 0], nextTitle: "", plog: {} };
   try {
     var raw = STORE.get(POKER_KEYS.course); if (!raw) return out;
     var st = JSON.parse(raw); out.has = true;
@@ -429,7 +473,7 @@ function pokerRead() {
     var tk = out.plog[todayKey()]; out.minutesToday = tk ? tk.s / 60 : 0;
     out.streak = gmStreak(out.plog, now).days;
     var sim = STORE.get(POKER_KEYS.sim);
-    if (sim) { var S = JSON.parse(sim); if (S.level) { var L = lvSummary(S.level); out.level = L; } if (S.career) { out.hands = S.career.hands || 0; out.quality = S.career.decisions ? S.career.quality : null; } }
+    if (sim) { var S = JSON.parse(sim); if (S.level) { var L = lvSummary(S.level); out.level = L; } if (S.career) { var gr = S.career.grades || {}; out.table = [(gr.Best || 0) + (gr.Good || 0), S.career.decisions || 0]; out.hands = S.career.hands || 0; out.quality = S.career.decisions ? S.career.quality : null; } }
   } catch (e) {}
   return out;
 }
