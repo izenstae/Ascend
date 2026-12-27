@@ -36660,7 +36660,13 @@ function pmLogger(b, steps, prefix) {
   else if (last) { st.textContent = (last.n >= 0 ? pmUnits(b, last.n) + (last.m ? " in " + Math.max(1, Math.round(last.m)) + " min" : "") : "Moved back " + pmUnits(b, -last.n)) + (last.m ? "" : " at " + new Date(last.t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })) + ". "; var u = el("button", "pmlink", "Undo"); u.type = "button"; u.onclick = function () { pmRemove(last); pmDone(prefix + "pos"); }; st.appendChild(u); }
   if (prefix === "pmt") { var x = el("button", "pmlink", tm ? "Cancel" : last ? "Time more" : "Time my reading"); x.type = "button"; x.id = "pmtime"; x.onclick = function () { pmTimerSet(tm ? null : b.id); if (!tm) toast("Reading clock on. Logging your pages stops it.", ""); pmRedraw("pmtime"); }; if (last && !tm) st.appendChild(document.createTextNode(" ")); st.appendChild(x); }
   w.appendChild(st);
-  if (prefix === "pmt" && last && last.n > 0) w.appendChild(pmSay(last));
+  if (prefix === "pmt" && last && last.n > 0) {
+    if (last.say || innerHeight >= 760) w.appendChild(pmSay(last));
+    else {   /* a small phone: the two lines open on a tap, so the page still fits */
+      var o = el("button", "pmlink", "Recall it"); o.type = "button"; o.setAttribute("aria-label", "Book closed: say what you just read"); o.onclick = function () { o.remove(); var y = pmSay(last); w.appendChild(y); y.querySelector("textarea").focus(); };
+      st.appendChild(document.createTextNode(" ")); st.appendChild(o);
+    }
+  }
   return w;
 }
 function pmDrawToday(box, s) {
