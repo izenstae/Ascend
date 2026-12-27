@@ -524,8 +524,16 @@ function syncApply(merged) {
   var changed = hsCanon(syncLocal()) !== before;
   /* the apps that run inside the hub hold their state in memory: hand them the merged store, or their next save would undo it */
   if (pk() !== pkWas) pokerAdopt();
-  if (changed) { schoolReload(); if (view === "school" && schoolPage) route(); }
+  if (changed) schoolReload();
   return changed;
+}
+/* a sync brought something in: the page on screen shows it, at the same place, unless you are in the middle of something there.
+   A lesson, a game, a conversation, a proof, a course page or a search is left alone; the next page you open is up to date */
+function syncDraw() {
+  var p = curHash.split("/"), mid = view === "drill" || view === "library" || (view === "school" && !!schoolPage) || (view === "quant" && !!qrun && !qrun.over) ||
+    (view === "c" && (!!p[4] || p[3] === "apply" || p[3] === "library"));
+  if (mid || pmEditing() || lifeEditing()) return;
+  var y = window.scrollY; route(); window.scrollTo(0, y);
 }
 /* PokerPro takes the merge as it runs: a reload would end the session on screen. It reloads only when it says it must */
 function pokerAdopt() {
@@ -567,7 +575,7 @@ function syncNow(why) {
       var aside = lifeAside(boxed, remote.lifeOld); if (aside) merged.lifeOld = aside; else delete merged.lifeOld;
       merged.devices[sync.device.id] = { name: sync.device.name, seen: now, kind: guessDevice() };
       var changedHere = hsCanon(merged) !== hsCanon(mine), changedThere = hsCanon(merged) !== hsCanon(remote);
-      if (changedHere) { syncApply(merged); if (view !== "drill" && !pmEditing() && !lifeEditing()) route(); }
+      if (changedHere) { syncApply(merged); syncDraw(); }
       if (merged.life) linksTake(merged.life.links);
       if (changedThere || JSON.stringify(merged.devices) !== JSON.stringify(remote.devices)) await hubWriteGist(sync.token, sync.gist, Object.assign({}, merged, { life: await lifeTo(boxed, op, merged.life) }));
       sync.remote = Object.assign({}, merged, { life: null }); sync.held = op.held || !lifeLock.key ? boxed || null : null; sync.state = "on"; sync.msg = ""; sync.at = now; sync.dirty = false;
