@@ -1360,8 +1360,9 @@ table.tbl{font-size:15px} table.tbl th{font-size:13px; font-weight:650; color:va
       <details class="howsrs">
       <summary>How the schedule makes it stick</summary>
       <ol>
-        <li><b>Spacing.</b> Every skill sits in a box. It only climbs a box on a day it is due, after three clean answers in a row. The gaps grow: 1, 3, 7, 16, 35, 80, 180 days. Cramming a skill that is not due keeps it warm but never moves it up. Remembering across a gap is what makes it permanent.</li>
-        <li><b>Speed is the test.</b> Right is not enough. The clock goal starts at the drill's target and tightens 6% per box, down to 60% of it. A right answer over the goal does not count toward the run. Second nature means you stop computing and just know, and the only honest measure of that is the clock.</li>
+        <li><b>Spacing.</b> Every skill sits in a box. It only climbs a box on a day it is due: three different problems for a drill, one unaided recall for a rule. A missed problem counts as one of the three, but the last has to be right. The gaps grow: 1, 3, 7, 16, 35, 80, 180 days. Cramming a skill that is not due keeps it warm but never moves it up. Remembering across a gap is what makes it permanent.</li>
+        <li><b>Right first, then fast.</b> A slow right answer is a right answer: it counts and never sets you back. Speed is scored apart. From box 5 up it matters: the clock goal, which tightens 6% per box, has to be met to climb the last boxes, because second nature means you stop computing and just know.</li>
+        <li><b>Hints.</b> A right answer with a hint finishes the day's review, but the gap to the next one stays the same.</li>
         <li><b>Misses come back.</b> A wrong answer drops the skill one box, makes it due now, and puts it back in front of you two questions later, while the explanation is still fresh.</li>
         <li><b>Interleaving.</b> Sessions mix skills and never ask the same one twice running when there is a choice. Mixed practice feels harder and sticks far better, and it trains the thing you need at a table: recognising which tool the spot calls for.</li>
         <li><b>Recall.</b> Passing a lesson puts its &ldquo;Commit this&rdquo; rule on the same schedule. Say the rule out loud before you reveal it, then grade yourself honestly.</li>
@@ -1793,6 +1794,7 @@ function nextSeen(){ next(); drillSee(document.querySelector("#drillView .table"
 /* focus moved by the app, so Enter and a screen reader land on the right button: no ring until the person tabs to it */
 function quietFocus(b){ b.classList.add("qf"); b.addEventListener("blur", function(){ b.classList.remove("qf"); }, { once:true }); b.focus({ preventScroll:true }); }
 /* ---- render a question ---- */
+var askedSeen = {};
 function next(){
   var now = Date.now();
   if(doneAt){ logDay(Math.min(60, (now - doneAt) / 1000), 0, 0); doneAt = 0; }
@@ -1812,7 +1814,7 @@ function next(){
     mode = srsPick(sess ? sess.pool : ORDER.filter(function(m){ return active[m]; }), skills, now, ctx);
     ctx.last = mode;
   }
-  q = RULES[mode] ? ruleCard(mode) : easeDrill(mode, easeAt(mode));
+  q = RULES[mode] ? ruleCard(mode) : srsFresh(askedSeen, function(){ return easeDrill(mode, easeAt(mode)); }, function(){ return mode; });   /* never a problem asked lately */
   q.mode = mode;
   q.goal = srsGoal(q.target, skills[mode] ? skills[mode].box : 0);
 
@@ -1957,12 +1959,12 @@ function submit(raw){
   $("help").querySelectorAll("button").forEach(function(b){ b.disabled = true; });
   if(q.tier && !(cp && cp.placement)){ if(easeWant[q.mode]) easeSet(sk, easeWant[q.mode]); q.step = easeRecord(sk, ok, q.helped, q.tier); delete easeWant[q.mode]; }
   logReview(q.mode, { box: sk.box, last: sk.last }, ok, secs, q.helped);
-  /* a right answer that took a hint counts as a slow one: it keeps the skill where it is */
-  q.res = srsRecord(sk, ok, q.helped ? Math.max(secs, q.goal + 1) : secs, q.target, Date.now());
+  var kind = RULES[q.mode] ? "rule" : "drill";
+  q.res = srsRecord(sk, ok, secs, q.target, Date.now(), { kind: kind, hint: q.helped, gate: kind === "drill" });
   logDay(Math.min(secs, q.target * 3 + 20), 1, ok ? 1 : 0);
   q.xp = gmAnswer(q.mode, wasDue, ok, secs <= q.goal, q.kind === "recall", q.res.ev === "up" ? q.res.box : 0);
   doneAt = Date.now();
-  if(!ok && !cp) srsQueueRetry(sess ? sess.ctx : freeCtx, q.mode);
+  if(!cp){ if(!ok) srsQueueRetry(sess ? sess.ctx : freeCtx, q.mode); else srsAgain(sess ? sess.ctx : freeCtx, q.mode, q.res, kind); }
 
   if(q.kind !== "recall" && gstate.conf !== false){
     q.confPending = { ok: ok, said: said, secs: secs };
@@ -2006,18 +2008,25 @@ function gmCalibrated(){ var c = gstate.calib && gstate.calib.s; return !!(c && 
 /* what the answer did to the schedule, in one line */
 function srsLine(){
   var r = q.res, s = skills[q.mode], d = el("div","srsline " + r.ev);
+  var fact = !!RULES[q.mode], when = r.days === 1 ? "tomorrow" : "in " + r.days + " days";
   if(r.ev === "up")
-    d.innerHTML = "<b>Up to " + srsLevel(s) + ", box " + r.box + ".</b> Next review in " + r.days + (r.days === 1 ? " day." : " days.");
+    d.innerHTML = "<b>Up to " + srsLevel(s) + ", box " + r.box + ".</b> Next review " + when + ".";
   else if(r.ev === "miss")
-    d.innerHTML = "<b>" + (s.box || s.lapses ? "Down to box " + s.box : "Not yet") + ".</b> It comes back in two questions, while this is fresh.";
-  else if(r.ev === "slow" && q.helped)
-    d.innerHTML = "Right, with a <b>hint</b>. Answers without one build the run.";
-  else if(r.ev === "slow")
-    d.innerHTML = "Right, but over the <b>" + r.goal + "s</b> goal for this box. Only answers inside the goal build the run.";
-  else if(Date.now() >= s.due)
-    d.innerHTML = "Clean. <b>" + r.run + " of " + r.need + "</b> in a row toward the next box.";
+    d.innerHTML = "<b>" + (s.box || s.lapses ? "Down to box " + s.box : "Not yet") + ".</b> It comes back in two questions, and sooner after that.";
+  else if(r.held === "lapse")
+    d.innerHTML = "<b>That is it for today.</b> It was missed earlier, so it comes back tomorrow before it moves up.";
+  else if(r.held === "hint")
+    d.innerHTML = "<b>Today's review is done.</b> It took a hint, so the gap stays the same: back " + when + ".";
+  else if(r.held === "speed")
+    d.innerHTML = "<b>Right, and today's review is done.</b> From box 5 this one also asks for speed (" + r.goal + "s), so it stays in box " + r.box + ": back " + when + ".";
+  else if(r.held)
+    d.innerHTML = "<b>Still automatic.</b> Back " + when + ".";
+  else if(r.early)
+    d.innerHTML = "Right. Not due for <b>" + fmtIn(s.due - Date.now()) + "</b>; this keeps it warm, the review moves it up.";
+  else if(fact)
+    d.innerHTML = "Right. New, so <b>once more</b> after a couple of others.";
   else
-    d.innerHTML = "Clean. Not due for <b>" + fmtIn(s.due - Date.now()) + "</b>; this keeps it warm, the review moves it up.";
+    d.innerHTML = "Right. <b>Problem " + r.run + " of " + r.need + "</b> in today's review.";
   return d;
 }
 
@@ -3701,7 +3710,7 @@ function endCp(){
   if(passed){
     if(!progress[cp.id]){ progress[cp.id] = 1; gmGain(GM_XP_LESSON, "Lesson passed"); }
     progress[cp.id] = 1;
-    [L.mode, "rule:" + L.id].forEach(function(id){ if(isSkill(id)) srsGraduate(skillOf(id), Date.now()); });
+    [L.mode, "rule:" + L.id].forEach(function(id){ if(isSkill(id)) srsStart(skillOf(id), Date.now(), id === L.mode ? "drill" : "rule"); });
     saveSoon();
   }
 
@@ -3710,7 +3719,7 @@ function endCp(){
   var nx = nextLesson(L);
   var h = el("h3", passed ? "pass" : "fail", passed ? L.title + ": passed" : hits + " of " + cp.of + ". Not yet.");
   var p = el("p", null, passed
-    ? "You got " + hits + " of " + cp.of + ". It is on your schedule now: first review tomorrow, in Train. " + (nx ? "Next up: " + nx.title + "." : "That is the whole course. Go and use it.")
+    ? "You got " + hits + " of " + cp.of + ". It is on your schedule now: first review tomorrow, in Train. " + (isSkill("rule:" + L.id) && skillOf("rule:" + L.id).box === 0 ? "Its rule waits in today's reviews, to say twice while it is fresh. " : "") + (nx ? "Next up: " + nx.title + "." : "That is the whole course. Go and use it.")
     : "You needed " + cp.need + ". Read the lesson again, in particular the boxed rule, then come straight back. This is arithmetic, not talent.");
   var row = el("div","row");
   var again = el("button","act","Try again"); again.type = "button";

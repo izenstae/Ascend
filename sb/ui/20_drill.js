@@ -79,6 +79,15 @@ function freePool() {
   return ids;
 }
 
+/* the questions asked lately, on this device: a problem is never repeated while there is another to ask */
+var ASKED_KEY = "sb-asked-v1", askedSeen = null;
+function askFresh(make) {
+  if (!askedSeen) { try { askedSeen = JSON.parse(STORE.get(ASKED_KEY) || "null"); } catch (e) {} if (!hsIsObj(askedSeen)) askedSeen = {}; }
+  var x = srsFresh(askedSeen, make, function (q) { var i = skInfo(q.skill); return i && srsKind(i.kind) === "fact" ? "fact" : q.skill; });
+  delete askedSeen.fact;   /* a word is one item: it is meant to come back */
+  try { STORE.set(ASKED_KEY, JSON.stringify(askedSeen)); } catch (e) {}
+  return x;
+}
 /* ---- render a question ---- */
 function next() {
   var now = Date.now();
@@ -87,8 +96,8 @@ function next() {
   var pk = pickNext();
   if (!pk) { $("ask").textContent = "Nothing to drill here yet. Pass a lesson's checkpoint first."; $("controls").innerHTML = ""; return; }
   var cid, L;
-  if (pk.cp) { var c0 = COURSES[cp.course]; L = c0.lessonById[cp.id]; q = cpQuestion(c0, L, { caps: capsFor(c0.lang), box: 0, rnd: Math.random, tierOf: easeAt }, cp.asked); cid = c0.id; }
-  else { var info = skInfo(pk.id), sk = skills[pk.id]; q = skQuestion(pk.id, { caps: capsFor(COURSES[info.course].lang), box: sk ? sk.box : 0, tierOf: easeAt }); cid = info.course; }
+  if (pk.cp) { var c0 = COURSES[cp.course]; q = askFresh(function () { return cpQuestion(c0, c0.lessonById[cp.id], { caps: capsFor(c0.lang), box: 0, rnd: Math.random, tierOf: easeAt }, cp.asked); }); cid = c0.id; }
+  else { var info = skInfo(pk.id), sk = skills[pk.id]; q = askFresh(function () { return skQuestion(pk.id, { caps: capsFor(COURSES[info.course].lang), box: sk ? sk.box : 0, tierOf: easeAt }); }); cid = info.course; }
   if (sess && sess.kind === "rush") q.open = 0;
   q.course = cid;
   var skId = q.skill, s = skills[skId];
@@ -182,14 +191,14 @@ function submit(raw, selfGraded) {
   q.helped = !!q.asked;
   if (q.tier && !(cp && cp.placement)) { if (easeWant[skId]) easeSet(sk, easeWant[skId]); q.step = easeRecord(sk, ok, q.helped, q.tier); delete easeWant[skId]; }
   if (!cp || !cp.placement) reviewLog(skId, { box: sk.box, last: lastSeen }, ok, secs, q.helped);
-  /* a right answer that took a hint counts as a slow one: it keeps the skill where it is */
-  q.res = srsRecord(sk, ok, q.helped ? Math.max(secs, q.goal + 1) : secs, q.target, Date.now());
+  var kind = (skInfo(skId) || {}).kind;
+  q.res = srsRecord(sk, ok, secs, q.target, Date.now(), { kind: kind, hint: q.helped, gate: skGate(skId) });
   logDay(cid, Math.min(secs, q.target * 3 + 20), 1, ok ? 1 : 0);
   q.xp = cp ? 0 : gmAnswer(cid, skId, wasDue, ok, secs <= q.goal, q.kind === "recall", q.res.ev === "up" ? q.res.box : 0);
   doneAt = Date.now();
   if (ok && q.helped) gmToday().as = 1;   /* an assist */
   trophyMoments(trAnswer(trNow, { ok: ok, secs: secs, goal: q.goal, clean: !q.helped && !selfGraded && q.kind !== "recall", last: lastSeen, now: doneAt, course: cid }));
-  if (!ok && !cp) srsQueueRetry(sess ? sess.ctx : freeCtx, skId);
+  if (!cp) { if (!ok) srsQueueRetry(sess ? sess.ctx : freeCtx, skId); else srsAgain(sess ? sess.ctx : freeCtx, skId, q.res, kind); }
   if (q.elo && HUB.chess !== undefined && cid === "chess") { HUB.chess = HUB.chess || chlNew(); chlPuzzle(HUB.chess, q.elo, ok); }
   if (cp) { cp.marks.push(ok); if (q.qi != null) cp.asked.push(q.qi); drawCp(); }
   if (q.kind !== "recall" && HUB.gstate.conf !== false && !selfGraded) { q.confPending = { ok: ok, said: g.said, secs: secs, near: g.near }; askConfidence(); }
@@ -213,13 +222,18 @@ function pickConfidence(k) {
 }
 function srsLine() {
   var r = q.res, s = skills[q.skill], d = el("div", "srsline " + r.ev);
-  if (r.ev === "up") d.innerHTML = "<b>Up to " + srsLevel(s) + ", box " + r.box + ".</b> Next review in " + r.days + (r.days === 1 ? " day." : " days.");
-  else if (r.ev === "miss") d.innerHTML = "<b>" + (s.box || s.lapses ? "Down to box " + s.box : "Not yet") + ".</b> It comes back in two questions, while this is fresh.";
-  else if (r.ev === "slow" && q.helped) d.innerHTML = "Right, with a <b>hint</b>. Answers without one build the run toward the next box.";
-  else if (r.ev === "slow") d.innerHTML = "Right, but over the <b>" + r.goal + "s</b> goal for this box. Only answers inside the goal build the run toward the next box.";
-  else if (r.held) d.innerHTML = "Clean, <b>" + r.need + " in a row</b>. That is it for today; it comes back " + (s.due - Date.now() > 2 * SRS_DAY ? "in " + fmtIn(s.due - Date.now()) : "on its next day, " + new Date(s.due).toLocaleDateString(undefined, { weekday: "long" })) + ".";
-  else if (Date.now() >= s.due) d.innerHTML = "Clean. <b>" + r.run + " of " + r.need + "</b> in a row toward the next box.";
-  else d.innerHTML = "Clean. Not due for <b>" + fmtIn(s.due - Date.now()) + "</b>; this keeps it warm, the review on its day moves it up.";
+  var fact = srsKind((skInfo(q.skill) || {}).kind) === "fact", when = r.days === 1 ? "tomorrow" : "in " + r.days + " days";
+  if (r.ev === "up") d.innerHTML = "<b>Up to " + srsLevel(s) + ", box " + r.box + ".</b> Next review " + when + ".";
+  else if (r.ev === "miss") d.innerHTML = "<b>" + (s.box || s.lapses ? "Down to box " + s.box : "Not yet") + ".</b> It comes back in two questions, and sooner after that.";
+  else if (r.held === "lapse") d.innerHTML = "<b>That is it for today.</b> It was missed earlier, so it comes back tomorrow before it moves up.";
+  else if (r.held === "hint") d.innerHTML = "<b>Today's review is done.</b> It took a hint, so the gap stays the same: back " + when + ".";
+  else if (r.held === "speed") d.innerHTML = "<b>Right, and today's review is done.</b> From box 5 this one also asks for speed (" + r.goal + "s), so it stays in box " + r.box + ": back " + when + ".";
+  else if (r.held) d.innerHTML = "<b>Still automatic.</b> Back " + when + ".";
+  else if (r.early) d.innerHTML = "Right. Not due for <b>" + fmtIn(s.due - Date.now()) + "</b>; this keeps it warm, the review on its day moves it up.";
+  else if (fact) d.innerHTML = "Right. New, so <b>once more</b> after a couple of others.";
+  else d.innerHTML = "Right. <b>Problem " + r.run + " of " + r.need + "</b> in today's review" + (q.helped ? ". It took a hint, so the gap will stay the same" : "") + ".";
+  var fl = r.ev !== "miss" && !fact ? srsFluency(s) : null;
+  if (fl != null) d.innerHTML += ' <span class="fluent">Speed, kept apart: ' + pct(fl) + " in time.</span>";
   return d;
 }
 function drawReveal(ok, said, secs, near) {
@@ -368,15 +382,16 @@ function endCp() {
     var L = c.lessonById[cp.id], first = !passed(c.id, L.id);
     if (passedNow) {
       progress[c.id + ":" + L.id] = now;
-      lessonSkillIds(c, L).forEach(function (id) { srsGraduate(skillOf(id), now); });
+      lessonSkillIds(c, L).forEach(function (id) { srsStart(skillOf(id), now, (skInfo(id) || {}).kind); });
       if (first) { clockLesson(c, L); gmGain(c.id, GM_XP_LESSON, "Lesson passed"); }
       saveSoon(); gmCheckTrophies();
     }
-    var i = c.lessonList.indexOf(L), nx = c.lessonList[i + 1];
+    var i = c.lessonList.indexOf(L), nx = c.lessonList[i + 1], twice = passedNow ? lessonSkillIds(c, L).filter(function (id) { return skills[id].box === 0; }) : [], words = twice.some(function (id) { return skInfo(id).kind === "word"; });
     d.appendChild(el("h3", passedNow ? "pass" : "fail", passedNow ? esc(L.title) + ": passed" : hits + " of " + cp.of + ". Not yet."));
-    d.appendChild(el("p", null, passedNow ? "You got " + hits + " of " + cp.of + ". " + plural(lessonSkillIds(c, L).length, "skill is", "skills are") + " on your schedule now: first review tomorrow. " + (nx ? "Next up: " + esc(nx.title) + "." : "That is the whole path for " + c.name + ".") : "You needed " + cp.need + ". Reread the lesson, in particular the boxed rule, then come straight back."));
+    d.appendChild(el("p", null, passedNow ? "You got " + hits + " of " + cp.of + ". " + (twice.length ? (twice.length === 1 ? (skInfo(twice[0]).kind === "rule" ? "Recall its rule" : "Recall the last word") : "Recall " + twice.length + " more " + (words ? "words" : "rules")) + " twice, about " + fmtMin(dueMinutes(twice)) + ", and everything is on your schedule. " : plural(lessonSkillIds(c, L).length, "skill is", "skills are") + " on your schedule now: first review tomorrow. ") + (nx ? "Next up: " + esc(nx.title) + "." : "That is the whole path for " + c.name + ".") : "You needed " + cp.need + ". Reread the lesson, in particular the boxed rule, then come straight back."));
     var row2 = el("div", "row"), lid = L.id, cid = c.id;
-    if (passedNow) { row2.appendChild(btn(nx ? "Next: " + esc(nx.title) : "Back to the path", "go", function () { cp = null; location.hash = nx ? "#/c/" + cid + "/learn/" + nx.id : "#/c/" + cid; })); row2.appendChild(btn("Back to today", "ghost", function () { cp = null; location.hash = "#/home"; })); }
+    if (twice.length) row2.appendChild(btn(words ? "Finish the words" : "Recall the rule", "go", function () { cp = null; startSession("due", cid, twice); }));
+    if (passedNow) { row2.appendChild(btn(nx ? "Next: " + esc(nx.title) : "Back to the path", twice.length ? "ghost" : "go", function () { cp = null; location.hash = nx ? "#/c/" + cid + "/learn/" + nx.id : "#/c/" + cid; })); row2.appendChild(btn("Back to today", "ghost", function () { cp = null; location.hash = "#/home"; })); }
     else { row2.appendChild(btn("Try again", "go", function () { startCp(cid, lid); })); row2.appendChild(btn("Reread the lesson", "ghost", function () { cp = null; location.hash = "#/c/" + cid + "/learn/" + lid; })); }
     d.appendChild(row2);
   }

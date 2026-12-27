@@ -193,7 +193,7 @@ function drawPath(box, c) {
     list.appendChild(li);
   });
   box.appendChild(list);
-  box.appendChild(el("details", "help", "<summary>How a lesson works</summary><ol><li><b>Read</b> the lesson: the idea, the rule in a box, worked examples, the warnings, and how the drill asks it.</li><li><b>Try one</b> question at the bottom before the checkpoint, free, to see the drill's shape.</li><li><b>Pass the checkpoint</b> and every skill the lesson teaches (its drill, its words, its rule) joins your review schedule, due tomorrow.</li><li><b>Reviews</b> then come on the days the schedule says; a skill climbs a box only on a due day with clean, fast answers. That is what makes it permanent.</li></ol>"));
+  box.appendChild(el("details", "help", "<summary>How a lesson works</summary><ol><li><b>Read</b> the lesson: the idea, the rule in a box, worked examples, the warnings, and how the drill asks it.</li><li><b>Try one</b> question at the bottom before the checkpoint, free, to see the drill's shape.</li><li><b>Pass the checkpoint</b> and every skill the lesson teaches (its drill, its words, its rule) joins your review schedule, due tomorrow.</li><li><b>Reviews</b> then come on the days the schedule says; a skill moves up a box only on a due day: one unaided recall for a word or a rule, three different problems for a problem type. A slow right answer counts.</li></ol>"));
 }
 
 /* ---- the reader ---- */
