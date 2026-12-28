@@ -129,6 +129,14 @@ eq(chR(day(S, WED, [session()], lateD(2))).length, 0, "two days late, chess stil
 var few = plan0({ cap: 75, share: 0 }), f3 = day(few, WED, [session()], lateD(4)); ok(chR(f3).length === 1, "hours that can move make room for them"); ok(f3.todo <= f3.budget, "inside the limit");
 var fullD = plan0({ cap: 60, share: 0 }), f6 = day(fullD, WED, [hw(60)], lateD(6)), f7 = day(fullD, WED, [hw(60)], lateD(7, 30)); eq(chR(f6).length, 0, "a day full of homework can still refuse at six days"); ok(chR(f7).length === 1 && chR(f7)[0].min === 5, "but not after a week: five minutes"); ok(live(f7).some(is("school:math250")), "and the homework is whole");
 var stop7 = day(S, SUN, [], Object.assign(lateD(8, 90))); ok(!live(stop7).some(function (b) { return b.kind === "lesson" && !b.school; }), "nothing new outside school while a pile has waited a week");
+/* chess and poker: what is due comes before the lesson or the game, and a rescued review is not also listed as waiting */
+["chess", "poker"].forEach(function (g) { var o = g === "chess" ? "poker" : "chess", swapped = 0, seen = 0, twice = 0;
+  [120, 180, 300].forEach(function (cap) { [WED, "2027-01-14", SUN].forEach(function (dk) { [300, 776, 1000].forEach(function (from) { [undefined, H].forEach(function (hrs) { [0, 4].forEach(function (late) {
+    var d = {}, h = {}; h[g] = "2027-01-02"; h[o] = "2027-01-12"; d[g] = { name: g, due: 3, dueMin: 5, lesson: lesson(g, 20), drill: { href: "#" }, apply: { href: "#", label: "play", min: 15 } }; d[o] = Object.assign({}, d[g], { overdue: late, lesson: null });
+    var B = day(plan0({ cap: cap }), dk, [], { demand: demand(d), did: h, from: from, hours: hrs }).blocks, mine = B.filter(function (b) { return b.skill === g && b.at && !b.deferred; }), rv = mine.filter(function (b) { return b.kind === "review"; })[0], ot = mine.filter(function (b) { return b.kind !== "review"; })[0];
+    if (rv && ot) { seen++; if (ot.at.f < rv.at.f) swapped++; } if (B.filter(function (b) { return b.skill === o && b.kind === "review"; }).length > 1) twice++;
+  }); }); }); }); });
+  ok(seen > 5, g + ": days with both: " + seen); eq(swapped, 0, g + ": the reviews come first"); eq(twice, 0, o + ": one line for its reviews, not two"); });
 /* the best hours, once they are known */
 var early = day(S, "2027-01-17", [mathLesson(false)]), learned = day(S, "2027-01-17", [mathLesson(false)], { hours: H }), when = function (p) { return p.blocks.filter(function (b) { return b.id === "L1"; })[0].at.f; };
 ok(when(early) < 9 * 60, "until there is data the hardest work takes the first good window"); ok(when(learned) >= 12.5 * 60 && when(learned) < 14 * 60, "then the hour you are most accurate in: " + P.plFmt(when(learned)));
