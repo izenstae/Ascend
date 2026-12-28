@@ -427,7 +427,7 @@ function drawReset(box) {
    One button on every screen, by the thumb on a phone. Type, press Enter, back to what you were doing. */
 var capKind = "today";
 function drawCapture() {
-  var b = $("capture"), d = $("capsheet"); if (!b) return; b.hidden = view === "drill" || view === "poker" || location.hash.indexOf("/exam") > 0 || location.hash.indexOf("/apply") > 0;
+  var b = $("capture"), d = $("capsheet"); if (!b) return; b.hidden = view === "drill" || view === "poker" || location.hash.indexOf("/exam") > 0 || location.hash.indexOf("/apply") > 0 || location.hash.indexOf("/s63/book/") > 0;
   if (d.dataset.built) return; d.dataset.built = "1";
   d.innerHTML = '<form method="dialog"><label class="f" for="capin">What is on your mind?</label><input id="capin" type="text" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Essay draft by friday"><div class="chips" role="group" aria-label="What it is"></div><label class="capday" hidden>Due <input id="capdate" type="date"></label><div class="row"><button class="act go" type="submit">Save</button><button class="act ghost" type="button">Cancel</button></div></form>';
   var i = d.querySelector("#capin"), day = d.querySelector("#capdate"), chips = d.querySelector(".chips"), said = null;

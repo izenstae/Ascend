@@ -266,10 +266,10 @@ function drawRetries(box, c) {
 
 /* ============================================================ THE PDF, ON THIS DEVICE ONLY ============================================================ */
 var PDF_DB = "sb-homework-pdf";
-function pdfDb(mode, fn) {
+function pdfDb(mode, fn, name) {   /* name: another store of the same shape (the Series 63 files) */
   return new Promise(function (ok, no) {
     if (!window.indexedDB) { no(new Error("no storage")); return; }
-    var o = indexedDB.open(PDF_DB, 1); o.onupgradeneeded = function () { o.result.createObjectStore("f"); }; o.onerror = function () { no(o.error); };
+    var o = indexedDB.open(name || PDF_DB, 1); o.onupgradeneeded = function () { o.result.createObjectStore("f"); }; o.onerror = function () { no(o.error); };
     o.onsuccess = function () { var db = o.result, t = db.transaction("f", mode), r = fn(t.objectStore("f")); t.oncomplete = function () { db.close(); ok(r.result); }; t.onerror = t.onabort = function () { db.close(); no(t.error); }; };
   });
 }

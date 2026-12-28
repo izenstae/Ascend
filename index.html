@@ -943,6 +943,20 @@ html{overflow-x:clip} body{position:relative; overflow-x:clip} .wrap{max-width:n
 .nfsec{display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:14px; align-items:center; padding:11px 0; border-top:1px solid var(--rule)} .nfsec label{cursor:pointer} .nfsec label b{display:block; font-size:16px} .nfsec small{color:var(--ink2); font-size:13px} .nfsec em{font-style:normal; font-weight:700; color:var(--red)} .nfbar{display:block; height:7px; border-radius:5px; background:var(--rule); overflow:hidden; margin-top:7px} .nfbar i{display:block; height:100%; border-radius:5px}
 @media(max-width:620px){ .nfhead{grid-template-columns:1fr; padding:20px} .nfbig{display:flex; align-items:flex-end; gap:12px} .nfbig b{font-size:60px} .nfwhat h2{font-size:23px} }
 @media(prefers-reduced-motion:reduce){ .nfme{animation:none} }
+.nfwhat .row{margin-top:16px; gap:10px} .nfwhat .act{background:none; color:inherit; border:2px solid currentColor; min-height:46px; font-size:15px} .nfwhat .act.go,.kmdrop .act,.kcband .act.go{background:var(--k-gold); color:var(--o-gold); border-color:var(--k-gold)} .nfasked{display:flex; justify-content:space-between; margin:14px 0 6px; font-size:15px} .nfasked b{font-variant-numeric:tabular-nums}
+.kmfile{position:absolute; width:1px; height:1px; opacity:0} label.act{position:relative; cursor:pointer} label.act:focus-within{outline:3px solid var(--accent); outline-offset:2px}
+.kmdrop,.kcband{padding:30px 32px; border-radius:8px; background:var(--tc); color:var(--on); margin-bottom:18px} .kmdrop h2,.kcband h2{font-family:var(--disp); font-size:clamp(30px,5vw,50px); font-weight:800; line-height:1.02; color:inherit; margin:0} .kmdrop p,.kcband p{margin:12px 0 18px; font-size:16.5px; line-height:1.5; max-width:60ch; color:inherit} .kmdrop .act{min-height:52px; padding:12px 24px; font-size:17px} .kmdrop.over{outline:4px dashed var(--on); outline-offset:-12px}
+.kcband p{margin:8px 0 16px} .kcband .act{background:none; color:inherit; border:2px solid currentColor; min-height:46px} .kcbar{display:flex; gap:3px; height:16px} .kcbar i{min-width:0; border-radius:4px; background:color-mix(in srgb, var(--on) 22%, transparent); transition:flex .6s var(--out)} .kcbar .m2{background:var(--on)} .kcbar .m1{background:color-mix(in srgb, var(--on) 68%, transparent)} .kcbar .m0{background:none; box-shadow:inset 0 0 0 2px var(--on)} .kckey{display:flex; flex-wrap:wrap; gap:4px 18px; margin:10px 0 18px; font-size:14.5px; font-variant-numeric:tabular-nums}
+.kmshelf{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:18px} .kmtile{position:relative; overflow:hidden; display:grid; align-content:end; min-height:128px; padding:18px 20px 22px; border-radius:6px; background:var(--card); color:inherit; text-decoration:none; transition:transform .25s var(--pop)} .kmtile:hover{transform:translateY(-5px)} .kmtile b{font-family:var(--disp); font-size:25px; font-weight:800; line-height:1.1; overflow-wrap:anywhere} .kmtile span{color:var(--ink2); font-size:15px; margin-top:4px} .kmtile i{position:absolute; left:0; bottom:0; height:7px; background:var(--tc)}
+.kmfind input{width:100%; min-height:50px; font-size:17px} .kmfind .f{font-size:15px} .kmhits a{display:block; padding:12px 0; border-top:1px solid var(--rule); color:inherit; text-decoration:none} .kmhits a:first-child{margin-top:12px} .kmhits a:hover b{color:var(--accent)} .kmhits b{display:block; font-size:15px} .kmhits span{font-size:15px; line-height:1.5; color:var(--ink2)} .kmhits mark{background:var(--tint-gold); color:var(--ink); font-weight:700; border-radius:3px}
+.kmchs{display:grid; gap:10px; margin:18px 0} .kmch{background:var(--card); border-radius:6px} .kmch summary{display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:16px; align-items:center; padding:14px 20px; cursor:pointer; list-style:none} .kmch summary::-webkit-details-marker{display:none} .kmn{width:52px; height:52px; display:grid; place-items:center; border-radius:50%; font-family:var(--disp); font-size:27px; font-weight:800; background:var(--paper2)} .kmch[open] .kmn{background:var(--tc); color:var(--on)} .kmch.done .kmn{background:var(--k-gold); color:var(--o-gold)} .kmch summary b{font-size:19px; line-height:1.2} .kmch small{display:block; font-size:14px; font-weight:500; color:var(--ink2); margin-top:3px} .kmch em{font-style:normal; font-size:15px; color:var(--ink2); font-variant-numeric:tabular-nums}
+.kmparts{padding:0 20px 14px 88px} .kmparts > div{display:grid; grid-template-columns:24px minmax(0,1fr) auto; gap:12px; align-items:center; min-height:46px; border-top:1px solid var(--rule); font-size:15.5px} .kmparts input{width:22px; height:22px; accent-color:var(--tc)} .kmparts label{cursor:pointer; padding:8px 0} .kmparts a{color:var(--accent); font-weight:650; padding:10px 0; white-space:nowrap} .kmparts span{color:var(--ink2)}
+.kmbar{display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin-bottom:12px; scroll-margin-top:76px} .kmbar h2{font-family:var(--disp); font-size:26px; font-weight:800; margin:0 auto 0 0} .kmbar select{max-width:300px; min-height:44px} .kmpage{overflow:auto; border-radius:6px; background:var(--paper2); padding:0; min-height:50vh; display:grid; justify-content:safe center; touch-action:pan-x pan-y pinch-zoom} .kmpage canvas{display:block; background:#fff} .kmpage canvas.fwd{animation:kmf .28s var(--out)} .kmpage canvas.bwd{animation:kmb .28s var(--out)} @keyframes kmf{from{transform:translateX(34px); opacity:.35}} @keyframes kmb{from{transform:translateX(-34px); opacity:.35}}
+.kmfoot{justify-content:space-between; margin:12px 0; position:sticky; bottom:12px; padding:8px; border-radius:6px; background:var(--card); box-shadow:0 6px 22px rgba(10,17,48,.18)} .kmfoot .act{min-height:48px; min-width:92px; font-size:16px} .kmno{display:flex; gap:8px; align-items:center; font-variant-numeric:tabular-nums} .kmno input{width:76px; min-height:44px; text-align:center; font-size:17px} .kmunder{display:flex; flex-wrap:wrap; gap:10px; align-items:center} .kmunder .pnote{margin:0 6px 0 0; font-size:15px}
+.kc{max-width:760px; margin:0 auto} .kctop{display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px 16px; font-size:14.5px; color:var(--ink2); margin-bottom:14px} .kccard{padding:38px 36px; min-height:300px; display:grid; align-content:center; border-radius:8px; background:var(--tc); color:var(--on); outline:none; animation:rise .3s var(--out)} .kccard h2{font-family:var(--disp); font-size:clamp(34px,6vw,58px); font-weight:800; line-height:1.03; margin:0; color:inherit; overflow-wrap:anywhere} .kccard.open{background:var(--card); color:var(--ink); align-content:start; animation:none} .kccard.open h2{font-size:28px} .kcask{font-size:17px; margin:14px 0 0; color:inherit}
+.kcans{margin-top:14px} .kcans p{margin:0 0 9px; font-size:18.5px; line-height:1.5; animation:rise .35s var(--out)} .kcans .li{display:grid; grid-template-columns:26px minmax(0,1fr)} .kcans .li i{font-style:normal; color:var(--accent); font-weight:700} .kcans .sub{margin-left:26px} .kc > .row{margin-top:14px} .kc > .row .act{width:100%; min-height:58px; font-size:18px} .kcm{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:14px} .kcm button{min-height:74px; border:0; border-radius:6px; background:var(--card); color:var(--ink); font:inherit; cursor:pointer; transition:transform .2s var(--pop)} .kcm button:hover{transform:translateY(-3px)} .kcm b{display:block; font-family:var(--disp); font-size:23px; font-weight:800} .kcm span{font-size:14px} .kcm .m1{background:var(--k-gold); color:var(--o-gold)} .kcm .m2{background:var(--green); color:var(--on-badge)}
+@media(max-width:620px){ .kmdrop,.kcband{padding:24px 20px} .kmch summary{padding:12px 14px; gap:12px} .kmn{width:44px; height:44px; font-size:23px} .kmparts{padding:0 14px 12px} .kmbar select{max-width:none; flex:1 1 60%; order:3} .kmfoot{bottom:calc(84px + env(safe-area-inset-bottom))} .kmshelf{grid-template-columns:repeat(2,minmax(0,1fr))} .kmtile{min-height:112px; padding:14px 14px 18px} .kmtile.big{grid-column:1/-1} .kccard{padding:28px 22px; min-height:260px} .kctop{grid-template-columns:auto 1fr} .kctop .pbar{grid-column:1/-1; order:3} .kctop > span{text-align:right} .kcans p{font-size:17px} }
+@media(prefers-reduced-motion:reduce){ .kmpage canvas,.kccard,.kcans p{animation:none !important} }
 </style>
 </head>
 <body>
@@ -6952,9 +6966,14 @@ async function rmLock(dev, text, fixed) {
      read:   { sectionId: { v, at } }                a section watched and read
      scores: { id: { d, s, n, ok, src, by, at } }    s: a section or "all", src: "km" (Knopman) or "own"
      hours:  { id: { d, min, at } }                  time logged by hand, beside the sessions ticked in the plan
+     book:   { "1.1": { v, at } }                    a part of the textbook read; "n:1.1" its notes gone over, "r:1" chapter 1 read again,
+                                                     "p:tb" the page a file was left on
+     kc:     { hash: { m, iv, due, at } }            a Key Concepts card: 0 blank, 1 one check, 2 two checks, and when it comes back
    A removed entry stays as { del: 1, at }, so it cannot come back from another device.
    The hours become a project in the planner (plExtra in planner.js), so they follow
    schoolwork and never land on a game or travel day.
+   The book's own words, pages and questions are never here: this file and the site are public. NF_BOOK holds
+   only which page each part starts on. The files are opened on the device (s63_book.js, ui/44_s63_book.js).
    Pure functions; the page is ui/46_s63.js.
    ============================================================ */
 var NF_PASS = 43 / 60, NF_AIM = 0.8, NF_REVIEW_DAYS = 14, NF_RETAKE_DAYS = 30, NF_WEEK_MAX = 10;
@@ -6974,7 +6993,8 @@ function nfNorm(x) {
   set.booked = !!set.booked; set.hours = isFinite(+set.hours) && s.hours != null ? Math.max(1, Math.min(200, +set.hours)) : D.hours;
   set.items = Array.isArray(set.items) ? set.items.filter(function (i) { return typeof i === "string" && i; }).slice(0, 20) : D.items; set.at = isFinite(+set.at) ? +set.at : 0;
   function map(m, good) { var o = {}; if (nfIsObj(m)) Object.keys(m).forEach(function (k) { var v = m[k]; if (nfIsObj(v) && (v.del || good(v))) o[k] = v; }); return o; }
-  return { set: set, read: map(x.read, function () { return true; }), scores: map(x.scores, function (v) { return nfDate(v.d) && +v.n > 0 && +v.ok >= 0 && +v.ok <= +v.n && typeof v.s === "string"; }), hours: map(x.hours, function (v) { return nfDate(v.d) && +v.min > 0; }) };
+  return { set: set, read: map(x.read, function () { return true; }), scores: map(x.scores, function (v) { return nfDate(v.d) && +v.n > 0 && +v.ok >= 0 && +v.ok <= +v.n && typeof v.s === "string"; }), hours: map(x.hours, function (v) { return nfDate(v.d) && +v.min > 0; }),
+    book: map(x.book, function (v) { return isFinite(+v.v) && v.v != null; }), kc: map(x.kc, function (v) { return v.m >= 0 && v.m <= 2 && nfDate(v.due); }) };
 }
 function nfCanon(x) { return nfIsObj(x) ? "{" + Object.keys(x).sort().map(function (k) { return k + ":" + nfCanon(x[k]); }).join() + "}" : JSON.stringify(x); }
 /* two devices: the newest copy of each entry, whichever order they meet in */
@@ -6984,7 +7004,7 @@ function nfMerge(a, b) {
   a = nfNorm(a); b = nfNorm(b);
   function newer(x, y) { if (!x) return y; if (!y) return x; var p = +x.at || 0, q = +y.at || 0; return p !== q ? (q > p ? y : x) : nfCanon(y) > nfCanon(x) ? y : x; }
   function both(x, y) { var o = {}; Object.keys(x).concat(Object.keys(y)).forEach(function (k) { o[k] = newer(x[k], y[k]); }); return o; }
-  return { set: newer(a.set, b.set), read: both(a.read, b.read), scores: both(a.scores, b.scores), hours: both(a.hours, b.hours) };
+  return { set: newer(a.set, b.set), read: both(a.read, b.read), scores: both(a.scores, b.scores), hours: both(a.hours, b.hours), book: both(a.book, b.book), kc: both(a.kc, b.kc) };
 }
 function nfKeyAdd(k, n) { var d = new Date(k + "T12:00:00"); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
 function nfDays(a, b) { return Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5); }
@@ -7020,16 +7040,83 @@ function nfWeak(rows) { return rows.filter(function (r) { return r.seen >= 10 &&
 function nfExams(st) { return nfLive(st.scores).filter(function (x) { return x.s === "all"; }); }
 /* ready: the last two whole exams at 80% or better */
 function nfReady(st) { var E = nfExams(st).slice(-2).map(function (x) { return x.ok / x.n; }); return { n: nfExams(st).length, last: E.length ? E[E.length - 1] : null, avg: E.length ? E.reduce(function (a, b) { return a + b; }, 0) / E.length : null, ok: E.length === 2 && E.every(function (x) { return x >= NF_AIM; }) }; }
-/* what the next session is for */
-function nfNext(st, rows, today) {
-  var left = nfDays(today, st.set.date), un = NF_ORDER.filter(function (id) { return !nfRead(st, id); }), weak = nfWeak(rows), R = nfReady(st);
+/* ---- the textbook, 3rd edition: chapter, its sections here, the page each part starts on, the answers' page, the last page ---- */
+var NF_BOOK = [
+  { n: 1, name: "Broker-dealers and agents", secs: ["bd", "ag"], from: 13, ans: 36, to: 40, again: true, parts: [["1.1", 14, "What a broker-dealer is"], ["1.2", 19, "What an agent is"], ["1.3", 26, "Registering them"], ["1.4", 30, "Rules once registered"], ["1.5", 34, "Rules for agents"]] },
+  { n: 2, name: "Advisers and their representatives", secs: ["ia", "iar"], from: 41, ans: 62, to: 64, parts: [["2.1", 42, "What an adviser is"], ["2.2", 46, "Federal or state"], ["2.3", 52, "What a representative is"], ["2.4", 55, "Registering them"], ["2.5", 57, "Rules once registered"]] },
+  { n: 3, name: "Securities and issuers", secs: ["sec"], from: 65, ans: 79, to: 83, parts: [["3.1", 66, "What a security is"], ["3.2", 68, "Registering securities"], ["3.3", 73, "Exempt securities"], ["3.4", 75, "Exempt transactions"], ["3.5", 77, "What the Administrator can do"]] },
+  { n: 4, name: "Remedies and the Administrator", secs: ["rem"], from: 85, ans: 99, to: 102, parts: [["4.1", 86, "The Administrator"], ["4.2", 88, "Power over registrations"], ["4.3", 93, "Investigations and penalties"], ["4.4", 97, "Records and examinations"]] },
+  { n: 5, name: "Communications", secs: ["com"], from: 103, ans: 123, to: 126, again: true, parts: [["5.1", 104, "Standards"], ["5.2", 106, "Adviser marketing"], ["5.3", 114, "Disclosures to new clients"], ["5.4", 117, "The brochure"], ["5.5", 119, "Margin and options"]] },
+  { n: 6, name: "Ethics", secs: ["eth"], from: 127, ans: 159, to: 162, again: true, parts: [["6.1", 128, "Fraud and unethical acts"], ["6.2", 132, "Prohibited practices"], ["6.3", 143, "Standards for advisers"], ["6.4", 149, "Continuity and cybersecurity"], ["6.5", 152, "Fees and compensation"], ["6.6", 156, "Inside information"]] }
+];
+/* the coach's advice (December 2026): the whole book once, chapters 1, 5 and 6 again, notes gone over within two days, 500 questions, Key Concepts throughout */
+var NF_QUESTIONS = 500, NF_CHUNK = 14;
+function nfDayOf(at) { var d = new Date(+at); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+/* a chapter ticked among the eight sections counts as read, part by part, unless a part says otherwise */
+function nfPart(st, c, id) { var x = st.book[id]; return x && !x.del ? !!x.v : c.secs.every(function (s) { return nfRead(st, s); }); }
+function nfChapter(st, c) { return c.parts.every(function (p) { return nfPart(st, c, p[0]); }); }
+function nfAgain(st, c) { var x = st.book["r:" + c.n]; return !!(x && x.v); }
+/* where a part ends: the page before the next one, or before the chapter's answers */
+function nfPartEnd(c, i) { return (c.parts[i + 1] ? c.parts[i + 1][1] : c.ans) - 1; }
+/* the next session's reading: parts of one chapter, up to about fourteen pages, or null when the book is read */
+function nfReadNext(st) {
+  for (var k = 0; k < NF_BOOK.length; k++) {
+    var c = NF_BOOK[k], ids = [], from = 0, to = 0;
+    for (var i = 0; i < c.parts.length; i++) {
+      if (nfPart(st, c, c.parts[i][0])) { if (ids.length) break; continue; }
+      if (ids.length && nfPartEnd(c, i) - from + 1 > NF_CHUNK) break;
+      if (!ids.length) from = i ? c.parts[i][1] : c.from;
+      ids.push(c.parts[i][0]); to = nfPartEnd(c, i);
+    }
+    if (ids.length) return { c: c, ids: ids, from: from, to: to, last: c.parts.every(function (p) { return ids.indexOf(p[0]) >= 0 || nfPart(st, c, p[0]); }) };
+  }
+  return null;
+}
+/* parts read on an earlier day whose notes have not been gone over. After a week they are left alone */
+function nfNotes(st, today) {
+  var out = []; NF_BOOK.forEach(function (c) { c.parts.forEach(function (p) { var x = st.book[p[0]], n = st.book["n:" + p[0]]; if (!x || !x.v || n && n.v) return; var d = nfDays(nfDayOf(x.at), today); if (d >= 1 && d <= 7) out.push(p[0]); }); });
+  return out;
+}
+/* the practice questions answered in Knopman, from its scores */
+function nfAsked(st) { return nfLive(st.scores).reduce(function (a, x) { return a + (x.src === "own" ? 0 : +x.n); }, 0); }
+function nfAnd(L) { return L.length < 2 ? L.join("") : L.slice(0, -1).join(", ") + " and " + L[L.length - 1]; }
+/* parts in a row, said short: 3.1 to 3.4 */
+function nfIds(L) { return L.length > 2 && +L[L.length - 1].slice(2) - +L[0].slice(2) === L.length - 1 && L[0][0] === L[L.length - 1][0] ? L[0] + " to " + L[L.length - 1] : nfAnd(L); }
+/* what the next session is for. ahead: how many sessions come before it, for the days still to come */
+function nfNext(st, rows, today, ahead) {
+  var left = nfDays(today, st.set.date), weak = nfWeak(rows), R = nfReady(st);
   function nm(id) { return NF_SECTIONS.filter(function (s) { return s.id === id; })[0].name; }
   if (st.set.passed) return { kind: "done", label: "Passed", why: "Nothing left to do." };
-  if (un.length && left > NF_REVIEW_DAYS) return { kind: "read", s: un[0], label: nm(un[0]), why: "Watch and read this section in Knopman, then take its quiz in the question bank." };
-  var today2 = nfExams(st).filter(function (x) { return x.d === today; }).length, last = nfExams(st).slice(-1)[0];
-  if (weak.length && last && (today2 || nfDays(last.d, today) <= 2)) return { kind: "weak", s: weak[0].id, label: "fix " + weak[0].name.toLowerCase(), why: "Your weakest section for its size. Go over its notes, then a quiz on it alone." };
+  if (left > 0 && left <= 2) return { kind: "light", label: "Key Concepts, front to back", why: "The last two days: all of Key Concepts once, then the flowcharts. No new material." };
+  var B = Object.assign({}, st.book), sim = Object.assign({}, st, { book: B });
+  for (var i = 0; i < (ahead || 0); i++) { var z = nfReadNext(sim); if (!z) break; z.ids.forEach(function (id) { B[id] = { v: 1, at: 0 }; }); }
+  var rd = nfReadNext(sim), notes = ahead ? [] : nfNotes(st, today), first = notes.length ? "Start with your notes from " + nfIds(notes) + ". " : "";
+  if (rd && left > NF_REVIEW_DAYS) return { kind: "read", s: rd.c.secs[0], ids: rd.ids, page: rd.from, label: "read " + nfIds(rd.ids) + ", p. " + rd.from + "–" + rd.to,
+    why: first + "Watch the lecture and read these pages in chapter " + rd.c.n + ", taking notes by hand" + (rd.last ? ", then take the chapter quiz in the question bank." : ".") + " Finish with its Key Concepts." };
+  var E = nfExams(st), last = E[E.length - 1], gap = last ? Math.max(0, nfDays(last.d, today)) : 99, asked = nfAsked(st), more = asked < NF_QUESTIONS ? " " + asked + " of " + NF_QUESTIONS + " practice questions done." : "";
+  var again = NF_BOOK.filter(function (c) { return c.again && !nfAgain(st, c); }).sort(function (a, b) { function lo(c) { return Math.min.apply(null, rows.filter(function (r) { return c.secs.indexOf(r.id) >= 0; }).map(function (r) { return r.seen >= 10 ? r.score : 1; })); } return lo(a) - lo(b) || a.n - b.n; })[0];
+  if (gap <= 1 && weak.length) return { kind: "weak", s: weak[0].id, label: "fix " + weak[0].name.toLowerCase(), why: first + "Your weakest section for its size. Go over its notes, then a quiz on it alone." + more };
+  if (gap <= 2 && !rd && again) return { kind: "again", ch: again.n, page: again.from, label: "read chapter " + again.n + " again, p. " + again.from + "–" + (again.ans - 1), why: first + "Chapters 1, 5 and 6 carry 70% of the exam, so they are read twice. Then a quiz on it." + more };
+  if (gap <= 2 && weak.length) return { kind: "weak", s: weak[0].id, label: "fix " + weak[0].name.toLowerCase(), why: "Your weakest section for its size. Go over its notes, then a quiz on it alone." + more };
+  if (R.ok && more) return { kind: "bank", label: "50 mixed questions", why: "Your exams are at 80%. Keep it there up to " + NF_QUESTIONS + " questions, with extra on chapters 1, 5 and 6." + more };
   if (R.ok) return { kind: "final", label: "final benchmark exam", why: "Two exams in a row at 80% or better. Take Knopman's final benchmark, then only light review." };
-  return { kind: "exam", label: "practice exam", why: "A full practice exam in Knopman, timed. Go through every miss before you stop." + (un.length ? " Still unread: " + un.map(nm).join(", ") + "." : "") };
+  var un = NF_BOOK.filter(function (c) { return !nfChapter(sim, c); });
+  return { kind: "exam", label: "practice exam", why: first + "A full practice exam in Knopman, timed. Go through every miss before you stop." + more + (un.length ? " Still unread: " + (un.length === 1 ? "chapter " : "chapters ") + nfAnd(un.map(function (c) { return c.n; })) + "." : "") };
+}
+/* ---- the Key Concepts cards. cards: [{ id, ch }], in the document's order ---- */
+/* a card marked: blank comes back tomorrow, one check within three days, two checks after longer and longer, but never later than two days before the exam */
+function nfMark(was, m, today, date, now) {
+  var iv = m === 0 ? 1 : m === 1 ? Math.min(3, was && was.m === 1 ? was.iv + 1 : 1) : was && was.m === 2 ? Math.min(30, Math.round(was.iv * 2.2)) : 4, due = nfKeyAdd(today, iv), end = nfKeyAdd(date, -2);
+  if (due > end && end > today) due = end;
+  return { m: m, iv: iv, due: due, at: now };
+}
+/* { due, fresh }: what is due, and what has not been seen in the chapters begun so far. The last two days ask for everything */
+function nfCards(cards, st, today) {
+  var K = st.kc, left = nfDays(today, st.set.date), all = left <= NF_REVIEW_DAYS || !nfReadNext(st), open = {};
+  NF_BOOK.forEach(function (c) { open[c.n] = all || c.parts.some(function (p) { return nfPart(st, c, p[0]); }); }); open[1] = true;
+  function has(x) { var k = K[x.id]; return k && !k.del ? k : null; }
+  var due = cards.filter(function (x) { var k = has(x); return k && k.due <= today; }).sort(function (a, b) { return K[a.id].m - K[b.id].m || (K[a.id].due < K[b.id].due ? -1 : K[a.id].due > K[b.id].due ? 1 : 0); });
+  return { due: due, fresh: cards.filter(function (x) { return !has(x) && open[x.ch]; }), marks: [0, 1, 2].map(function (m) { return cards.filter(function (x) { var k = has(x); return k && k.m === m; }).length; }) };
 }
 /* a set of n questions in the exam's proportions: [{ s: section, d: drill }], rnd as in Math.random */
 function nfDraw(n, rnd) {
@@ -7049,6 +7136,74 @@ function nfLevel(st, passed, total) {
   var nx = NF_LEVELS[i + 1] || null;
   return { name: NF_LEVELS[i].name, about: NF_LEVELS[i].about, index: i, count: NF_LEVELS.length, score: sc, toNext: nx ? (sc - NF_LEVELS[i].min) / (nx.min - NF_LEVELS[i].min) : 1, next: nx,
     detail: [["Lessons passed", passed + " of " + total], ["Practice exams", R.n], ["Last two exams", R.avg == null ? "–" : Math.round(100 * R.avg) + "%"]] };
+}
+/* ============================================================
+   SERIES 63, THE BOUGHT FILES: what can be worked out from a PDF
+   once it is opened on the device: which file it is, how its page
+   numbers run, the Key Concepts as cards, and where a word is.
+   Nothing here comes from the files themselves, which must never
+   be in this repository: it and the site are public.
+   A page: { w, items: [{ s, x, y }] }, y from the bottom, as pdf.js gives it.
+   ============================================================ */
+/* the lines of a page, top first: [{ y, x, s }]. from, to: only what starts between them, as shares of the width */
+function kmLines(pg, from, to) {
+  var a = pg.w * (from || 0), b = pg.w * (to || 1), L = [];
+  pg.items.filter(function (i) { return i.s && i.s.trim() && i.x >= a && i.x < b; }).sort(function (p, q) { return q.y - p.y || p.x - q.x; }).forEach(function (i) {
+    var l = L[L.length - 1]; if (l && Math.abs(l.y - i.y) < 6) l.i.push(i); else L.push({ y: i.y, i: [i] });
+  });
+  return L.map(function (l) {
+    var s = "", end = null; l.i.sort(function (p, q) { return p.x - q.x; }).forEach(function (i) { s += (end != null && i.x - end > 1.2 && !/\s$/.test(s) && !/^\s/.test(i.s) ? " " : "") + i.s; end = i.x + (i.w || 0); });
+    return { y: l.y, x: l.i[0].x, s: s.replace(/\s+/g, " ").trim() };
+  });
+}
+function kmText(pg) { return kmLines(pg).map(function (l) { return l.s; }).join(" "); }
+/* which of the files it is, by its name and then by its first pages */
+var KM_KINDS = { tb: "Textbook", kc: "Key Concepts", fc: "Flowcharts", ad: "Addendum" };
+function kmKind(name, pages) {
+  function of(t) { return /key[\s_-]*concepts/i.test(t) ? "kc" : /addendum/i.test(t) ? "ad" : /flow[\s_-]*charts?/i.test(t) ? "fc" : ""; }
+  return of(name) || (/text[\s_-]*book/i.test(name) || pages.length >= 100 ? "tb" : of(pages.slice(0, 2).map(kmText).join(" ")));
+}
+/* pages before the one numbered 1: what most pages agree on from the number printed at their top or foot */
+function kmOffset(pages) {
+  var by = {}, best = 0;
+  pages.forEach(function (p, i) { var L = kmLines(p), seen = {}; L.slice(0, 1).concat(L.slice(-2)).forEach(function (l) { var m = /^(\d{1,3})$|^(\d{1,3})\s|\s(\d{1,3})$/.exec(l.s), v = m && i + 1 - (+(m[1] || m[2] || m[3])); if (v != null && v >= 0 && v < 30 && !seen[v]) { seen[v] = 1; by[v] = (by[v] || 0) + 1; } }); });
+  Object.keys(by).forEach(function (k) { if (by[k] > (by[best] || 0)) best = +k; });
+  return by[best] >= pages.length / 4 ? best : 0;
+}
+/* a card's id: a hash of its words, so what syncs says nothing of them */
+function kmHash(s) { var a = 0x811c9dc5, b = 5381; for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619) >>> 0; b = (Math.imul(b, 33) ^ c) >>> 0; } return a.toString(36) + (b % 1296).toString(36); }
+/* the Key Concepts tables as cards: [{ id, ch, t, c, p }]. A table starts under a row that says Key Concept with its chapter below, and
+   a page may hold two. Its rows are apart, while the lines of one cell are close together */
+function kmCards(pages) {
+  var out = [], cur = null, seen = {}, gap = 19;
+  function join(a, s, y, was) { return a + (!a ? "" : was - y > 16.5 || /^([•◦▪●o]\s|[•◦▪●]|\d{1,2}\.\s)/.test(s) ? "\n" : /\w-$/.test(a) ? "" : " ") + s; }
+  pages.forEach(function (pg, pi) {
+    var names = kmLines(pg).filter(function (l) { return /Chapter\s+\d\s*:/.test(l.s); }), heads = kmLines(pg, 0.35, 0.75).filter(function (l) { return /^Key\s*Concept$/i.test(l.s); });
+    heads.forEach(function (h, k) {
+      var name = names.filter(function (l) { return l.y < h.y && l.y > h.y - 45; })[0]; if (!name) return;
+      var ch = +/Chapter\s+(\d)/.exec(name.s)[1], next = heads[k + 1], foot = 50, top = h.y, mid = kmLines(pg, 0.25, 0.77).filter(function (l) { return l.y <= h.y + 2; });
+      if (next) foot = Math.max.apply(null, [next.y].concat(names.filter(function (l) { return l.y > next.y && l.y < next.y + 45; }).map(function (l) { return l.y; }))) + 4;
+      for (var i = 1; i < mid.length && mid[i - 1].y - mid[i].y < gap && mid[i].y > h.y - 45; i++) top = mid[i].y;
+      function inside(l) { return l.y < top - 4 && l.y > foot; }
+      var rows = [], was = null;
+      kmLines(pg, 0, 0.25).filter(inside).forEach(function (l) { if (was != null && was - l.y < gap) rows[rows.length - 1].t += " " + l.s; else rows.push({ y: l.y, t: l.s, c: "" }); was = l.y; });
+      mid.filter(inside).forEach(function (l) { var r = null; rows.forEach(function (x) { if (l.y <= x.y + 5) r = x; }); r = r || cur; if (r) { r.c = join(r.c, l.s, l.y, r.at == null ? l.y : r.at); r.at = l.y; } });
+      rows.forEach(function (r) {
+        var key = ch + ":" + r.t.toLowerCase().replace(/[^a-z0-9]+/g, ""); seen[key] = (seen[key] || 0) + 1;
+        cur = r; r.id = kmHash(key + (seen[key] > 1 ? ":" + seen[key] : "")); r.ch = ch; r.p = pi + 1; out.push(r);
+      });
+    });
+  });
+  return out.filter(function (x) { return x.c && x.t; }).map(function (x) { return { id: x.id, ch: x.ch, t: x.t, c: x.c, p: x.p }; });
+}
+/* pages with every word asked for: [{ p, bit: [before, found, after] }], the ones with the whole phrase first */
+function kmFind(texts, q) {
+  var W = q.toLowerCase().split(/\s+/).filter(Boolean), ph = W.join(" "); if (ph.length < 2) return [];
+  return texts.map(function (t, i) {
+    var l = t.toLowerCase(), at = l.indexOf(ph), whole = at >= 0; if (!whole) { if (!W.every(function (w) { return l.indexOf(w) >= 0; })) return null; at = l.indexOf(W[0]); }
+    var n = whole ? ph.length : W[0].length, a = Math.max(0, at - 50); if (a) a = t.indexOf(" ", a) + 1; if (a > at) a = at;
+    return { p: i + 1, whole: whole, k: whole ? l.split(ph).length - 1 : 0, bit: [(a ? "… " : "") + t.slice(a, at), t.slice(at, at + n), t.slice(at + n, at + n + 70) + "…"] };
+  }).filter(Boolean).sort(function (a, b) { return b.whole - a.whole || b.k - a.k || a.p - b.p; });
 }
 /* ============================================================
    HOMEWORK: problem sets that take the place of practice
@@ -32849,6 +33004,7 @@ function clockKey() {
   if (typeof view !== "undefined" && view === "c" && typeof conv !== "undefined" && conv && conv.i < conv.d.turns.length && curHash.indexOf("#/c/" + conv.course + "/apply") === 0) return "conv";
   if (typeof view !== "undefined" && view === "c" && typeof game !== "undefined" && game && !game.over && /^#\/c\/chess\/apply(\/play)?$/.test(curHash)) return "game";
   var p = typeof view !== "undefined" && view === "c" ? curHash.split("/") : [];
+  if (p[2] === "s63" && p[3] === "book" && p[4]) return "nfbook";
   return p[3] === "learn" && p[4] ? p[2] + ":" + p[4] : null;
 }
 function clockTouch() {
@@ -33291,10 +33447,17 @@ function assignBlocks(S, dk, today) {
       why: (d.type === "exam" || d.type === "quiz" ? "Study for it: " : "Work on it: ") + "about " + plHours(d.est) + " in all" + (d.done ? ", " + plHours(Math.round(d.done)) + " done, the rest" : ",") + " spread over " + plural(d.left, "day") + (d.left > 1 ? " left" : "") + " by how much free time each has. Mark it finished in Calendar › Forecast." };
   });
 }
+/* Series 63 sessions between today and dk, so each day of the week names its own pages. Pages read today mean today's session is used */
+function nfAhead(S, dk, today) {
+  if (!today || dk <= today) return 0;
+  var n = 0, read = Object.keys(HUB.s63.book).some(function (k) { return /^\d/.test(k) && HUB.s63.book[k].v && nfDayOf(HUB.s63.book[k].at) === today; });
+  for (var w = plKeyAdd(today, -plKeyDate(today).getDay()); w <= dk; w = plKeyAdd(w, 7)) plProjectWeek(S, w, today).forEach(function (p) { if (p.id === "s63") Object.keys(p.days).forEach(function (k) { if (p.days[k] > 0 && k >= today && k < dk && !(read && k === today)) n++; }); });
+  return n;
+}
 /* a project's session for the day. Ticking it adds its minutes to the week's hours */
 function projectBlocks(S, dk, today) {
   return plProjectWork(S, dk, today).map(function (p) {
-    if (p.id === "s63") { var nx = nfNext(HUB.s63, nfRows(), dk); return { skill: "project:s63", kind: "project", id: "session", min: p.min, label: "Series 63: " + nx.label, href: "#/c/s63/exam", school: true, why: nx.why + " " + plHours(p.goal) + " this week" + (p.done ? ", " + plHours(p.done) + " done" : "") + "." }; }
+    if (p.id === "s63") { var nx = nfNext(HUB.s63, nfRows(), dk, nfAhead(S, dk, today)); return { skill: "project:s63", kind: "project", id: "session", min: p.min, label: "Series 63: " + nx.label, href: "#/c/s63/exam", school: true, why: nx.why + " " + plHours(p.goal) + " this week" + (p.done ? ", " + plHours(p.done) + " done" : "") + "." }; }
     return { skill: "project:" + p.id, kind: "project", id: "session", min: p.min, label: p.n + ": work session", href: "#/school", school: true,
       why: plHours(p.goal) + " this week" + (p.done ? ", " + plHours(p.done) + " done so far" : "") + ". Mark it done to add it to the week." };
   });
@@ -34408,7 +34571,7 @@ function route() {
     else if (view === "drill") drawDrill(main);
   } catch (e) { main.innerHTML = '<div class="empty">Something went wrong drawing this page: ' + esc(e.message) + '. <a href="#/home">Back to Today</a></div>'; if (window.console) console.error(e); }
   main.querySelectorAll(".subnav [aria-current]").forEach(function (t) { var n = t.parentNode; if (n.scrollWidth > n.clientWidth) n.scrollLeft = t.offsetLeft - n.offsetLeft - (n.clientWidth - t.offsetWidth) / 2; });   /* a phone: the open tab in sight */
-  typeset(main); clockTouch(); clockPoker();
+  typeset(main); clockTouch(); clockPoker(); if (!/^#\/c\/s63\/book\/./.test(curHash)) { nfTime(20); kcRun = null; }
   drawNav(); drawGamePill(); drawCapture(); fndButton(); hwChip();
   drawSky(main, parts);
   if (view !== "drill" || from !== "drill") window.scrollTo(0, 0);
@@ -34471,12 +34634,13 @@ function drawSkills(box) {
 function drawCourse(box, cid, tab, arg) {
   var c = COURSES[cid]; if (!c) { box.innerHTML = '<div class="empty">No such skill. <a href="#/skills">Skills</a></div>'; return; }
   if (tab === "learn" && arg && c.lessonById[arg]) { drawReader(box, c, c.lessonById[arg]); return; }
+  if (tab === "book" && arg && c.kind === "cert") { drawNfBook(box, arg); return; }   /* a page or a card has the screen to itself */
   var lv = courseLevel(cid), due = dueIds(cid).length;
   var head = el("div", "chead flood" + (tab === "learn" ? "" : " slim"));
   head.innerHTML = '<div class="cg" aria-hidden="true">' + c.glyph + '</div><div><div class="crumbs">' + homeCrumb(c) + '<span>›</span>' + esc(c.name) + '</div><h1>' + esc(c.name) + '</h1><p>' + esc(c.blurb) + '</p><div class="cmeta"><span>Level: <b>' + esc(lv.name) + '</b></span><span>Lessons: <b>' + courseLessonsPassed(c) + ' / ' + courseLessonsTotal(c) + '</b></span><span>Due today: <b>' + due + '</b></span><span>XP: <b>' + xpOf(plog, cid).toLocaleString() + '</b> · ' + esc(rankIn(c.ranks, xpOf(plog, cid)).name) + '</span></div></div>';
   box.appendChild(head);
   var tabs = [["learn", "Learn"], ["practice", "Practice"], ["apply", c.kind === "quant" ? "Games" : "Apply"], ["level", "Level"], ["library", "Library"]];
-  if (c.kind === "cert") tabs.unshift(["exam", "Exam plan"]);
+  if (c.kind === "cert") tabs.unshift(["exam", "Exam plan"], ["book", "Your book"]);
   if (c.classes) tabs.splice(1, 0, ["syllabus", "Syllabus"]);
   if (c.kind === "school") tabs.splice(1, 0, ["homework", "Homework"]);
   var nav = el("nav", "subnav"); nav.innerHTML = tabs.map(function (t) { return '<a href="#/c/' + cid + '/' + t[0] + '"' + (tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (t[0] === "practice" && due ? ' <span class="nbadge">' + due + '</span>' : '') + '</a>'; }).join("");
@@ -34485,6 +34649,7 @@ function drawCourse(box, cid, tab, arg) {
   if (tab === "learn") { if (c.kind === "school") hwBand(body, c); drawPath(body, c); }
   else if (tab === "homework" && c.kind === "school") drawHomework(body, c, arg);
   else if (tab === "exam" && c.kind === "cert") drawExamPlan(body);
+  else if (tab === "book" && c.kind === "cert") drawNfBook(body, arg);
   else if (tab === "syllabus" && c.classes) drawSyllabus(body, c);
   else if (tab === "practice") drawPractice(body, c, arg);
   else if (tab === "apply") drawApply(body, c, arg);
@@ -35252,10 +35417,10 @@ function drawRetries(box, c) {
 
 /* ============================================================ THE PDF, ON THIS DEVICE ONLY ============================================================ */
 var PDF_DB = "sb-homework-pdf";
-function pdfDb(mode, fn) {
+function pdfDb(mode, fn, name) {   /* name: another store of the same shape (the Series 63 files) */
   return new Promise(function (ok, no) {
     if (!window.indexedDB) { no(new Error("no storage")); return; }
-    var o = indexedDB.open(PDF_DB, 1); o.onupgradeneeded = function () { o.result.createObjectStore("f"); }; o.onerror = function () { no(o.error); };
+    var o = indexedDB.open(name || PDF_DB, 1); o.onupgradeneeded = function () { o.result.createObjectStore("f"); }; o.onerror = function () { no(o.error); };
     o.onsuccess = function () { var db = o.result, t = db.transaction("f", mode), r = fn(t.objectStore("f")); t.oncomplete = function () { db.close(); ok(r.result); }; t.onerror = t.onabort = function () { db.close(); no(t.error); }; };
   });
 }
@@ -36727,7 +36892,7 @@ function drawReset(box) {
    One button on every screen, by the thumb on a phone. Type, press Enter, back to what you were doing. */
 var capKind = "today";
 function drawCapture() {
-  var b = $("capture"), d = $("capsheet"); if (!b) return; b.hidden = view === "drill" || view === "poker" || location.hash.indexOf("/exam") > 0 || location.hash.indexOf("/apply") > 0;
+  var b = $("capture"), d = $("capsheet"); if (!b) return; b.hidden = view === "drill" || view === "poker" || location.hash.indexOf("/exam") > 0 || location.hash.indexOf("/apply") > 0 || location.hash.indexOf("/s63/book/") > 0;
   if (d.dataset.built) return; d.dataset.built = "1";
   d.innerHTML = '<form method="dialog"><label class="f" for="capin">What is on your mind?</label><input id="capin" type="text" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Essay draft by friday"><div class="chips" role="group" aria-label="What it is"></div><label class="capday" hidden>Due <input id="capdate" type="date"></label><div class="row"><button class="act go" type="submit">Save</button><button class="act ghost" type="button">Cancel</button></div></form>';
   var i = d.querySelector("#capin"), day = d.querySelector("#capdate"), chips = d.querySelector(".chips"), said = null;
@@ -38235,6 +38400,228 @@ function drawHealthSetup(box) {
 }
 
 /* ============================================================
+   UI 9b: the bought Series 63 files. They are added on each
+   device, kept in that browser's own storage (IndexedDB), and
+   read there: a reader, a search inside them, and the Key
+   Concepts as cards. Nothing of them is uploaded, synced, put in
+   the backup or in this repository. What syncs is numbers: parts
+   read, the page a file was left on, a mark per card (by hash).
+   The rules are in sb/s63.js and sb/s63_book.js. This file comes before 45_more.js,
+   which draws the first page, so that its variables are set by then.
+   ============================================================ */
+var KM_DB = "sb-knopman", KM_V = 1, KM = null, kmLoading = null, kmBusy = "";   /* KM: { kind: { name, kind, b, n, off, text: [], cards: [], w } } */
+function kmSay(f) { return KM_KINDS[f.kind] || f.name; }
+function kmLoad() {
+  return kmLoading || (kmLoading = pdfDb("readonly", function (s) { return s.getAll(); }, KM_DB).then(function (L) { KM = {}; (L || []).forEach(function (f) { if (f && f.kind) KM[f.kind] = f; }); }, function () { KM = {}; }).then(kmDraw));
+}
+/* the page drawn again where it was, unless a book page or a card is open on it */
+function kmDraw() { if (!/^#\/c\/s63(\/exam|\/book(\/.*)?)?$/.test(curHash) || document.querySelector(".kmpage, #kchost")) return; var y = window.scrollY; route(); window.scrollTo(0, y); }
+function kmBook(id, v) { HUB.s63.book[id] = { v: v, at: Date.now() }; }
+/* one part ticked or unticked. A whole chapter also ticks its sections, which the scores and the plan go by */
+function nfPartSet(c, ids, on) {
+  var st = HUB.s63, was = c.parts.map(function (p) { return nfPart(st, c, p[0]); }), now = Date.now();
+  c.parts.forEach(function (p, i) { var v = ids.indexOf(p[0]) >= 0 ? on : was[i]; if (v !== was[i] || st.book[p[0]] || ids.indexOf(p[0]) >= 0) { if (!st.book[p[0]] || !!st.book[p[0]].v !== v) kmBook(p[0], v ? 1 : 0); } else if (was[i]) st.book[p[0]] = { v: 1, at: 1 }; });
+  var all = c.parts.every(function (p) { return !!(st.book[p[0]] || {}).v; }); c.secs.forEach(function (s) { if (nfRead(st, s) !== all) st.read[s] = { v: all ? 1 : 0, at: now }; });
+  if (on) gmGain("s63", 5 * ids.length, all ? "Chapter " + c.n + " read" : nfIds(ids) + " read");
+}
+
+/* ---- adding the files ---- */
+async function kmRead(name, b) {
+  var d = await pdfOpen(b), pages = [];
+  try { for (var i = 1; i <= d.numPages; i++) { var pg = await d.getPage(i), t = await pg.getTextContent(); pages.push({ w: pg.getViewport({ scale: 1 }).width, items: t.items.filter(function (x) { return x.str; }).map(function (x) { return { s: x.str, x: x.transform[4], y: x.transform[5], w: x.width }; }) }); pg.cleanup(); } } finally { d.destroy(); }
+  var kind = kmKind(name, pages) || "x" + kmHash(name.toLowerCase());
+  return { v: KM_V, name: name, kind: kind, b: b, n: pages.length, off: kind === "tb" ? kmOffset(pages) : 0, text: pages.map(kmText), cards: kind === "kc" ? kmCards(pages) : [], at: Date.now() };
+}
+async function kmAdd(files) {
+  if (kmBusy) return; var bad = [], got = [], L = Array.prototype.slice.call(files); await kmLoad();
+  for (var i = 0; i < L.length; i++) {
+    kmBusy = "Reading " + L[i].name + (L.length > 1 ? ", " + (i + 1) + " of " + L.length : "") + "…"; var s = $("kmbusy"); if (s) { s.textContent = kmBusy; s.hidden = false; }
+    try { var f = await kmRead(L[i].name, await L[i].arrayBuffer()); await pdfDb("readwrite", function (o) { return o.put(f, f.kind); }, KM_DB); KM[f.kind] = f; got.push(f); } catch (e) { bad.push(L[i].name); }
+  }
+  kmBusy = ""; if (got.length) storeAsk();
+  if (got.length) toast("<b>" + esc(nfAnd(got.map(kmSay))) + (got.length > 1 ? " are" : " is") + " in.</b> On this device only.", "goal");
+  if (bad.length) toast("Could not read or keep " + esc(bad.join(", ")) + ". Is it a PDF?", "");
+  kmDraw();
+}
+function kmPicker(label, css) {
+  var l = el("label", "act " + (css || "")), i = el("input"); i.type = "file"; i.multiple = true; i.accept = "application/pdf,.pdf"; i.id = "kmfiles"; i.className = "kmfile"; l.appendChild(document.createTextNode(label)); l.appendChild(i);
+  i.onchange = function () { if (i.files.length) kmAdd(i.files); }; return l;
+}
+function kmDrop(node) {
+  node.ondragover = function (e) { e.preventDefault(); node.classList.add("over"); }; node.ondragleave = function () { node.classList.remove("over"); };
+  node.ondrop = function (e) { e.preventDefault(); node.classList.remove("over"); if (e.dataTransfer.files.length) kmAdd(e.dataTransfer.files); }; return node;
+}
+
+/* ============================================================ THE BOOK TAB ============================================================ */
+function drawNfBook(box, arg) {
+  if (!KM) { box.appendChild(el("p", "pnote", "Opening your files…")); kmLoad(); return; }
+  var parts = curHash.split("/");
+  if (arg === "cards") { drawKc(box); return; }
+  if (arg && KM[arg]) { drawKmReader(box, KM[arg], +parts[5] || 0); return; }
+  kcRun = null; if (arg) { kmHome(box); return; }
+  var F = Object.keys(KM).map(function (k) { return KM[k]; }), ord = ["tb", "kc", "fc", "ad"]; F.sort(function (a, b) { return (ord.indexOf(a.kind) + 9) % 9 - (ord.indexOf(b.kind) + 9) % 9; });
+  var busy = el("p", "pnote", esc(kmBusy)); busy.id = "kmbusy"; busy.setAttribute("role", "status"); busy.hidden = !kmBusy;
+  if (!F.length) {
+    var z = kmDrop(el("div", "kmdrop flood")); z.innerHTML = "<h2>Put your Knopman files here</h2><p>Choose all the PDFs at once: the textbook, Key Concepts, the flowcharts. They are kept on this device only. Ascend never uploads, syncs or publishes them, so add them once on each device you study on.</p>";
+    z.appendChild(kmPicker("Choose the PDFs")); z.appendChild(busy); box.appendChild(z);
+  } else {
+    if (KM.kc && KM.kc.cards.length) box.appendChild(kcBand());
+    var g = el("div", "kmshelf"); F.forEach(function (f) { g.appendChild(kmTile(f)); }); box.appendChild(g);
+    box.appendChild(kmFinder(F));
+  }
+  box.appendChild(nfChapters());
+  if (F.length) {
+    var p = kmDrop(el("div", "panel")); p.innerHTML = '<div class="ph"><h3>The files on this device</h3><span>never uploaded or synced</span></div><p class="pnote">Your other devices need the files too: open this page there and choose the same PDFs. What you have read, your place and your card marks sync by themselves.</p>';
+    var l = el("div", "clist"); F.forEach(function (f) { l.appendChild(nfGone("<span>" + esc(f.name) + "<small>" + kmAbout(f) + "</small></span>", plural(f.n, "page"), "Remove " + f.name + " from this device", function () { pdfDb("readwrite", function (s) { return s.delete(f.kind); }, KM_DB).catch(function () {}); delete KM[f.kind]; nfSave(); toast("Removed from this device. Your marks are kept.", ""); })); }); p.appendChild(l);
+    p.appendChild(kmPicker("Add or replace a file", "ghost sm")); p.appendChild(busy); box.appendChild(p);
+  }
+}
+/* nothing to show at this address: the page of all files instead */
+function kmHome(box) { history.replaceState(null, "", "#/c/s63/book"); curHash = "#/c/s63/book"; drawCourse(box, "s63", "book"); }
+function kmAbout(f) { return f.kind === "ad" ? "corrections to an older edition" : f.kind === "kc" && !f.cards.length ? "no cards could be read from it; it still opens" : f.kind === "kc" ? plural(f.cards.length, "card") : esc(kmSay(f)); }
+function kmPlace(f) { var x = HUB.s63.book["p:" + f.kind]; return x && x.v >= 1 && x.v <= f.n ? x.v : 0; }
+function kmTile(f) {
+  var at = kmPlace(f), a = el("a", "kmtile" + (f.kind === "tb" ? " big" : "")); a.href = "#/c/s63/book/" + f.kind;
+  a.innerHTML = "<b>" + esc(kmSay(f)) + "</b><span>" + (at > 1 ? "Continue on page " + kmNo(f, at) : plural(f.n, "page")) + '</span><i style="width:' + (100 * at / f.n).toFixed(0) + '%"></i>'; return a;
+}
+/* a page as the book numbers it */
+function kmNo(f, p) { return p > f.off ? String(p - f.off) : ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"][p - 1] || String(p); }
+function kmFinder(F) {
+  var p = el("div", "panel kmfind"), i = nfInput("search", "", { placeholder: "e.g. notice filing", autocomplete: "off" }), out = el("div", "kmhits"); i.id = "km_q"; out.setAttribute("aria-live", "polite");
+  p.innerHTML = '<label class="f" for="km_q">Find it in your files</label>'; p.appendChild(i); p.appendChild(out);
+  i.oninput = function () {
+    out.innerHTML = ""; var q = i.value.trim(), n = 0; if (q.length < 3) return;
+    F.forEach(function (f) { kmFind(f.text, q).slice(0, 5).forEach(function (h) { n++; var a = el("a"); a.href = "#/c/s63/book/" + f.kind + "/" + h.p; a.innerHTML = "<b>" + esc(kmSay(f)) + ", p. " + kmNo(f, h.p) + "</b><span>" + esc(h.bit[0]) + "<mark>" + esc(h.bit[1]) + "</mark>" + esc(h.bit[2]) + "</span>"; out.appendChild(a); }); });
+    if (!n) out.innerHTML = '<p class="pnote">Not in your files. Try fewer words.</p>';
+  };
+  return p;
+}
+/* the book as a climb: chapters, their parts, and the second reading of 1, 5 and 6 */
+function nfChapters() {
+  var st = HUB.s63, nx = nfReadNext(st), wrap = el("div", "kmchs"), tb = KM && KM.tb;
+  NF_BOOK.forEach(function (c) {
+    var on = c.parts.filter(function (p) { return nfPart(st, c, p[0]); }).length, q = NF_SECTIONS.reduce(function (a, s) { return a + (c.secs.indexOf(s.id) >= 0 ? s.n : 0); }, 0), d = el("details", "kmch" + (on === c.parts.length ? " done" : "")); d.open = !!nx && nx.c === c;
+    d.innerHTML = '<summary><span class="kmn">' + c.n + "</span><b>" + esc(c.name) + "<small>" + q + " of 60 questions · p. " + c.from + "–" + (c.ans - 1) + (c.again ? " · read twice" : "") + "</small></b><em>" + on + " of " + c.parts.length + "</em></summary>";
+    var l = el("div", "kmparts");
+    c.parts.forEach(function (p, i) {
+      var r = el("div"), id = "km_" + p[0].replace(".", "_"), has = nfPart(st, c, p[0]);
+      r.innerHTML = '<input type="checkbox" id="' + id + '"' + (has ? " checked" : "") + '><label for="' + id + '"><b>' + p[0] + "</b> " + esc(p[2]) + "</label>" + (tb ? '<a href="#/c/s63/book/tb/' + (p[1] + tb.off) + '" aria-label="Open ' + p[0] + ' in the textbook">p. ' + p[1] + "–" + nfPartEnd(c, i) + "</a>" : "<span>p. " + p[1] + "–" + nfPartEnd(c, i) + "</span>");
+      r.firstChild.onchange = function () { nfPartSet(c, [p[0]], this.checked); nfSave(); }; l.appendChild(r);
+    });
+    var z = el("div"); z.innerHTML = "<i></i><span>Answers to the pop quizzes, and the chapter checklist</span>" + (tb ? '<a href="#/c/s63/book/tb/' + (c.ans + tb.off) + '">p. ' + c.ans + "–" + c.to + "</a>" : "<span>p. " + c.ans + "–" + c.to + "</span>"); l.appendChild(z);
+    if (c.again) { var a = el("div"), aid = "km_r" + c.n; a.innerHTML = '<input type="checkbox" id="' + aid + '"' + (nfAgain(st, c) ? " checked" : "") + '><label for="' + aid + '"><b>Second reading</b></label><span>after the whole book</span>'; a.firstChild.onchange = function () { kmBook("r:" + c.n, this.checked ? 1 : 0); if (this.checked) gmGain("s63", 20, "Chapter " + c.n + " read again"); nfSave(); }; l.appendChild(a); }
+    d.appendChild(l); wrap.appendChild(d);
+  });
+  return wrap;
+}
+
+/* ============================================================ THE READER ============================================================ */
+var kmDoc = null, kmAt = null;   /* kmDoc: { kind, at, d: the open PDF }; kmAt: the reader on screen */
+function kmOpen(f) { if (kmDoc && kmDoc.kind === f.kind && kmDoc.at === f.at) return kmDoc.p; if (kmDoc) kmDoc.p.then(function (d) { d.destroy(); }, function () {}); kmDoc = { kind: f.kind, at: f.at, p: pdfOpen(f.b) }; return kmDoc.p; }
+function drawKmReader(box, f, page) {
+  var R = kmAt = { f: f, p: Math.min(f.n, Math.max(1, page || kmPlace(f) || 1)), zoom: 1, run: 0 }, top = el("div", "kmbar"), v = el("div", "kmpage"), under = el("div", "kmunder"), foot = el("div", "kmbar kmfoot");
+  history.replaceState(null, "", "#/c/s63/book/" + f.kind); curHash = "#/c/s63/book/" + f.kind;
+  top.innerHTML = '<a class="act ghost sm" href="#/c/s63/book">‹ Your files</a><h2>' + esc(kmSay(f)) + "</h2>";
+  var sel = null; if (f.kind === "tb") { sel = el("select"); sel.setAttribute("aria-label", "Go to a part"); NF_BOOK.forEach(function (c) { var g = document.createElement("optgroup"); g.label = "Chapter " + c.n + ": " + c.name; c.parts.concat([["Answers", c.ans, "pop quizzes " + c.n]]).forEach(function (p) { var o = el("option", "", esc(p[0] + " " + p[2])); o.value = p[1] + f.off; g.appendChild(o); }); sel.appendChild(g); }); sel.onchange = function () { turn(+sel.value); }; top.appendChild(sel); }
+  var z = btn("Larger", "ghost sm", function () { R.zoom = R.zoom === 1 ? 1.5 : R.zoom === 1.5 ? 2.2 : 1; z.textContent = R.zoom === 2.2 ? "Fit" : "Larger"; paintPage(); }); top.appendChild(z);
+  var prev = btn("‹ Back", "", function () { turn(R.p - 1); }), next = btn("Next ›", "go", function () { turn(R.p + 1); }), no = nfInput("number", "", { min: 1, max: f.n - f.off }), of = el("span"); no.setAttribute("aria-label", "Page"); no.onchange = function () { if (no.value) turn(Math.round(+no.value) + f.off); };
+  var mid = el("div", "kmno"); mid.appendChild(no); mid.appendChild(of); foot.appendChild(prev); foot.appendChild(mid); foot.appendChild(next);
+  v.tabIndex = 0; v.setAttribute("role", "group"); v.setAttribute("aria-label", kmSay(f) + ", one page at a time"); box.appendChild(top); box.appendChild(v); box.appendChild(foot); box.appendChild(under);
+  function turn(p) { p = Math.min(f.n, Math.max(1, p || 1)); if (p === R.p) { no.value = Math.max(1, p - f.off); return; } R.dir = p > R.p ? 1 : -1; R.p = p; clockTouch(); nfTime(120); show(); if (top.getBoundingClientRect().top < -40) top.scrollIntoView({ block: "start" }); }
+  R.turn = turn; R.el = v;
+  function show() {
+    kmBook("p:" + f.kind, R.p); saveSoon(); prev.disabled = R.p === 1; next.disabled = R.p === f.n; no.value = Math.max(1, R.p - f.off); of.textContent = "of " + (f.n - f.off);
+    var P = f.kind === "tb" ? kmWhere(R.p - f.off) : null;
+    if (sel) { var best = ""; Array.prototype.forEach.call(sel.options, function (o) { if (+o.value <= R.p) best = o.value; }); sel.value = best || sel.options[0].value; }
+    under.innerHTML = "";
+    if (P) {
+      var end = nfPartEnd(P.c, P.i) === R.p - f.off, has = nfPart(HUB.s63, P.c, P.part[0]);
+      if (end && !has) under.appendChild(btn("I have read " + P.part[0], "go", function () { nfPartSet(P.c, [P.part[0]], true); saveSoon(); show(); }));
+      else under.appendChild(el("p", "pnote", has ? "✓ " + P.part[0] + " is read." : P.part[0] + " ends on page " + nfPartEnd(P.c, P.i) + "."));
+      if (KM.kc && KM.kc.cards.length && (end || has)) { var k = btn("Key Concepts for chapter " + P.c.n, "ghost", function () { kcStart(P.c.n); }); under.appendChild(k); }
+      under.appendChild(btn("Quiz answers, p. " + P.c.ans, "ghost sm", function () { turn(P.c.ans + f.off); }));
+    }
+    paintPage();
+  }
+  async function paintPage() {
+    var run = ++R.run, d;
+    try {
+      d = await kmOpen(f); var pg = await d.getPage(R.p), t = f.kind === "fc" ? null : await pg.getTextContent(); if (run !== R.run || !v.isConnected) return;
+      /* the margins are cut off, so the words are as large as the screen allows */
+      var one = pg.getViewport({ scale: 1 }), small = f.kind === "tb" && v.clientWidth < 560, x0 = 0, x1 = one.width; if (t && t.items.length) { var X = t.items.filter(function (i) { return i.str.trim() && !(small && (i.transform[4] > one.width * 0.8 || i.transform[4] + i.width < one.width * 0.27)); });   /* on a phone the notes in the outer margin go too: they only name the chapter */ if (X.length) { x0 = Math.max(0, Math.min.apply(null, X.map(function (i) { return i.transform[4]; })) - 16); x1 = Math.min(one.width, Math.max.apply(null, X.map(function (i) { return i.transform[4] + i.width; })) + 16); if (x1 - x0 < one.width * (small ? 0.45 : 0.7)) { x0 = 0; x1 = one.width; } } }
+      var room = v.clientWidth || 600, wide = Math.min(room, 860) * R.zoom, dpr = Math.min(3, Math.max(1.5, window.devicePixelRatio || 1)), sc = Math.min(2600, wide * dpr) / (x1 - x0), vp = pg.getViewport({ scale: sc, offsetX: -x0 * sc }), cv = el("canvas");
+      cv.width = Math.round((x1 - x0) * sc); cv.height = Math.round(vp.height); cv.style.width = wide + "px"; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Page " + kmNo(f, R.p)); await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+      if (run !== R.run || !v.isConnected) return; if (R.dir) cv.className = R.dir > 0 ? "fwd" : "bwd"; R.dir = 0; v.innerHTML = ""; v.appendChild(cv); v.scrollLeft = 0; v.dataset.page = R.p;
+      if (R.p < f.n) d.getPage(R.p + 1).catch(function () {});
+    } catch (e) { if (run === R.run && v.isConnected) v.innerHTML = '<p class="pnote">This page could not be shown. Add the file again under Your files.</p>'; }
+  }
+  /* a swipe turns the page while it fits the screen */
+  var tx = null, ty = 0; v.ontouchstart = function (e) { tx = e.touches.length === 1 && R.zoom === 1 ? e.touches[0].clientX : null; ty = e.touches[0].clientY; };
+  v.ontouchend = function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy) && !(window.visualViewport && window.visualViewport.scale > 1.05)) turn(R.p + (dx < 0 ? 1 : -1)); };
+  show();
+}
+/* the part a book page belongs to */
+function kmWhere(no) { for (var k = 0; k < NF_BOOK.length; k++) { var c = NF_BOOK[k]; if (no < c.from || no >= c.ans) continue; var i = 0; c.parts.forEach(function (p, j) { if (p[1] <= no) i = j; }); return { c: c, i: i, part: c.parts[i] }; } return null; }
+
+/* ============================================================ THE KEY CONCEPTS CARDS ============================================================ */
+var kcRun = null, KC_SIT = 15, KC_NEW = 10;   /* { list, i, n, open, again: [], got: [blank, one, two] } */
+var KC_MARKS = [["Blank", "Did not know it"], ["✓", "Somewhat sure"], ["✓✓", "Could apply it"]];
+function kcNow() { return KM && KM.kc ? nfCards(KM.kc.cards, HUB.s63, todayKey()) : null; }
+function kcBand() {
+  var C = kcNow(), N = KM.kc.cards.length, seen = C.marks[0] + C.marks[1] + C.marks[2], n = Math.min(KC_SIT, C.due.length + Math.min(KC_NEW, C.fresh.length)), d = el("div", "kcband flood"); function W(k) { return k ? "flex:" + k : "display:none"; }
+  d.innerHTML = "<div><h2>Key Concepts</h2><p>" + (C.due.length ? plural(C.due.length, "card") + " due" : seen ? "Nothing due" : N + " cards, straight from your file") + (C.fresh.length ? ", " + C.fresh.length + " new from the chapters you have started" : "") + '.</p></div><div class="kcbar" role="img" aria-label="' + C.marks[2] + " with two checks, " + C.marks[1] + " with one, " + C.marks[0] + ' blank"><i class="m2" style="' + W(C.marks[2]) + '"></i><i class="m1" style="' + W(C.marks[1]) + '"></i><i class="m0" style="' + W(C.marks[0]) + '"></i><i style="' + W(N - seen) + '"></i></div><div class="kckey"><span>✓✓ ' + C.marks[2] + "</span><span>✓ " + C.marks[1] + "</span><span>blank " + C.marks[0] + "</span><span>not seen " + (N - seen) + "</span></div>";
+  var r = el("div", "row"); if (n) r.appendChild(btn("Go through " + plural(n, "card"), "go", function () { kcStart(0); }));
+  NF_BOOK.forEach(function (c) { if (KM.kc.cards.some(function (x) { return x.ch === c.n; })) { var b = btn("Ch. " + c.n, "ghost sm", function () { kcStart(c.n); }); b.setAttribute("aria-label", "All cards of chapter " + c.n); r.appendChild(b); } });
+  d.appendChild(r); return d;
+}
+/* ch: every card of that chapter; 0: what is due, then a few new ones */
+function kcStart(ch) {
+  var C = kcNow(); if (!C) return; var L = ch ? KM.kc.cards.filter(function (x) { return x.ch === ch; }) : C.due.slice(0, KC_SIT); if (!ch) L = L.concat(C.fresh.slice(0, Math.min(KC_NEW, KC_SIT - L.length)));
+  if (!L.length) return; kcRun = { list: L.slice(), i: 0, n: L.length, open: false, got: [0, 0, 0], done: 0 };
+  if (curHash !== "#/c/s63/book/cards") go("#/c/s63/book/cards"); else if ($("kchost")) kcPaint(); else route();
+}
+function drawKc(box) {
+  if (!KM.kc || !KM.kc.cards.length) { kmHome(box); return; }
+  if (!kcRun) { kcStart(0); if (!kcRun) kmHome(box); return; }
+  var host = el("div", "kc"); host.id = "kchost"; box.appendChild(host); kcPaint();
+}
+function kcPaint() {
+  var h = $("kchost"), R = kcRun; if (!h || !R) return; h.innerHTML = "";
+  if (R.i >= R.list.length) {
+    nfTime(20); var C = kcNow(), d = el("div", "cpdone"); d.innerHTML = "<h3>" + plural(R.n, "card") + "</h3><p>" + R.got[2] + " could be applied, " + R.got[1] + " somewhat sure, " + R.got[0] + " blank at first. Each comes back when it is due, and all of them before the exam.</p>";
+    var r = el("div", "row"), more = C.due.length + C.fresh.length; if (more) r.appendChild(btn("More cards", "go", function () { kcStart(0); })); r.appendChild(btn("Your files", "ghost", function () { kcRun = null; go("#/c/s63/book"); })); d.appendChild(r); h.appendChild(d); R.over = true; r.firstChild.focus({ preventScroll: true }); return;
+  }
+  var x = R.list[R.i], top = el("div", "kctop"); top.innerHTML = '<a class="act ghost sm" href="#/c/s63/book">‹ Your files</a><div class="pbar"><span style="width:' + (100 * R.i / R.list.length).toFixed(0) + '%"></span></div><span>' + (R.i + 1) + " of " + R.list.length + " · chapter " + x.ch + "</span>"; h.appendChild(top);
+  var c = el("div", "kccard" + (R.open ? " open" : "")); c.appendChild(el("h2", "", esc(x.t)));
+  if (R.open) { c.appendChild(el("div", "kcans", x.c.split("\n").map(function (l) { var b = /^([•◦▪●o]|\d{1,2}\.)\s*/.exec(l); return b ? '<p class="li' + (/^[o◦]/.test(l) ? " sub" : "") + '"><i>' + (/\d/.test(b[1]) ? b[1] : "•") + "</i>" + esc(l.slice(b[0].length)) + "</p>" : "<p>" + esc(l) + "</p>"; }).join(""))); }
+  else c.appendChild(el("p", "kcask", "Say what you know about it, out loud. Then look."));
+  h.appendChild(c); var r2 = el("div", R.open ? "kcm" : "row");
+  if (!R.open) { var s = btn("Show it", "go", kcShow); r2.appendChild(s); }
+  else KC_MARKS.forEach(function (m, k) { var b = el("button", "m" + k, "<b>" + m[0] + "</b><span>" + m[1] + "</span>"); b.type = "button"; b.onclick = function () { kcMark(k); }; r2.appendChild(b); });
+  h.appendChild(r2);
+  if (R.open) { var a = el("p", "pnote", '<a href="#/c/s63/book/kc/' + x.p + '">See it on its page</a>, with any table. Keys: 1, 2, 3.'); h.appendChild(a); c.tabIndex = -1; c.focus({ preventScroll: true }); } else r2.firstChild.focus({ preventScroll: true });
+}
+function kcShow() { kcRun.open = true; kcPaint(); }
+function kcMark(m) {
+  var R = kcRun, x = R.list[R.i], K = HUB.s63.kc; clockTouch(); nfTime(120);
+  if (!x.again) { K[x.id] = nfMark(K[x.id], m, todayKey(), HUB.s63.set.date, Date.now()); R.got[m]++; gmGain("s63", 1, null); }
+  if (m === 0) R.list.push(Object.assign({}, x, { again: true }));   /* a blank one comes round once more at the end, until it is known */
+  R.i++; R.open = false; saveSoon(); kcPaint();
+}
+document.addEventListener("keydown", function (e) {
+  if (view !== "c" || e.metaKey || e.ctrlKey || e.altKey || e.target.matches && e.target.matches("input, textarea, select")) return;
+  if (curHash === "#/c/s63/book/cards" && kcRun && !kcRun.over && $("kchost")) { if (kcRun.open && "123".indexOf(e.key) >= 0 && e.key.length === 1) { e.preventDefault(); if (!e.repeat) kcMark(+e.key - 1); } return; }
+  if (kmAt && kmAt.el.isConnected && kmAt.zoom === 1 && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); kmAt.turn(kmAt.p + (e.key === "ArrowRight" ? 1 : -1)); }
+});
+
+/* ---- time in the reader and the cards counts as Knopman hours, once it is worth saying ---- */
+function nfTime(least) {
+  var s = CLOCK.s.nfbook || 0; if (s < least) return; CLOCK.s.nfbook = 0; logDay("s63", s, 0, 0);
+  var id = "r" + todayKey() + "." + ((sync.device || {}).id || "0"), x = HUB.s63.hours[id]; HUB.s63.hours[id] = { d: todayKey(), min: Math.round(10 * ((x && !x.del ? +x.min : 0) + s / 60)) / 10, src: "read", at: Date.now() }; projectWorked(); saveSoon();
+}
+window.addEventListener("pagehide", function () { clockTouch(); nfTime(10); saveNow(); });
+
+/* ============================================================
    UI 4e: the week ahead. Gathers what each of the next seven days
    will ask for, hands it to sb/week.js, and draws the result on
    Calendar › This week and in one line on Today.
@@ -39671,9 +40058,23 @@ function drawExamHead(box, st, P, nx, R, today) {
   var S = st.set, h = el("div", "nfhead flood"), total = Math.max(1, nfDays(S.start, S.date)), at = Math.max(0, Math.min(100, 100 * nfDays(S.start, today) / total)), rev = Math.max(0, 100 * (total - NF_REVIEW_DAYS) / total);
   if (S.passed) { h.innerHTML = '<div class="nfbig"><b>✓</b><span>passed ' + esc(nfDay(S.passed)) + '</span></div><div class="nfwhat"><h2>You passed the Series 63</h2><p>Its sessions are out of your plan. The lessons stay here for review.</p></div>'; box.appendChild(h); return; }
   var gone = P.days < 0;
+  if (!KM) kmLoad();
   h.innerHTML = '<div class="nfbig"><b>' + (gone ? "?" : P.days) + "</b><span>" + (gone ? "the date has passed" : (P.days === 1 ? "day" : "days") + " to " + esc(nfDay(S.date))) + (S.booked ? ", booked" : ", not booked yet") + '</span></div><div class="nfwhat"><h2>' + (gone ? "How did it go?" : P.days === 0 ? "Exam day" : "Next: " + esc(nx.label)) + "</h2><p>" + (gone ? "Mark it passed below, or set the date of the next try. A retake takes 30 days." : P.days === 0 ? "65 questions in 75 minutes. Answer every one: a guess costs nothing." : esc(nx.why)) + "</p></div>" +
     (gone ? "" : '<div class="nftrack" role="img" aria-label="Reading until two weeks before the exam, then practice exams"><i class="nfdone" style="width:' + at.toFixed(1) + '%"></i><i class="nfturn" style="left:' + rev.toFixed(1) + '%"></i><i class="nfme" style="left:' + at.toFixed(1) + '%"></i></div><div class="nfends"><span>Watch, read and quiz each section</span><span>Practice exams</span></div>');
+  if (!gone && P.days > 0) { var r = nfActs(st, nx, today); if (r.childNodes.length) h.querySelector(".nfwhat").appendChild(r); }
   box.appendChild(h);
+}
+/* what can be done about the next session, from here */
+function nfActs(st, nx, today) {
+  var r = el("div", "row"), tb = KM && KM.tb, C = kcNow(), notes = nfNotes(st, today), c = NF_BOOK.filter(function (x) { return x.n === nx.ch || nx.ids && x.parts.some(function (p) { return p[0] === nx.ids[0]; }); })[0];
+  if (nx.page && tb) r.appendChild(btn("Open page " + nx.page, "go", function () { go("#/c/s63/book/tb/" + (nx.page + tb.off)); }));
+  if (KM && !Object.keys(KM).length) r.appendChild(btn("Add your Knopman files", "go", function () { go("#/c/s63/book"); }));
+  if (nx.kind === "light" && KM && KM.fc) r.appendChild(btn("Flowcharts", "", function () { go("#/c/s63/book/fc/1"); }));
+  if (notes.length) r.appendChild(btn("Notes from " + nfIds(notes) + " gone over", "", function () { notes.forEach(function (id) { kmBook("n:" + id, 1); }); gmGain("s63", 5, "Notes gone over"); nfSave(); }));
+  if (nx.kind === "read") r.appendChild(btn("I read " + nfIds(nx.ids), "", function () { nfPartSet(c, nx.ids, true); nfSave(); }));
+  if (nx.kind === "again") r.appendChild(btn("I read it again", "", function () { kmBook("r:" + nx.ch, 1); gmGain("s63", 20, "Chapter " + nx.ch + " read again"); nfSave(); }));
+  if (C && C.due.length + C.fresh.length) r.appendChild(btn("Key Concepts" + (C.due.length ? ": " + C.due.length + " due" : ""), "", function () { kcStart(0); }));
+  return r;
 }
 function nfHoursPanel(P, today) {
   var p = el("div", "panel"), S = HUB.s63.set, W = plProjectWeek(HUB.plan, P.project && P.project.from > today ? P.project.from : today, today).filter(function (x) { return x.id === "s63"; })[0], pctDone = Math.min(100, 100 * P.done / (S.hours * 60));
@@ -39684,9 +40085,9 @@ function nfHoursPanel(P, today) {
   var f = el("div", "row nfform"), m = nfInput("number", "", { min: 5, max: 600, step: 5, placeholder: "min" }), d = nfInput("date", today, { max: today });
   f.appendChild(nfField("nf_min", "Minutes", m, "width:92px")); f.appendChild(nfField("nf_day", "Day", d, "width:150px"));
   f.appendChild(btn("Log time", "go sm", function () { var v = Math.round(+m.value); if (!(v > 0) || !d.value) { m.focus(); return; } HUB.s63.hours[nfId()] = { d: d.value, min: Math.min(600, v), at: Date.now() }; nfSave(); }));
-  p.appendChild(el("p", "pnote", "A session ticked off in today's plan counts by itself. Log only what you did on top of that.")); p.appendChild(f);
+  p.appendChild(el("p", "pnote", "A session ticked off in today's plan counts by itself, and so does time in the reader and the cards. Log only what you did on top of that.")); p.appendChild(f);
   var L = nfLive(HUB.s63.hours).slice(-4).reverse();
-  if (L.length) { var l = el("div", "clist"); L.forEach(function (x) { l.appendChild(nfGone("<span>" + esc(nfDay(x.d)) + "</span>", x.min + " min", "Remove " + x.min + " minutes on " + nfDay(x.d), function () { HUB.s63.hours[x.id] = { del: 1, at: Date.now() }; nfSave(); })); }); p.appendChild(l); }
+  if (L.length) { var l = el("div", "clist"); L.forEach(function (x) { l.appendChild(nfGone("<span>" + esc(nfDay(x.d)) + (x.src === "read" ? "<small>read in Ascend</small>" : "") + "</span>", Math.round(x.min) + " min", "Remove " + Math.round(x.min) + " minutes on " + nfDay(x.d), function () { HUB.s63.hours[x.id] = { del: 1, at: Date.now() }; nfSave(); })); }); p.appendChild(l); }
   return p;
 }
 /* a row with something to take away again */
@@ -39695,6 +40096,7 @@ function nfScorePanel(st, R, today) {
   var p = el("div", "panel"), E = nfExams(st);
   p.innerHTML = '<div class="ph"><h3>Scores</h3><span>pass at 72%, aim for 80%</span></div>' + (E.length ? '<div class="nfbars" role="img" aria-label="Practice exams: ' + E.slice(-10).map(function (x) { return nfPc(x.ok / x.n); }).join(", ") + '">' + E.slice(-10).map(function (x) { var v = x.ok / x.n; return '<div title="' + esc(nfDay(x.d)) + ", " + (x.src === "own" ? "Ascend" : "Knopman") + '"><b>' + nfPc(v) + '</b><i class="' + (v >= NF_AIM ? "hi" : v >= NF_PASS ? "mid" : "lo") + '" style="height:' + Math.max(4, 100 * v).toFixed(0) + '%"></i></div>'; }).join("") + "</div>" : "") +
     '<p class="pnote">' + (R.ok ? "<b>Two exams in a row at 80% or better.</b> You are ready." : E.length ? "Two whole exams in a row at 80% or better means you are ready." : "Add each Knopman quiz and practice exam here. They decide which section your next session is for.") + "</p>";
+  var asked = nfAsked(st); p.innerHTML += '<div class="nfasked"><span>Knopman questions</span><b>' + asked + " of " + NF_QUESTIONS + '</b></div><div class="pbar"><span style="width:' + Math.min(100, 100 * asked / NF_QUESTIONS).toFixed(0) + '%"></span></div><p class="pnote">Your coach asks for at least ' + NF_QUESTIONS + " at 75 to 80%, with extra on chapters 1, 5 and 6. Quizzes you add below are counted.</p>";
   var f = el("div", "row nfform"), s = el("select"), ok = nfInput("number", "", { min: 0, max: 200, placeholder: "e.g. 47" }), n = nfInput("number", "", { min: 1, max: 200, placeholder: "60" }), d = nfInput("date", today, { max: today });
   [["all", "Whole practice exam"]].concat(NF_SECTIONS.map(function (x) { return [x.id, x.name]; })).forEach(function (x) { var o = el("option", "", esc(x[1])); o.value = x[0]; s.appendChild(o); });
   f.appendChild(nfField("nf_what", "What", s, "flex:1 1 210px")); f.appendChild(nfField("nf_ok", "Right", ok, "width:88px")); f.appendChild(nfField("nf_n", "Questions", n, "width:92px")); f.appendChild(nfField("nf_d", "Day", d, "width:150px"));
@@ -39710,11 +40112,11 @@ function nfScorePanel(st, R, today) {
 }
 function nfSectionPanel(st, rows) {
   var p = el("div", "panel nfsecs"), weak = nfWeak(rows).map(function (r) { return r.id; });
-  p.innerHTML = '<div class="ph"><h3>The eight sections</h3><span>largest first, with its questions out of 60</span></div><p class="pnote">Tick a section once you have watched and read it in Knopman. A section is judged after ten answers.</p>';
+  p.innerHTML = '<div class="ph"><h3>The eight sections</h3><span>largest first, with its questions out of 60</span></div><p class="pnote">Tick a section once you have watched and read it, or tick its parts under <a href="#/c/s63/book">Your book</a>. A section is judged after ten answers.</p>';
   rows.forEach(function (r) {
     var d = el("div", "nfsec" + (r.read ? " on" : "")), id = "nf_r_" + r.id;
-    d.innerHTML = '<input type="checkbox" id="' + id + '"' + (r.read ? " checked" : "") + '><label for="' + id + '"><b>' + esc(r.name) + "</b><small>" + r.n + " questions · Knopman " + nfPc(r.km) + " · Ascend " + nfPc(r.own) + (weak.indexOf(r.id) >= 0 ? ' · <em>weak</em>' : "") + '</small><span class="nfbar"><i class="' + (r.score == null ? "" : r.score >= NF_AIM ? "hi" : r.score >= NF_PASS ? "mid" : "lo") + '" style="width:' + (r.score == null ? 0 : 100 * r.score).toFixed(0) + '%"></i></span></label>';
-    d.querySelector("input").onchange = function () { st.read[r.id] = { v: this.checked ? 1 : 0, at: Date.now() }; nfSave(); };
+    d.innerHTML = '<input type="checkbox" id="' + id + '"' + (r.read ? " checked" : "") + '><label for="' + id + '"><b>' + esc(r.name) + "</b><small>" + "chapter " + NF_BOOK.filter(function (c) { return c.secs.indexOf(r.id) >= 0; })[0].n + " · " + r.n + " questions · Knopman " + nfPc(r.km) + " · Ascend " + nfPc(r.own) + (weak.indexOf(r.id) >= 0 ? ' · <em>weak</em>' : "") + '</small><span class="nfbar"><i class="' + (r.score == null ? "" : r.score >= NF_AIM ? "hi" : r.score >= NF_PASS ? "mid" : "lo") + '" style="width:' + (r.score == null ? 0 : 100 * r.score).toFixed(0) + '%"></i></span></label>';
+    d.querySelector("input").onchange = function () { var on = this.checked, c = NF_BOOK.filter(function (x) { return x.secs.indexOf(r.id) >= 0; })[0]; st.read[r.id] = { v: on ? 1 : 0, at: Date.now() }; if (c.secs.every(function (s) { return nfRead(st, s) === on; })) c.parts.forEach(function (p) { if (st.book[p[0]] && !!st.book[p[0]].v !== on) kmBook(p[0], on ? 1 : 0); }); nfSave(); };
     var b = btn("Practise", "ghost sm", function () { startNf("sec", 10, r.id); }); b.setAttribute("aria-label", "Practise " + r.name); d.appendChild(b);
     p.appendChild(d);
   });
@@ -39781,7 +40183,7 @@ var FND_PAGES = [
   ["skills", "Skill Builder", "Every track and its level", "learn skills"], ["trophies", "Trophies", "What you have won, and what is close", "trophy room achievements badges awards secret"], ["school", "School", "Your courses and key dates", "courses classes"], ["school/grades", "Grades", "Where each course stands, and what the final has to be", "grade scores gpa weights final canvas"], ["quant", "Quant games", "Timed games, no stakes", "mental math"],
   ["polymath", "Polymath", "Reading and depth", "reading pages"], ["polymath/library", "Polymath: Library", "The book you are on, and the queue", "books queue"], ["polymath/fields", "Polymath: Fields", "Deep fields, essays and the map", "essay map"], ["polymath/review", "Polymath: Review", "The quarterly review", ""],
   ["library/all", "Library", "Every reference card", "formulas"], ["library/glossary", "Glossary", "Every term", "definitions"], ["library/reading", "Reading lists", "Books for each skill", ""], ["method", "How this works", "The method and its sources", "the science method"],
-  ["c/s63/exam", "Series 63: Exam plan", "The exam date, Knopman hours and scores", "knopman marks nasaa securities exam benchmark"],
+  ["c/s63/book", "Series 63: Your book", "Your Knopman textbook, Key Concepts cards and flowcharts", "knopman marks textbook key concepts flashcards flowcharts pdf"], ["c/s63/exam", "Series 63: Exam plan", "The exam date, Knopman hours and scores", "knopman marks nasaa securities exam benchmark"],
   ["progress", "Progress", "Study time and streak", "stats xp streak"], ["reminders", "Reminders", "Nudges on your phone", "notifications alerts"],
   ["health", "Health", "Recovery, sleep and training", "whoop recovery"], ["health/sleep", "Sleep", "Hours, bedtimes and stages", "whoop nights"], ["health/training", "Training", "Strain and workouts", "whoop workouts"], ["health/works", "What works for you", "Your own days compared", "patterns"], ["health/setup", "WHOOP connection", "Permissions and sign-in", "connect whoop"], ["sync", "Sync, backup and install", "Devices, backup file and app install", "settings backup restore export passphrase token"]
 ];

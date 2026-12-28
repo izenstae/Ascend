@@ -73,7 +73,7 @@ function route() {
     else if (view === "drill") drawDrill(main);
   } catch (e) { main.innerHTML = '<div class="empty">Something went wrong drawing this page: ' + esc(e.message) + '. <a href="#/home">Back to Today</a></div>'; if (window.console) console.error(e); }
   main.querySelectorAll(".subnav [aria-current]").forEach(function (t) { var n = t.parentNode; if (n.scrollWidth > n.clientWidth) n.scrollLeft = t.offsetLeft - n.offsetLeft - (n.clientWidth - t.offsetWidth) / 2; });   /* a phone: the open tab in sight */
-  typeset(main); clockTouch(); clockPoker();
+  typeset(main); clockTouch(); clockPoker(); if (!/^#\/c\/s63\/book\/./.test(curHash)) { nfTime(20); kcRun = null; }
   drawNav(); drawGamePill(); drawCapture(); fndButton(); hwChip();
   drawSky(main, parts);
   if (view !== "drill" || from !== "drill") window.scrollTo(0, 0);
@@ -136,12 +136,13 @@ function drawSkills(box) {
 function drawCourse(box, cid, tab, arg) {
   var c = COURSES[cid]; if (!c) { box.innerHTML = '<div class="empty">No such skill. <a href="#/skills">Skills</a></div>'; return; }
   if (tab === "learn" && arg && c.lessonById[arg]) { drawReader(box, c, c.lessonById[arg]); return; }
+  if (tab === "book" && arg && c.kind === "cert") { drawNfBook(box, arg); return; }   /* a page or a card has the screen to itself */
   var lv = courseLevel(cid), due = dueIds(cid).length;
   var head = el("div", "chead flood" + (tab === "learn" ? "" : " slim"));
   head.innerHTML = '<div class="cg" aria-hidden="true">' + c.glyph + '</div><div><div class="crumbs">' + homeCrumb(c) + '<span>›</span>' + esc(c.name) + '</div><h1>' + esc(c.name) + '</h1><p>' + esc(c.blurb) + '</p><div class="cmeta"><span>Level: <b>' + esc(lv.name) + '</b></span><span>Lessons: <b>' + courseLessonsPassed(c) + ' / ' + courseLessonsTotal(c) + '</b></span><span>Due today: <b>' + due + '</b></span><span>XP: <b>' + xpOf(plog, cid).toLocaleString() + '</b> · ' + esc(rankIn(c.ranks, xpOf(plog, cid)).name) + '</span></div></div>';
   box.appendChild(head);
   var tabs = [["learn", "Learn"], ["practice", "Practice"], ["apply", c.kind === "quant" ? "Games" : "Apply"], ["level", "Level"], ["library", "Library"]];
-  if (c.kind === "cert") tabs.unshift(["exam", "Exam plan"]);
+  if (c.kind === "cert") tabs.unshift(["exam", "Exam plan"], ["book", "Your book"]);
   if (c.classes) tabs.splice(1, 0, ["syllabus", "Syllabus"]);
   if (c.kind === "school") tabs.splice(1, 0, ["homework", "Homework"]);
   var nav = el("nav", "subnav"); nav.innerHTML = tabs.map(function (t) { return '<a href="#/c/' + cid + '/' + t[0] + '"' + (tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (t[0] === "practice" && due ? ' <span class="nbadge">' + due + '</span>' : '') + '</a>'; }).join("");
@@ -150,6 +151,7 @@ function drawCourse(box, cid, tab, arg) {
   if (tab === "learn") { if (c.kind === "school") hwBand(body, c); drawPath(body, c); }
   else if (tab === "homework" && c.kind === "school") drawHomework(body, c, arg);
   else if (tab === "exam" && c.kind === "cert") drawExamPlan(body);
+  else if (tab === "book" && c.kind === "cert") drawNfBook(body, arg);
   else if (tab === "syllabus" && c.classes) drawSyllabus(body, c);
   else if (tab === "practice") drawPractice(body, c, arg);
   else if (tab === "apply") drawApply(body, c, arg);
