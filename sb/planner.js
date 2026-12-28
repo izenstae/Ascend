@@ -169,11 +169,12 @@ function plGameDay(S, wd, dk) { return plBusy(S, wd, dk).some(plIsGame); }
 /* the night before a day and the night after it.
    Up at the usual time, or PL_UP before an earlier commitment. In bed a full night before that, never later than the latest bedtime.
    A commitment that ends late moves bed, and with it the next morning, unless something is on that morning: then the night is short.
-   { start: nothing planned before, bed, end: nothing planned after, short: hours missing from the night before (0 = a full one), late: that night ran late } */
+   { start: nothing planned before, bed, end: nothing planned after, short: hours missing from the night before (0 = a full one), late: that night ran late,
+     went: the bedtime of the night before, moved by anything that ended late, as minutes from this day's midnight (-90 = 10:30 pm) } */
 var PL_UP = 45;
 function plNight(S, wd, dk) {
   var wake = plWake(S, dk), latest = plSleepMins(S), need = (S.rest == null ? 8.5 : +S.rest || 0) * 60, wind = S.wind == null ? 45 : Math.max(0, +S.wind || 0);
-  if (!need) return { start: wake, bed: latest, end: latest, short: 0, late: false };
+  if (!need) return { start: wake, bed: latest, end: latest, went: latest - 1440, short: 0, late: false };
   function list(o) { return plBusy(S, (wd + o + 7) % 7, dk ? plKeyAdd(dk, o) : null); }
   function first(L) { return L.reduce(function (a, b) { return b.f >= 180 ? Math.min(a, b.f - Math.max(0, plTrip(S, b) - 15)) : a; }, Infinity); }   /* a longer way there is an earlier start */
   function up(L, o) { return Math.min(plWake(S, dk ? plKeyAdd(dk, o) : null), first(L) - PL_UP); }
@@ -187,7 +188,7 @@ function plNight(S, wd, dk) {
   var A = list(-1), D = list(0), N = list(1), planned = bedOn(D, 0), went = Math.max(planned, last(-1, A) + (S.buffer || 0) + wind) - 1440;
   var must = first(D) - PL_UP, full = went + need, start = Math.max(wake, Math.min(full, Math.max(wake, must)));
   var short = full - Math.min(Math.max(full, up(D, 0)), must), bed = bedOn(N, 1);
-  return { start: Math.round(start), bed: Math.round(bed), end: Math.round(bed - wind), short: short >= 30 ? Math.round(short / 6) / 10 : 0, late: went + 1440 > planned };
+  return { start: Math.round(start), bed: Math.round(bed), end: Math.round(bed - wind), went: Math.round(went), short: short >= 30 ? Math.round(short / 6) / 10 : 0, late: went + 1440 > planned };
 }
 
 /* ---- the way there and back ----

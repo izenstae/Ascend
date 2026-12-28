@@ -33,6 +33,8 @@ const full = i => i % 2 === 0, S2 = store(i => Object.assign(calm(i), { slept: f
 let P = H.hlPatterns(S2, T, study, k => k === back(9)), by = k => P.find(p => p.id === k);
 ok(by("sleep").say === "clear" && by("sleep").a > by("sleep").b + 20, "a real difference is found"); eq(by("study").say, "even", "no difference is called none"); eq([by("game").say, by("game").na], ["few", 1], "one game is too few to say"); eq(by("study").na + by("study").nb, 50, "a handful of answers is not a study day");
 eq(H.hlCompare(Array(9).fill(5), Array(9).fill(5)).say, "even", "equal is equal"); let seed = 7, luck = 0; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 400; i++) if (H.hlCompare(Array.from({ length: 20 }, rnd), Array.from({ length: 20 }, rnd)).say === "clear") luck++; ok(luck < 14, "chance alone is rarely called clear: " + luck + " of 400");
+/* in bed on time: only when the person fell asleep counts, not how long they slept or if they woke up */
+eq([1350, 1380, 1381, 20, 1300].map(b => H.hlOnTime({ bed: b, slept: 3, need: 8.5, awake: 3 }, -90)), [true, true, false, false, true], "up to 30 minutes after the planned bedtime is on time, whatever the night was like"); eq([H.hlOnTime(undefined, -90), H.hlOnTime({ slept: 8 }, -90), H.hlOnTime({ bed: 40 }, 15)], [null, null, true], "no night is no answer, and a bedtime after midnight works");
 /* a week */
 s = store(calm); s.workouts.a = { id: "a", d: back(1), f: 0, min: 60 }; s.workouts.b = { id: "b", d: back(9), f: 0, min: 60 }; const W = H.hlWeek(s, [6, 5, 4, 3, 2, 1, 0].map(back)); eq([W.full, W.nights, W.workouts, W.min, W.rec], [7, 7, 1, 60, 60], "a week counts its nights and its workouts");
 /* the sample is a likely one */

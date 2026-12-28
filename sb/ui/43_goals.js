@@ -223,7 +223,7 @@ function drawGoalPage(box, g) {
 /* first: a kind to start from, on a new goal */
 function drawGoalForm(box, g, first) {
   lifeBack(box, g ? "Change goal" : "New goal", "");
-  var f = el("form", "panel lform"), title = lifeInput("What do you want to have done or become?", g && g.title, 90), area = lifeSelect(LIFE_AREAS, g ? g.area : "learning"), kind = lifeSelect(LIFE_KINDS, g ? g.kind : first || "steps");
+  var f = el("form", "panel lform"), title = lifeInput("What do you want to have done or become?", g && g.title, 90), area = lifeSelect(LIFE_AREAS, g ? g.area : "learning"), kind = lifeSelect(LIFE_KINDS.filter(function (k) { return k[0] !== "sleep" || g && g.kind === "sleep"; }), g ? g.kind : first || "steps");
   if (!g && (kind.value === "sleep" || kind.value === "train")) { area.value = "body"; title.value = kind.value === "sleep" ? "Sleep enough to play and study well" : ""; }
   var course = lifeSelect(COURSE_ORDER.map(function (c) { return [c, COURSES[c].name]; }), g && g.kind === "course" ? g.ref : null), track = lifeSelect([["", "Everything"], ["poker", "Poker"]].concat(COURSE_ORDER.map(function (c) { return [c, COURSES[c].name]; })), g && g.kind === "study" ? g.ref : "");
   var n = el("input"); n.type = "number"; n.min = 1; n.max = 3000; n.value = g && g.n || 3;

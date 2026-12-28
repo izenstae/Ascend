@@ -75,6 +75,9 @@ function hlSleep(D, key, n) {
 /* bed and wake as minutes from the midnight between them: 11 pm is -60 */
 function hlBed(r) { return r.bed == null ? null : r.bed >= 720 ? r.bed - 1440 : r.bed; }
 function hlWake(r) { var b = hlBed(r); return r.wake == null || b == null ? null : r.wake > b ? r.wake : r.wake + 1440; }
+/* asleep on time? planned: the bedtime from plNight (its `went`). Waking in the night, or early, changes nothing. null when the night is not known */
+var HL_LATE = 30;   /* minutes after the planned bedtime that still count */
+function hlOnTime(r, planned) { var b = r ? hlBed(r) : null; return b == null ? null : b <= planned + HL_LATE; }
 /* how far bedtime and wake time usually stray, in minutes, over two weeks */
 function hlSteady(D, key) {
   var b = [], w = []; for (var i = 0; i < 14; i++) { var r = D[hlAdd(key, -i)]; if (r && hlWake(r) != null) { b.push(hlBed(r)); w.push(hlWake(r)); } }
@@ -134,4 +137,4 @@ function hlWeek(H, days) {
   return { full: R.filter(hlFull).length, nights: R.filter(function (r) { return r.slept != null; }).length, slept: of("slept"), rec: of("rec"), workouts: W.length, min: W.reduce(function (a, w) { return a + w.min; }, 0) };
 }
 
-if (typeof module !== "undefined") module.exports = { HL_VITALS: HL_VITALS, hlNew: hlNew, hlNorm: hlNorm, hlTake: hlTake, hlUsual: hlUsual, hlSigns: hlSigns, hlSleep: hlSleep, hlFull: hlFull, hlBed: hlBed, hlWake: hlWake, hlSteady: hlSteady, hlLoad: hlLoad, hlAdvice: hlAdvice, hlCompare: hlCompare, hlPatterns: hlPatterns, hlWeek: hlWeek, hlAdd: hlAdd, hlPast: hlPast, hlH: hlH, hlWorkouts: hlWorkouts };
+if (typeof module !== "undefined") module.exports = { HL_VITALS: HL_VITALS, hlNew: hlNew, hlNorm: hlNorm, hlTake: hlTake, hlUsual: hlUsual, hlSigns: hlSigns, hlSleep: hlSleep, hlFull: hlFull, hlOnTime: hlOnTime, hlBed: hlBed, hlWake: hlWake, hlSteady: hlSteady, hlLoad: hlLoad, hlAdvice: hlAdvice, hlCompare: hlCompare, hlPatterns: hlPatterns, hlWeek: hlWeek, hlAdd: hlAdd, hlPast: hlPast, hlH: hlH, hlWorkouts: hlWorkouts };

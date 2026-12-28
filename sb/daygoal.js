@@ -15,7 +15,7 @@
    A record's `at` is its day plus a rank, not the time it was written, so the newest-wins merge every version already has
    can turn a miss into a met day and never the other way round. A day set by hand carries the real time, which is later than any rank.
    Pure functions: today and the facts of a day are passed in. A day's facts:
-     { did: { track: minutes }, read: minutes, pages, hw: minutes, probs, less: { course: n }, sleep: true | false | null, train: n | null, ci: true | false, school: planned or due, light }
+     { did: { track: minutes }, read: minutes, pages, hw: minutes, probs, less: { course: n }, bed: true | false | null (the night after the day, so it is known the next morning), train: n | null, ci: true | false, school: planned or due, light }
    ============================================================ */
 /* every track: id, name, what it is called in minutes ("10 min of ..."), the keys it has in dayDid(), the groups it is in, and its course when it has lessons.
    A new track joins with one line here. One that has no line yet still counts in "any study" */
@@ -26,7 +26,7 @@ var DG_TRACKS = [
   { id: "s63", n: "Series 63", keys: ["s63", "project:s63"], in: ["school"], course: "s63" }, { id: "senior", n: "Senior project", keys: ["project:senior"], in: ["school"] }, { id: "due", n: "Assignments", in: ["school"] }
 ];
 var DG_GROUPS = [["study", "Any study", "any study"], ["g:school", "School", "school"], ["g:lang", "Languages", "languages"], ["g:games", "Poker or chess", "poker or chess"], ["g:svq", "Swedish or Quant", "Swedish or Quant"]];
-var DG_UNITS = { min: "minutes", pages: "pages", lessons: "lessons", probs: "problems", night: "full night", workouts: "workouts", evening: "check-in" };
+var DG_UNITS = { min: "minutes", pages: "pages", lessons: "lessons", probs: "problems", night: "night", workouts: "workouts", evening: "check-in" };
 
 function dgIs(g) { return !!g && !!g.rule && typeof g.rule === "object" && Array.isArray(g.rule.conds); }
 function dgSchoolKey(k) { return /^(school:|project:|s63$|due$)/.test(k); }   /* a course added later is school without a line above */
@@ -35,7 +35,7 @@ function dgSources() {
   return DG_GROUPS.map(function (g) { return { id: g[0], n: g[1], of: g[2], units: ["min"], study: true }; }).concat(
     [{ id: "read", n: "Reading", of: "reading", units: ["pages", "min"], study: true }, { id: "lessons", n: "Lessons passed, any course", of: "", units: ["lessons"], study: true }, { id: "hw", n: "Homework", of: "homework", units: ["min", "probs"], study: true }],
     DG_TRACKS.map(function (t) { return { id: t.id, n: t.n, of: t.n, units: t.course ? ["min", "lessons"] : ["min"], study: true }; }),
-    [{ id: "sleep", n: "A full night of sleep (WHOOP)", of: "", units: ["night"] }, { id: "train", n: "A workout (WHOOP)", of: "", units: ["workouts"] }, { id: "ci", n: "The evening check-in", of: "", units: ["evening"] }]);
+    [{ id: "bed", n: "In bed on time (WHOOP)", of: "", units: ["night"] }, { id: "train", n: "A workout (WHOOP)", of: "", units: ["workouts"] }, { id: "ci", n: "The evening check-in", of: "", units: ["evening"] }]);
 }
 function dgSource(id) { return dgSources().filter(function (s) { return s.id === id; })[0] || null; }
 function dgOnce(unit) { return unit === "night" || unit === "evening"; }   /* done or not: no amount to choose */
@@ -79,7 +79,7 @@ function dgLast(g) { return g.done && (!g.to || g.done < g.to) ? g.done : g.to |
 function dgHave(c, F) {
   var by = {}, v = 0, did = F.did || {}, less = F.less || {};
   function put(k, n) { if (n > 0) { by[k] = Math.round(n * 10) / 10; v += n; } }
-  if (c.src === "sleep") return F.sleep == null ? null : { v: F.sleep ? 1 : 0, by: {} };
+  if (c.src === "bed") return F.bed == null ? null : { v: F.bed ? 1 : 0, by: {} };
   if (c.src === "train") return F.train == null ? null : { v: F.train, by: {} };
   if (c.src === "ci") return { v: F.ci ? 1 : 0, by: {} };
   if (c.unit === "pages") put("polymath", F.pages || 0);
@@ -183,7 +183,7 @@ function dgPerWeek(rule) { return rule.days.k === "n" ? rule.days.n : rule.days.
 /* ---- in words ---- */
 function dgAmount(c, n) {
   n = n == null ? c.amt : n; var s = dgSource(c.src), one = n === 1;
-  if (c.unit === "night") return "a full night of sleep"; if (c.unit === "evening") return "the evening check-in"; if (c.unit === "workouts") return one ? "a workout" : n + " workouts";
+  if (c.unit === "night") return "in bed on time"; if (c.unit === "evening") return "the evening check-in"; if (c.unit === "workouts") return one ? "a workout" : n + " workouts";
   if (c.unit === "pages") return n + (one ? " page" : " pages"); if (c.unit === "probs") return n + " homework " + (one ? "problem" : "problems");
   if (c.unit === "lessons") return n + " " + (s.of ? s.of + " " : "") + (one ? "lesson" : "lessons") + " passed"; return n + " min of " + s.of;
 }
@@ -220,13 +220,13 @@ function dgTemplates() {
   return [["show", "Show up every day", "A little school and a little Swedish or Quant, less on a light day.", { title: "Show up every day", area: "learning", target: 6, rule: dgShowRule() }],
     ["skill", "Practice one skill", "Ten minutes of the one thing you want to get better at.", { title: "Practice Swedish", area: "learning", target: 5, rule: { conds: one("sv", 10, "min"), light: { src: "sv", amt: 5, unit: "min" }, two: true } }],
     ["read", "Read", "A few pages, most days.", { title: "Read most days", area: "learning", target: 5, rule: { conds: one("read", 10, "pages"), light: { src: "read", amt: 2, unit: "pages" } } }],
-    ["sleep", "Sleep", "A full night, counted from WHOOP.", { title: "Sleep enough to play and study well", area: "body", target: 5, rule: { conds: one("sleep", 1, "night") } }],
+    ["sleep", "Get to bed on time", "Asleep within 30 minutes of the bedtime in your plan, counted from WHOOP. Waking up in the night does not matter.", { title: "Get to bed on time", area: "body", target: 5, rule: { conds: one("bed", 1, "night") } }],
     ["train", "Train", "A workout on some days of the week, counted from WHOOP.", { title: "Train four days a week", area: "body", target: 4, rule: { conds: one("train", 1, "workouts"), days: { k: "n", n: 4 } } }],
     ["evening", "Evening check-in", "Close the day with its three lines.", { title: "Check in every evening", area: "life", target: 6, rule: { conds: one("ci", 1, "evening"), two: true } }]].map(function (t) { t[3].rule = dgRule(t[3].rule); return t; });
 }
 /* what an existing goal would be as days */
 function dgGuess(g) {
-  var c = g.kind === "course" ? { src: g.ref, amt: 1, unit: "lessons" } : g.kind === "read" ? { src: "read", amt: 10, unit: "pages" } : g.kind === "sleep" ? { src: "sleep", amt: 1, unit: "night" } : g.kind === "train" ? { src: "train", amt: 1, unit: "workouts" } : { src: g.kind === "study" && g.ref || "study", amt: 10, unit: "min" };
+  var c = g.kind === "course" ? { src: g.ref, amt: 1, unit: "lessons" } : g.kind === "read" ? { src: "read", amt: 10, unit: "pages" } : g.kind === "sleep" ? { src: "bed", amt: 1, unit: "night" } : g.kind === "train" ? { src: "train", amt: 1, unit: "workouts" } : { src: g.kind === "study" && g.ref || "study", amt: 10, unit: "min" };
   if (!dgSource(c.src)) c = { src: "study", amt: 10, unit: "min" };
   return { title: g.title, area: g.area, target: g.kind === "read" || g.kind === "sleep" || g.kind === "train" ? Math.max(1, Math.min(7, g.n)) : 5, rule: dgRule({ conds: [c] }) };
 }

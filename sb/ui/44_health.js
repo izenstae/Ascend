@@ -77,7 +77,7 @@ function healthAdviceList(box, A) {
   var L = el("div", "hadv"); A.forEach(function (a) {
     var c = el("section", a.tone, "<h3>" + esc(a.t) + "</h3><p>" + esc(a.why) + "</p>");
     if (a.rest) c.appendChild(btn("Plan for " + a.rest + " h", "", function () { HUB.plan.rest = a.rest; HUB.plan.at = Date.now(); saveSoon(); toast("<b>The plan now keeps " + a.rest + " h a night.</b> Study moved to fit.", "goal"); route(); }));
-    if (a.id === "short" && !lfGoals(LIFE).some(function (g) { return g.kind === "sleep"; })) { var l = el("a", "act", "Make it a goal"); l.href = "#/goals/new/sleep"; c.appendChild(l); }
+    if (a.id === "short" && !lfGoals(LIFE).some(function (g) { return dgIs(g) ? g.rule.conds.some(function (c) { return c.src === "bed"; }) : g.kind === "sleep"; })) { var l = el("a", "act", "Make an earlier bedtime a goal"); l.href = "#/goals/new/sleep"; c.appendChild(l); }
     if (a.id === "hard") { var h = el("a", "act", "See today's plan"); h.href = "#/home"; c.appendChild(h); }
     L.appendChild(c);
   }); box.appendChild(L);
