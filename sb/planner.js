@@ -791,7 +791,7 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
     review(game, room());
     if (held.indexOf(game) >= 0) again(game, room());
     else { var useIt = demand[game].applied || (S.lastApply && S.lastApply[game] || "") < (S.lastNew && S.lastNew[game] || "") && !(S.lastNew && S.lastNew[game] === dayKey); if (!useIt) useIt = !lesson(game, room()); if (useIt) apply(game, room()) || lesson(game, room()); }
-    other3.forEach(function (id) { if (demand[id].due > 0) { waiting += Math.round(demand[id].dueMin || demand[id].due * 0.5); stop[id] = 1; } });
+    other3.forEach(function (id) { if (demand[id].due > 0 && !saved[id]) { waiting += Math.round(demand[id].dueMin || demand[id].due * 0.5); stop[id] = 1; } });
   }
 
   /* ---- tier 4: Polymath takes what is left ---- */
@@ -830,7 +830,7 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   }
 
   /* what deferred reviews of the resting game say */
-  games.forEach(function (id) { if (stop[id]) blocks.push({ skill: id, kind: "review", min: Math.max(1, Math.min(PL_SIT, Math.round(demand[id].dueMin || demand[id].due * 0.5))), label: demand[id].due + " review" + (demand[id].due === 1 ? "" : "s") + " due", href: demand[id].drill ? demand[id].drill.href : "", deferred: true, turn: true, why: demand[game].name + " has today. The two games take turns, so this comes back tomorrow." }); });
+  games.forEach(function (id) { if (stop[id]) blocks.push({ skill: id, kind: "review", min: Math.max(1, Math.min(PL_SIT, Math.round(demand[id].dueMin || demand[id].due * 0.5))), label: demand[id].due + " review" + (demand[id].due === 1 ? "" : "s") + " due", href: demand[id].drill ? demand[id].drill.href : "", deferred: true, turn: true, why: demand[game].name + " has today. The two games take turns, and these go first on its next day." }); });
 
   /* reviews that are due and have no place today are never left unsaid: they are listed with the reason */
   ids.forEach(function (id) {

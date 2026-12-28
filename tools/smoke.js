@@ -732,6 +732,13 @@ const server = http.createServer((q, s) => { let u = decodeURIComponent(q.url.sp
       const old = JSON.parse(was); [[skills, old[0]], [plog, old[1]]].forEach(([to, from]) => { Object.keys(to).forEach(x => delete to[x]); Object.assign(to, from); }); homeRedraw(); return [a, l];
     });
     ok(qr[0][0] > 0 && (qr[0][1] || qr[0][2]), "due Quant reviews are on Today, or it says why not: " + JSON.stringify(qr[0])); ok(qr[1][0] > 0 && qr[1][2], "a light day says when they come: " + JSON.stringify(qr[1]));
+    /* poker: half an hour of hands is not a sitting of reviews, and the reviews that are due stay on the plan */
+    const pkr = await page.evaluate(() => {
+      const was = STORE.get(POKER_KEYS.course), st = JSON.parse(was || "{}"), k = todayKey(), sk = {}, ask = r => { STORE.set(POKER_KEYS.course, JSON.stringify(Object.assign({}, st, { progress: { a: 1 }, skills: sk, plog: { [k]: { s: 1800, n: 40, ok: 30, r } } }))); const D = buildDemand().poker; return [D.due, Math.round(D.reviewed)]; };
+      ["x1", "x2", "x3"].forEach(i => { sk[i] = { box: 2, due: Date.now() - 1000, n: 5, ok: 5, secs: 60, run: 0 }; });
+      const a = ask({}), b = ask({ x1: 6, x2: 6, x3: 6, x4: 6, x5: 6 }); if (was) STORE.set(POKER_KEYS.course, was); else localStorage.removeItem(POKER_KEYS.course); return [a, b];
+    });
+    ok(pkr[0][0] === 3 && pkr[0][1] === 0 && pkr[1][1] >= 5 && pkr[1][1] <= 15, "playing poker does not count as its reviews, answering what is due does: " + JSON.stringify(pkr));
     /* eight weeks of packed days: every review gets its turn */
     const ages = await page.evaluate(() => {
       const was = JSON.stringify([skills, progress, HUB.plan]), P = HUB.plan, cl = (n, k, f, t) => ({ n, k, f, t }), A = [cl("STAT 455", "class", "09:50", "11:00"), cl("MATH 250", "class", "15:10", "16:20"), cl("Practice", "hockey", "16:45", "19:00")], B = [cl("Lift", "hockey", "06:45", "08:00"), cl("Practice", "hockey", "15:45", "18:15")];

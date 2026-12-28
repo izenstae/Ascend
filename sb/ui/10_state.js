@@ -459,7 +459,7 @@ function listen(code, onResult, onErr) {
 /* ---- PokerPro's saved progress, read from the same browser storage ---- */
 var POKER_TOTAL_LESSONS = 42;
 function pokerRead() {
-  var out = { has: false, lessons: 0, due: 0, dueMin: 0, rawMin: 0, overdue: 0, skills: 0, auto: 0, xp: 0, minutesToday: 0, level: null, streak: 0, hands: 0, quality: null, table: [0, 0], nextTitle: "", plog: {} };
+  var out = { has: false, lessons: 0, due: 0, dueMin: 0, rawMin: 0, overdue: 0, skills: 0, auto: 0, xp: 0, minutesToday: 0, reviewedToday: 0, level: null, streak: 0, hands: 0, quality: null, table: [0, 0], nextTitle: "", plog: {} };
   try {
     var raw = STORE.get(POKER_KEYS.course); if (!raw) return out;
     var st = JSON.parse(raw); out.has = true;
@@ -475,6 +475,8 @@ function pokerRead() {
     out.plog = st.plog || {};
     out.xp = gmTotal(out.plog);
     var tk = out.plog[todayKey()]; out.minutesToday = tk ? tk.s / 60 : 0;
+    /* of those minutes, the ones on due reviews: PokerPro counts each skill's due answers (r). Lessons and hands are not reviews, so they never finish a sitting */
+    if (tk) out.reviewedToday = Math.min(out.minutesToday, paceFactor(HUB.pace, "poker:review") * Object.keys(tk.r || {}).reduce(function (a, id) { var s = sk[id]; return a + tk.r[id] * ((s && s.n ? s.secs / s.n : 12) + (id.indexOf("rule:") === 0 ? 10 : 6)) / 60; }, 0));
     out.streak = gmStreak(out.plog, now).days;
     var sim = STORE.get(POKER_KEYS.sim);
     if (sim) { var S = JSON.parse(sim); if (S.level) { var L = lvSummary(S.level); out.level = L; } if (S.career) { var gr = S.career.grades || {}; out.table = [(gr.Best || 0) + (gr.Good || 0), S.career.decisions || 0]; out.hands = S.career.hands || 0; out.quality = S.career.decisions ? S.career.quality : null; } }
@@ -557,7 +559,7 @@ function buildDemand() {
   D.poker = { name: "Poker", due: P.due, dueMin: P.dueMin, overdue: P.overdue, level: P.level && P.level.placed ? P.level.level.index : 0,
     lesson: P.lessons < POKER_TOTAL_LESSONS ? { id: "next", title: "Next poker lesson", full: Math.round(POKER_LESSON_MIN * paceFactor(HUB.pace, "poker:lesson")), href: "#/poker/learn" } : null,
     drill: { href: "#/poker/practice/review", label: "Reviews" }, apply: { href: "#/poker/play", label: "Poker: play graded hands", min: 15 },
-    reviewed: P.minutesToday, mixed: true, applied: appliedOn("poker", key), learned: appliedOn("poker", key, true) ? 1 : 0 };
+    reviewed: P.reviewedToday, applied: appliedOn("poker", key), learned: appliedOn("poker", key, true) ? 1 : 0 };
   if (typeof PM !== "undefined" && PM) D.polymath = pmDemand(key);
   schOrder(now).forEach(function (sc) {
     var R = schQuota(sc, schoolRead(sc), now), dm = schDemand(sc, R, now);

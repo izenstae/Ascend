@@ -4078,7 +4078,7 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
     review(game, room());
     if (held.indexOf(game) >= 0) again(game, room());
     else { var useIt = demand[game].applied || (S.lastApply && S.lastApply[game] || "") < (S.lastNew && S.lastNew[game] || "") && !(S.lastNew && S.lastNew[game] === dayKey); if (!useIt) useIt = !lesson(game, room()); if (useIt) apply(game, room()) || lesson(game, room()); }
-    other3.forEach(function (id) { if (demand[id].due > 0) { waiting += Math.round(demand[id].dueMin || demand[id].due * 0.5); stop[id] = 1; } });
+    other3.forEach(function (id) { if (demand[id].due > 0 && !saved[id]) { waiting += Math.round(demand[id].dueMin || demand[id].due * 0.5); stop[id] = 1; } });
   }
 
   /* ---- tier 4: Polymath takes what is left ---- */
@@ -4117,7 +4117,7 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   }
 
   /* what deferred reviews of the resting game say */
-  games.forEach(function (id) { if (stop[id]) blocks.push({ skill: id, kind: "review", min: Math.max(1, Math.min(PL_SIT, Math.round(demand[id].dueMin || demand[id].due * 0.5))), label: demand[id].due + " review" + (demand[id].due === 1 ? "" : "s") + " due", href: demand[id].drill ? demand[id].drill.href : "", deferred: true, turn: true, why: demand[game].name + " has today. The two games take turns, so this comes back tomorrow." }); });
+  games.forEach(function (id) { if (stop[id]) blocks.push({ skill: id, kind: "review", min: Math.max(1, Math.min(PL_SIT, Math.round(demand[id].dueMin || demand[id].due * 0.5))), label: demand[id].due + " review" + (demand[id].due === 1 ? "" : "s") + " due", href: demand[id].drill ? demand[id].drill.href : "", deferred: true, turn: true, why: demand[game].name + " has today. The two games take turns, and these go first on its next day." }); });
 
   /* reviews that are due and have no place today are never left unsaid: they are listed with the reason */
   ids.forEach(function (id) {
@@ -33674,7 +33674,7 @@ function listen(code, onResult, onErr) {
 /* ---- PokerPro's saved progress, read from the same browser storage ---- */
 var POKER_TOTAL_LESSONS = 42;
 function pokerRead() {
-  var out = { has: false, lessons: 0, due: 0, dueMin: 0, rawMin: 0, overdue: 0, skills: 0, auto: 0, xp: 0, minutesToday: 0, level: null, streak: 0, hands: 0, quality: null, table: [0, 0], nextTitle: "", plog: {} };
+  var out = { has: false, lessons: 0, due: 0, dueMin: 0, rawMin: 0, overdue: 0, skills: 0, auto: 0, xp: 0, minutesToday: 0, reviewedToday: 0, level: null, streak: 0, hands: 0, quality: null, table: [0, 0], nextTitle: "", plog: {} };
   try {
     var raw = STORE.get(POKER_KEYS.course); if (!raw) return out;
     var st = JSON.parse(raw); out.has = true;
@@ -33690,6 +33690,8 @@ function pokerRead() {
     out.plog = st.plog || {};
     out.xp = gmTotal(out.plog);
     var tk = out.plog[todayKey()]; out.minutesToday = tk ? tk.s / 60 : 0;
+    /* of those minutes, the ones on due reviews: PokerPro counts each skill's due answers (r). Lessons and hands are not reviews, so they never finish a sitting */
+    if (tk) out.reviewedToday = Math.min(out.minutesToday, paceFactor(HUB.pace, "poker:review") * Object.keys(tk.r || {}).reduce(function (a, id) { var s = sk[id]; return a + tk.r[id] * ((s && s.n ? s.secs / s.n : 12) + (id.indexOf("rule:") === 0 ? 10 : 6)) / 60; }, 0));
     out.streak = gmStreak(out.plog, now).days;
     var sim = STORE.get(POKER_KEYS.sim);
     if (sim) { var S = JSON.parse(sim); if (S.level) { var L = lvSummary(S.level); out.level = L; } if (S.career) { var gr = S.career.grades || {}; out.table = [(gr.Best || 0) + (gr.Good || 0), S.career.decisions || 0]; out.hands = S.career.hands || 0; out.quality = S.career.decisions ? S.career.quality : null; } }
@@ -33772,7 +33774,7 @@ function buildDemand() {
   D.poker = { name: "Poker", due: P.due, dueMin: P.dueMin, overdue: P.overdue, level: P.level && P.level.placed ? P.level.level.index : 0,
     lesson: P.lessons < POKER_TOTAL_LESSONS ? { id: "next", title: "Next poker lesson", full: Math.round(POKER_LESSON_MIN * paceFactor(HUB.pace, "poker:lesson")), href: "#/poker/learn" } : null,
     drill: { href: "#/poker/practice/review", label: "Reviews" }, apply: { href: "#/poker/play", label: "Poker: play graded hands", min: 15 },
-    reviewed: P.minutesToday, mixed: true, applied: appliedOn("poker", key), learned: appliedOn("poker", key, true) ? 1 : 0 };
+    reviewed: P.reviewedToday, applied: appliedOn("poker", key), learned: appliedOn("poker", key, true) ? 1 : 0 };
   if (typeof PM !== "undefined" && PM) D.polymath = pmDemand(key);
   schOrder(now).forEach(function (sc) {
     var R = schQuota(sc, schoolRead(sc), now), dm = schDemand(sc, R, now);
