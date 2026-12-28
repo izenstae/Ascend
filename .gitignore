@@ -3,3 +3,5 @@ node_modules/
 .dev.vars
 .wrangler/
 __pycache__/
+# bought books and course files never go into this public repository
+*.pdf

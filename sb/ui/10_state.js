@@ -143,6 +143,7 @@ function clockKey() {
   if (typeof view !== "undefined" && view === "c" && typeof conv !== "undefined" && conv && conv.i < conv.d.turns.length && curHash.indexOf("#/c/" + conv.course + "/apply") === 0) return "conv";
   if (typeof view !== "undefined" && view === "c" && typeof game !== "undefined" && game && !game.over && /^#\/c\/chess\/apply(\/play)?$/.test(curHash)) return "game";
   var p = typeof view !== "undefined" && view === "c" ? curHash.split("/") : [];
+  if (p[2] === "s63" && p[3] === "book" && p[4]) return "nfbook";
   return p[3] === "learn" && p[4] ? p[2] + ":" + p[4] : null;
 }
 function clockTouch() {
@@ -585,10 +586,17 @@ function assignBlocks(S, dk, today) {
       why: (d.type === "exam" || d.type === "quiz" ? "Study for it: " : "Work on it: ") + "about " + plHours(d.est) + " in all" + (d.done ? ", " + plHours(Math.round(d.done)) + " done, the rest" : ",") + " spread over " + plural(d.left, "day") + (d.left > 1 ? " left" : "") + " by how much free time each has. Mark it finished in Calendar › Forecast." };
   });
 }
+/* Series 63 sessions between today and dk, so each day of the week names its own pages. Pages read today mean today's session is used */
+function nfAhead(S, dk, today) {
+  if (!today || dk <= today) return 0;
+  var n = 0, read = Object.keys(HUB.s63.book).some(function (k) { return /^\d/.test(k) && HUB.s63.book[k].v && nfDayOf(HUB.s63.book[k].at) === today; });
+  for (var w = plKeyAdd(today, -plKeyDate(today).getDay()); w <= dk; w = plKeyAdd(w, 7)) plProjectWeek(S, w, today).forEach(function (p) { if (p.id === "s63") Object.keys(p.days).forEach(function (k) { if (p.days[k] > 0 && k >= today && k < dk && !(read && k === today)) n++; }); });
+  return n;
+}
 /* a project's session for the day. Ticking it adds its minutes to the week's hours */
 function projectBlocks(S, dk, today) {
   return plProjectWork(S, dk, today).map(function (p) {
-    if (p.id === "s63") { var nx = nfNext(HUB.s63, nfRows(), dk); return { skill: "project:s63", kind: "project", id: "session", min: p.min, label: "Series 63: " + nx.label, href: "#/c/s63/exam", school: true, why: nx.why + " " + plHours(p.goal) + " this week" + (p.done ? ", " + plHours(p.done) + " done" : "") + "." }; }
+    if (p.id === "s63") { var nx = nfNext(HUB.s63, nfRows(), dk, nfAhead(S, dk, today)); return { skill: "project:s63", kind: "project", id: "session", min: p.min, label: "Series 63: " + nx.label, href: "#/c/s63/exam", school: true, why: nx.why + " " + plHours(p.goal) + " this week" + (p.done ? ", " + plHours(p.done) + " done" : "") + "." }; }
     return { skill: "project:" + p.id, kind: "project", id: "session", min: p.min, label: p.n + ": work session", href: "#/school", school: true,
       why: plHours(p.goal) + " this week" + (p.done ? ", " + plHours(p.done) + " done so far" : "") + ". Mark it done to add it to the week." };
   });

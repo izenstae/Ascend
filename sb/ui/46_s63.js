@@ -37,9 +37,23 @@ function drawExamHead(box, st, P, nx, R, today) {
   var S = st.set, h = el("div", "nfhead flood"), total = Math.max(1, nfDays(S.start, S.date)), at = Math.max(0, Math.min(100, 100 * nfDays(S.start, today) / total)), rev = Math.max(0, 100 * (total - NF_REVIEW_DAYS) / total);
   if (S.passed) { h.innerHTML = '<div class="nfbig"><b>✓</b><span>passed ' + esc(nfDay(S.passed)) + '</span></div><div class="nfwhat"><h2>You passed the Series 63</h2><p>Its sessions are out of your plan. The lessons stay here for review.</p></div>'; box.appendChild(h); return; }
   var gone = P.days < 0;
+  if (!KM) kmLoad();
   h.innerHTML = '<div class="nfbig"><b>' + (gone ? "?" : P.days) + "</b><span>" + (gone ? "the date has passed" : (P.days === 1 ? "day" : "days") + " to " + esc(nfDay(S.date))) + (S.booked ? ", booked" : ", not booked yet") + '</span></div><div class="nfwhat"><h2>' + (gone ? "How did it go?" : P.days === 0 ? "Exam day" : "Next: " + esc(nx.label)) + "</h2><p>" + (gone ? "Mark it passed below, or set the date of the next try. A retake takes 30 days." : P.days === 0 ? "65 questions in 75 minutes. Answer every one: a guess costs nothing." : esc(nx.why)) + "</p></div>" +
     (gone ? "" : '<div class="nftrack" role="img" aria-label="Reading until two weeks before the exam, then practice exams"><i class="nfdone" style="width:' + at.toFixed(1) + '%"></i><i class="nfturn" style="left:' + rev.toFixed(1) + '%"></i><i class="nfme" style="left:' + at.toFixed(1) + '%"></i></div><div class="nfends"><span>Watch, read and quiz each section</span><span>Practice exams</span></div>');
+  if (!gone && P.days > 0) { var r = nfActs(st, nx, today); if (r.childNodes.length) h.querySelector(".nfwhat").appendChild(r); }
   box.appendChild(h);
+}
+/* what can be done about the next session, from here */
+function nfActs(st, nx, today) {
+  var r = el("div", "row"), tb = KM && KM.tb, C = kcNow(), notes = nfNotes(st, today), c = NF_BOOK.filter(function (x) { return x.n === nx.ch || nx.ids && x.parts.some(function (p) { return p[0] === nx.ids[0]; }); })[0];
+  if (nx.page && tb) r.appendChild(btn("Open page " + nx.page, "go", function () { go("#/c/s63/book/tb/" + (nx.page + tb.off)); }));
+  if (KM && !Object.keys(KM).length) r.appendChild(btn("Add your Knopman files", "go", function () { go("#/c/s63/book"); }));
+  if (nx.kind === "light" && KM && KM.fc) r.appendChild(btn("Flowcharts", "", function () { go("#/c/s63/book/fc/1"); }));
+  if (notes.length) r.appendChild(btn("Notes from " + nfIds(notes) + " gone over", "", function () { notes.forEach(function (id) { kmBook("n:" + id, 1); }); gmGain("s63", 5, "Notes gone over"); nfSave(); }));
+  if (nx.kind === "read") r.appendChild(btn("I read " + nfIds(nx.ids), "", function () { nfPartSet(c, nx.ids, true); nfSave(); }));
+  if (nx.kind === "again") r.appendChild(btn("I read it again", "", function () { kmBook("r:" + nx.ch, 1); gmGain("s63", 20, "Chapter " + nx.ch + " read again"); nfSave(); }));
+  if (C && C.due.length + C.fresh.length) r.appendChild(btn("Key Concepts" + (C.due.length ? ": " + C.due.length + " due" : ""), "", function () { kcStart(0); }));
+  return r;
 }
 function nfHoursPanel(P, today) {
   var p = el("div", "panel"), S = HUB.s63.set, W = plProjectWeek(HUB.plan, P.project && P.project.from > today ? P.project.from : today, today).filter(function (x) { return x.id === "s63"; })[0], pctDone = Math.min(100, 100 * P.done / (S.hours * 60));
@@ -50,9 +64,9 @@ function nfHoursPanel(P, today) {
   var f = el("div", "row nfform"), m = nfInput("number", "", { min: 5, max: 600, step: 5, placeholder: "min" }), d = nfInput("date", today, { max: today });
   f.appendChild(nfField("nf_min", "Minutes", m, "width:92px")); f.appendChild(nfField("nf_day", "Day", d, "width:150px"));
   f.appendChild(btn("Log time", "go sm", function () { var v = Math.round(+m.value); if (!(v > 0) || !d.value) { m.focus(); return; } HUB.s63.hours[nfId()] = { d: d.value, min: Math.min(600, v), at: Date.now() }; nfSave(); }));
-  p.appendChild(el("p", "pnote", "A session ticked off in today's plan counts by itself. Log only what you did on top of that.")); p.appendChild(f);
+  p.appendChild(el("p", "pnote", "A session ticked off in today's plan counts by itself, and so does time in the reader and the cards. Log only what you did on top of that.")); p.appendChild(f);
   var L = nfLive(HUB.s63.hours).slice(-4).reverse();
-  if (L.length) { var l = el("div", "clist"); L.forEach(function (x) { l.appendChild(nfGone("<span>" + esc(nfDay(x.d)) + "</span>", x.min + " min", "Remove " + x.min + " minutes on " + nfDay(x.d), function () { HUB.s63.hours[x.id] = { del: 1, at: Date.now() }; nfSave(); })); }); p.appendChild(l); }
+  if (L.length) { var l = el("div", "clist"); L.forEach(function (x) { l.appendChild(nfGone("<span>" + esc(nfDay(x.d)) + (x.src === "read" ? "<small>read in Ascend</small>" : "") + "</span>", Math.round(x.min) + " min", "Remove " + Math.round(x.min) + " minutes on " + nfDay(x.d), function () { HUB.s63.hours[x.id] = { del: 1, at: Date.now() }; nfSave(); })); }); p.appendChild(l); }
   return p;
 }
 /* a row with something to take away again */
@@ -61,6 +75,7 @@ function nfScorePanel(st, R, today) {
   var p = el("div", "panel"), E = nfExams(st);
   p.innerHTML = '<div class="ph"><h3>Scores</h3><span>pass at 72%, aim for 80%</span></div>' + (E.length ? '<div class="nfbars" role="img" aria-label="Practice exams: ' + E.slice(-10).map(function (x) { return nfPc(x.ok / x.n); }).join(", ") + '">' + E.slice(-10).map(function (x) { var v = x.ok / x.n; return '<div title="' + esc(nfDay(x.d)) + ", " + (x.src === "own" ? "Ascend" : "Knopman") + '"><b>' + nfPc(v) + '</b><i class="' + (v >= NF_AIM ? "hi" : v >= NF_PASS ? "mid" : "lo") + '" style="height:' + Math.max(4, 100 * v).toFixed(0) + '%"></i></div>'; }).join("") + "</div>" : "") +
     '<p class="pnote">' + (R.ok ? "<b>Two exams in a row at 80% or better.</b> You are ready." : E.length ? "Two whole exams in a row at 80% or better means you are ready." : "Add each Knopman quiz and practice exam here. They decide which section your next session is for.") + "</p>";
+  var asked = nfAsked(st); p.innerHTML += '<div class="nfasked"><span>Knopman questions</span><b>' + asked + " of " + NF_QUESTIONS + '</b></div><div class="pbar"><span style="width:' + Math.min(100, 100 * asked / NF_QUESTIONS).toFixed(0) + '%"></span></div><p class="pnote">Your coach asks for at least ' + NF_QUESTIONS + " at 75 to 80%, with extra on chapters 1, 5 and 6. Quizzes you add below are counted.</p>";
   var f = el("div", "row nfform"), s = el("select"), ok = nfInput("number", "", { min: 0, max: 200, placeholder: "e.g. 47" }), n = nfInput("number", "", { min: 1, max: 200, placeholder: "60" }), d = nfInput("date", today, { max: today });
   [["all", "Whole practice exam"]].concat(NF_SECTIONS.map(function (x) { return [x.id, x.name]; })).forEach(function (x) { var o = el("option", "", esc(x[1])); o.value = x[0]; s.appendChild(o); });
   f.appendChild(nfField("nf_what", "What", s, "flex:1 1 210px")); f.appendChild(nfField("nf_ok", "Right", ok, "width:88px")); f.appendChild(nfField("nf_n", "Questions", n, "width:92px")); f.appendChild(nfField("nf_d", "Day", d, "width:150px"));
@@ -76,11 +91,11 @@ function nfScorePanel(st, R, today) {
 }
 function nfSectionPanel(st, rows) {
   var p = el("div", "panel nfsecs"), weak = nfWeak(rows).map(function (r) { return r.id; });
-  p.innerHTML = '<div class="ph"><h3>The eight sections</h3><span>largest first, with its questions out of 60</span></div><p class="pnote">Tick a section once you have watched and read it in Knopman. A section is judged after ten answers.</p>';
+  p.innerHTML = '<div class="ph"><h3>The eight sections</h3><span>largest first, with its questions out of 60</span></div><p class="pnote">Tick a section once you have watched and read it, or tick its parts under <a href="#/c/s63/book">Your book</a>. A section is judged after ten answers.</p>';
   rows.forEach(function (r) {
     var d = el("div", "nfsec" + (r.read ? " on" : "")), id = "nf_r_" + r.id;
-    d.innerHTML = '<input type="checkbox" id="' + id + '"' + (r.read ? " checked" : "") + '><label for="' + id + '"><b>' + esc(r.name) + "</b><small>" + r.n + " questions · Knopman " + nfPc(r.km) + " · Ascend " + nfPc(r.own) + (weak.indexOf(r.id) >= 0 ? ' · <em>weak</em>' : "") + '</small><span class="nfbar"><i class="' + (r.score == null ? "" : r.score >= NF_AIM ? "hi" : r.score >= NF_PASS ? "mid" : "lo") + '" style="width:' + (r.score == null ? 0 : 100 * r.score).toFixed(0) + '%"></i></span></label>';
-    d.querySelector("input").onchange = function () { st.read[r.id] = { v: this.checked ? 1 : 0, at: Date.now() }; nfSave(); };
+    d.innerHTML = '<input type="checkbox" id="' + id + '"' + (r.read ? " checked" : "") + '><label for="' + id + '"><b>' + esc(r.name) + "</b><small>" + "chapter " + NF_BOOK.filter(function (c) { return c.secs.indexOf(r.id) >= 0; })[0].n + " · " + r.n + " questions · Knopman " + nfPc(r.km) + " · Ascend " + nfPc(r.own) + (weak.indexOf(r.id) >= 0 ? ' · <em>weak</em>' : "") + '</small><span class="nfbar"><i class="' + (r.score == null ? "" : r.score >= NF_AIM ? "hi" : r.score >= NF_PASS ? "mid" : "lo") + '" style="width:' + (r.score == null ? 0 : 100 * r.score).toFixed(0) + '%"></i></span></label>';
+    d.querySelector("input").onchange = function () { var on = this.checked, c = NF_BOOK.filter(function (x) { return x.secs.indexOf(r.id) >= 0; })[0]; st.read[r.id] = { v: on ? 1 : 0, at: Date.now() }; if (c.secs.every(function (s) { return nfRead(st, s) === on; })) c.parts.forEach(function (p) { if (st.book[p[0]] && !!st.book[p[0]].v !== on) kmBook(p[0], on ? 1 : 0); }); nfSave(); };
     var b = btn("Practise", "ghost sm", function () { startNf("sec", 10, r.id); }); b.setAttribute("aria-label", "Practise " + r.name); d.appendChild(b);
     p.appendChild(d);
   });
