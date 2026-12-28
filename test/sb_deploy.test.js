@@ -6,7 +6,7 @@ const step = yml.split("- name: Assemble the site\n")[1].split("\n      - ")[0].
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "site-"));
 let bad = 0, n = 0;
 try {
-  cp.execFileSync("bash", ["-e", "-c", step.replace(/_site/g, '"$SITE"')], { cwd: root, env: Object.assign({}, process.env, { SITE: tmp }) });
+  cp.execFileSync("bash", ["-e", "-c", step.replace(/_site/g, tmp)], { cwd: root, stdio: "inherit" });
   const core = JSON.parse(/CORE = (\[[\s\S]*?\]);/.exec(fs.readFileSync(path.join(root, "sw.js"), "utf8"))[1]);
   core.forEach(function (u) { n++; if (!fs.existsSync(path.join(tmp, u))) { bad++; console.log("FAIL the site is published without " + u); } });
   if (n < 50) { bad++; console.log("FAIL only " + n + " offline files found in sw.js"); }
