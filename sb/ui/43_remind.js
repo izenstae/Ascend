@@ -13,7 +13,7 @@ function remindSave(o) { try { STORE.set(RM_KEY, JSON.stringify(Object.assign(re
 function remindSet(o) { HUB.plan.remind = Object.assign(rmSet(HUB.plan.remind), o); HUB.plan.at = Date.now(); saveSoon(); }
 function remindList() {
   var W = worldNow(), today = todayKey();
-  return rmPlan({ S: HUB.plan, todos: lfList(LIFE, "todos").filter(function (t) { return t.by && t.due >= today && !t.done && !t.idea; }), econ: W ? W.cal : [], names: WORLD_EVENTS, set: HUB.plan.remind, now: Date.now(), today: today });
+  return rmPlan({ S: HUB.plan, todos: lfList(LIFE, "todos").filter(function (t) { return t.by && t.due >= today && !t.done && !t.idea; }), econ: W ? W.cal : [], names: WORLD_EVENTS, set: HUB.plan.remind, now: Date.now(), today: today, did: LIFE.days });
 }
 async function remindCall(path, body) {
   var c = newsCfg(), o = { headers: { authorization: "Bearer " + c.key }, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" };
@@ -48,7 +48,7 @@ async function remindSend(force) {
     var G = await remindAsk();
     if (G && G.devices.length && remindMay(G)) {
       var base = location.origin + location.pathname, items = [];
-      for (var i = 0; i < L.length; i++) { var to = {}; for (var j = 0; j < G.devices.length; j++) to[G.devices[j].id] = await rmLock(G.devices[j], rmNote(L[i], base)); items.push({ id: L[i].id, day: L[i].day, at: L[i].at, exp: L[i].exp, to: to }); }
+      for (var i = 0; i < L.length; i++) { var to = {}; for (var j = 0; j < G.devices.length; j++) to[G.devices[j].id] = await rmLock(G.devices[j], rmNote(L[i], base)); items.push({ id: L[i].id, day: L[i].cap || L[i].day, at: L[i].at, exp: L[i].exp, to: to }); }
       var r = await remindCall("/push/plan", { max: max, full: !!sync.token && lifeState() === "open", items: items }); ok = !!r.j; if (r.err) RM.err = r.err; else remindSave({ sig: sig, at: Date.now() });
     } else if (G && !G.devices.length) remindSave({ sig: sig, at: Date.now() });
   } catch (e) { RM.err = "bad"; }
@@ -93,7 +93,7 @@ async function remindTest(note) {
 
 /* ---- the page ---- */
 var BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>';
-var RM_TRACK = { today: "es", eve: "he", bed: "math250", econ: "poker" }, RM_GLYPH = { today: "!", eve: "→", bed: "☾", econ: "$" };
+var RM_TRACK = { check: "s63", today: "es", eve: "he", bed: "math250", econ: "poker" }, RM_GLYPH = { check: "✓", today: "!", eve: "→", bed: "☾", econ: "$" };
 function remindWhen(t) { var k = dayKey(t), d = lifeDay(k); return d.charAt(0).toUpperCase() + d.slice(1) + ", " + worldTime(t); }
 function drawReminders(box) {
   var c = newsCfg(), G = RM.got, mine = !!G && G.devices.some(function (d) { return d.id === remindCfg().id; }), L = remindList(), set = rmSet(HUB.plan.remind), why = remindBlock(), note = el("p", "rmnote"); note.setAttribute("role", "status");
@@ -101,7 +101,7 @@ function drawReminders(box) {
   var h = el("section", "rmhero" + (mine ? " on" : "")); if (mine) paint(h, "chess"); else { h.style.setProperty("--tc", "var(--k-life)"); h.style.setProperty("--on", "var(--o-life)"); } box.appendChild(h);
   h.innerHTML = '<div class="rmbell" aria-hidden="true">' + BELL + '</div><h1>' + (mine ? "Reminders are on" : "Reminders on your phone") + "</h1><p></p>"; var p = h.querySelector("p"), row = el("div", "row");
   function steps(list) { var o = el("ol", "steps"); list.forEach(function (x) { o.appendChild(el("li", "", x)); }); h.appendChild(o); }
-  var say = "Deadlines, your wind-down time and the big economic releases, at most " + set.max + " a day and never while you sleep, train or sit in class.";
+  var say = "Deadlines, your wind-down time and the big economic releases, at most " + set.max + " a day, and your evening check-in until it is done. Never while you sleep, train or sit in class.";
   if (STORE.kind !== "local") p.textContent = "This browser is not saving anything, so it cannot sign up. Open Ascend in a normal window.";
   else if (!c.url) {
     /* usually set up already, on another device: its address comes with sync and the passphrase */
@@ -135,9 +135,10 @@ function drawReminders(box) {
   [1, 2, 3, 4, 5].forEach(function (m) { var b = el("button", "chip", String(m)); b.type = "button"; b.id = "rm_max" + m; b.setAttribute("aria-pressed", set.max === m); b.onclick = function () { remindSet({ max: m }); lifeRedraw("rm_max" + m); }; ch.appendChild(b); }); s.appendChild(ch);
   s.appendChild(el("p", "pnote", "On a full day, deadlines go first, then wind-down, then releases."));
   n.innerHTML = '<div class="sech2"><h3>Coming up</h3><span>' + (L.length ? "the next few" : "") + "</span></div>";
-  L.slice(0, 6).forEach(function (r, i) { var a = el("a", "rmsg", '<span class="pg" aria-hidden="true">' + RM_GLYPH[r.kind] + "</span><span><small>" + remindWhen(r.at) + "</small><b>" + esc(r.title) + "</b><em>" + esc(r.body) + "</em></span>"); a.href = r.go; a.style.setProperty("--i", i); paint(a, RM_TRACK[r.kind]); n.appendChild(a); });
-  if (!L.length) n.appendChild(el("p", "pnote", set.due || set.bed || set.econ ? "Nothing in the next two weeks." : "Everything is switched off."));
-  g.appendChild(n); g.appendChild(s); box.appendChild(g);
+  var soon = L.filter(function (r) { return r.kind === "check"; })[0];   /* the same every evening: only the next one */
+  L.filter(function (r) { return r.kind !== "check" || r === soon; }).slice(0, 6).forEach(function (r, i) { var a = el("a", "rmsg", '<span class="pg" aria-hidden="true">' + RM_GLYPH[r.kind] + "</span><span><small>" + remindWhen(r.at) + "</small><b>" + esc(r.title) + "</b><em>" + esc(r.body) + "</em></span>"); a.href = r.go; a.style.setProperty("--i", i); paint(a, RM_TRACK[r.kind]); n.appendChild(a); });
+  if (!L.length) n.appendChild(el("p", "pnote", set.due || set.bed || set.econ || set.ci ? "Nothing in the next two weeks." : "Everything is switched off."));
+  g.appendChild(n); s.insertBefore(ciSettings(set), s.children[1]); g.appendChild(s); box.appendChild(g);
 
   if (G && G.devices.length) {
     var d = el("section", "panel"); d.style.marginTop = "18px"; d.innerHTML = '<div class="sech2"><h3>Devices that get them</h3></div>';

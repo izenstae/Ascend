@@ -6,7 +6,7 @@ const R = require("../sb/remind.js"), P = require("../sb/planner.js"), W = requi
   /* a week in January: class Monday 10 to 11, practice 5 to 7 pm, up at 7, bed by 11 */
   const S = P.plDefault(); S.week[1] = [{ n: "STAT 455", k: "class", f: "10:00", t: "11:00" }, { n: "Practice", k: "hockey", f: "17:00", t: "19:00" }];
   const K = "2027-01-18", at = (k, h, m) => R.rmAt(k, h * 60 + (m || 0)), hm = r => new Date(r.at).toTimeString().slice(0, 5);
-  const run = o => R.rmPlan(Object.assign({ S, todos: [], econ: [], names: W.WORLD_EVENTS, set: null, now: at(K, 6), today: K }, o)), on = (L, k) => L.filter(r => r.day === k), kind = (L, k) => L.filter(r => r.kind === k);
+  const run = o => R.rmPlan(Object.assign({ S, todos: [], econ: [], names: W.WORLD_EVENTS, now: at(K, 6), today: K }, o, { set: Object.assign({ ci: false }, o.set) })), on = (L, k) => L.filter(r => r.day === k), kind = (L, k) => L.filter(r => r.kind === k);
   let L = run({});
   eq([L.length, L.every(r => r.kind === "bed")], [14, true], "with nothing due there is one wind-down a night");
   eq([hm(L[0]), L[0].body.slice(0, 12)], ["21:45", "Bed by 10:30"], "wind-down starts when the plan's does");
@@ -30,12 +30,28 @@ const R = require("../sb/remind.js"), P = require("../sb/planner.js"), W = requi
   const days = []; for (let i = 0, k = "2027-01-01"; i < 365; i++, k = P.plKeyAdd(k, 1)) days.push(k);
   const S2 = P.plDefault(); for (let d = 0; d < 7; d++) S2.week[d] = [{ n: "Class", k: "class", f: "08:30", t: "10:00" }, { n: "Lift", k: "hockey", f: "15:00", t: "16:00" }, { n: "Practice", k: "hockey", f: "16:00", t: "18:30" }, { n: "Film", k: "hockey", f: "18:30", t: "19:30" }];
   let bad = 0, most = 0; days.filter((k, i) => i % 13 === 0).forEach(k => {
-    const A = R.rmPlan({ S: S2, todos: days.map(d => ({ text: "T", due: d })), econ: days.map(d => ({ id: "cpi", at: R.rmAt(d, 450), v: [] })), names: W.WORLD_EVENTS, set: { max: 3 }, now: 0, today: k }), by = {};
+    const A = R.rmPlan({ S: S2, todos: days.map(d => ({ text: "T", due: d })), econ: days.map(d => ({ id: "cpi", at: R.rmAt(d, 450), v: [] })), names: W.WORLD_EVENTS, set: { max: 3, ci: false }, now: 0, today: k }), by = {};
     A.forEach(r => { const d = new Date(r.at), m = d.getHours() * 60 + d.getMinutes() + (d.getDate() === P.plKeyDate(r.day).getDate() ? 0 : 1440), wd = P.plKeyDate(r.day).getDay(), nt = P.plNight(S2, wd, r.day); by[r.day] = (by[r.day] || 0) + 1; if (P.plBusy(S2, wd, r.day).some(b => m > b.f && m < b.t) || m < nt.start || m > nt.bed || r.exp <= r.at) bad++; });
     most = Math.max(most, ...Object.values(by));
   }); eq([bad, most], [0, 3], "over a year: none asleep, none in class or at practice, never over the limit");
   /* the hours are the clock's on the two days it changes, not hours counted from midnight */
   eq(["2027-03-14", "2027-11-07"].map(k => run({ today: k, now: R.rmAt(k, 0), todos: [{ text: "T", due: k }] }).filter(r => r.day === k).map(hm)), [["07:30", "21:45"], ["07:30", "21:45"]], "on the days the clock changes, reminders keep their hour");
+
+  /* the evening check-in: at wind-down, again until it is done, on top of the limit */
+  const ci = (o, s) => kind(run({ ...o, set: { ci: true, ...s } }), "check"), CK = (S1, set, k) => { const m = R.rmCheckAt(S1, set, k); return P.plFmt24(m); };
+  L = ci({}); eq(on(L, K).map(hm), ["21:45", "21:55", "22:05", "22:15"], "asked for when wind-down starts and every ten minutes, never past bedtime"); ok(/Bed by 10:30pm\. First tomorrow/.test(on(L, "2027-01-24")[0].body) && L[0].go === "#/goals/checkin", "it carries the wind-down's words and opens the check-in");
+  eq(kind(run({ set: { ci: true } }), "bed").length, 0, "so there is no second message at the same moment"); eq(kind(run({ set: { ci: true, ciAt: "20:00" } }), "bed").length, 14, "at another time wind-down has its own");
+  eq(on(run({ ...full, set: { ci: true, max: 2 } }), K).map(r => r.kind).filter(x => x !== "check"), ["today", "eve"], "a full day keeps its limit"); eq(on(ci(full, { max: 1 }), K).length, 4, "and the check-in comes all the same");
+  L = run({ set: { ci: true }, did: { [K]: {} } }); eq([on(L, K).map(r => r.kind), kind(L, "check")[0].day], [["bed"], "2027-01-19"], "done early, it is not asked for that night");
+  eq(on(ci({ now: at(K, 21, 50) }), K).map(hm), ["21:55", "22:05", "22:15"], "what is left of an evening"); ok(ci({}).every(r => r.cap.length <= 10 && r.cap !== r.day) && new Set(on(ci({}), K).map(r => r.cap)).size === 4, "each is counted by the connector under a day of its own");
+  eq([CK(S, { ciAt: "18:00" }, K), CK(S, { ciAt: "20:15" }, K), CK(S, { ciAt: "00:30" }, K), CK(S, { ciAt: "nonsense" }, K)], ["19:05", "20:15", "24:30", "21:45"], "a set time waits for practice to end; after midnight is still that evening");
+  eq(ci({ today: "2027-01-19", now: at("2027-01-19", 0, 5) }, { ciAt: "00:30" })[0].id, "check0:" + K, "and is still sent when the plan is made after midnight");
+  const owed = (now, days, set, since) => R.rmOwed({ S, set, days: days || {}, today: now >= at("2027-01-19", 0) ? "2027-01-19" : K, now, since: since || 0 }), Y = "2027-01-17";
+  eq([owed(at(K, 21, 44), { [Y]: {} }), owed(at(K, 21, 45)), owed(at(K, 23, 30)), owed(at(K, 21, 50), { [K]: {} })], [null, K, K, null], "the app is held from the minute it is due until it is done");
+  eq([owed(at("2027-01-19", 1)), owed(at("2027-01-19", 12)), owed(at("2027-01-19", 21, 45)), owed(at("2027-01-19", 12), { [K]: {} })], [K, K, "2027-01-19", null], "one that was missed is asked for the next day, until that evening's own");
+  eq([owed(at(K, 12), {}, null, at(K, 9)), owed(at(K, 22), {}, null, at(K, 21, 50)), owed(at(K, 12), {}, { ciOn: at(K, 9) }), owed(at(K, 23), {}, { ci: false })], [null, K, null, null], "nothing from before it was there or switched on, and nothing when it is off");
+  bad = 0; days.filter((k, i) => i % 13 === 0).forEach(k => R.rmPlan({ S: S2, todos: [], econ: [], names: W.WORLD_EVENTS, set: {}, now: 0, today: k }).filter(r => r.kind === "check" && r.day >= k).forEach(r => {
+    const wd = P.plKeyDate(r.day).getDay(), d = new Date(r.at), min = d.getHours() * 60 + d.getMinutes(); if (P.plBusy(S2, wd, r.day).some(b => min > b.f && min < b.t) || r.nag && min >= P.plNight(S2, wd, r.day).bed) bad++; })); eq(bad, 0, "over a year none of them is in class, at practice or past bedtime");
 
   /* the lock: RFC 8291's own example, then a message opened with a device's private key */
   const b = R.rmBytes, curve = { name: "ECDH", namedCurve: "P-256" }, jw = (pub, d) => { const p = b(pub); return { kty: "EC", crv: "P-256", x: R.rmB64(p.slice(1, 33)), y: R.rmB64(p.slice(33)), d }; };
@@ -74,6 +90,8 @@ const R = require("../sb/remind.js"), P = require("../sb/planner.js"), W = requi
   status = u => /a$/.test(u) ? 410 : 201; eq((await call("POST", "/push/test", { id: A, body: box })).j.error, "gone", "a device that signed out"); eq((await call("GET", "/push")).j.devices.map(d => d.id), [B], "is forgotten");
   status = 201; sent = []; await call("POST", "/push/plan", { max: 2, items: [it("late", 1, { day: "2027-01-20", exp: clock + 12e4 })] }); clock += 36e5; await St.alarm(); eq(sent.length, 0, "one that is too late is not sent");
   eq([(await call("POST", "/push/plan", { items: [{ id: 1 }] })).s, (await call("POST", "/push/nope", {})).s], [400, 404], "nonsense is refused");
+  sent = []; status = 201; clock = Date.parse("2027-01-22T12:00:00Z"); await call("POST", "/push/plan", { max: 1, items: [it("o1", 1, { day: "2027-01-22" }), it("o2", 2, { day: "2027-01-22" }), it("check0", 3, { day: "c07-01-22" }), it("check1", 4, { day: "c17-01-22" })] });
+  clock += 5 * 6e4; await St.alarm(); eq(Object.keys(mem["push:sent"]).filter(k => /^(o\d|check\d)$/.test(k)), ["o1", "check0", "check1"], "the connector keeps the limit of one and still sends the check-in, twice");
   globalThis.fetch = real; Date.now = now;
   console.log("sb_remind: " + n + " checks, " + fails + " failed"); process.exit(fails ? 1 : 0);
 })().catch(e => { console.log("FAIL reminders: " + e.stack); process.exit(1); });

@@ -17,6 +17,7 @@ Each section's title opens its own page.
 - **Goals**: each counts its own week, from steps you tick off, lessons passed, reading days or study minutes. A step gets a time in the day's plan, in the free hours around classes and hockey.
 - **Grades** (Learn, Grades): scores and course weights, where each class stands, what the final has to be for each letter, and up to 30 more minutes a day for a course below your aim, as far as the day has room.
 - **Tonight's check-in** and, from Sunday, the **Sunday reset**: look back, update the goals, set the week ahead.
+  The check-in opens by itself when wind-down starts (or at a time you set under Reminders), with a phone notification, and Ascend opens nothing else until all three lines are saved. One you missed is asked for the next day. It cannot cover other apps.
 - **Health**: the morning's recovery, sleep and strain from WHOOP, with the one thing most worth doing about it. Its pages show each morning's numbers against your own usual, your nights, your training, and what your own days say works for you. A sleep or training goal counts itself. Health numbers stay in that browser.
 - **Markets**: live prices while the page is open. The Markets page has a graph and one plain sentence for every number.
 - **Economic calendar**: today's releases with their times, then their figures once they are out, each against the one before and with a graph of its past.

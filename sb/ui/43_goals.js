@@ -164,7 +164,7 @@ function drawGoalCard(box) {
 function drawTonight(box) {
   var today = todayKey(), hr = new Date().getHours(), did = LIFE.days[today], last = LIFE.days[lfAdd(today, -1)] || {}, n = lfStreak(LIFE, today), s = el("section", "panel tonight");
   var h = did ? "Checked in" : hr < 15 && last.next ? "Your one thing today" : "Tonight's check-in";
-  s.innerHTML = '<h3><a href="#/goals/checkin">' + h + "</a></h3><p>" + (did ? (n > 1 ? n + " evenings in a row." : "See you tomorrow evening.") : hr < 15 && last.next ? esc(last.next) : "Three quick lines: what went well, what slipped, and the one thing for tomorrow.") + "</p>";
+  s.innerHTML = '<h3><a href="#/goals/checkin">' + h + "</a></h3><p>" + (did ? (n > 1 ? n + " evenings in a row." : "See you tomorrow evening.") : rmSet(HUB.plan.remind).ci && hr >= 15 ? "It opens by itself at " + ciTime() + ", and Ascend waits until it is done." : hr < 15 && last.next ? esc(last.next) : "Three quick lines: what went well, what slipped, and the one thing for tomorrow.") + "</p>";
   var a = el("a", "act", did ? "Read or change it" : "Check in"); a.href = "#/goals/checkin"; s.appendChild(a); box.appendChild(s);
 }
 
@@ -246,16 +246,8 @@ function drawQuotes(box) {
 /* ============================================================ CHECK-IN ============================================================ */
 var LIFE_ASK = [["ok", "What went well?"], ["slip", "What slipped?"], ["next", "The one thing for tomorrow"]];
 function drawCheckin(box) {
-  var key = todayKey(), old = LIFE.days[key] || {}, f = el("form", "panel lform"), a = {};
-  lifeBack(box, "Evening check-in", "A line each is enough.");
-  LIFE_ASK.forEach(function (q) { var t = el("textarea"); t.rows = 2; t.maxLength = 1000; t.value = old[q[0]] || ""; a[q[0]] = t; f.appendChild(lifeField("ci_" + q[0], q[1], t)); });
-  var r = el("div", "row"), s = btn("Save", "go", null); s.type = "submit"; r.appendChild(s); f.appendChild(r);
-  f.onsubmit = function (e) {
-    e.preventDefault(); var now = Date.now(), d = { at: now }; LIFE_ASK.forEach(function (q) { d[q[0]] = a[q[0]].value.trim(); });
-    if (!d.ok && !d.slip && !d.next) { a.ok.focus(); return; }
-    LIFE.days[key] = d; lifeSave(); toast("<b>Checked in.</b> Good night.", "goal"); go("#/home");
-  };
-  box.appendChild(f);
+  lifeBack(box, "Evening check-in", "One line for each." + (rmSet(HUB.plan.remind).ci ? " It opens by itself at " + ciTime() + ' tonight, and nothing else opens until it is done. <a href="#/reminders">Change the time</a>.' : ""));
+  var f = ciForm(todayKey(), "ci_", function () { go("#/home"); }); f.className = "panel lform"; box.appendChild(f);
   drawCheckins(box);
 }
 function drawCheckins(box) {
