@@ -646,6 +646,7 @@ function syncNow(why) {
       syncLogAdd(changedHere ? "pull" : changedThere ? "push" : "same", sync.last + " (" + why + ")");
     } catch (e) { sync.state = "error"; sync.msg = (e && e.message) || "sync failed"; syncLogAdd("error", sync.msg + " (" + why + ")"); }
     syncSaveCfg(); sync.busy = null; drawSyncPill(); drawSaveTag(); if (view === "sync") route();
+    if (sync.state === "on" && dgTick(true) && !lifeEditing() && (view === "home" || view === "goals")) lifeRedraw();
     if (sync.again) { sync.again = false; syncSoon(); } else remindSoon();
   })();
   return sync.busy;

@@ -311,5 +311,9 @@ var qp = P.plPlan(Q, 1, {}, {}, null, { fixed: qf() }), qs = qp.blocks.filter(fu
 eq(qs.join(), "assignment60,step10,project70", "the deadline keeps its place and the project session is shorter"); ok(qp.blocks.filter(function (b) { return b.deferred; }).map(function (b) { return b.kind; }).join() === "lesson", "a lesson with no deadline waits when the limit is used up");
 Q.sleep = "09:20"; ok(P.plPlan(Q, 1, {}, {}, null, { fixed: qf() }).blocks.filter(function (b) { return b.kind === "project"; })[0].nofit, "no session too short to be worth starting");
 
+/* the day after a miss: the block that keeps the goal comes first, in the list and on the clock */
+var ld = function (lead) { return P.plPlan(withSleep(), 0, DM, {}, "2026-10-04", { lead: lead }).blocks.filter(function (b) { return b.at; }).sort(function (a, b) { return a.at.f - b.at.f; }); }, l0 = ld(null), lz = l0[l0.length - 1].skill, l1 = ld(function (b) { return b.skill === lz; });
+ok(l0[0].skill !== lz && l1[0].skill === lz && l1[0].lead && /missed/.test(l1[0].why), "the block after a miss is first, and says why"); eq(l1.filter(function (b) { return b.lead; }).length, 1, "only one leads"); ok(!l0.some(function (b) { return b.lead; }), "and none on other days");
+
 console.log("planner: " + (n - fails) + "/" + n + " passed");
 if (fails) process.exit(1);

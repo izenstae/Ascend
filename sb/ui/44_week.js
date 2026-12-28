@@ -215,6 +215,8 @@ function didLogged(k, per, each, pk) {
     add(s + "|review", r); add(s + "|o", by[c].s / 60 - r);
   });
   if (pk[k]) add("poker|o", pk[k].s / 60);
+  /* Series 63 hours typed in by hand. Those marked "read" came from the reader, which logged them above already */
+  nfLive(HUB.s63.hours).forEach(function (h) { if (h.d === k && h.src !== "read") add("s63|o", +h.min); });
   add("polymath|field", pmDeepOn(PM, k)); add("polymath|o", pmDayMinutes(PM, k, per, each) - pmDeepOn(PM, k));
   return out;
 }
@@ -225,7 +227,11 @@ function dayDid() {
   return function (k) {
     var out = {}, log = didLogged(k, per, each, pk), t = ((HUB.gstate.planLog || {})[k] || {}).t || {}, tick = {};
     Object.keys(t).forEach(function (f) { var x = t[f]; if (!x || !x.s) return; var id = (x.s.indexOf("due:") === 0 ? "due" : x.s) + "|" + (x.k || "o"), y = tick[id] || (tick[id] = { m: 0, w: Infinity }); y.m += +x.m || 0; y.w = Math.min(y.w, +x.w || 0); });
-    Object.keys(tick).forEach(function (id) { log[id] = Math.max(log[id] || 0, tick[id].w + tick[id].m); });
+    Object.keys(tick).forEach(function (id) {
+      /* a Series 63 session is logged under the course, so what the course logged after the tick is that session's own time */
+      if (id === "project:s63|o") { log[id] = Math.max(0, tick[id].m - Math.max(0, (log["s63|o"] || 0) + (log["s63|review"] || 0) - tick[id].w)); return; }
+      log[id] = Math.max(log[id] || 0, tick[id].w + tick[id].m);
+    });
     Object.keys(log).forEach(function (id) { var s = id.split("|")[0]; if (log[id] > 0) out[s] = (out[s] || 0) + log[id]; });
     return out;
   };

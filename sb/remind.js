@@ -4,7 +4,7 @@
    the tasks and the economic calendar it makes the reminders of the
    next days:
      { id, kind, day, at, exp, title, body, go }
-   kind: "today" and "eve" (deadlines), "bed" (wind-down), "econ", and
+   kind: "today" and "eve" (deadlines), "show" (a goal scored by days, only while it is not met), "bed" (wind-down), "econ", and
    "check" (the evening check-in, which comes on top of the limit and
    is repeated until it is done).
    At most `max` a day, the most useful first, in that order. Never
@@ -13,10 +13,10 @@
    Messages are locked here for each device (rmLock), so nothing the
    connector or a push service sees can be read.
    ============================================================ */
-var RM_DAYS = 14, RM_KINDS = ["today", "eve", "bed", "econ"], RM_EVE = 18 * 60, RM_PAD = 768, RM_NAG = [0, 10, 20, 30];   /* RM_NAG: minutes after the check-in is due that it is asked for */
+var RM_DAYS = 14, RM_KINDS = ["today", "eve", "show", "bed", "econ"], RM_EVE = 18 * 60, RM_PAD = 768, RM_NAG = [0, 10, 20, 30];   /* RM_NAG: minutes after the check-in is due that it is asked for */
 function rmFn(name, file) { return typeof globalThis[name] === "function" ? globalThis[name] : require(file)[name]; }
-/* the settings, with every gap filled: { due, bed, econ, max, ci, ciAt, ciOn }. ci: the check-in is asked for and holds the app; ciAt: its time ("21:30"), or "" for when wind-down starts; ciOn: when it was last switched on */
-function rmSet(x) { x = x && typeof x === "object" ? x : {}; return { due: x.due !== false, bed: x.bed !== false, econ: x.econ !== false, max: Math.max(1, Math.min(6, Math.round(+x.max) || 3)), ci: x.ci !== false, ciAt: /^([01]\d|2[0-3]):[0-5]\d$/.test(x.ciAt) ? x.ciAt : "", ciOn: +x.ciOn || 0 }; }
+/* the settings, with every gap filled: { due, bed, econ, show, max, ci, ciAt, ciOn }. show: a goal scored by days is not met yet, off until it is switched on; ci: the check-in is asked for and holds the app; ciAt: its time ("21:30"), or "" for when wind-down starts; ciOn: when it was last switched on */
+function rmSet(x) { x = x && typeof x === "object" ? x : {}; return { due: x.due !== false, bed: x.bed !== false, econ: x.econ !== false, show: x.show === true, max: Math.max(1, Math.min(6, Math.round(+x.max) || 3)), ci: x.ci !== false, ciAt: /^([01]\d|2[0-3]):[0-5]\d$/.test(x.ciAt) ? x.ciAt : "", ciOn: +x.ciOn || 0 }; }
 /* a minute of a day as a moment. The clock counts, so a day with a clock change stays right */
 function rmAt(k, m) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2], 0, Math.round(m)).getTime(); }
 /* the moment nearest before `want` that is free: before whatever is on then, else after it. null when neither is between lo and hi */
@@ -66,7 +66,8 @@ function rmDueText(word, L, fmt) {
   if (L.length === 1) return [word + ": " + rmName(L[0]), L[0].ad ? "Due by the end of the day." : when(L[0]).replace(/^./, function (c) { return c.toUpperCase(); }) + "."];
   return [word + ": " + L.length + " deadlines", rmCut(L.map(function (d) { return rmName(d) + (d.ad ? "" : ", " + when(d)); }).join("\n").replace(/\n/g, "; "), 170)];
 }
-/* o: { S: the planner's settings, todos: open to-dos that are deadlines [{ text, due }], econ: [{ id, at, out, v }], names: { id: { n, big } }, set, now, today, did: { day: true } for check-ins already done }.
+/* o: { S: the planner's settings, todos: open to-dos that are deadlines [{ text, due }], econ: [{ id, at, out, v }], names: { id: { n, big } }, set, now, today, did: { day: true } for check-ins already done,
+   show(day): what a goal scored by days still needs then, [title, body, link], or null when nothing is left }.
    Returns every reminder from `now` on, soonest first. The limit is taken over whole days, so what already went today counts */
 function rmPlan(o) {
   var night = rmFn("plNight", "./planner.js"), busyOn = rmFn("plBusy", "./planner.js"), dues = rmFn("plDeadlines", "./planner.js"), add = rmFn("plKeyAdd", "./planner.js"), date = rmFn("plKeyDate", "./planner.js"), fmt = rmFn("plFmt", "./planner.js");
@@ -87,6 +88,8 @@ function rmPlan(o) {
       put("today", "today:" + k, rmSlot(busy, want, lo, Math.max(lo, Math.min(last - 30, nt.end))), rmAt(k, Math.max(lo + 60, last)), rmDueText("Today", T, fmt), "#/tasks");
     }
     if (E.length) put("eve", "eve:" + k, rmSlot(busy, RM_EVE, lo, nt.end - 30), rmAt(k, nt.bed), rmDueText("Tomorrow", E, fmt), "#/tasks");
+    /* an hour and a half before wind-down, so there is time to do it, and never in it */
+    var need = set.show && o.show ? o.show(k) : null; if (need) put("show", "show:" + k, rmSlot(busy, nt.end - 90, lo, nt.end - 20), rmAt(k, nt.end), [rmCut(need[0], 60), rmCut(need[1], 150)], need[2]);
     if (set.bed && nt.bed > nt.end) {
       var t = nt.end; busy.forEach(function (b) { if (t > b.f - 5 && t < b.t) t = b.t + 5; });
       /* the check-in at the same moment says it already */

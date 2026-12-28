@@ -13,7 +13,7 @@ function remindSave(o) { try { STORE.set(RM_KEY, JSON.stringify(Object.assign(re
 function remindSet(o) { HUB.plan.remind = Object.assign(rmSet(HUB.plan.remind), o); HUB.plan.at = Date.now(); saveSoon(); }
 function remindList() {
   var W = worldNow(), today = todayKey();
-  return rmPlan({ S: HUB.plan, todos: lfList(LIFE, "todos").filter(function (t) { return t.by && t.due >= today && !t.done && !t.idea; }), econ: W ? W.cal : [], names: WORLD_EVENTS, set: HUB.plan.remind, now: Date.now(), today: today, did: LIFE.days });
+  return rmPlan({ S: HUB.plan, todos: lfList(LIFE, "todos").filter(function (t) { return t.by && t.due >= today && !t.done && !t.idea; }), econ: W ? W.cal : [], names: WORLD_EVENTS, set: HUB.plan.remind, now: Date.now(), today: today, did: LIFE.days, show: dgRemind() });
 }
 async function remindCall(path, body) {
   var c = newsCfg(), o = { headers: { authorization: "Bearer " + c.key }, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" };
@@ -93,7 +93,7 @@ async function remindTest(note) {
 
 /* ---- the page ---- */
 var BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>';
-var RM_TRACK = { check: "s63", today: "es", eve: "he", bed: "math250", econ: "poker" }, RM_GLYPH = { check: "✓", today: "!", eve: "→", bed: "☾", econ: "$" };
+var RM_TRACK = { check: "s63", show: "sv", today: "es", eve: "he", bed: "math250", econ: "poker" }, RM_GLYPH = { check: "✓", show: "◐", today: "!", eve: "→", bed: "☾", econ: "$" };
 function remindWhen(t) { var k = dayKey(t), d = lifeDay(k); return d.charAt(0).toUpperCase() + d.slice(1) + ", " + worldTime(t); }
 function drawReminders(box) {
   var c = newsCfg(), G = RM.got, mine = !!G && G.devices.some(function (d) { return d.id === remindCfg().id; }), L = remindList(), set = rmSet(HUB.plan.remind), why = remindBlock(), note = el("p", "rmnote"); note.setAttribute("role", "status");
@@ -127,17 +127,17 @@ function drawReminders(box) {
 
   var g = el("div", "wcols"), s = el("section", "panel"), n = el("section", "panel");
   s.innerHTML = '<div class="sech2"><h3>What to send</h3></div>';
-  [["due", "Deadlines", "The evening before, and again on the day. From your calendar, and tasks you marked as a deadline.", "today"], ["bed", "Wind-down", "When to stop, from your bedtime and what is on in the morning.", "bed"], ["econ", "Big economic releases", "Ten minutes before CPI, jobs, GDP, the Fed and the like.", "econ"]].forEach(function (t) {
+  [["due", "Deadlines", "The evening before, and again on the day. From your calendar, and tasks you marked as a deadline.", "today"], ["bed", "Wind-down", "When to stop, from your bedtime and what is on in the morning.", "bed"], ["econ", "Big economic releases", "Ten minutes before CPI, jobs, GDP, the Fed and the like.", "econ"], ["show", "A goal by days that is not met yet", "In the evening, before wind-down, and only while today is still open.", "show"]].forEach(function (t) {
     var b = el("button", "rmsw", '<span class="pg" aria-hidden="true">' + RM_GLYPH[t[3]] + "</span><span><b>" + t[1] + "</b><small>" + t[2] + '</small></span><i class="sw" aria-hidden="true"></i>'); b.type = "button"; b.id = "rm_" + t[0]; paint(b, RM_TRACK[t[3]]); b.setAttribute("role", "switch"); b.setAttribute("aria-checked", set[t[0]]); b.setAttribute("aria-label", t[1]);
     b.onclick = function () { var o = {}; o[t[0]] = !set[t[0]]; remindSet(o); lifeRedraw("rm_" + t[0]); }; s.appendChild(b);
   });
   s.appendChild(el("p", "f rmmax", "At most, in one day")); var ch = el("div", "chips"); ch.setAttribute("role", "group"); ch.setAttribute("aria-label", "At most, in one day");
   [1, 2, 3, 4, 5].forEach(function (m) { var b = el("button", "chip", String(m)); b.type = "button"; b.id = "rm_max" + m; b.setAttribute("aria-pressed", set.max === m); b.onclick = function () { remindSet({ max: m }); lifeRedraw("rm_max" + m); }; ch.appendChild(b); }); s.appendChild(ch);
-  s.appendChild(el("p", "pnote", "On a full day, deadlines go first, then wind-down, then releases."));
+  s.appendChild(el("p", "pnote", "On a full day, deadlines go first, then a goal that is not met, then wind-down, then releases."));
   n.innerHTML = '<div class="sech2"><h3>Coming up</h3><span>' + (L.length ? "the next few" : "") + "</span></div>";
   var soon = L.filter(function (r) { return r.kind === "check"; })[0];   /* the same every evening: only the next one */
   L.filter(function (r) { return r.kind !== "check" || r === soon; }).slice(0, 6).forEach(function (r, i) { var a = el("a", "rmsg", '<span class="pg" aria-hidden="true">' + RM_GLYPH[r.kind] + "</span><span><small>" + remindWhen(r.at) + "</small><b>" + esc(r.title) + "</b><em>" + esc(r.body) + "</em></span>"); a.href = r.go; a.style.setProperty("--i", i); paint(a, RM_TRACK[r.kind]); n.appendChild(a); });
-  if (!L.length) n.appendChild(el("p", "pnote", set.due || set.bed || set.econ || set.ci ? "Nothing in the next two weeks." : "Everything is switched off."));
+  if (!L.length) n.appendChild(el("p", "pnote", set.due || set.bed || set.econ || set.show || set.ci ? "Nothing in the next two weeks." : "Everything is switched off."));
   g.appendChild(n); s.insertBefore(ciSettings(set), s.children[1]); g.appendChild(s); box.appendChild(g);
 
   if (G && G.devices.length) {

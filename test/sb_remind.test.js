@@ -18,6 +18,9 @@ const R = require("../sb/remind.js"), P = require("../sb/planner.js"), W = requi
   /* releases */
   const econ = [{ id: "cpi", at: at(K, 10, 30), out: false, v: [["Prices, over a year", "2.8%", "2.7%"]] }, { id: "claims", at: at(K, 9), out: false, v: [] }, { id: "jobs", at: at("2027-01-19", 6), out: false, v: [] }];
   L = kind(run({ econ }), "econ"); eq(L.map(r => [r.title, hm(r), r.body, r.go]), [["Consumer prices (CPI) at 10:30am", "09:50", "Prices, over a year: 2.8% last time.", "#/world/e/cpi"]], "a big release, before the class it falls in. Small ones, and those out before you are up, are left out");
+  /* a goal by days: off until it is switched on, only while it is not met, and over before wind-down */
+  const show = k => k === K ? ["Show up", "10 min of Swedish left.", "#/goals/g/a"] : null; eq(kind(run({ show }), "show"), [], "a goal's reminder is off by default");
+  L = kind(run({ show, set: { show: true } }), "show"); eq(L.map(r => [r.day, hm(r) >= "19:00" && hm(r) < "21:45", r.exp <= at(K, 21, 45), r.title, r.go]), [[K, true, true, "Show up", "#/goals/g/a"]], "one evening reminder for the day that is not met, before wind-down"); eq(kind(run({ show: () => null, set: { show: true } }), "show"), [], "none once it is met");
   /* the limit */
   const full = { econ, todos: [{ text: "A", due: K }, { text: "B", due: "2027-01-19" }] };
   eq(on(run({ ...full, set: { max: 6 } }), K).map(r => r.kind).sort(), ["bed", "econ", "eve", "today"], "a full day");

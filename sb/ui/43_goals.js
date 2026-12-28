@@ -33,7 +33,7 @@ window.addEventListener("storage", function (e) {
   if ((view === "home" || view === "goals" || view === "tasks" || view === "finances" || gradesOpen()) && !lifeEditing()) lifeRedraw();
 });
 /* someone is typing: a sync that lands now must not redraw the form away */
-function lifeEditing() { var a = document.activeElement; return (gradesOpen() || view === "goals" || view === "home" || view === "world" || view === "tasks" || view === "sync" || view === "calendar" || view === "finances") && !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox" && (view === "goals" || view === "finances" || gradesOpen() || !!a.value); }
+function lifeEditing() { var a = document.activeElement; if (view === "goals" && /^#\/goals\/(new|edit)\/./.test(curHash)) return true;   /* a goal being made is not saved until it is added */ return (gradesOpen() || view === "goals" || view === "home" || view === "world" || view === "tasks" || view === "sync" || view === "calendar" || view === "finances") && !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox" && (view === "goals" || view === "finances" || gradesOpen() || !!a.value); }
 function lifeRedraw(focus) { if (view === "home") homeRedraw(); else { var y = window.scrollY; route(); if (view === "finances") $("main").classList.add("still"); window.scrollTo(0, y); } var f = focus && $(focus); if (f) f.focus({ preventScroll: true }); }
 function lifeId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function lifePut(part, id, o) { LIFE[part][id] = Object.assign({ id: id }, LIFE[part][id], o, { at: Date.now() }); lifeSave(); return LIFE[part][id]; }
@@ -150,10 +150,13 @@ function drawTaskPage(box) {
 function lifeDueRow(d) { var a = el("a", "trow", '<span class="pck"><i class="cal"></i></span><span class="tt"><b>' + esc(d.n) + "</b><small>" + dueWhen({ key: d.key, ad: d.ad, due: d.min }, todayKey()) + ", from your calendar</small></span>"); a.href = "#/calendar/forecast"; return a; }
 function lifeTaskStep(s) { var r = lifeStepRow(s), t = r.querySelector("small"); t.textContent = LIFE.goals[s.g].title + (s.min ? ", " + s.min + " min" : ""); r.removeChild(r.querySelector(".tdel")); return r; }
 function drawGoalCard(box) {
+  dgTick(true);
   var G = lfGoals(LIFE), p = el("section", "panel gcard"), sun = lfWeek(todayKey()), F = G.length ? lifeFacts(sun) : null, R = lfReview(LIFE, todayKey());
   p.innerHTML = '<div class="sech2"><h3><a href="#/goals">Goals this week</a></h3></div>';
   if (!G.length) { p.appendChild(el("p", "pnote", "Pick two or three things this term is for. The app can count some of them itself: lessons, reading days, study time.")); var a = el("a", "act go", "Set your first goal"); a.href = "#/goals/new"; a.style.marginTop = "14px"; p.appendChild(a); }
+  var DF = G.some(dgIs) ? dgFacts() : null;
   G.slice(0, 5).forEach(function (g) {
+    if (dgIs(g)) { drawDayLine(p, g, DF); return; }
     var w = lfWeekOf(LIFE, g, sun, F), a = el("a", "gline"); a.href = "#/goals/g/" + g.id; paint(a, "goal:" + g.id);
     a.innerHTML = '<span class="pg" aria-hidden="true">' + lifeGlyph(g.id) + '</span><span class="gt"><b>' + esc(g.title) + "</b><small>" + lifeCount(w) + '</small><span class="gb"><i style="width:' + Math.round(100 * Math.min(1, w.of ? w.n / w.of : 0)) + '%"></i></span></span>'; p.appendChild(a);
   });
@@ -171,11 +174,13 @@ function drawTonight(box) {
 /* ============================================================ GOALS ============================================================ */
 function drawGoals(box, parts) {
   var p = parts[0];
+  if (drawDayRoute(box, parts)) return;
   if (p === "new" || p === "edit" && LIFE.goals[parts[1]]) { drawGoalForm(box, p === "edit" ? LIFE.goals[parts[1]] : null, parts[1]); return; }
-  if (p === "g" && LIFE.goals[parts[1]] && !LIFE.goals[parts[1]].del) { drawGoalPage(box, LIFE.goals[parts[1]]); return; }
+  if (p === "g" && LIFE.goals[parts[1]] && !LIFE.goals[parts[1]].del) { (dgIs(LIFE.goals[parts[1]]) ? drawDayPage : drawGoalPage)(box, LIFE.goals[parts[1]]); return; }
   if (p === "checkin") { drawCheckin(box); return; }
   if (p === "review") { drawReset(box); return; }
   if (p === "quotes") { drawQuotes(box); return; }
+  dgTick(true); var DF = dgGoals().length ? dgFacts() : null;
   var G = lfGoals(LIFE), sun = lfWeek(todayKey()), F = lifeFacts(sun), done = lfGoals(LIFE, true);
   box.innerHTML = '<div class="vhead"><div><h1>Goals</h1><p>A few for the term. Give each a next step, and the step gets time in your plan around classes, hockey and sleep.</p></div></div>';
   if (lifeHold) box.appendChild(el("p", "empty", "The saved goals on this device could not be read. Nothing is written over them. <a href='#/sync'>Sync or restore a backup</a>."));
@@ -183,6 +188,7 @@ function drawGoals(box, parts) {
   if (!G.length) box.appendChild(el("div", "empty", "No goals yet. Two or three is plenty: one for school, one for you, one for what comes next."));
   var grid = el("div", "ggrid");
   G.forEach(function (g) {
+    if (dgIs(g)) { drawDayCard(grid, g, DF); return; }
     var w = lfWeekOf(LIFE, g, sun, F), o = lifeOver(g), c = el("section", "gbig"), steps = lfSteps(LIFE, g.id).filter(function (s) { return !s.done || s.done >= sun; }); paint(c, "goal:" + g.id);
     c.innerHTML = '<div class="gtop"><div class="cg" aria-hidden="true">' + lifeGlyph(g.id) + "</div><span>" + esc(lifeArea(g.area)[1]) + "</span><h2><a href=\"#/goals/g/" + g.id + "\">" + esc(g.title) + '</a></h2><div class="gb"><i style="width:' + Math.round(100 * Math.min(1, o ? o.n / Math.max(1, o.of) : w.of ? w.n / w.of : 0)) + '%"></i></div><b>' + (o ? o.n + " of " + o.of + " lessons in all. " : "") + "This week: " + lifeCount(w) + "</b></div>";
     var b = el("div", "gbody"); steps.forEach(function (s) { b.appendChild(lifeStepRow(s)); }); b.appendChild(lifeStepForm(g));
@@ -190,17 +196,24 @@ function drawGoals(box, parts) {
     c.appendChild(b); grid.appendChild(c);
   });
   box.appendChild(grid); if (sync.token || lifeLock.key) drawLock(box);
-  if (done.length) { var dn = el("div", "panel"); dn.style.marginTop = "18px"; dn.innerHTML = '<div class="sech2"><h3>Reached</h3></div>'; done.forEach(function (g) { var r = el("div", "trow done"); r.appendChild(lifeTick(true, g.title, function () { lifePut("goals", g.id, { done: "" }); lifeRedraw(); })); r.appendChild(el("span", "tt", "<b>" + esc(g.title) + "</b><small>" + lifeDay(g.done) + "</small>")); dn.appendChild(r); }); box.appendChild(dn); }
+  if (done.length) { var dn = el("div", "panel"); dn.style.marginTop = "18px"; dn.innerHTML = '<div class="sech2"><h3>Reached and ended</h3></div>'; done.forEach(function (g) { var r = el("div", "trow done"); r.appendChild(lifeTick(true, g.title, function () { lifePut("goals", g.id, dgIs(g) ? { done: "", pauses: dgReopen(g, todayKey()) } : { done: "" }); lifeRedraw(); })); r.appendChild(el("span", "tt", "<b>" + (dgIs(g) ? '<a href="#/goals/g/' + g.id + '">' + esc(g.title) + "</a>" : esc(g.title)) + "</b><small>" + lifeDay(g.done) + "</small>")); dn.appendChild(r); }); box.appendChild(dn); }
 }
 function lifeBack(box, h, p, from) { from = from || ["#/goals", "Goals"]; box.innerHTML = '<div class="crumbs"><a href="' + from[0] + '">' + from[1] + '</a><span>›</span>' + h + '</div><div class="vhead"><div><h1>' + h + "</h1>" + (p ? "<p>" + p + "</p>" : "") + "</div></div>"; }
+/* a goal's eight weeks up to the one starting `sun` */
+function drawGoalWeeks(box, g, sun, name) {
+  var wk = [], a = el("section", "panel");
+  for (var i = 7; i >= 0; i--) { var k = lfAdd(sun, -7 * i); if (g.on && lfAdd(k, 6) < g.on) continue; var x = lfWeekOf(LIFE, g, k, lifeFacts(k)); wk.push({ k: k, n: x.n, of: x.of, word: x.word }); }
+  if (!wk.length) return a; var mx = Math.max.apply(null, wk.map(function (x) { return Math.max(x.n, x.of, 1); }));
+  a.innerHTML = '<div class="sech2"><h3>' + name + '</h3><span>' + wk[wk.length - 1].word + '</span></div><div class="gweeks">' + wk.map(function (x) { return '<div title="Week of ' + worldDate(x.k) + ": " + x.n + (x.of ? " of " + x.of : "") + '"><b>' + x.n + '</b><span><i class="' + (x.of && x.n >= x.of ? "met" : "") + '" style="height:' + Math.round(100 * x.n / mx) + '%"></i></span><small>' + worldDate(x.k) + "</small></div>"; }).join("") + "</div>";
+  if (box) { a.style.marginTop = "18px"; box.appendChild(a); } return a;
+}
 /* one goal: its last eight weeks, every step, and what feeds it */
 function drawGoalPage(box, g) {
-  var today = todayKey(), sun = lfWeek(today), o = lifeOver(g), wk = [], all = lfSteps(LIFE, g.id), w = lfWeekOf(LIFE, g, sun, lifeFacts(sun));
+  var today = todayKey(), sun = lfWeek(today), o = lifeOver(g), all = lfSteps(LIFE, g.id), w = lfWeekOf(LIFE, g, sun, lifeFacts(sun));
   paint(box, "goal:" + g.id); box.classList.add("tinted");
   box.innerHTML = '<div class="crumbs"><a href="#/goals">Goals</a><span>›</span>' + esc(g.title) + '</div><div class="vhead"><div class="cg" aria-hidden="true">' + lifeGlyph(g.id) + "</div><div><h1>" + esc(g.title) + "</h1><p>" + esc(lifeArea(g.area)[1]) + ". " + (g.done ? "Reached " + lifeDay(g.done) + "." : "This week: " + lifeCount(w) + ".") + (o ? " " + o.n + " of " + o.of + " lessons in all." : "") + "</p></div></div>";
-  for (var i = 7; i >= 0; i--) { var k = lfAdd(sun, -7 * i); if (g.on && lfAdd(k, 6) < g.on) continue; var x = i ? lfWeekOf(LIFE, g, k, lifeFacts(k)) : w; wk.push({ k: k, n: x.n, of: x.of, word: x.word }); }
-  var mx = Math.max.apply(null, wk.map(function (x) { return Math.max(x.n, x.of, 1); })), grid = el("div", "wcols"), a = el("section", "panel"), b = el("section", "panel");
-  a.innerHTML = '<div class="sech2"><h3>Week by week</h3><span>' + wk[wk.length - 1].word + '</span></div><div class="gweeks">' + wk.map(function (x) { return '<div title="Week of ' + worldDate(x.k) + ": " + x.n + (x.of ? " of " + x.of : "") + '"><b>' + x.n + '</b><span><i class="' + (x.of && x.n >= x.of ? "met" : "") + '" style="height:' + Math.round(100 * x.n / mx) + '%"></i></span><small>' + worldDate(x.k) + "</small></div>"; }).join("") + "</div>";
+  var grid = el("div", "wcols"), a, b = el("section", "panel");
+  a = drawGoalWeeks(null, g, sun, "Week by week");
   var src = g.kind === "course" ? trackHref(g.ref) : g.kind === "read" ? "#/polymath" : g.kind === "sleep" ? "#/health/sleep" : g.kind === "train" ? "#/health/training" : g.kind === "study" && g.ref ? trackHref(g.ref) : ""; if (src) { var go1 = el("a", "act go", "Open " + (g.kind === "read" ? "Polymath" : g.kind === "sleep" || g.kind === "train" ? "Health" : trackName(g.ref))); go1.href = src; go1.style.marginTop = "16px"; a.appendChild(go1); }
   b.innerHTML = '<div class="sech2"><h3>Steps</h3><span>' + (all.length ? all.filter(function (s) { return s.done; }).length + " of " + all.length + " done" : "") + "</span></div>";
   if (!g.done) b.appendChild(lifeStepForm(g)); all.filter(function (s) { return !s.done; }).concat(all.filter(function (s) { return s.done; }).reverse()).forEach(function (s) { b.appendChild(lifeStepRow(s)); });
@@ -219,7 +232,7 @@ function drawGoalForm(box, g, first) {
   function show(first) { var k = kind.value; fc.hidden = k !== "course"; ft.hidden = k !== "study"; fn.hidden = k === "steps"; fn.querySelector("label").textContent = { course: "Lessons a week", read: "Days a week", study: "Minutes a week", sleep: "Nights a week", train: "Workouts a week" }[k] || ""; n.max = k === "read" || k === "sleep" ? 7 : k === "course" ? 40 : 3000; if (!first) n.value = { course: 3, read: 5, study: 300, sleep: 5, train: 4 }[k] || 1; }
   kind.onchange = function () { show(); }; show(!!g);
   var r = el("div", "row"), s = btn(g ? "Save" : "Add goal", "go", null); s.type = "submit"; r.appendChild(s); var c = el("a", "act ghost", "Cancel"); c.href = "#/goals"; r.appendChild(c);
-  if (g) { var d = btn("Remove goal", "danger", function () { if (!d.dataset.armed) { d.dataset.armed = "1"; d.textContent = "Its steps go too. Click again"; return; } lifePut("goals", g.id, { del: true }); go("#/goals"); }); r.appendChild(d); }
+  if (g) { var by = el("a", "act ghost", "Count it by days instead"); by.href = "#/goals/edit/" + g.id + "/days"; r.appendChild(by); var d = btn("Remove goal", "danger", function () { if (!d.dataset.armed) { d.dataset.armed = "1"; d.textContent = "Its steps go too. Click again"; return; } lifePut("goals", g.id, { del: true }); go("#/goals"); }); r.appendChild(d); }
   f.appendChild(r);
   f.onsubmit = function (e) {
     e.preventDefault(); var t = title.value.trim(), k = kind.value; if (!t) { title.focus(); return; }
@@ -402,9 +415,9 @@ function drawReset(box) {
   box.appendChild(el("h3", "sech", "2. Update your goals"));
   G.forEach(function (g) {
     var w = lfWeekOf(LIFE, g, R.week, F), c = el("section", "gbig"); c.style.marginTop = "16px"; paint(c, "goal:" + g.id);
-    c.innerHTML = '<div class="gtop slim"><h2>' + esc(g.title) + "</h2><b>" + (g.on > days[6] ? "New this week" : "Last week: " + lifeCount(w)) + "</b></div>";
-    var b = el("div", "gbody"); lfSteps(LIFE, g.id).filter(function (s) { return !s.done; }).forEach(function (s) { b.appendChild(lifeStepRow(s)); }); b.appendChild(lifeStepForm(g));
-    var r = el("div", "row"), e = el("a", "act ghost sm", "Change"); e.href = "#/goals/edit/" + g.id; r.appendChild(e); r.appendChild(btn("Goal reached", "ghost sm", function () { lifePut("goals", g.id, { done: today }); lifeRedraw(); })); r.appendChild(btn("Drop it", "ghost sm", function () { lifePut("goals", g.id, { del: true }); toast("Dropped: " + esc(g.title), ""); lifeRedraw(); })); b.appendChild(r); c.appendChild(b); box.appendChild(c);
+    c.innerHTML = '<div class="gtop slim"><h2>' + esc(g.title) + "</h2><b>" + (dgIs(g) ? "" : g.on > days[6] ? "New this week" : "Last week: " + lifeCount(w)) + "</b></div>";
+    var b = el("div", "gbody"); if (dgIs(g)) c.querySelector(".gtop b").textContent = drawDayReset(b, g, R.week); lfSteps(LIFE, g.id).filter(function (s) { return !s.done; }).forEach(function (s) { b.appendChild(lifeStepRow(s)); }); if (!dgIs(g)) b.appendChild(lifeStepForm(g));
+    var r = el("div", "row"), e = el("a", "act ghost sm", "Change"); e.href = "#/goals/edit/" + g.id; r.appendChild(e); r.appendChild(btn(dgIs(g) ? "End goal" : "Goal reached", "ghost sm", function () { lifePut("goals", g.id, { done: today }); lifeRedraw(); })); r.appendChild(btn("Drop it", "ghost sm", function () { lifePut("goals", g.id, { del: true }); toast("Dropped: " + esc(g.title), ""); lifeRedraw(); })); b.appendChild(r); c.appendChild(b); box.appendChild(c);
   });
   if (!G.length) box.appendChild(el("p", "pnote", 'No goals to review. <a href="#/goals/new">Set one</a>.'));
   box.appendChild(el("h3", "sech", "3. Set the week ahead")); var a = el("section", "panel"), due = plDueAll(HUB.plan, today), next = lfWeekDays(lfAdd(R.week, 7)).filter(function (k) { return k >= today; }), open = lfTodos(LIFE, today); a.appendChild(lifeAddTask());
