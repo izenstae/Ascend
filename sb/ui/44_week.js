@@ -95,6 +95,7 @@ function weekPlan(now, far, lessonsToo) {   /* lessonsToo: far, but with new les
   var items = weekItems(key, look);
   var W = plWeek({ S: S, key: key, days: days, quick: !!far, items: items, room: more && S.hold !== false ? weekRoom(key, look, items, now) : null, lessons: lessons, base: base, bank: Math.max(0, pmBank(PM, key)), did: lastPractised(key), hours: rlHours(RLOG), tired: function (i) { return tiredOn(plKeyAdd(key, i)); },
     today: function (ahead, forDay, fits) { todayFits = fits; Object.keys(courses).forEach(function (k) { courses[k].done = {}; courses[k].board = 0; }); var p = planBuild(now, D, ahead, forDay, false, fits); weekTook(courses, p.blocks, now); return p; },
+    after: nfFitted,
     read: function (i) { return pmReadOn(plKeyAdd(key, i)); },
     field: function (i, prev) { var F = pmPractice(plKeyAdd(key, i)), k = plKeyDate(plKeyAdd(key, i)).getDay(); return k ? F : pmPractice(plKeyAdd(key, i), prev.blocks.filter(function (b) { return plLive(b) && (b.kind === "field" || F.by.indexOf(b.skill) >= 0); }).reduce(function (a, b) { return a + b.min; }, 0)); },
     reviewsOf: function (k, id) { var x = courses[k]; return x && x.c && x.c.lessonById[id] ? lessonItems(x.c, x.c.lessonById[id], look) : []; },

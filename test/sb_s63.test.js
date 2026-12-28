@@ -37,17 +37,22 @@ Object.keys(D).forEach(function (m) {
 
 /* ---- the hours ---- */
 var st = X.nfNorm(null), day = "2027-01-06", pl = X.nfPlan(st, {}, day);
-ok(pl.project && pl.project.to === "2027-02-25" && pl.days === 51 && pl.week >= 4 && pl.week <= 6, "35 hours to the end of February: " + pl.week + " a week");
-ok(X.nfPlan(st, { "2027-01-04": 120 }, day).week === pl.week, "a session done this week does not move this week's pace");
-ok(X.nfPlan(st, { "2027-01-04": 600 }, "2027-01-12").week < X.nfPlan(st, {}, "2027-01-12").week, "but the next week needs less");
-ok(X.nfPlan(st, { "2027-01-04": 2100 }, "2027-01-12").project === null, "all hours done: nothing to plan");
+ok(pl.project && pl.project.to === "2027-03-01" && pl.days === 55 && pl.week >= 5 && pl.week <= 7 && pl.total > 40 * 60 && pl.total < 55 * 60, "the work itself up to March 2: " + pl.total / 60 + " hours, " + pl.week + " a week");
+/* sessions done, as the app leaves them: their steps marked, and their minutes on the hours */
+function study(s, k) { var min = 0; for (var i = 0; i < k; i++) { var z = X.nfReadNext(s, 45); if (!z) break; X.nfKeys(z.steps).forEach(function (x) { s.book[x[0]] = { v: x[1], at: 1 }; }); min += z.min; } return min; }
+var s1 = X.nfNorm(null), m1 = study(s1, 3); ok(X.nfPlan(s1, { "2027-01-04": m1 }, day).week === pl.week, "sessions done this week do not move this week's pace");
+var s2 = X.nfNorm(null), m2 = study(s2, 14); ok(X.nfPlan(s2, { "2027-01-04": m2 }, "2027-01-12").week < X.nfPlan(st, {}, "2027-01-12").week, "but the next week needs less");
+var own = X.nfNorm({ set: { need: 30, v: 2, at: 5 } }); ok(X.nfPlan(own, {}, day).total === 1800 && X.nfPlan(own, { "2027-01-04": 1800 }, "2027-01-12").project === null, "hours set by hand are kept, and once done there is nothing to plan");
+var old = function (x) { return X.nfNorm({ set: Object.assign({ date: "2027-02-26", booked: false, by: "2027-03-09", start: "2026-12-28", hours: 35, passed: "", at: 0 }, x) }).set; };
+ok(old().date === "2027-03-02" && old().by === "2027-08-01" && !old().need, "what an earlier version saved by itself moves to the new dates"); ok(old({ date: "2027-02-20", hours: 50, at: 9 }).date === "2027-02-20" && old({ hours: 50, at: 9 }).need === 50 && old({ by: "2027-04-01", at: 9 }).by === "2027-04-01", "a date or hours chosen by hand stay"); ok(same(X.nfNorm(X.nfNorm({ set: { by: "2027-03-09", v: 2, at: 9 } })).set.by, "2027-03-09"), "and nothing is changed twice");
 var sooner = X.nfNorm({ set: { date: "2027-02-05", at: 5 } }); ok(X.nfPlan(sooner, {}, day).week > pl.week, "an earlier exam means more hours a week");
 ok(X.nfPlan(X.nfNorm({ set: { date: "2027-01-10", at: 5 } }), {}, day).tight, "too little time is said, not planned");
-ok(!X.nfPlan(st, {}, "2027-02-26").project && !X.nfPlan(X.nfNorm({ set: { passed: "2027-01-05" } }), {}, day).project, "nothing on exam day, or once passed");
-ok(X.nfRetakeBy(st) === "2027-02-06", "the last first try that leaves room for a retake before March 9: " + X.nfRetakeBy(st));
+ok(!X.nfPlan(st, {}, "2027-03-02").project && !X.nfPlan(X.nfNorm({ set: { passed: "2027-01-05" } }), {}, day).project, "nothing on exam day, or once passed");
+ok(X.nfRetakeBy(st) === "2027-07-01" && X.nfRetakeBy(st) > st.set.date, "a retake after March 2 fits before August: " + X.nfRetakeBy(st));
 /* the hours follow the whole plan: every week together covers what was left */
-var tot = 0; for (var w = "2027-01-03"; w < "2027-02-26"; w = X.nfKeyAdd(w, 7)) { var pj = X.nfPlan(st, tot ? { "2027-01-03": tot } : {}, w < "2027-01-03" ? "2027-01-03" : w).project; if (pj) { P.plExtra.length = 0; P.plExtra.push(pj); tot += P.plProjectWeek(P.plDefault(), w, w)[0].goal; } }
-ok(tot >= 35 * 60 && tot < 41 * 60, "week by week it comes to the hours asked for: " + tot / 60);
+var fx = X.nfNorm({ set: { need: 47, v: 2, at: 5 } }), tot = 0; for (var w = "2027-01-03"; w < "2027-03-02"; w = X.nfKeyAdd(w, 7)) { var pj = X.nfPlan(fx, tot ? { "2027-01-02": tot } : {}, w).project; if (pj) { P.plExtra.length = 0; P.plExtra.push(pj); tot += P.plProjectWeek(P.plDefault(), w, w)[0].goal; } }
+ok(tot >= 47 * 60 && tot < 54 * 60, "week by week it comes to the hours asked for: " + tot / 60);
+ok([20, 45, 50, 70, 90, 135].every(function (x) { var L = X.nfSplit(x); return L.every(function (y) { return y <= 45 && y >= 20; }) && L.reduce(function (p, q) { return p + q; }, 0) === x; }), "a long day is more sessions, none over 45 minutes: " + X.nfSplit(70));
 
 /* ---- in the planner ---- */
 var S = P.plDefault(); S.week[2] = [{ n: "Practice", k: "hockey", f: "15:00", t: "18:00" }]; S.projects = [{ id: "senior", n: "Senior project", h: 6, from: "2027-01-04", to: "2027-03-12" }];
@@ -81,19 +86,31 @@ ok(m.set.date === "2027-02-20" && m.read.eth.v === 0 && m.read.bd.v === 1 && m.s
 ok(same(X.nfMerge(X.nfNorm(null), a).set, a.set), "a device that never opened it does not undo the date");
 var ha = Object.assign(H.hsEmptyHub(), { s63: a }), hb = Object.assign(H.hsEmptyHub(), { s63: b });
 ok(same(H.hsMergeHub(ha, hb).s63, m) && same(H.hsMergeHub(hb, ha).s63, m), "through the hub's own merge"); ok(same(H.hsMergeHub(ha, H.hsEmptyHub()).s63, X.nfNorm(a)), "a hub saved before it existed takes nothing away");
-[null, 5, "x", [], { set: 3, read: [], scores: { a: null, b: { d: "soon", n: 0 } }, hours: { c: { d: "2027-01-01", min: "x" } } }].forEach(function (bad) { var z = X.nfNorm(bad); ok(z.set.date === "2027-02-26" && !Object.keys(z.scores).length && !Object.keys(z.hours).length, "a broken copy is read as empty: " + JSON.stringify(bad)); ok(same(X.nfMerge(bad, a), X.nfNorm(a)), "and does not hurt a good one"); });
+[null, 5, "x", [], { set: 3, read: [], scores: { a: null, b: { d: "soon", n: 0 } }, hours: { c: { d: "2027-01-01", min: "x" } } }].forEach(function (bad) { var z = X.nfNorm(bad); ok(z.set.date === "2027-03-02" && !Object.keys(z.scores).length && !Object.keys(z.hours).length, "a broken copy is read as empty: " + JSON.stringify(bad)); ok(same(X.nfMerge(bad, a), X.nfNorm(a)), "and does not hurt a good one"); });
 
 /* ---- the bought book: pages only, never its words. The files here are made up ---- */
 var B = X.NF_BOOK, z0 = X.nfNorm(null), nx = function (s, d, a) { return X.nfNext(s, X.nfSections(s, {}), d, a); };
 ok(B.length === 6 && B.every(function (c, i) { return c.parts.every(function (p, j) { return p[1] >= (j ? c.parts[j - 1][1] : c.from) && p[1] < c.ans; }) && c.ans <= c.to && (!i || c.from > B[i - 1].to); }), "the book's pages run in order");
 ok(B.map(function (c) { return c.secs; }).reduce(function (a, b) { return a.concat(b); }).sort().join() === SEC.map(function (s) { return s.id; }).sort().join(), "every section of the exam is in one chapter");
-ok(nx(z0, "2027-01-02").label === "read 1.1 and 1.2, p. 13–25" && nx(z0, "2027-01-02", 1).label === "read 1.3 to 1.5, p. 26–35", "each session has its pages: " + nx(z0, "2027-01-02", 1).label);
-var steps = 0, zz = X.nfNorm(null), r0; while ((r0 = X.nfReadNext(zz)) && steps < 60) { ok(r0.to - r0.from < 15 || r0.ids.length === 1, "no session is too long: " + r0.ids); r0.ids.forEach(function (id) { zz.book[id] = { v: 1, at: 1 }; }); steps++; } ok(steps >= 10 && steps <= 16, "the book takes " + steps + " sessions");
-ok(X.nfReadNext(X.nfNorm({ read: { bd: { v: 1, at: 1 }, ag: { v: 1, at: 1 } } })).c.n === 2, "a chapter ticked before this existed counts as read");
+ok(nx(z0, "2027-01-02").label === "watch 1.1, read p. 13–17" && nx(z0, "2027-01-02").est === 45, "a session is one 20-minute video and the five pages that fit after it: " + nx(z0, "2027-01-02").label);
+ok(nx(z0, "2027-01-02", 1).label === "read p. 18, watch 1.2, read p. 19–21" && nx(z0, "2027-01-02", 2).label === "read p. 22–25, watch 1.3", "and the next goes on from there, video first: " + nx(z0, "2027-01-02", 2).label);
+ok(X.nfNext(z0, X.nfSections(z0, {}), "2027-01-02", [20], 30).label === "read p. 13–17", "a short session holds less: " + X.nfNext(z0, X.nfSections(z0, {}), "2027-01-02", [20], 30).label);
+var steps = 0, zz = X.nfNorm(null), r0, seenP = {}, vids = 0, quiz = 0; while ((r0 = X.nfReadNext(zz, 45)) && steps < 90) {
+  ok(r0.min <= 45.5, "no session is over its time: " + r0.min); r0.steps.forEach(function (x) { if (x.k === "v") vids++; if (x.k === "q") quiz++; if (x.k === "p") for (var g = x.from; g <= x.to; g++) { ok(!seenP[g], "page once: " + g); seenP[g] = 1; } });
+  X.nfKeys(r0.steps).forEach(function (x) { zz.book[x[0]] = { v: x[1], at: 1 }; }); steps++; }
+ok(steps >= 32 && steps <= 42 && vids === 30 && quiz === 6 && B.every(function (c) { for (var g = c.from; g < c.ans; g++) if (!seenP[g]) return false; return X.nfChapter(zz, c); }), "the book takes " + steps + " sessions with every page, 30 videos and six quizzes");
+/* the time it really took */
+var pt = X.nfNorm(null); ok(X.nfPace(pt).video === 20 && X.nfPace(pt).page === 5 && !X.nfPace(pt).own, "it starts at 20 minutes a video and 5 a page");
+for (q1 = 0; q1 < 4; q1++) pt.book["t:" + q1] = { v: 60, n: 1, pg: 5, at: q1 + 1 }; var pp = X.nfPace(pt); ok(pp.page > 6 && pp.page < 8 && pp.own && X.nfWork(pt).total > X.nfWork(z0).total + 200, "sessions that take an hour make every page to come cost more: " + pp.page); ok(X.nfReadNext(pt, 45).steps[1].to < 17, "and the next session holds fewer pages");
+pt.book["t:9"] = { v: 5000, n: 0, pg: 1, at: 99 }; ok(X.nfPace(pt).page < 9, "one odd time does not take it over: " + X.nfPace(pt).page);
+var fs2 = X.nfNorm(null); for (q1 = 13; q1 < 28; q1++) fs2.book["s:" + q1] = { v: 180, at: 1 }; ok(X.nfPace(fs2).page < 4 && X.nfPace(fs2).page > 3, "time measured in the reader counts too: " + X.nfPace(fs2).page);
+var up = X.nfNorm({ book: { "u:1.1": { v: 15, at: 1 } } }); ok(X.nfReadNext(up, 45).steps.map(function (x) { return x.k + (x.from || ""); }).join() === "v,p16" && X.nfReadNext(up, 45, 20).steps.map(function (x) { return x.k + (x.from || ""); }).join() === "v,p16,v,p19", "it goes on where it was left, and can be told how far it went");
+var rr = X.nfNorm({ read: read, scores: Object.assign(sc("a", "2027-02-03", "all", 48, 60), sc("b", "2027-02-01", "eth", 18, 20)) }), ra = X.nfNext(rr, X.nfSections(rr, {}), "2027-02-04"); ok(ra.kind === "again" && ra.est <= 45 && ra.steps[0].to - ra.steps[0].from === 15, "a second reading is cut to 45 minutes as well: " + ra.label);
+ok(X.nfReadNext(X.nfNorm({ read: { bd: { v: 1, at: 1 }, ag: { v: 1, at: 1 } }, book: { "q:1": { v: 1, at: 1 } } })).c.n === 2, "a chapter ticked before this existed counts as read");
 var at = new Date(2027, 0, 2, 20).getTime(), nt = X.nfNorm({ book: { "1.1": { v: 1, at: at } } });
 ok(!X.nfNotes(nt, "2027-01-02").length && X.nfNotes(nt, "2027-01-03").join() === "1.1" && !X.nfNotes(nt, "2027-01-20").length && /^Start with your notes from 1\.1/.test(nx(nt, "2027-01-03").why), "notes are gone over from the next day"); nt.book["n:1.1"] = { v: 1, at: at + 1 }; ok(!X.nfNotes(nt, "2027-01-03").length, "until they are ticked");
 var ag = X.nfNorm({ read: read, scores: Object.assign(sc("a", "2027-02-03", "all", 48, 60), sc("b", "2027-02-01", "eth", 16, 20)) }); ok(nx(ag, "2027-02-04").ch === 6 || nx(ag, "2027-02-04").kind === "weak", "after the whole book, chapters 1, 5 and 6 again, the weakest first: " + nx(ag, "2027-02-04").label);
-ok(nx(zz, "2027-02-24").kind === "light" && nx(zz, "2027-02-25").kind === "light", "the last two days are Key Concepts");
+ok(nx(zz, "2027-02-28").kind === "light" && nx(zz, "2027-03-01").kind === "light", "the last two days are Key Concepts");
 /* cards */
 var cs = []; for (var q1 = 1; q1 <= 6; q1++) for (var q2 = 0; q2 < 4; q2++) cs.push({ id: q1 + "-" + q2, ch: q1 }); var C0 = X.nfCards(cs, z0, "2027-01-02");
 ok(!C0.due.length && C0.fresh.length === 4 && C0.fresh[0].ch === 1 && X.nfCards(cs, zz, "2027-01-02").fresh.length === 24, "new cards come from the chapters begun");
