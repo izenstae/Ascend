@@ -929,6 +929,7 @@ const server = http.createServer((q, s) => { let u = decodeURIComponent(q.url.sp
       const r = dgRule({ conds: [{ src: "bed" }] }), g = { rule: r, from: lfAdd(T, -3), vers: [], pauses: [], id: "x", to: "", target: 5, area: "body", title: "x" }, F = dgFacts(); return [[1, 2, 3, 0].map(i => dgScore(r, F(lfAdd(T, -i))).s).join(), dgTodaySay(g, dgSee(g, F))]; });
     ok(bed[0] === "met,miss,none,none" && /^Today: in bed by \d/.test(bed[1]), "in bed on time: " + bed); await day("#/goals/new/sleep"); ok(await p3.inputValue("#gtitle") === "Get to bed on time" && /In bed on time, every day/.test(await p3.textContent(".dgrule")) && !/full night/i.test(await word()), "the sleep goal is a bedtime goal");
     await p3.setViewportSize({ width: 390, height: 844 }); for (const r of ["#/home", "#/goals", "#/goals/g/old", "#/goals/new", "#/goals/new/days/show", "#/goals/edit/old", "#/goals/review", "#/reminders"]) { await day(r); ok(await p3.evaluate(() => document.documentElement.scrollWidth <= 391), "goals by days fit a phone: " + r); }
+    ok(!errors.some(e => e.startsWith("days: ")), "goals by days without a page error: " + errors.join("; "));
     await c3.close(); }
   if (fails) console.log("To repeat it: TEST_SEED=" + SEED + (process.env.TEST_NOW ? " TEST_NOW=" + NOW : "") + " node tools/smoke.js");
   await browser.close(); server.close();
