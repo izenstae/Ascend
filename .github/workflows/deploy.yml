@@ -49,12 +49,14 @@ jobs:
         run: |
           mkdir -p _site/poker _site/school
           cp index.html sw.js _site/
-          cp -r fonts voice _site/
+          cp -r fonts voice pdf _site/
           cp site/manifest.webmanifest site/icon.svg site/icon-180.png site/icon-512.png _site/
           cp poker/index.html poker/manifest.webmanifest poker/icon.svg poker/icon-180.png poker/sw.js _site/poker/
           cp -r school/math340 _site/school/math340
           rm -rf _site/school/math340/tools _site/school/math340/docs
           touch _site/.nojekyll
+          # every file the service worker keeps for offline use has to be in what is published
+          node -e 'const fs = require("fs"), list = JSON.parse(fs.readFileSync("sw.js", "utf8").match(/\[\s*"\.\/"[\s\S]*?\]/)[0]), gone = list.filter(f => !fs.existsSync("_site/" + f)); if (gone.length) { console.error("not published: " + gone.join(", ")); process.exit(1); }'
       - name: Fetch the public rates, prices and Fed news (a source that fails keeps its last value)
         run: node tools/world.js _site/world/latest.json "https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/world/latest.json"
       - uses: actions/configure-pages@v5
