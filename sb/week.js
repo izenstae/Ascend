@@ -121,17 +121,18 @@ function plWeek(src) {
       plan.blocks.forEach(function (b) {
         if (b.kind === "lesson" && b.school && (b.nofit || b.deferred) && !b.done) (carry[b.skill] = carry[b.skill] || []).push(b.id);
         if (!plLive(b) || b.nofit) return;
-        if (b.kind === "review") {
-          var list = due(b.skill, i), room = b.min + 2, all = mins(list) <= room;
+        if (b.kind === "review" || b.rev) {   /* rev: the minutes of reviews at the start of a lesson block */
+          var list = due(b.skill, i), room = (b.rev || b.min) + 2, all = mins(list) <= room;
           list.some(function (x, j) {
             if (!all && j && x.min > room) return true;
             room -= x.min; pool.splice(pool.indexOf(x), 1);
             var again = x.next && x.next(); if (again) bring(x.skill, [again], i + again.after);
           });
-        } else if (b.kind === "lesson" && b.school) bring(b.skill, src.reviewsOf(b.skill, b.id), i + 1);
+        }
+        if (b.kind === "lesson" && b.school) bring(b.skill, src.reviewsOf(b.skill, b.id), i + 1);
         else if (b.kind === "lesson" && (queue[b.skill] || []).length) {
           var L = queue[b.skill][0];
-          if (b.min < L.full - 1) queue[b.skill][0] = Object.assign({}, L, { full: L.full - b.min });   /* started: the rest is for another day */
+          if (b.min - (b.rev || 0) < L.full - 1) queue[b.skill][0] = Object.assign({}, L, { full: L.full - b.min + (b.rev || 0) });   /* started: the rest is for another day */
           else { queue[b.skill].shift(); bring(b.skill, L.items ? L.items() : [], i + 1); }
         }
       });
@@ -141,6 +142,7 @@ function plWeek(src) {
       if (fits) plan.fullOn = fits.full;
       rows.push({ i: i, key: key, wd: wd, plan: plan, goal: goal, pages: pages, short: Math.max(0, goal - pages), per: reads[i] ? reads[i].per : 0,
         spare: Math.max(0, plan.budget - plan.doneTotal - (plan.todo - plan.outside)), waiting: mins(pool.filter(function (x) { return x.day <= i; })),
+        oldest: pool.reduce(function (o, x) { if (x.day <= i) o[x.skill] = Math.max(o[x.skill] || 0, i - x.day); return o; }, {}),   /* the longest any review left tonight has waited, by skill, in days */
         behind: mins(pool.filter(function (x) { return x.day <= i && src.base[x.skill] && !src.base[x.skill].word; })) });   /* of those, the skills' own: what the backlog is */
       prev = plan;
     }

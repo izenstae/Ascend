@@ -3859,6 +3859,8 @@ function plLayout(wins, blocks, ctx) {
 var PL_SIT = 25;    /* minutes of reviews in one skill in one day; the rest of a backlog waits */
 var PL_LIGHT = 12;  /* the sitting on a game or travel day */
 var PL_SV = [15, 20], PL_QT = [10, 15], PL_TIGHT = 60;   /* the protected minimums, and the room under which a day holds only one of them */
+var PL_OLD = 3, PL_LATE = 7, PL_OLD_MIN = 15;   /* days a due review may wait before it goes ahead of optional work, and before it gets time on any day; minutes a day such reviews may take that way */
+var PL_QT_DUE = 5, PL_QT_LEAST = 2;         /* Quant's due reviews: minutes they take at most in one block, and at least */
 var PL_MATH_DAY = 45;                       /* minutes of math after which Quant keeps to its shorter block */
 var PL_TIRED = 2 / 3;                       /* what a tired day keeps of its optional work */
 /* reviews in this skill have piled up: more than today's sitting can finish, counting what it has done already.
@@ -3916,6 +3918,24 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   }
   var kept = Object.keys(hold).reduce(function (a, id) { return a + hold[id]; }, 0);
 
+  var held = ids.filter(function (id) { return plHeld(S, demand[id], small); }), firstSit = {}, stop = {};
+  /* ---- nothing waits for ever. A review outside school that has been due for three days goes ahead of everything optional, new lessons and
+     hours that can move included, the one waiting longest first; Swedish and Quant already start with their reviews. After a week it gets its
+     few minutes on any day, a full one too ---- */
+  var old = ids.filter(function (id) { var D = demand[id]; return !D.school && D.due > 0 && (D.overdue || 0) >= PL_OLD; }).sort(function (a, b) { return demand[b].overdue - demand[a].overdue || (a < b ? -1 : 1); }), saved = {};
+  (function () {
+    var most = B.light ? 5 : PL_OLD_MIN, over1 = 1, sch = sum(soft1.filter(function (b) { return live(b) && b.kind === "review"; }));   /* school's own reviews keep their place */
+    old.forEach(function (id) {
+      if (two.sv && two.sv.indexOf(id) >= 0 && (B.light || !dropped && (id in hold || !tight)) || id === "quant" && !dropped && id in hold) return;   /* its own time today begins with them */
+      if (id === "quant" && doneOf(id) >= 5 && (demand[id].reviewed || 0) < 1) return;
+      var ask = Math.max(demand[id].word ? 1 : 5, Math.round(demand[id].dueMin || demand[id].due * 0.5)), m = Math.min(most, ask, Math.floor(room() - (B.light ? 0 : kept + sch)));
+      if (m < Math.min(5, ask)) { if (demand[id].overdue < PL_LATE || !over1) return; over1 = 0; m = Math.min(5, ask); }
+      var got = review(id, m); if (!got) return;
+      most -= got; saved[id] = blocks[blocks.length - 1]; saved[id].old = true;
+      saved[id].why = "Waiting for " + Math.floor(demand[id].overdue) + " days, so it goes ahead of anything optional today.";
+    });
+  })();
+
   /* ---- tier 1 ---- */
   /* a session of hours takes what there is, and the rest of them go to the days after */
   fixed.forEach(function (b) { if (b.kind === "project") b.shrink = function (most) { if (most < PL_PROJ_LEAST) return false; b.min = Math.floor(most / 5) * 5; return true; }; else if (b.kind === "review" && !b.shrink) b.shrink = function (most) { if (most < 5) return false; b.min = Math.floor(most); return true; }; });
@@ -3927,10 +3947,10 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
     if (b.min > have && !(b.shrink && have >= (b.kind === "project" ? PL_PROJ_LEAST : 5) && b.shrink(have))) { b.deferred = true; b.why = b.kind === "project" ? "The day is full. These hours move to the other days of the week." : "The day is full without it: deadlines come first, and Swedish and Quant keep their minimum."; return; }
     used += b.min;
   });
-  var held = ids.filter(function (id) { return plHeld(S, demand[id], small); }), firstSit = {}, stop = {};
   /* one sitting of reviews. most: minutes it may take */
   function review(id, most) {
     var D = demand[id]; if (!(D.due > 0)) return 0;
+    if (saved[id]) { var g = saved[id], up = Math.min(PL_SIT - Math.round(D.reviewed || 0), g.total) - g.min; up = Math.max(0, Math.min(up, Math.floor(most))); if (B.light || !live(g)) return 0; g.shrink(g.min + up); used += up; firstSit[id] = g.min >= Math.min(PL_SIT - Math.round(D.reviewed || 0), g.total) ? g.min : 0; return up; }
     var what = D.word || "review", low = D.word ? 1 : Math.min(5, small), total = Math.max(D.word ? 1 : Math.min(small, 5), Math.round(D.dueMin || D.due * 0.5)), sat = Math.round(D.reviewed || 0), sit = Math.min(B.light ? PL_LIGHT : PL_SIT, most + sat) - sat;
     var href = D.drill ? D.drill.href : D.dueHref || "", many = D.due + " " + what + (D.due === 1 ? "" : "s");
     if (sat && (B.light ? PL_LIGHT : PL_SIT) - sat < small) { waiting += total; firstSit[id] = 0; add({ skill: id, kind: "review", min: sat, label: many + " left", href: href, done: true, why: "Today's sitting is done. The rest take about " + plHours(total) + ", and they stick better spread over days." }); return 0; }
@@ -3948,9 +3968,16 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   /* the week after a pile is cleared starts again with one lesson a day */
   if (S.hold !== false && S.lastHold && S.lastHold < dayKey && plKeyAdd(S.lastHold, 7) >= dayKey) maxNew = Math.min(maxNew, 1);
   newN = slots;
+  /* no new lesson in a skill whose own reviews have waited three days and will not all be done today, nor anywhere outside school while one has waited a week */
+  function behind(id) {
+    if (S.hold === false) return false;
+    function stays(x) { var D = demand[x], b = blocks.filter(function (y) { return y.skill === x && y.kind === "review" && !y.deferred; })[0]; return !(b && b.min >= Math.round(D.dueMin || D.due * 0.5)); }
+    return old.some(function (x) { return (x === id || demand[x].overdue >= PL_LATE) && stays(x); });
+  }
   /* the lesson a skill is due, in `most` minutes: all of it, or a start on it. 0 when it has to wait */
   function lesson(id, most, least) {
     var D = demand[id], L = D.lesson; if (B.light || opts.tired || slots >= maxNew || D.learned || held.length && held.some(function (h) { return plTier(h) === plTier(id); })) return 0;
+    if (behind(id)) return 0;
     if (!L || D.pause || pr(id) < 2 || plExamHold(dayKey)) return 0;
     if (opts.fits && S.hold !== false && !opts.fits.ok(id)) { if (!full0[id]) { full0[id] = 1; full.push(id); } return 0; }
     var m = Math.max(small, L.full || (L.min || 5) + 5), part = ""; most = Math.floor(Math.min(most, room()));
@@ -4005,15 +4032,18 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   if (hasQ && !B.light && !dropped) {
     var Q = demand.quant, qd = Math.round(doneOf("quant"));
     if (qd >= qMost - 3) add({ skill: "quant", kind: "practice", min: qd, label: "Mental math", href: Q.sit ? Q.sit.href : "#/quant", done: true, why: "Today's block is done. More in one day adds little; tomorrow's adds a lot." });
+    /* games and lessons fill the block without touching what is due: that still gets its few minutes, once */
+    if (qd >= qMost - 3) { var few = Math.min(PL_QT_DUE - Math.round(Q.reviewed || 0), Math.max(PL_QT_LEAST, Math.round(Q.dueMin || 0)), Math.floor(room())); if (Q.due > 0 && few >= PL_QT_LEAST) add({ skill: "quant", kind: "review", min: few, total: Math.max(few, Math.round(Q.dueMin || 0)), label: Q.due + " review" + (Q.due === 1 ? "" : "s") + " due", href: Q.sit ? Q.sit.href : Q.drill ? Q.drill.href : "", why: "The rest of today's Quant is done. These are due, so they still get a few minutes." }); }
     else if (qKeep || !tight && !hold.quant) {
       var qm = Math.min(qMost - qd, Math.floor(room()));
       if (qm >= 5) {
         var calm = opts.tired ? " Untimed today: yesterday was rated draining." : mathMin >= PL_MATH_DAY ? " Ten minutes, because the day already has " + plHours(Math.round(mathMin)) + " of math." : "", base = { skill: "quant", min: qm, href: Q.sit ? Q.sit.href : Q.drill ? Q.drill.href : "", untimed: !!opts.tired };
         if (Q.due > 0 && (Q.dueMin >= 6 || !Q.lesson || opts.tired)) add(Object.assign(base, { kind: "review", total: Math.round(Q.dueMin), label: "Mental math: " + Q.due + " due" + (Q.dueMin > qm + 2 ? " · about " + plHours(Math.round(Q.dueMin)) + " in all" : ", then your slow spots"), why: "One short block, mostly on what is slow or missed." + calm }));
         else {
-          var got2 = lesson("quant", qm, 5);
-          if (got2) { var lb = blocks[blocks.length - 1]; lb.why = "One technique at a time: a worked example, then untimed practice until it is right." + calm; }
-          else add(Object.assign(base, { kind: Q.due > 0 ? "review" : "practice", total: Q.due > 0 ? Math.round(Q.dueMin) : undefined, label: "Mental math: " + (opts.tired ? "slow spots, untimed" : "slow spots and one game"), why: "One short block, mostly on what is slow or missed." + calm }));
+          /* a few reviews go first inside the same block, and the lesson has the rest of it */
+          var qr = Q.due > 0 ? Math.max(1, Math.round(Q.dueMin || Q.due * 0.5)) : 0, got2 = lesson("quant", qm - qr, 5);
+          if (got2) { var lb = blocks[blocks.length - 1]; if (qr) { lb.min += qr; used += qr; lb.rev = qr; lb.label = Q.due + " review" + (Q.due === 1 ? "" : "s") + ", then " + lb.label; if (Q.sit) lb.href = Q.sit.href; } lb.why = (qr ? "What is due goes first. " : "") + "One technique at a time: a worked example, then untimed practice until it is right." + calm; }
+          else add(Object.assign(base, { kind: Q.due > 0 ? "review" : "practice", total: Q.due > 0 ? Math.round(Q.dueMin) : undefined, label: (Q.due > 0 ? Q.due + " review" + (Q.due === 1 ? "" : "s") + ", then mental math: " : "Mental math: ") + (opts.tired ? "slow spots, untimed" : "slow spots and one game"), why: "One short block, mostly on what is slow or missed." + calm }));
         }
       }
     }
@@ -4075,6 +4105,14 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
 
   /* what deferred reviews of the resting game say */
   games.forEach(function (id) { if (stop[id]) blocks.push({ skill: id, kind: "review", min: Math.max(1, Math.min(PL_SIT, Math.round(demand[id].dueMin || demand[id].due * 0.5))), label: demand[id].due + " review" + (demand[id].due === 1 ? "" : "s") + " due", href: demand[id].drill ? demand[id].drill.href : "", deferred: true, turn: true, why: demand[game].name + " has today. The two games take turns, so this comes back tomorrow." }); });
+
+  /* reviews that are due and have no place today are never left unsaid: they are listed with the reason */
+  ids.forEach(function (id) {
+    var D = demand[id]; if (!(D.due > 0) || D.school || blocks.some(function (b) { return b.skill === id && (b.kind === "review" || b.rev); })) return;
+    var m = Math.max(1, Math.round(D.dueMin || D.due * 0.5)), other2 = Object.keys(hold).map(function (k) { return demand[k].name; })[0];
+    add({ skill: id, kind: "review", owed: true, min: Math.min(PL_SIT, m), total: m, label: D.due + " review" + (D.due === 1 ? "" : "s") + " due", href: D.sit ? D.sit.href : D.drill ? D.drill.href : "", deferred: true,
+      why: (B.light ? "A light day has room for very little." : dropped ? "Work with a deadline takes today." : tight && !(id in hold) ? "Today has little time, and " + other2 + " has it. The two take turns on a day like this." : doneOf(id) >= 5 ? "Today's time for it is used." : "Today's limit is used up.") + " They go first in its next block." });
+  });
 
   blocks.forEach(function (b, i) { b.n = i; if (!b.done && !b.deferred && marked(b)) b.done = b.marked = true; });
   var turnF = function (b) { return b.soft ? 4 : b.kind === "step" ? 3 : b.kind === "project" ? 2 : b.kind === "assignment" || b.kind === "homework" ? 0 : 1; };
@@ -4260,17 +4298,18 @@ function plWeek(src) {
       plan.blocks.forEach(function (b) {
         if (b.kind === "lesson" && b.school && (b.nofit || b.deferred) && !b.done) (carry[b.skill] = carry[b.skill] || []).push(b.id);
         if (!plLive(b) || b.nofit) return;
-        if (b.kind === "review") {
-          var list = due(b.skill, i), room = b.min + 2, all = mins(list) <= room;
+        if (b.kind === "review" || b.rev) {   /* rev: the minutes of reviews at the start of a lesson block */
+          var list = due(b.skill, i), room = (b.rev || b.min) + 2, all = mins(list) <= room;
           list.some(function (x, j) {
             if (!all && j && x.min > room) return true;
             room -= x.min; pool.splice(pool.indexOf(x), 1);
             var again = x.next && x.next(); if (again) bring(x.skill, [again], i + again.after);
           });
-        } else if (b.kind === "lesson" && b.school) bring(b.skill, src.reviewsOf(b.skill, b.id), i + 1);
+        }
+        if (b.kind === "lesson" && b.school) bring(b.skill, src.reviewsOf(b.skill, b.id), i + 1);
         else if (b.kind === "lesson" && (queue[b.skill] || []).length) {
           var L = queue[b.skill][0];
-          if (b.min < L.full - 1) queue[b.skill][0] = Object.assign({}, L, { full: L.full - b.min });   /* started: the rest is for another day */
+          if (b.min - (b.rev || 0) < L.full - 1) queue[b.skill][0] = Object.assign({}, L, { full: L.full - b.min + (b.rev || 0) });   /* started: the rest is for another day */
           else { queue[b.skill].shift(); bring(b.skill, L.items ? L.items() : [], i + 1); }
         }
       });
@@ -4280,6 +4319,7 @@ function plWeek(src) {
       if (fits) plan.fullOn = fits.full;
       rows.push({ i: i, key: key, wd: wd, plan: plan, goal: goal, pages: pages, short: Math.max(0, goal - pages), per: reads[i] ? reads[i].per : 0,
         spare: Math.max(0, plan.budget - plan.doneTotal - (plan.todo - plan.outside)), waiting: mins(pool.filter(function (x) { return x.day <= i; })),
+        oldest: pool.reduce(function (o, x) { if (x.day <= i) o[x.skill] = Math.max(o[x.skill] || 0, i - x.day); return o; }, {}),   /* the longest any review left tonight has waited, by skill, in days */
         behind: mins(pool.filter(function (x) { return x.day <= i && src.base[x.skill] && !src.base[x.skill].word; })) });   /* of those, the skills' own: what the backlog is */
       prev = plan;
     }
@@ -35073,7 +35113,17 @@ function planRow(b) {
 }
 /* the first five rows; the rest on request, and then until the page is left */
 var planAll = false;
-function drawPlan(box, plan, now, fixed, todo) {
+/* the first day of the coming week whose plan holds this skill's reviews */
+function reviewsOn(W, skill) {
+  var r = W.rows.slice(1).filter(function (x) { return x.plan.blocks.some(function (b) { return b.skill === skill && (b.kind === "review" || b.rev) && b.at && !b.deferred; }); })[0];
+  return !r ? "" : r.i === 1 ? "tomorrow" : "on " + PL_DAYS[r.wd];
+}
+/* what is due and not on today, in the open: how much, why, and the day it has a place */
+function notToday(wait, W) {
+  var seen = {}, B = wait.filter(function (b) { return (b.kind === "review" || b.rev) && !b.again && !seen[b.skill] && (seen[b.skill] = 1); }); if (!B.length) return null;
+  return el("p", "pnote nottoday", "<b>Due, but not on today:</b> " + B.map(function (b) { var on = reviewsOn(W, b.skill); return "<span><b>" + esc(trackName(b.skill)) + "</b>" + (on ? ", planned for " + on.replace(/^on /, "") : "") + ". " + esc(b.why) + "</span>"; }).join(" "));
+}
+function drawPlan(box, plan, now, fixed, todo, W) {
   var h = el("div", "sech2", "<h3>The day, in order</h3><span>" + plural(todo.length, "block") + " left" + (todo.length ? ", " + fmtMin(plan.todo) + (todo.length > 1 && HUB.plan.gap ? " plus " + HUB.plan.gap + " min breaks" : "") : "") + "</span>"); box.appendChild(h);
   if (!plan.blocks.length) { box.appendChild(el("div", "empty", "No blocks today. Either nothing is due and every path is finished, or the calendar has no free time today.")); return; }
   var list = el("div", "plan"), n = nowMinutes(now), ahead = fixed.filter(function (f) { return f.t > n; }), wait = [];
@@ -35087,6 +35137,7 @@ function drawPlan(box, plan, now, fixed, todo) {
   ahead.forEach(fix); box.appendChild(list);
   if (list.children.length > 6 && !planAll) { list.classList.add("cut"); var more = btn("Show the whole day", "ghost planall", function () { planAll = true; list.classList.remove("cut"); more.remove(); }); box.appendChild(more); }
   if (wait.length) {
+    var nt = notToday(wait, W); if (nt) box.appendChild(nt);
     var d = el("details", "later"), sum = {}; wait.forEach(function (b) { sum[b.skill] = 1; });
     d.innerHTML = "<summary>" + plural(wait.length, "block") + " waiting for another day<i aria-hidden=\"true\">" + Object.keys(sum).map(function (k) { return '<u style="--tc:' + trackColor(k) + ";--on:" + trackOn(k) + '">' + trackGlyph(k) + "</u>"; }).join("") + "</i></summary>";
     var l = el("div", "plan"); wait.forEach(function (b) { l.appendChild(planRow(b)); }); d.appendChild(l); d.open = !!homeOpen; d.ontoggle = function () { homeOpen = d.open; }; box.appendChild(d);
@@ -35160,7 +35211,7 @@ function drawHome(box) {
   var sel = todo.filter(function (b) { return planMarkKey(b) === deckAt; })[0] || todo[0]; if (sel && !down) box.querySelectorAll(".day .st").forEach(function (x) { x.classList.toggle("sel", x.dataset.k === planMarkKey(sel)); });
   drawQuote(box);
   var cols = el("div", "hcols"), main = el("section"), side = el("div", "hside"); cols.appendChild(main); cols.appendChild(side); box.appendChild(cols);
-  drawTired(main, plan, todo); drawTasks(main, plan); drawPlan(main, plan, now, fixed, todo);
+  drawTired(main, plan, todo); drawTasks(main, plan); drawPlan(main, plan, now, fixed, todo, W);
   if (due.length) { var q = el("div", "quick"), mins = dueMinutes(due); if (mins > 12) q.appendChild(btn("10 min of reviews", "ghost", function () { startSession("due", null, null, 10); })); q.appendChild(btn("All reviews (" + due.length + ", " + fmtMin(mins) + ")", "ghost", function () { startSession("due", null); })); main.appendChild(q); }
   drawBacklog(main, W, now);
   main.appendChild(el("p", "pnote wkline", examLine(plan) + (plan.routine ? "<b>Class-day routine:</b> the same work in the same slot every Monday, Wednesday and Friday. " : "") + clearLine(plan) + nightLine(plan) + paceLine(plan) + weekLine(W) + reviewLine() + ' <a href="#/calendar/week">See the week</a>'));
@@ -40041,15 +40092,22 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) window.
 var qset = null;      /* the untimed set on screen: { g, of, n, marks, by, q, at, done } */
 
 function qtUntimed() { return tiredOn(todayKey()); }
-function qtTodayBlock() { return qtBlock(HUB.quant, { due: dueIds("quant").length, untimed: qtUntimed(), key: todayKey(), keyFn: dayKey, now: Date.now() }); }
+function qtTodayBlock() {
+  var B = qtBlock(HUB.quant, { due: dueIds("quant").length, untimed: qtUntimed(), key: todayKey(), keyFn: dayKey, now: Date.now() });
+  /* on a day the plan gives to a lesson, the block is that lesson, after what is due */
+  var L = planToday().blocks.filter(function (b) { return b.skill === "quant" && b.kind === "lesson" && !b.done && !b.late; })[0], nx = L && nextLesson(COURSES.quant);
+  if (nx) B.steps = B.steps.filter(function (x) { return x.id === "due"; }).concat([{ id: "lesson", title: nx.title, min: L.min - (L.rev || 0), href: "#/c/quant/learn/" + nx.id, done: false }]);
+  return B; }
 function qtStepText(x) {
   if (x.id === "due") return ["Reviews", plural(x.n, "review") + " due, five minutes at most"];
+  if (x.id === "lesson") return ["Lesson", x.title + ", about " + fmtMin(x.min) + " today"];
   if (x.id === "mix") return [qtUntimed() ? "Untimed review" : "Untimed practice", qtWeak(HUB.quant).length ? x.n + " questions, three in four of the kinds you are slowest at or miss" : x.n + " questions of every kind, to find what is slow"];
   if (x.id === "real") return ["This week's estimates", x.n + " realistic numbers: percentages, growth, multiples, chances, expected value"];
   var s = qtAt(x.game, qtStepNow(x.game)).secs; return [qtTitle(qtGame(x.game)), "One timed game, " + (s % 60 ? s + " seconds" : plural(s / 60, "minute"))];
 }
 function qtDoStep(x) {
   if (x.id === "due") { startSession("due", "quant", null, 5); if (sess) sess.back = "#/quant/today"; return; }
+  if (x.id === "lesson") { go(x.href); return; }
   if (x.id === "game") { startQuant(x.game); if (qrun) qrun.block = 1; go("#/quant/" + x.game); return; }
   qset = { g: x.id === "real" ? "real" : "block", of: x.n, n: 0, marks: [], by: {}, step: Math.max(1, qtStepNow("sprint")), weak: qtWeak(HUB.quant).slice(0, 5).map(function (k) { return k.f; }) };
   qsetNext(); route();
@@ -40062,7 +40120,7 @@ function drawQuantToday(box) {
   if (left.length) h.appendChild(btn("Start: " + (left[0].id === "game" ? qtStepText(left[0])[0] : qtStepText(left[0])[0].toLowerCase()), "go", function () { qtDoStep(left[0]); }));
   box.appendChild(h);
   var l = el("ol", "qsteps"); B.steps.forEach(function (x) { var t = qtStepText(x), li = el("li", x.done ? "done" : x === left[0] ? "now" : ""); li.innerHTML = "<b>" + esc(t[0]) + "</b><span>" + (x.done ? "Done" : esc(t[1])) + "</span>"; l.appendChild(li); }); box.appendChild(l);
-  var s = B.solid, why = qtUntimed() ? "No timed game today: yesterday was rated draining." : B.steps.some(function (x) { return x.id === "real"; }) ? "About once a week these take the place of the timed game." : s.ok || B.games ? "" : "A timed game joins once " + QT_SOLID_N + " untimed answers are at least " + pct(QT_SOLID) + " right. " + (s.n ? "So far: " + pct(s.acc) + " of " + s.n + "." : "");
+  var s = B.solid, why = B.steps.some(function (x) { return x.id === "lesson"; }) ? "" : qtUntimed() ? "No timed game today: yesterday was rated draining." : B.steps.some(function (x) { return x.id === "real"; }) ? "About once a week these take the place of the timed game." : s.ok || B.games ? "" : "A timed game joins once " + QT_SOLID_N + " untimed answers are at least " + pct(QT_SOLID) + " right. " + (s.n ? "So far: " + pct(s.acc) + " of " + s.n + "." : "");
   if (why) box.appendChild(el("p", "pnote", why));
   qtKindsPanel(box);
   var r = el("div", "row"); r.style.marginTop = "14px"; r.appendChild(btn("All games", "ghost", function () { go("#/c/quant/apply"); })); box.appendChild(r);

@@ -723,6 +723,24 @@ const server = http.createServer((q, s) => { let u = decodeURIComponent(q.url.sp
     }), "homework ticked today is not asked for again tomorrow");
     const pr = await page.evaluate(() => { const k = todayKey(), L = HUB.gstate.planLog, a = JSON.stringify(L[k]); planLog(weekPlan(), Date.now()); return { p: L[k].p, e: !!L[k].e, n: Object.keys(L).length, est: Object.keys(L).filter(x => L[x].e).length, same: JSON.stringify(L[k]) === a }; });
     ok(pr.p > 0 && !pr.e && pr.n === 7 && pr.est === 6 && pr.same, "a day's plan is kept once, with estimates for the six after: " + JSON.stringify(pr));
+    /* due Quant reviews are named on Today: in a block, or in the open line about what is not on today */
+    const qr = await page.evaluate(() => {
+      const was = JSON.stringify([skills, plog]), k = todayKey(), c = COURSES.quant, ids = []; c.lessonList.slice(0, 4).forEach(L => lessonSkillIds(c, L).forEach(id => { if (ids.indexOf(id) < 0) ids.push(id); }));
+      ids.slice(0, 3).forEach(id => { srsGraduate(skillOf(id), Date.now() - 3 * 864e5); skills[id].due = Date.now() - 1000; });
+      location.hash = "#/home"; view = "home"; const say = () => { homeRedraw(); const n = document.querySelector(".nottoday"), B = planToday().blocks.filter(b => b.skill === "quant" && (b.kind === "review" || b.rev)); return [B.length, B.some(b => !b.deferred), !!n && /Quant/.test(n.textContent)]; };
+      const a = say(), on = lightDay(k); lightSet(k, true); const l = say(); lightSet(k, on);
+      const old = JSON.parse(was); [[skills, old[0]], [plog, old[1]]].forEach(([to, from]) => { Object.keys(to).forEach(x => delete to[x]); Object.assign(to, from); }); homeRedraw(); return [a, l];
+    });
+    ok(qr[0][0] > 0 && (qr[0][1] || qr[0][2]), "due Quant reviews are on Today, or it says why not: " + JSON.stringify(qr[0])); ok(qr[1][0] > 0 && qr[1][2], "a light day says when they come: " + JSON.stringify(qr[1]));
+    /* eight weeks of packed days: every review gets its turn */
+    const ages = await page.evaluate(() => {
+      const was = JSON.stringify([skills, progress, HUB.plan]), P = HUB.plan, cl = (n, k, f, t) => ({ n, k, f, t }), A = [cl("STAT 455", "class", "09:50", "11:00"), cl("MATH 250", "class", "15:10", "16:20"), cl("Practice", "hockey", "16:45", "19:00")], B = [cl("Lift", "hockey", "06:45", "08:00"), cl("Practice", "hockey", "15:45", "18:15")];
+      Object.assign(P, { cap: 90, hockeyCap: 60, heavyCap: 60, season: false, cals: [], week: { 0: [], 1: A, 2: B, 3: A, 4: B, 5: A, 6: [cl("vs A", "game", "19:00", "21:30")] } }); let n = 0;
+      hubSkills().filter(c => !paused(c)).forEach(c => COURSES[c].lessonList.slice(0, COURSES[c].kind === "school" ? 6 : 14).forEach(L => { progress[c + ":" + L.id] = Date.now() - 10 * 864e5; lessonSkillIds(COURSES[c], L).forEach(id => { const s = skillOf(id); srsGraduate(s, Date.now() - 6 * 864e5); s.box = 1 + n % 4; s.due = Date.now() + (n++ * 7 % 12 - 3) * 864e5; }); }));
+      const max = {}; weekPlan(Date.now(), 56, true).rows.forEach(x => Object.keys(x.oldest).forEach(k => { max[k] = Math.max(max[k] || 0, x.oldest[k]); }));
+      const old = JSON.parse(was); [[skills, old[0]], [progress, old[1]], [HUB.plan, old[2]]].forEach(([to, from]) => { Object.keys(to).forEach(x => delete to[x]); Object.assign(to, from); }); homeRedraw(); return max;
+    });
+    ok(Object.keys(ages).length > 2 && Object.keys(ages).every(k => ages[k] <= 10), "over eight packed weeks no review waits more than ten days: " + JSON.stringify(ages));
     const tk = await page.evaluate(() => { const k = todayKey(), b = planToday().blocks.filter(b => !b.done && !b.deferred)[0], was = dayDid()(k)[b.skill] || 0; planMark(b); const on = dayDid()(k)[b.skill] || 0; planMark(b); return [Math.round(on - was), b.min, Math.round((dayDid()(k)[b.skill] || 0) - was)]; }); ok(tk[0] === tk[1] && tk[2] === 0, "a ticked block counts as done, unticked it does not: " + tk);
     const dbl = await page.evaluate(() => { const k = todayKey(), L = HUB.gstate.planLog[k], keep = L.t, by = (plog[k] = plog[k] || { s: 0, n: 0, ok: 0, x: 0, by: {} }).by, was = by.sv; const o = [], D = () => Math.round(dayDid()(k).sv || 0);
       by.sv = { s: 600, n: 1, ok: 1, x: 0, r: 600 }; L.t = { "sv:review": { s: "sv", m: 25, k: "review", w: 10 } }; o.push(D()); by.sv.s = by.sv.r = 1500; o.push(D()); by.sv.s = by.sv.r = 2400; o.push(D()); by.sv.s += 900; o.push(D()); L.t = keep; if (was) by.sv = was; else delete by.sv; return o.join(); });
