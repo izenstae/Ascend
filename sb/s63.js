@@ -53,7 +53,7 @@ function nfPlan(st, worked, today) {
   var left = Math.max(0, S.hours * 60 - before), days = nfDays(from, to) + 1, over = !!S.passed || today >= S.date;
   var h = over || days < 1 ? 0 : left / 60 / (days / 7), week = Math.min(NF_WEEK_MAX, Math.ceil(h * 2 - 0.05) / 2);
   return { done: all, left: Math.max(0, S.hours * 60 - all), week: week, tight: h > NF_WEEK_MAX, days: nfDays(today, S.date), over: over,
-    project: over || !week ? null : { id: "s63", n: "Series 63", h: week, from: S.start, to: to } };
+    project: over || !week ? null : { id: "s63", n: "Series 63", h: week, max: 45, from: S.start, to: to } };
 }
 /* the last day a first try can fall on and still leave time for one retake before `by` */
 function nfRetakeBy(st) { return nfKeyAdd(st.set.by, -1 - NF_RETAKE_DAYS); }

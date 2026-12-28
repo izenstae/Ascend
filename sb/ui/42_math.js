@@ -73,7 +73,7 @@ function drawSyllabus(box, c) {
   c.classes.forEach(function (k) {
     var d = schDaysUntil(k.date, now), ls = k.lessons.map(function (id) { return c.lessonById[id]; }), need = ls.filter(passable), left = need.filter(function (L) { return !passed(c.id, L.id); }).length;
     var r = el("div", "syrow" + (d < 0 ? " past" : "") + (k === nextC ? " next" : ""));
-    r.innerHTML = '<span class="syd">' + schLocalDate(k.date).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + (k === nextC ? "<small>" + inDays(d) + "</small>" : "") + '</span><span class="syt"><b>' + esc(k.topic) + '</b>' + (k.hw ? '<span class="tag school">homework ' + esc(k.hw) + '</span>' : "") +
+    r.innerHTML = '<span class="syd">' + schLocalDate(k.date).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + (k === nextC ? "<small>" + inDays(d) + "</small>" : "") + '</span><span class="syt"><b>' + esc(k.topic) + '</b>' + (k.hw ? '<a class="tag school" href="#/c/' + c.id + '/homework/new">homework ' + esc(k.hw) + '</a>' : "") +
       (ls.length ? '<span class="syl">' + ls.map(function (L) { return '<a href="#/c/' + c.id + "/learn/" + L.id + '"' + (passed(c.id, L.id) ? ' class="ok"' : "") + ">" + (passed(c.id, L.id) ? "✓ " : "") + esc(L.title) + "</a>"; }).join("") + "</span>" : "") + '</span><span class="sys">' + (need.length ? (left ? left + " to do" : "ready") : "") + "</span>";
     list.appendChild(r);
   });

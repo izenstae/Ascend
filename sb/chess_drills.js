@@ -965,10 +965,12 @@ function chEngineMove(g) {
 }
 /* the hero's move: judge it at depth 4, record the grade, make it */
 function chHeroMove(g, m, depth) {
+  var fen = chToFen(g.s);
   var j = chJudge(g.s, m, depth || 4, 300000);
   var san = chSan(g.s, m);
   chMake(g.s, m); g.keys.push(chKey(g.s));
   g.moves.push({ san: san, who: "hero", grade: j.grade, loss: j.loss, best: j.bestSan, drop: j.drop, quality: j.quality });
+  if (j.grade === "Mistake" || j.grade === "Blunder") (g.miss = g.miss || []).push({ f: fen, b: j.bestSan, s: san, d: j.drop });
   g.grades[j.grade]++; g.loss += j.loss; g.n++;
   chPlayStatus(g);
   return j;
@@ -997,10 +999,13 @@ function chlAddGame(L, g, now) {
   g.moves.filter(function (m) { return m.who === "hero"; }).forEach(function (m) { L.d.push({ t: now, q: m.quality, l: m.loss, g: m.grade, d: m.drop || 0 }); });
   if (L.d.length > 1500) L.d.splice(0, L.d.length - 1500);
   var acc = chAccuracy(g);
-  L.games.unshift({ t: now, level: g.level, color: g.color, result: g.result, over: g.over, n: g.n, acc: acc ? Math.round(acc.accuracy) : null, acpl: acc ? Math.round(acc.acpl) : null, grades: g.grades, moves: g.moves.map(function (m) { return m.san; }) });
+  L.games.unshift({ t: now, level: g.level, color: g.color, result: g.result, over: g.over, n: g.n, acc: acc ? Math.round(acc.accuracy) : null, acpl: acc ? Math.round(acc.acpl) : null, grades: g.grades, moves: g.moves.map(function (m) { return m.san; }), miss: (g.miss || []).sort(function (a, b) { return b.d - a.d; }).slice(0, 3).map(function (x) { return { f: x.f, b: x.b, s: x.s, r: 0, at: now + 2 * 864e5 }; }) });
   if (L.games.length > 60) L.games.length = 60;
   return L;
 }
+/* the worst mistakes of each game come back as puzzles: about two days later, then a week after a right answer. A miss starts again */
+function chlMissDue(L, now) { var out = []; (L && L.games || []).forEach(function (g) { (g.miss || []).forEach(function (x) { if (x && x.f && x.b && !(x.r >= 2) && x.at <= now) out.push(x); }); }); return out.sort(function (a, b) { return a.at - b.at; }); }
+function chlMissDid(x, ok, now) { x.r = ok ? (x.r || 0) + 1 : 0; x.at = now + (ok ? 7 : 2) * 864e5; return x; }
 function chlRate(ds) { if (!ds.length) return null; var k = 6, p = 0.6, s = ds.reduce(function (a, d) { return a + d.q; }, 0); return 100 * (s + k * p) / (ds.length + k); }
 function chlLevel(r) { var Lv = CHL_LEVELS[0]; for (var i = 0; i < CHL_LEVELS.length; i++) if (r >= CHL_LEVELS[i].min) Lv = CHL_LEVELS[i]; var ix = CHL_LEVELS.indexOf(Lv), nx = CHL_LEVELS[ix + 1] || null; return { name: Lv.name, about: Lv.about, index: ix, next: nx, toNext: nx ? (r - Lv.min) / (nx.min - Lv.min) : 1 }; }
 /* a recorded move's win% drop: stored since the accuracy change; older records carry only the quality, which was 1 − 4 × drop */
@@ -1023,5 +1028,5 @@ function chlPuzzle(L, elo, ok) {
 if (typeof module !== "undefined") module.exports = {
   CH_DRILLS: CH_DRILLS, CH_MATE1: CH_MATE1, CH_MATE2: CH_MATE2, CH_OPENINGS: CH_OPENINGS, CH_UNI: CH_UNI, chdSquareRule: chdSquareRule, chdFindForks: chdFindForks, chdSoundForks: chdSoundForks, chdBuildFork: chdBuildFork, chdMate2Firsts: chdMate2Firsts, chAccuracyOf: chAccuracyOf,
   CH_LEVELS_ENGINE: CH_LEVELS_ENGINE, chPlayNew: chPlayNew, chEngineMove: chEngineMove, chHeroMove: chHeroMove, chPlayStatus: chPlayStatus, chAccuracy: chAccuracy,
-  CHL_LEVELS: CHL_LEVELS, chlNew: chlNew, chlAddGame: chlAddGame, chlSummary: chlSummary, chlPuzzle: chlPuzzle, chlLevel: chlLevel
+  CHL_LEVELS: CHL_LEVELS, chlNew: chlNew, chlAddGame: chlAddGame, chlMissDue: chlMissDue, chlMissDid: chlMissDid, chlSummary: chlSummary, chlPuzzle: chlPuzzle, chlLevel: chlLevel
 };

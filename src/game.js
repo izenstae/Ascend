@@ -85,7 +85,9 @@ function gmNextDay(key) {
 /* The streak: days the goal was hit, in a row. Walking forward from the
    first goal day, every GM_FREEZE_EVERY goal days earn a freeze (at most
    GM_FREEZE_MAX); a missed day spends one if there is one, else resets.
-   Today not finished yet never breaks it. */
+   Today not finished yet never breaks it, and neither does a light or a rest day
+   (rest: made light by hand, an odd number of presses; lt: made light by the
+   calendar): it is stepped over and costs no freeze. */
 function gmStreak(plog, now) {
   plog = plog || {};
   var today = gmDayKey(now);
@@ -98,7 +100,7 @@ function gmStreak(plog, now) {
       days++; earned++;
       if (earned % GM_FREEZE_EVERY === 0 && fz < GM_FREEZE_MAX) fz++;
       if (days > best) best = days;
-    } else if (k !== today) {
+    } else if (k !== today && !(plog[k] && (plog[k].lt || plog[k].rest % 2))) {
       if (fz > 0) { fz--; frozen++; }
       else { days = 0; earned = 0; frozen = 0; }
     }

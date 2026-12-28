@@ -74,7 +74,7 @@ function route() {
   } catch (e) { main.innerHTML = '<div class="empty">Something went wrong drawing this page: ' + esc(e.message) + '. <a href="#/home">Back to Today</a></div>'; if (window.console) console.error(e); }
   main.querySelectorAll(".subnav [aria-current]").forEach(function (t) { var n = t.parentNode; if (n.scrollWidth > n.clientWidth) n.scrollLeft = t.offsetLeft - n.offsetLeft - (n.clientWidth - t.offsetWidth) / 2; });   /* a phone: the open tab in sight */
   typeset(main); clockTouch(); clockPoker();
-  drawNav(); drawGamePill(); drawCapture(); fndButton();
+  drawNav(); drawGamePill(); drawCapture(); fndButton(); hwChip();
   drawSky(main, parts);
   if (view !== "drill" || from !== "drill") window.scrollTo(0, 0);
   fndLand(main);
@@ -102,9 +102,11 @@ function trackOn(k) { return "var(--o-" + trackSlug(k) + ")"; }
 function trackGlyph(k) { if (k.indexOf("goal:") === 0) return lifeGlyph(k.slice(5)); var sc = SCHOOL_COURSES.filter(function (x) { return "school:" + x.id === k; })[0]; return sc ? sc.glyph : COURSES[k] && COURSES[k].glyph ? COURSES[k].glyph : { poker: "♠", quant: "Σ", polymath: "✶", "project:s63": "63" }[k] || (k.indexOf("project:") === 0 ? "◆" : "✎"); }
 /* hand a node its track's paint: --tc behind, --on for what sits on it */
 function paint(node, k) { node.style.setProperty("--tc", trackColor(k)); node.style.setProperty("--on", trackOn(k)); return node; }
-function trackName(k) { if (k === "poker") return "Poker"; if (k === "polymath") return "Polymath"; if (k.indexOf("goal:") === 0) return (LIFE.goals[k.slice(5)] || { title: "Goal" }).title; if (k.indexOf("due:") === 0) return "Assignment"; if (k === "project:s63") return "Series 63"; if (k.indexOf("project:") === 0) return (HUB.plan.projects.filter(function (p) { return "project:" + p.id === k; })[0] || { n: "Project" }).n; if (k.indexOf("school:") === 0) { var sc = SCHOOL_COURSES.filter(function (x) { return "school:" + x.id === k; })[0]; return sc ? sc.code : k; } return COURSES[k] ? COURSES[k].name : k; }
+function trackName(k) { if (k === "poker") return "Poker"; if (k === "polymath") return "Polymath"; if (k.indexOf("goal:") === 0) return (LIFE.goals[k.slice(5)] || { title: "Goal" }).title; if (k.indexOf("due:") === 0) return "Assignment"; if (k === "due") return "Assignments"; if (k === "project:s63") return "Series 63"; if (k.indexOf("project:") === 0) return (HUB.plan.projects.filter(function (p) { return "project:" + p.id === k; })[0] || { n: "Project" }).n; if (k.indexOf("school:") === 0) { var sc = SCHOOL_COURSES.filter(function (x) { return "school:" + x.id === k; })[0]; return sc ? sc.code : k; } return COURSES[k] ? COURSES[k].name : k; }
 function blockLabel(b) { return b.school || b.label.indexOf(":") > 0 && b.label.indexOf(trackName(b.skill)) === 0 ? b.label : trackName(b.skill) + ": " + b.label; }
-function trackHref(k) { if (k.indexOf("goal:") === 0) return "#/goals"; if (k === "project:s63") return "#/c/s63/exam"; if (k.indexOf("project:") === 0) return "#/school"; if (k === "poker" || k === "polymath") return "#/" + k; if (k.indexOf("school:") === 0) { var sc = SCHOOL_COURSES.filter(function (x) { return "school:" + x.id === k; })[0]; return sc && sc.native ? "#/c/" + sc.native : "#/school/" + k.slice(7); } return "#/c/" + k; }
+function trackHref(k) { if (k.indexOf("goal:") === 0) return "#/goals"; if (k === "due" || k.indexOf("due:") === 0) return "#/calendar/forecast"; if (k === "project:s63") return "#/c/s63/exam"; if (k.indexOf("project:") === 0) return "#/school"; if (k === "poker" || k === "polymath") return "#/" + k; if (k.indexOf("school:") === 0) { var sc = SCHOOL_COURSES.filter(function (x) { return "school:" + x.id === k; })[0]; return sc && sc.native ? "#/c/" + sc.native : "#/school/" + k.slice(7); } return "#/c/" + k; }
+/* when a block is: its time, or the times of its parts */
+function blockTimes(b, to) { return plSpans(b).map(function (s) { return plFmt(s.f) + (to || " to ") + plFmt(s.t); }).join(" and "); }
 /* a review block longer than one sitting starts a session of exactly its minutes; reading starts its clock */
 function blockSitting(b) { return b.kind === "review" && !b.done && COURSES[b.skill] && b.skill !== "poker" && (b.again || b.total > b.min + 2); }
 function startBlock(b) {
@@ -141,10 +143,12 @@ function drawCourse(box, cid, tab, arg) {
   var tabs = [["learn", "Learn"], ["practice", "Practice"], ["apply", c.kind === "quant" ? "Games" : "Apply"], ["level", "Level"], ["library", "Library"]];
   if (c.kind === "cert") tabs.unshift(["exam", "Exam plan"]);
   if (c.classes) tabs.splice(1, 0, ["syllabus", "Syllabus"]);
+  if (c.kind === "school") tabs.splice(1, 0, ["homework", "Homework"]);
   var nav = el("nav", "subnav"); nav.innerHTML = tabs.map(function (t) { return '<a href="#/c/' + cid + '/' + t[0] + '"' + (tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (t[0] === "practice" && due ? ' <span class="nbadge">' + due + '</span>' : '') + '</a>'; }).join("");
   box.appendChild(nav);
   var body = el("div"); box.appendChild(body);
-  if (tab === "learn") drawPath(body, c);
+  if (tab === "learn") { if (c.kind === "school") hwBand(body, c); drawPath(body, c); }
+  else if (tab === "homework" && c.kind === "school") drawHomework(body, c, arg);
   else if (tab === "exam" && c.kind === "cert") drawExamPlan(body);
   else if (tab === "syllabus" && c.classes) drawSyllabus(body, c);
   else if (tab === "practice") drawPractice(body, c, arg);
@@ -194,20 +198,23 @@ function drawPath(box, c) {
     list.appendChild(li);
   });
   box.appendChild(list);
-  box.appendChild(el("details", "help", "<summary>How a lesson works</summary><ol><li><b>Read</b> the lesson: the idea, the rule in a box, worked examples, the warnings, and how the drill asks it.</li><li><b>Try one</b> question at the bottom before the checkpoint, free, to see the drill's shape.</li><li><b>Pass the checkpoint</b> and every skill the lesson teaches (its drill, its words, its rule) joins your review schedule, due tomorrow.</li><li><b>Reviews</b> then come on the days the schedule says; a skill climbs a box only on a due day with clean, fast answers. That is what makes it permanent.</li></ol>"));
+  box.appendChild(el("details", "help", "<summary>How a lesson works</summary><ol><li><b>Read</b> the lesson: the idea, the rule in a box, worked examples, the warnings, and how the drill asks it.</li><li><b>Try one</b> question at the bottom before the checkpoint, free, to see the drill's shape.</li><li><b>Pass the checkpoint</b> and every skill the lesson teaches (its drill, its words, its rule) joins your review schedule, due tomorrow.</li><li><b>Reviews</b> then come on the days the schedule says; a skill moves up a box only on a due day: one unaided recall for a word or a rule, three different problems for a problem type. A slow right answer counts.</li></ol>"));
 }
 
 /* ---- the reader ---- */
 var SEC_NAME = { proof: "Proof", fig: "Picture", code: "In R", idea: "The idea", formula: "Formula", ex: "Worked examples", warn: "Watch out", key: "Remember", how: "In the drill", tbl: "Reference", board: "Position", verse: "The text", try: "Try one", fx: "Reference cards" };
+var readerAt = null;   /* a section to open the next lesson at */
 function drawReader(box, c, L) {
+  var brief = c.kind === "school" && curHash.split("/")[5] === "short", keep = { rule: 1, key: 1, how: 1 };
   var r = el("article", "reader"), S = c.stages[L.layer], ids = lessonSkillIds(c, L), isPassed = passed(c.id, L.id);
   var h = el("div", "rhead flood");
   h.innerHTML = '<nav class="crumbs">' + homeCrumb(c) + '<span>›</span><a href="#/c/' + c.id + '">' + esc(c.name) + '</a><span>›</span><a href="#/c/' + c.id + '" data-stage="' + S.n + '">Stage ' + S.n + ' · ' + esc(S.title) + '</a><span>›</span>Lesson ' + (L.idx + 1) + ' of ' + L.of_n + '</nav><h1>' + esc(L.title) + '</h1><p class="rsub">' + esc(L.sub || "") + '</p><p class="rgist">' + esc(L.gist) + '</p><div class="rmeta">' + (L.due ? '<span>' + (c.classes ? "For class " : "Suggested by ") + schLocalDate(L.due).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + '</span><span>Goes with: ' + esc(L.sec) + (L.pages ? ', book pp. ' + L.pages : '') + '</span>' : '') + '<span>' + 'About ' + lessonTime(L) + ' min' + (passable(L) ? ' with the checkpoint' : '') + '</span>' + (passable(L) ? '<span>Checkpoint: ' + L.pass + ' of ' + L.of + '</span><span>' + plural(ids.length, "skill") + ' on the schedule when passed</span>' : '<span>No checkpoint: read and use</span>') + (isPassed ? '<span class="ok">✓ Passed</span>' : "") + '</div>';
   h.querySelector("[data-stage]").onclick = function () { openLayer[c.id] = S.n; };
   r.appendChild(h);
-  var body = el("div", "rbody"), secs = [], first = {};
+  var body = el("div", "rbody"), secs = [], first = {}, exN = 0;
   function mark(kind, node) { if (first[kind]) return; first[kind] = 1; node.id = "sec-" + kind; secs.push(kind); }
-  L.blocks.forEach(function (b) { var n = drawBlock(b, c); var kind = b.t === "p" ? "idea" : b.t === "rule" ? "formula" : b.t; if (SEC_NAME[kind]) mark(kind, n); body.appendChild(n); });
+  if (brief) { var bf = el("div", "placebox", "<b>The short version</b><span>What the class needs: the definitions and results, one worked example, then the checkpoint.</span>"); bf.appendChild(btn("Show the whole lesson", "ghost sm", function () { go("#/c/" + c.id + "/learn/" + L.id); })); body.appendChild(bf); }
+  L.blocks.forEach(function (b) { if (brief && !keep[b.t]) { if (b.t !== "ex" || keep.done) return; keep.done = 1; } var n = drawBlock(b, c); if (b.t === "ex") n = fadeExample(n, brief ? 0 : exampleFade(c, L, exN++)); var kind = b.t === "p" ? "idea" : b.t === "rule" ? "formula" : b.t; if (SEC_NAME[kind]) mark(kind, n); body.appendChild(n); });
   var fxs = c.formulas.filter(function (f) { return f.lesson === L.id; });
   if (fxs.length) { var fs = el("div", "fxsec"); fs.innerHTML = '<h3 class="sech">Reference cards</h3>' + fxs.map(function (f) { return fxCard(f, c, false); }).join(""); mark("fx", fs); body.appendChild(fs); }
   if (passable(L) && L.mode !== "quiz") { var tc = el("div", "trycard"); mark("try", tc); body.appendChild(tc); miniQ(tc, c, L); }
@@ -225,12 +232,33 @@ function drawReader(box, c, L) {
     var rec = ids.map(function (id) { var s = skills[id]; return s ? { id: id, s: s } : null; }).filter(Boolean);
     var rb = el("div", "rrec", "<b>Your record</b>" + (rec.length ? (rec.length > 6 ? "<span><b>" + rec.length + " skills</b> from this lesson are on your schedule; " + rec.filter(function (x) { return x.s.box >= 3; }).length + " solid or better, " + rec.filter(function (x) { return Date.now() >= x.s.due; }).length + " due now.</span>" : rec.map(function (x) { var rr = srsRecent(x.s, 10); return "<span><b>" + esc(skillName(x.id)) + "</b>: " + srsLevel(x.s) + ", box " + x.s.box + (rr.n ? ", " + Math.round(100 * rr.acc) + "% recently" : "") + (Date.now() >= x.s.due ? ", <b>due now</b>" : ", next in " + fmtIn(x.s.due - Date.now())) + "</span>"; }).join("")) : "<span>Nothing yet: pass the checkpoint to put " + plural(ids.length, "skill") + " on your review schedule.</span>"));
     var rr2 = el("div", "row"); rr2.style.marginTop = "8px";
-    if (ids.length) rr2.appendChild(btn("Drill this lesson", "ghost sm", function () { startSession("extra", c.id, ids); }));
+    if (L.vocab && !isPassed) {   /* new words in sets of eight, one set at a time */
+      var W = (c.words[L.id] || []).map(function (it) { return it.id; }); rb.appendChild(el("span", "", "Learn the words in sets of " + WORD_SET + ", then take the checkpoint."));
+      for (var wi = 0; wi < W.length; wi += WORD_SET) (function (part, n) { rr2.appendChild(btn("Set " + n, "ghost sm", function () { startSession("extra", c.id, part); if (sess) { sess.cap = part.length * 2; sess.back = "#/c/" + c.id + "/learn/" + L.id; } })); })(W.slice(wi, wi + WORD_SET), wi / WORD_SET + 1);
+    } else if (ids.length) rr2.appendChild(btn("Drill this lesson", "ghost sm", function () { startSession("extra", c.id, ids); }));
     rb.appendChild(rr2); f.appendChild(rb);
   } else if (L.apply) { var ap = el("div", "rcp", "<b>This one is applied.</b><span>Use it on the Apply tab.</span>"); ap.appendChild(btn("Go to Apply", "go", function () { go("#/c/" + c.id + "/apply"); })); f.appendChild(ap); }
   else f.appendChild(el("div", "rcp", "<b>No checkpoint on this one.</b><span>Read it, keep it, come back to it.</span>"));
   var pn = el("div", "rpn"); pn.innerHTML = (prev ? '<a href="#/c/' + c.id + '/learn/' + prev.id + '"><small>‹ Previous</small>' + esc(prev.title) + '</a>' : '<span></span>') + (nx ? '<a class="nx" href="#/c/' + c.id + '/learn/' + nx.id + '"><small>Next ›</small>' + esc(nx.title) + '</a>' : '<a class="nx" href="#/c/' + c.id + '"><small>Done</small>Back to the path</a>');
   f.appendChild(pn); r.appendChild(f); box.appendChild(r);
+  if (readerAt) { var to = readerAt; readerAt = null; setTimeout(function () { var t = $("sec-" + to); if (t) window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - 110); }, 60); }
+}
+var WORD_SET = 8;
+/* how much of a worked example to show, for math and statistics: the first in a lesson in full, the next with its last steps to fill in,
+   later ones with only the start. Accuracy in the course moves that along, and an example on something already solid is folded away */
+function exampleFade(c, L, i) {
+  if (c.kind !== "school") return 0;
+  var sk = lessonSkillIds(c, L).map(function (id) { return skills[id]; }).filter(Boolean); if (sk.length && sk.every(function (s) { return s.box >= 3; })) return 3;
+  var u = usualFor(c.id), sure = u.n >= 30 && u.ok / u.n >= 0.85, shaky = u.n >= 30 && u.ok / u.n < 0.65;
+  return Math.max(0, Math.min(2, i + (sure ? 1 : 0) - (shaky ? 1 : 0)));
+}
+function fadeExample(node, fade) {
+  var li = [].slice.call(node.querySelectorAll("ol.steps > li")); if (!fade || li.length < 2) return node;
+  if (fade === 3) { var d = el("details", "exfold"), h = node.querySelector("h4"); d.innerHTML = "<summary>Worked example: " + (h ? h.innerHTML : "") + "<small>You have this one. Open it if you want it.</small></summary>"; d.appendChild(node); return d; }
+  var from = fade === 1 ? li.length - Math.max(1, Math.floor(li.length / 3)) : 1, hid = li.slice(from), punch = node.querySelector(".punch"), left = hid.length; if (punch) punch.hidden = true;
+  hid.forEach(function (x, i) { x.classList.add("todo"); x.hidden = i > 0; });
+  var b = btn(from === 1 ? "Try it, then show a step" : "Finish it, then show a step", "ghost sm exshow", function () { var x = hid[hid.length - left]; x.classList.remove("todo"); left--; if (left) { hid[hid.length - left].hidden = false; b.textContent = "Show the next step"; } else { if (punch) punch.hidden = false; b.remove(); } });
+  node.querySelector(".exb").appendChild(b); return node;
 }
 function drawBlock(b, c) {
   if (b.t === "p") { var p = el("p", "prose" + (b.lang === "he" ? " rtl" : b.lang ? " l2" : ""), b.x); if (b.lang) { var sb = btn("🔊", "ghost sm", function () { speak(b.x, LG_LANG[b.lang].code, 0.85); }); sb.setAttribute("aria-label", "Listen"); sb.style.cssText = "margin-left:8px;min-height:28px;padding:2px 8px"; p.appendChild(sb); } return p; }

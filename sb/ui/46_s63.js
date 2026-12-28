@@ -109,8 +109,14 @@ function nfItemsPanel(S) {
 }
 
 /* ---- the sets: a whole exam, fifteen mixed, or one section ---- */
+/* a mixed set gives a third of its questions to the weakest sections, once there is something to go by; a practice exam keeps the exam's proportions */
+function nfMix(n) {
+  var set = nfDraw(n, Math.random), weak = nfWeak(nfRows()).slice(0, 2); if (!weak.length) return set;
+  for (var i = 0; i < n; i += 3) { var S = NF_SECTIONS.filter(function (s) { return s.id === weak[(i / 3) % weak.length].id; })[0]; set[i] = { s: S.id, d: S.drills[(Math.random() * S.drills.length) | 0] }; }
+  return set;
+}
 function startNf(kind, n, sec) {
-  var set = sec ? NF_SECTIONS.filter(function (s) { return s.id === sec; }).map(function (s) { return Array.apply(null, Array(n)).map(function (_, i) { return { s: sec, d: s.drills[i % s.drills.length] }; }); })[0] : nfDraw(n, Math.random), seq = set.map(function (x) { return "s63:" + x.d; });
+  var set = sec ? NF_SECTIONS.filter(function (s) { return s.id === sec; }).map(function (s) { return Array.apply(null, Array(n)).map(function (_, i) { return { s: sec, d: s.drills[i % s.drills.length] }; }); })[0] : kind === "mix" ? nfMix(n) : nfDraw(n, Math.random), seq = set.map(function (x) { return "s63:" + x.d; });
   clockTouch(); CLOCK.s.sess = 0;
   sess = { kind: "apply", applyKind: kind, course: "s63", pool: seq, seq: seq, secOf: set.map(function (x) { return x.s; }), by: {}, ctx: { last: null, retry: [], idle: 1 }, n: 0, ok: 0, secs: 0, cap: n, limit: kind === "mock" ? 75 : 0, from: {} };
   cp = null; goDrill();
@@ -120,7 +126,7 @@ function nfAnswered(ok) { if (!sess || !sess.secOf) return; var s = sess.secOf[s
 function nfSetEnd(S) { if (S.applyKind === "mock" && S.n >= S.cap) HUB.s63.scores[nfId()] = { d: todayKey(), s: "all", ok: S.ok, n: S.n, src: "own", by: S.by, at: Date.now() }; }
 function drawNfApply(box) {
   var A = HUB.apply || {}, g = el("div", "scen");
-  [["mix", 15, "15 mixed questions", "In the exam's proportions, each explained as you answer. About 15 minutes."], ["mock", 60, "Practice exam", "60 questions in the exam's proportions, 75 minutes, 43 to pass. The score goes on your exam plan when you finish it."]].forEach(function (x) {
+  [["mix", 15, "15 mixed questions", "In the exam's proportions, with a third from your weakest sections. Each is explained as you answer. About 15 minutes."], ["mock", 60, "Practice exam", "60 questions in the exam's proportions, 75 minutes, 43 to pass. The score goes on your exam plan when you finish it."]].forEach(function (x) {
     var a = el("a"), r = A["s63:" + x[0]]; a.href = "#/c/s63/apply"; a.innerHTML = "<b>" + x[2] + "</b><span>" + x[3] + '</span><div class="sc">' + (r && r.n ? plural(r.n, "time") + ", average " + pct(r.sum / r.n) + ", best " + pct(r.best) : "not yet tried") + "</div>"; a.onclick = function (e) { e.preventDefault(); startNf(x[0], x[1]); }; g.appendChild(a);
   });
   box.appendChild(g);

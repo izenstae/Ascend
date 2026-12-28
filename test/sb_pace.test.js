@@ -3,12 +3,14 @@ var P = require("../sb/pace.js"), S = require("../src/srs.js"), PL = require("..
 var n = 0, fails = 0; function ok(c, m) { n++; if (!c) { fails++; console.log("  FAIL " + m); } }
 var seed = 11, rnd = function () { return (seed = (seed * 16807) % 2147483647) / 2147483647; };
 
-/* the expected number of answers, against a simulation of runs */
-[[0.65, 3], [0.8, 3], [0.7, 5]].forEach(function (c) {
-  var tot = 0, N = 20000; for (var i = 0; i < N; i++) { var run = 0; while (run < c[1]) { tot++; run = rnd() < c[0] ? run + 1 : 0; } }
-  ok(Math.abs(tot / N - P.paceAnswers(c[0], c[1], 0)) < 0.25 || P.paceAnswers(c[0], c[1], 0) === 16, "answers at p=" + c[0] + ", need " + c[1] + ": " + (tot / N).toFixed(2) + " vs " + P.paceAnswers(c[0], c[1], 0).toFixed(2));
-});
+/* the expected number of answers, against real reviews simulated with src/srs.js: three problems with the last right, one recall, or two in a row */
+[["drill", 2, 3], ["word", 2, 1], ["word", 0, 2]].forEach(function (c) { [0.6, 0.85].forEach(function (p) {
+  var tot = 0, N = 20000; for (var i = 0; i < N; i++) { var x = Object.assign(S.srsNew(), { box: c[1], due: 1 }), e; do { tot++; x.box = Math.max(x.box, c[1]); e = S.srsRecord(x, rnd() < p, 3, 8, 1e12, { kind: c[0] }); if (e.ev === "miss") x.box = c[1]; } while (S.srsIsDue(x, 1e12)); }
+  var est = P.paceAnswers(p, c[2], 0, c[0] === "word"); ok(Math.abs(tot / N - est) < 0.15, c[0] + " in box " + c[1] + " at p=" + p + ": " + (tot / N).toFixed(2) + " vs " + est.toFixed(2));
+}); });
 ok(P.paceAnswers(0.7, 3, 2) < P.paceAnswers(0.7, 3, 0), "a run in hand shortens the rest");
+ok(P.paceClean({ box: 6, hist: [2, 2, 2, 2, 2, 2] }, 8, "drill") > 0.85, "slow right answers count as right");
+ok(P.paceSkill(S.srsNew(), 8, "word") > P.paceSkill({ box: 2, run: 0, n: 0, secs: 0, hist: [] }, 8, "word") * 1.8, "a new word takes about twice a known one");
 var good = Object.assign(S.srsNew(), { box: 2, n: 10, secs: 50, hist: [.4, .4, .4, .4, .4, .4, .4, .4, .4, .4] }), bad = Object.assign(S.srsNew(), { box: 2, n: 10, secs: 50, hist: [-1, .4, -1, -1, .4, -1, .4, -1, -1, .4] });
 ok(P.paceSkill(bad, 8, "word") > 2 * P.paceSkill(good, 8, "word"), "a word you keep missing is given more time than one you know");
 
@@ -26,8 +28,8 @@ ok(P.paceFit(["a"], 1, function () { return 0; }, function () { return 9; }).len
 
 /* a missed skill can be finished today and returns tomorrow (it used to stay due until the session cap) */
 var t = new Date(2026, 11, 25, 15).getTime(), s = Object.assign(S.srsNew(), { box: 3, due: t - 1e6 });
-S.srsRecord(s, false, 3, 8, t); for (i = 0; i < 3; i++) var ev = S.srsRecord(s, true, 3, 8, t + 1000 * i);
-ok(ev.held && s.box === 2 && !S.srsIsDue(s, t + 9000), "three clean answers after a miss clear it for today, with no promotion");
+S.srsRecord(s, false, 3, 8, t); for (i = 0; i < 2; i++) var ev = S.srsRecord(s, true, 3, 8, t + 1000 * i);
+ok(ev.held && s.box === 2 && !S.srsIsDue(s, t + 9000), "a missed problem and two right ones clear it for today, with no promotion");
 ok(S.srsDayKey(s.due) === "2026-12-26" && new Date(s.due).getHours() === 0, "due again at the start of tomorrow");
 var top = Object.assign(S.srsNew(), { box: 7, due: t - 1 }); for (i = 0; i < 3; i++) S.srsRecord(top, true, 1, 8, t); ok(top.box === 7 && top.due > t + 170 * S.SRS_DAY, "the top box waits its interval again");
 
@@ -35,5 +37,5 @@ var top = Object.assign(S.srsNew(), { box: 7, due: t - 1 }); for (i = 0; i < 3; 
 var C = PL.plDefault(), D = { sv: { name: "Swedish", due: 40, dueMin: 70, overdue: 1, drill: { href: "#" } } };
 var b = PL.plPlan(C, 0, D, {}, "2026-12-27").blocks[0]; ok(b.min === 25 && /1\.2 h in all/.test(b.label), "a 70-minute backlog is a 25-minute sitting and says so: " + b.label);
 C.cap = 30; D = { sv: { name: "Swedish", due: 0, lesson: { id: "l", title: "Long", full: 50, href: "#" } } };
-b = PL.plPlan(C, 0, D, {}, "2026-12-27").blocks[0]; ok(b && b.kind === "lesson" && b.min === 27 && /first 27 of about 50/.test(b.label), "a 50-minute lesson is started in a 30-minute day");
+b = PL.plPlan(C, 0, D, {}, "2026-12-27").blocks[0]; ok(b && b.kind === "lesson" && b.min === 30 && /first 30 of about 50/.test(b.label), "a 50-minute lesson is started in a 30-minute day");
 console.log("pace: " + (n - fails) + "/" + n + " passed"); if (fails) process.exit(1);

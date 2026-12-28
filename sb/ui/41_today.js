@@ -22,6 +22,8 @@ function burst(node, color) {
     p.animate([{ transform: "none", opacity: 1 }, { transform: "translate(" + Math.cos(a) * d + "px," + (Math.sin(a) * d + 30) + "px) rotate(" + (i % 2 ? 260 : -200) + "deg) scale(.4)", opacity: 0 }], { duration: 620 + 60 * (i % 4), easing: "cubic-bezier(.1,.7,.3,1)" }).onfinish = function () { p.remove(); };
   })(i);
 }
+/* the day before an exam and the day itself: why nothing new is on the plan */
+function examLine(plan) { return plan.exam ? "<b>" + esc(plan.exam) + (plan.examEve ? " tomorrow" : " today") + ".</b> Nothing new" + (plan.examEve ? " and no senior project" : "") + " today: only reviews and practice. New lessons start again the day after. " : ""; }
 function markBlock(b, node) { planMark(b); if (!b.done) burst(node, trackColor(b.skill)); if (deckAt === planMarkKey(b)) deckAt = null; setTimeout(homeRedraw, b.done ? 0 : 420); }
 
 /* ---- the deck ---- */
@@ -38,7 +40,7 @@ function drawDeck(box, plan, todo, live, down) {
     var b = todo[i], first = i === 0, said = blockTask(b).split(" · "), name = said[0], more = said.slice(1).join(", "); deckAt = first ? null : planMarkKey(b);
     paint(d, b.skill);
     d.className = "deck in" + (dir < 0 ? " back" : "") + (name.length > 24 ? " long" : "");
-    d.innerHTML = '<div class="dtop"><i class="pg" aria-hidden="true">' + trackGlyph(b.skill) + "</i><span>" + (first ? "Next: " : "") + esc(trackName(b.skill)) + "</span></div><h2>" + esc(name) + '</h2><p class="dwhy">' + (more ? esc(more.charAt(0).toUpperCase() + more.slice(1)) + ". " : "") + esc(b.why) + (b.at ? " Suggested " + plFmt(b.at.f) + " to " + plFmt(b.at.t) + "." : "") + "</p>";
+    d.innerHTML = '<div class="dtop"><i class="pg" aria-hidden="true">' + trackGlyph(b.skill) + "</i><span>" + (first ? "Next: " : "") + esc(trackName(b.skill)) + "</span></div><h2>" + esc(name) + '</h2><p class="dwhy">' + (more ? esc(more.charAt(0).toUpperCase() + more.slice(1)) + ". " : "") + esc(b.why) + (b.at ? " Suggested " + blockTimes(b) + "." : "") + "</p>";
     var row = el("div", "row"), s = btn(PLAY + "Start, " + b.min + " min", "go", function () { startBlock(b); }), m = btn("Mark done", "", function () { markBlock(b, m); });
     row.appendChild(s); row.appendChild(m);
     if (todo.length > 1) {
@@ -58,7 +60,7 @@ function drawDeck(box, plan, todo, live, down) {
 
 /* ---- the day, to scale ---- */
 function nowMinutes(t) { var d = new Date(t); return d.getHours() * 60 + d.getMinutes(); }
-function dayFixed(now) { var d = new Date(now); return plBusy(HUB.plan, d.getDay(), dayKey(now)).slice().sort(function (a, b) { return a.f - b.f; }); }
+function dayFixed(now) { var d = new Date(now), k = dayKey(now); return plBusy(HUB.plan, d.getDay(), k).concat(plMeals(HUB.plan, d.getDay(), k)).sort(function (a, b) { return a.f - b.f; }); }
 /* The day as a climb. Left to right is the clock, height is how much of today's study is behind you by then: every block
    is a rise in its track's colour, a class or practice is a ledge, and the summit is the last block done. Gold is climbed. */
 function drawDayStrip(box, plan, now, fixed, pick) {
@@ -67,9 +69,11 @@ function drawDayStrip(box, plan, now, fixed, pick) {
   from = Math.floor(from / 60) * 60; to = Math.ceil(to / 60) * 60;
   var X = function (m) { return 100 * (Math.max(from, Math.min(to, m)) - from) / (to - from); }, x = function (m) { return X(m).toFixed(3) + "%"; }, clock = function () { var n = nowMinutes(Date.now()); return n < 180 && to > 1440 ? n + 1440 : n; };
   var n0 = clock(), sum = function (l) { return l.reduce(function (a, b) { return a + b.min; }, 0); }, done = sum(live.filter(function (b) { return b.done; })), all = done + sum(blocks), base = .13, span = .78;
+  /* a block in two sittings climbs twice */
+  var parts = []; blocks.forEach(function (b) { var sp = plSpans(b), len = sp.reduce(function (a, q) { return a + q.t - q.f; }, 0) || 1; sp.forEach(function (q) { parts.push({ b: b, at: q, min: b.min * (q.t - q.f) / len }); }); }); parts.sort(function (a, b) { return a.at.f - b.at.f; });
   /* the ridge: [minute, height] */
   var lv = base + (all ? span * done / all : 0), at = Math.max(from, Math.min(to, n0)), P = [[from, base]]; if (at > from) P.push([at, lv]);
-  if (all) blocks.forEach(function (b) {
+  if (all) parts.forEach(function (b) {
     var gain = span * b.min / all, dip = Math.min(.09, gain * .45), last = P[P.length - 1], f = Math.max(b.at.f, last[0] + 1), t = Math.max(b.at.t, f + 1);
     if (f - last[0] > 50) { P.push([last[0] + 12, last[1] - dip]); P.push([f, last[1] - dip]); } else P.push([f, last[1] - dip * .7]);
     lv += gain; P.push([t, lv]);
@@ -83,12 +87,13 @@ function drawDayStrip(box, plan, now, fixed, pick) {
   var wrap = el("div", "daywrap"), d = el("div", "day"), N = P.map(function (q) { return [X(q[0]) / 100, q[1]]; }); wrap.setAttribute("role", "group"); wrap.setAttribute("aria-label", "The day to scale: study as climbs, commitments as ledges");
   var h = skySvg("r3", '<path class="snow" d="' + skyFill(N) + '"/><path class="shade" d="' + skyShade(N) + '"/>');
   fixed.forEach(function (b) { if (b.t <= from) return; h += '<div class="fx k-' + esc(b.k) + '" style="' + slice(b.f, b.t) + '" title="' + esc(b.n) + ", " + plFmt(b.f) + " to " + plFmt(b.t) + '"><span>' + esc(b.n) + "</span></div>"; });
+  plTravel(HUB.plan, new Date(now).getDay(), dayKey(now)).forEach(function (b) { if (b.t > from && b.f < to) h += '<div class="fx k-travel" style="' + slice(b.f, b.t) + '" title="Travel, ' + plFmt(b.f) + " to " + plFmt(b.t) + '"></div>'; });
   if (nt.bed < to && nt.bed > from) h += '<div class="bed" style="left:' + x(nt.bed) + '" title="Bed by ' + plFmt(nt.bed) + '">Bed</div>';
   for (var m = from + 60; m < to; m += 60) h += '<div class="hr' + (m / 60 % 2 ? " odd" : m / 60 % 4 ? " two" : "") + '" style="left:' + x(m) + '"><i>' + plFmt(m) + "</i></div>";
   d.innerHTML = h;
-  blocks.forEach(function (b) {
-    var s = el("button", "st", b.at.t - b.at.f >= 24 ? "<span>" + trackGlyph(b.skill) + "</span>" : ""); s.type = "button"; s.dataset.k = planMarkKey(b); paint(s, b.skill); s.style.cssText += ";" + slice(b.at.f, b.at.t);
-    s.title = blockLabel(b) + ", " + plFmt(b.at.f) + " to " + plFmt(b.at.t); s.setAttribute("aria-label", s.title); s.onclick = function () { pick(b); }; d.appendChild(s);
+  parts.forEach(function (p) {
+    var b = p.b, s = el("button", "st", p.at.t - p.at.f >= 24 ? "<span>" + trackGlyph(b.skill) + "</span>" : ""); s.type = "button"; s.dataset.k = planMarkKey(b); paint(s, b.skill); s.style.cssText += ";" + slice(p.at.f, p.at.t);
+    s.title = blockLabel(b) + ", " + plFmt(p.at.f) + " to " + plFmt(p.at.t); s.setAttribute("aria-label", s.title); s.onclick = function () { pick(b); }; d.appendChild(s);
   });
   var up = N.filter(function (q, i) { return P[i][0] <= at; }); d.insertAdjacentHTML("beforeend", skySvg("r3 way", '<path class="route" d="' + skyLine(up) + '"/>') + '<div class="now"><b></b></div>');
   wrap.appendChild(d); box.appendChild(wrap);
@@ -99,7 +104,7 @@ function drawDayStrip(box, plan, now, fixed, pick) {
 /* ---- the plan ---- */
 function planRow(b) {
   var a = el("a", "pblock" + (b.done ? " done" : "") + (b.deferred ? " deferred" : "")); a.href = b.href || "#/home"; paint(a, b.skill); if (blockSitting(b)) a.onclick = function (e) { e.preventDefault(); startBlock(b); };
-  a.innerHTML = '<span class="pg" aria-hidden="true">' + trackGlyph(b.skill) + '</span><span class="pbt"><span class="tk">' + esc(trackName(b.skill)) + "</span><b>" + esc(blockTask(b)) + '</b><span class="why">' + esc(b.why) + '</span></span><span class="pbat"><b>' + b.min + " min</b><span>" + (b.done ? "" : b.at ? plFmt(b.at.f) + " to " + plFmt(b.at.t) : b.deferred ? "later" : "no window left") + "</span></span>";
+  a.innerHTML = '<span class="pg" aria-hidden="true">' + trackGlyph(b.skill) + '</span><span class="pbt"><span class="tk">' + esc(trackName(b.skill)) + "</span><b>" + esc(blockTask(b)) + '</b><span class="why">' + esc(b.why) + '</span></span><span class="pbat"><b>' + b.min + " min</b><span>" + (b.done ? "" : b.at ? blockTimes(b) : b.deferred ? "later" : "no window left") + "</span></span>";
   if (!b.done || b.marked) {
     var k = el("button", "pck", "<i>" + TICK + "</i>"); k.type = "button"; k.setAttribute("aria-label", (b.done ? "Undo: " : "Mark done: ") + blockLabel(b)); k.title = b.done ? "Done. Tap to undo" : "Mark done"; k.setAttribute("aria-pressed", !!b.done);
     k.onclick = function (e) { e.preventDefault(); e.stopPropagation(); a.classList.toggle("done", !b.done); markBlock(b, k); }; a.appendChild(k);
@@ -112,7 +117,7 @@ function drawPlan(box, plan, now, fixed, todo) {
   var h = el("div", "sech2", "<h3>The day, in order</h3><span>" + plural(todo.length, "block") + " left" + (todo.length ? ", " + fmtMin(plan.todo) + (todo.length > 1 && HUB.plan.gap ? " plus " + HUB.plan.gap + " min breaks" : "") : "") + "</span>"); box.appendChild(h);
   if (!plan.blocks.length) { box.appendChild(el("div", "empty", "No blocks today. Either nothing is due and every path is finished, or the calendar has no free time today.")); return; }
   var list = el("div", "plan"), n = nowMinutes(now), ahead = fixed.filter(function (f) { return f.t > n; }), wait = [];
-  function fix(f) { list.appendChild(el("div", "pfix k-" + esc(f.k), "<b>" + esc(f.n) + "</b><span>" + plFmt(f.f) + " to " + plFmt(f.t) + "</span>")); }
+  function fix(f) { list.appendChild(el("div", "pfix k-" + esc(f.k), "<b>" + esc(f.n) + "</b><span>" + (plTrip(HUB.plan, f) ? "leave by " + plFmt(f.f - plTrip(HUB.plan, f)) + " · " : "") + plFmt(f.f) + " to " + plFmt(f.t) + "</span>")); }
   plan.blocks.filter(function (b) { return b.done; }).forEach(function (b) { list.appendChild(planRow(b)); });
   plan.blocks.forEach(function (b) {
     if (b.done) return; if (b.deferred) { wait.push(b); return; }
@@ -141,7 +146,7 @@ function homeTracks(now) {
   var out = [];
   schOrder(now).forEach(function (sc) { var R = schoolRead(sc), dm = schDemand(sc, R, now), before = schDaysUntil(sc.termStart, now); out.push({ k: "school:" + sc.id, name: sc.code, lv: dm.exam ? dm.exam.label.split("·")[0].trim() + " in " + dm.exam.days + " d" : schDone(sc, now) ? "Finished" : before > 0 ? "Starts in " + before + " d" : "Week " + dm.week, meta: R.native ? courseLessonsPassed(COURSES[sc.native]) + " of " + courseLessonsTotal(COURSES[sc.native]) + " lessons" : R.has ? Math.round(100 * R.mastery) + "% mastered" : "no progress saved yet", due: R.due + R.misses, bar: R.mastery }); });
   var P = pokerRead(); out.push({ k: "poker", name: "Poker", lv: courseLevel("poker").name, meta: P.lessons + " of " + POKER_TOTAL_LESSONS + " lessons", due: P.due, bar: P.lessons / POKER_TOTAL_LESSONS });
-  hubSkills().forEach(function (cid) { var c = COURSES[cid], n = courseLessonsPassed(c), all = courseLessonsTotal(c); out.push({ k: cid, name: c.name, lv: courseLevel(cid).name, meta: n + " of " + all + " lessons" + (cid === "quant" && qtPlayedToday(HUB.quant, todayKey(), dayKey) ? ", played today" : ""), due: dueIds(cid).length, bar: n / all }); });
+  hubSkills().forEach(function (cid) { var c = COURSES[cid], n = courseLessonsPassed(c), all = courseLessonsTotal(c); out.push({ k: cid, name: c.name, lv: paused(cid) ? "Paused" : courseLevel(cid).name, meta: n + " of " + all + " lessons" + (cid === "quant" && qtPlayedToday(HUB.quant, todayKey(), dayKey) ? ", played today" : ""), due: paused(cid) ? 0 : dueIds(cid).length, bar: n / all }); });
   out.push(pmCardData());
   return out;
 }
@@ -195,11 +200,12 @@ function drawHome(box) {
   var sel = todo.filter(function (b) { return planMarkKey(b) === deckAt; })[0] || todo[0]; if (sel && !down) box.querySelectorAll(".day .st").forEach(function (x) { x.classList.toggle("sel", x.dataset.k === planMarkKey(sel)); });
   drawQuote(box);
   var cols = el("div", "hcols"), main = el("section"), side = el("div", "hside"); cols.appendChild(main); cols.appendChild(side); box.appendChild(cols);
-  drawTasks(main, plan); drawPlan(main, plan, now, fixed, todo);
+  drawTired(main, plan, todo); drawTasks(main, plan); drawPlan(main, plan, now, fixed, todo);
   if (due.length) { var q = el("div", "quick"), mins = dueMinutes(due); if (mins > 12) q.appendChild(btn("10 min of reviews", "ghost", function () { startSession("due", null, null, 10); })); q.appendChild(btn("All reviews (" + due.length + ", " + fmtMin(mins) + ")", "ghost", function () { startSession("due", null); })); main.appendChild(q); }
   drawBacklog(main, W, now);
-  main.appendChild(el("p", "pnote wkline", nightLine(plan) + paceLine(plan) + weekLine(W) + reviewLine() + ' <a href="#/calendar/week">See the week</a>'));
-  main.appendChild(el("details", "help", "<summary>How today was planned</summary><p class=\"pnote\">" + (plan.over ? "<b>This day asks for about " + fmtMin(plan.over) + " more than your limit</b>, because schoolwork always stays on. " : "") + (plan.waiting >= 5 && !main.querySelector(".backlog") ? "About <b>" + fmtMin(plan.waiting) + "</b> of due reviews wait for another day. " : "") + "Study limit today: <b>" + plan.budget + " min</b> (" + (plan.why || "your normal cap") + ")" + (plan.due ? ", after " + Math.round(plan.due) + " min of assignment work" : "") + (plan.outside ? ". Homework and assignments come on top: " + fmtMin(plan.outside) + " today" : "") + ". Times are learned from how long your own sessions take. Schoolwork goes first, then reviews by how overdue they are, new lessons, reading, and one applied session. The streak counts days you reach your XP goal, and every 7 of them earn a freeze for a missed day. Edit the week, the cap and the priorities in <a href='#/calendar/settings'>Calendar, Settings</a>.</p>"));
+  main.appendChild(el("p", "pnote wkline", examLine(plan) + (plan.routine ? "<b>Class-day routine:</b> the same work in the same slot every Monday, Wednesday and Friday. " : "") + clearLine(plan) + nightLine(plan) + paceLine(plan) + weekLine(W) + reviewLine() + ' <a href="#/calendar/week">See the week</a>'));
+  main.appendChild(el("details", "help", "<summary>How today was planned</summary><p class=\"pnote\">" + (plan.over ? "<b>This day asks for about " + fmtMin(plan.over) + " more than your limit</b>, because work with a deadline always stays on. " : "") + (plan.waiting >= 5 && !main.querySelector(".backlog") ? "About <b>" + fmtMin(plan.waiting) + "</b> of due reviews wait for another day. " : "") + "Study limit today: <b>" + plan.budget + " min</b> (" + (plan.why || "your normal cap") + ")" + (plan.due && !plan.season ? ", with " + fmtMin(plan.due) + " of it for homework and assignments" : "") + (plan.outside ? ". On top of it: " + fmtMin(plan.outside) + " of " + (plan.season ? "deadline work, project hours and goal steps" : "project hours and goal steps") : "") + ". Times are learned from how long your own sessions take. School goes first, then Swedish and mental math with a few protected minutes each, then one of the two games, then reading in the evening. The hardest work gets your best hours, and nothing demanding goes in the hour before training. The streak counts days you reach your XP goal, and every 7 of them earn a freeze for a missed day. Edit the week, the cap and the priorities in <a href='#/calendar/settings'>Calendar, Settings</a>.</p>"));
+  if (!plan.light || lightDay(todayKey())) main.appendChild(btn(lightDay(todayKey()) ? "Back to a normal day" : "Make today a light day", "ghost sm lightbtn", function () { lightSet(todayKey(), !lightDay(todayKey())); homeRedraw(); }));
   drawGoal(side, now); drawGoalCard(side); if (!down) drawHealthCard(side); drawTonight(side); drawFinCard(side);
   drawHomeMarkets(box); drawHomeEcon(box); drawHomeNews(box); drawTiles(box, now);
   var foot = el("p", "hfoot"); foot.innerHTML = '<span id="savetag"></span> · <a href="#/sync">Sync, backup and install</a> · <a href="#/method">How this works</a>'; box.appendChild(foot); drawSaveTag();
@@ -222,6 +228,6 @@ function drawProgress(box) {
   a.innerHTML = '<div class="sech2"><h3>Twelve weeks</h3><span>minutes studied</span></div>' + stackChart(cols); drawGoal(side, now);
   var keys = Object.keys(sum).filter(function (c) { return sum[c] >= 1; }).sort(function (x, y) { return sum[y] - sum[x]; }), w = el("section", "panel"); w.innerHTML = '<div class="sech2"><h3>Where it went</h3><span>twelve weeks</span></div>' + (keys.length ? "" : '<p class="pnote">Nothing timed yet. It counts as you study.</p>');
   keys.forEach(function (c) { var r = el(c === "other" ? "div" : "a", "gline", '<span class="gt"><b>' + esc(chartName(c)) + "</b><small>" + fmtMin(Math.round(sum[c])) + '</small><span class="gb"><i style="width:' + Math.round(100 * sum[c] / sum[keys[0]]) + '%"></i></span></span>'); if (c !== "other") r.href = trackHref(c); paint(r, c); w.appendChild(r); });
-  side.appendChild(w); var left = el("div", "wside"); left.appendChild(a); drawAhead(left, now); drawBehind(left, now); g.appendChild(left); g.appendChild(side); box.appendChild(g);
+  side.appendChild(w); var left = el("div", "wside"); left.appendChild(a); drawWorking(left); drawAhead(left, now); drawBehind(left, now); g.appendChild(left); g.appendChild(side); box.appendChild(g);
   var r2 = el("div", "row"); r2.style.marginTop = "18px"; [["#/calendar/month", "Day by day"], ["#/skills", "Levels"], ["#/trophies", "Trophies"], ["#/calendar/settings", "Change the daily goal"]].forEach(function (x) { var l = el("a", "act ghost", x[1]); l.href = x[0]; r2.appendChild(l); }); box.appendChild(r2);
 }

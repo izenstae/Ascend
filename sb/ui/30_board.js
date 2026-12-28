@@ -153,6 +153,7 @@ function drawPlay(host) {
   host.innerHTML = "";
   var c = COURSES.chess;
   if (!game) {
+    drawMisses(host);
     var p = el("div", "panel");
     p.innerHTML = '<div class="ph"><h3>New game</h3><span>every move graded against the engine</span></div>' +
       '<p class="pnote">Pick a level and a colour. After each of your moves the engine says whether it was Best, Good, an Inaccuracy, a Mistake or a Blunder, and what it would have played; the game feeds your chess level. Start at level 1 and move up when you win two in a row.</p>';
@@ -184,6 +185,18 @@ function drawPlay(host) {
   grid.appendChild(left); grid.appendChild(right); host.appendChild(grid);
   drawPlaySide(); drawPlayFeed(null);
   if (!game.over && game.s.side !== game.color) engineTurn();
+}
+/* positions from your own games where you went wrong, asked again */
+function drawMisses(host) {
+  var due = chlMissDue(HUB.chess, Date.now()); if (!due.length) return;
+  var x = due[0], S = chFromFen(x.f), t = Date.now(), p = el("div", "panel missbox"), done = false; p.style.marginBottom = "16px";
+  p.innerHTML = '<div class="ph"><h3>From your own games</h3><span>' + plural(due.length, "position") + ' to fix</span></div><p class="pnote">You played ' + esc(x.s) + " here and it cost you. " + (S.side > 0 ? "White" : "Black") + " to move: find the better one.</p>";
+  var say = el("div", "misssay"), b = boardWidget(x.f, { flip: S.side < 0, interactive: true, onMove: function (m) {
+    if (done) return; done = true; var san = chSan(S, m), j = san === x.b ? null : chJudge(S, m, 4, 300000), ok = !j || j.grade === "Best" || j.grade === "Good";
+    chlMissDid(x, ok, Date.now()); logDay("chess", Math.min(180, (Date.now() - t) / 1000), 1, ok ? 1 : 0); if (ok) gmGain("chess", 5, "Mistake fixed"); saveSoon();
+    say.innerHTML = '<p class="pnote"><b>' + (ok ? "Right." : "Not yet.") + "</b> " + (san === x.b ? esc(x.b) + " it is." : "The engine's move is <b>" + esc(x.b) + "</b>.") + " " + (ok ? x.r >= 2 ? "That one is fixed." : "Once more in a week." : "It comes back in two days.") + "</p>";
+    say.appendChild(btn(due.length > 1 ? "Next position" : "Done", "go", function () { host.innerHTML = ""; drawPlay(host); })); } });
+  p.appendChild(b); p.appendChild(say); host.appendChild(p);
 }
 /* on a phone the board starts below the fold: bring it up under the top bar */
 function showBoard() {

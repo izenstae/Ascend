@@ -51,7 +51,7 @@
     ] });
   add({ id: "he_read", mode: "heread", pass: 8, of: 10, title: "Reading pointed words", sub: "Put the letters and points together", gist: "Decode real words syllable by syllable until the eye does it alone. Reading is the gateway to every other skill in Hebrew.",
     blocks: [
-      { t: "p", x: "Decoding is a skill like any other: it gets automatic with reps and feedback. The drill shows a pointed word and asks for its pronunciation. Go slowly at first; the speed gate tightens as you climb the boxes, and in a few weeks you will read a word before you have consciously seen its letters." },
+      { t: "p", x: "Decoding is a skill like any other: it gets automatic with reps and feedback. The drill shows a pointed word and asks for its pronunciation. Go slowly at first; your speed is shown as its own score, and in a few weeks you will read a word before you have consciously seen its letters." },
       { t: "rule", x: "stress is on the LAST syllable in most words (shaLOM; YEled is an exception: segolate nouns stress the first)\nthe definite article הַ doubles the next consonant: הַסֵּפֶר = ha-SE-fer", note: "Segolates (two segols: יֶלֶד, סֵפֶר, מֶלֶךְ) stress the first syllable. Everything else, last syllable, unless you are reading Biblical text with its own accents." },
       { t: "key", x: "Consonant, vowel, consonant, vowel. Stress last unless segolate. The points come off later; the sound stays." },
       { t: "how", drill: "Reading", ask: "How is this word pronounced?", steps: ["Read right to left, one consonant and its vowel at a time.", "Pick the transliteration.", "Say it with the stress on the last syllable."], tip: "Trace the word with a finger as you read: it keeps the eye from jumping ahead." }

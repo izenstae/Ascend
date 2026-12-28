@@ -27,14 +27,14 @@ function drawWeek(box) {
   for (d = 0; d < 7; d++) {
     var col = el("div", "col" + (d === wd ? " today" : "")); col.style.height = (endH - startH) * hourPx + "px";
     if (S.rest !== 0) { var nt = plNight(S, d, dks[d]); if (nt.start > plMins(S.wake)) band(col, startH * 60, nt.start, "sleep"); band(col, nt.end, nt.bed, "wind down"); band(col, nt.bed, endH * 60, "sleep"); }
-    plBusy(S, d, dks[d]).forEach(function (b) { if (b.t / 60 <= startH || b.f / 60 >= endH) return; var e = el("div", "evt " + b.k, "<b>" + esc(b.n) + "</b>" + plFmt(b.f) + "–" + plFmt(b.t)); e.style.top = ((Math.max(b.f / 60, startH) - startH) * hourPx) + "px"; e.style.height = Math.max(14, (Math.min(b.t / 60, endH) - Math.max(b.f / 60, startH)) * hourPx - 2) + "px"; e.title = b.n + " " + plFmt(b.f) + "–" + plFmt(b.t) + (b.cal ? " · " + b.cal : ""); col.appendChild(e); });
+    plTravel(S, d, dks[d]).concat(plBusy(S, d, dks[d]), plMeals(S, d, dks[d])).forEach(function (b) { if (b.t / 60 <= startH || b.f / 60 >= endH) return; var e = el("div", "evt " + b.k, "<b>" + esc(b.n) + "</b>" + plFmt(b.f) + "–" + plFmt(b.t)); e.style.top = ((Math.max(b.f / 60, startH) - startH) * hourPx) + "px"; e.style.height = Math.max(14, (Math.min(b.t / 60, endH) - Math.max(b.f / 60, startH)) * hourPx - 2) + "px"; e.title = b.n + " " + plFmt(b.f) + "–" + plFmt(b.t) + (b.cal ? " · " + b.cal : ""); col.appendChild(e); });
     if (d === wd) plan.blocks.forEach(function (b) { if (!b.at) return; var e = el("div", "evt study on" + (b.school ? " school" : "") + (b.deferred ? " deferred" : ""), "<b>" + esc(blockLabel(b)) + "</b>" + b.min + " min"); e.style.top = ((b.at.f / 60 - startH) * hourPx) + "px"; e.style.height = Math.max(14, b.min / 60 * hourPx - 2) + "px"; paint(e, b.skill); e.title = blockLabel(b) + " · " + plFmt(b.at.f) + "–" + plFmt(b.at.t); col.appendChild(e); });
     else if (planned[dks[d]]) weekSpans(planned[dks[d]]).forEach(function (x) { var e = el("div", "evt study next", "<b>Study " + fmtMin(x.min) + "</b>" + plFmt(x.f) + "–" + plFmt(x.t)); e.style.top = ((x.f / 60 - startH) * hourPx) + "px"; e.style.height = Math.max(14, (x.t - x.f) / 60 * hourPx - 2) + "px"; e.title = x.names.join(", "); col.appendChild(e); });
     else { var free = plFree(S, d, dks[d]); free.forEach(function (f) { var e = el("div", "evt study", "<b>free</b>" + plFmt(f.f) + "–" + plFmt(f.t)); e.style.opacity = ".35"; e.style.top = ((f.f / 60 - startH) * hourPx) + "px"; e.style.height = Math.max(14, (f.t - f.f) / 60 * hourPx - 2) + "px"; col.appendChild(e); }); }
     w.appendChild(col);
   }
   var ww = el("div", "weekwrap"); ww.appendChild(w); box.appendChild(ww);
-  box.appendChild(el("div", "legend", '<span><i class="dot k-class"></i>class</span><span><i class="dot k-hockey"></i>training, game or travel</span><span>study blocks are in their track\'s color; pale ones are planned or free time on other days</span>'));
+  box.appendChild(el("div", "legend", '<span><i class="dot k-class"></i>class</span><span><i class="dot k-hockey"></i>training, game or travel</span><span><i class="dot k-meal"></i>meal</span><span><i class="dot k-travel"></i>getting there and back</span><span>study blocks are in their track\'s color; pale ones are planned or free time on other days</span>'));
   var p = el("div", "panel"); p.style.marginTop = "16px";
   p.innerHTML = '<div class="ph"><h3>Today\'s blocks</h3><a href="#/home">Today ›</a></div><div class="clist">' + (plan.blocks.length ? plan.blocks.map(function (b) { return '<div><span>' + (b.at ? plFmt(b.at.f) + "–" + plFmt(b.at.t) + " · " : "") + esc(blockLabel(b)) + '<small>' + esc(b.why) + '</small></span><b>' + b.min + ' min</b></div>'; }).join("") : '<div><span>No blocks today.</span></div>') + '</div><p class="pnote">Blocks are placed in your free windows from now onward and never split. Mark them done on Today; a block also counts as done once its track has logged that many minutes.</p>';
   box.appendChild(p);
@@ -129,7 +129,7 @@ function drawImported(S) {
       var all = [].concat.apply([], parsed).filter(function (c) { return c.ev.length; });
       if (!all.length) { toast("No timed events found in " + (files.length > 1 ? "those files" : "that file") + ". Is it an .ics export?", ""); return; }
       S.cals = icsMerge(S.cals, all, Date.now()); S.at = Date.now(); saveSoon();
-      var set = Object.assign.apply(null, [{}].concat(all.map(function (c) { return c.setup || {}; }))), said = Object.keys(set).map(function (k) { S[k] = set[k]; return k === "season" ? (set[k] ? "no daily limit, in season" : "daily limits on") : k === "wake" ? "up by " + plFmt(plMins(set[k])) : k === "sleep" ? "latest bedtime " + plFmt(plMins(set[k])) : k === "rest" ? set[k] + " hours of sleep" : "biggest day " + PL_DAYS[set[k]]; });
+      var set = Object.assign.apply(null, [{}].concat(all.map(function (c) { return c.setup || {}; }))), said = Object.keys(set).map(function (k) { S[k] = set[k]; return k === "season" ? (set[k] ? "in season" : "daily limits on") : k === "wake" ? "up by " + plFmt(plMins(set[k])) : k === "sleep" ? "latest bedtime " + plFmt(plMins(set[k])) : k === "rest" ? set[k] + " hours of sleep" : "biggest day " + PL_DAYS[set[k]]; });
       toast("Imported " + all.map(function (c) { return esc(c.name) + " (" + plural(c.ev.length, "event") + ")"; }).join(", ") + "." + (said.length ? " Set: " + esc(said.join(", ")) + "." : ""), "");
       route();
     }).catch(function (e) { toast("Could not read the file: " + esc(e.message || e), ""); });
@@ -177,6 +177,24 @@ function projectCard(p, today) {
     (W.short >= 15 ? '<p class="pnote">' + plHours(Math.round(W.short)) + ' of the goal has no free time this week.</p>' : "") + '</div>';
   return c;
 }
+/* meals and the way to things: both are kept free, and study goes in the gaps that are left */
+function drawMeals(S) {
+  var p = el("div", "panel"); p.style.marginTop = "16px"; p.id = "meals";
+  p.innerHTML = '<div class="ph"><h3>Meals and travel</h3><span>kept free every day</span></div><p class="pnote">A meal goes as near its usual time as your classes and training allow, and gets shorter only when nothing longer fits. Study goes in the gaps that are left. 0 minutes turns a meal or a trip off.</p>';
+  function save() { S.at = Date.now(); saveSoon(); }
+  function num(v, most, name, put) { var i = el("input"); i.type = "number"; i.min = 0; i.max = most; i.step = 5; i.value = v; i.setAttribute("aria-label", name); i.onchange = function () { var x = Math.max(0, Math.min(most, Math.round(+i.value || 0))); i.value = x; put(x); save(); }; return i; }
+  var M = S.meals || (S.meals = plMealsNew()), T = S.travel || (S.travel = plTravelNew()), g = el("div", "mealsets");
+  if (!M.mwf) M.mwf = plMealsNew().mwf;
+  [["Monday, Wednesday, Friday", M.mwf, plMealsNew().mwf], ["Other days", M, plMealsNew()]].forEach(function (G) { var sec = el("div", "mealg"); sec.appendChild(el("h4", "", G[0])); g.appendChild(sec); PL_MEALS.forEach(function (x) {
+    var m = G[1][x[0]] || (G[1][x[0]] = G[2][x[0]]), r = el("div"), t = el("input"); t.type = "time"; t.value = m.at; t.setAttribute("aria-label", x[1] + ", usual time, " + G[0]); t.onchange = function () { if (!t.value) { t.value = m.at; return; } m.at = t.value; save(); };
+    r.appendChild(el("b", "", x[1])); r.appendChild(t); r.appendChild(num(m.m, 120, x[1] + ", minutes, " + G[0], function (v) { m.m = v; })); r.appendChild(el("span", "", "min")); sec.appendChild(r);
+  }); });
+  p.appendChild(g);
+  var h = el("div", "mealg trip"); h.appendChild(el("h4", "", "Getting there")); [["class", "To class"], ["practice", "To practice and games"], ["workout", "To workouts"], ["meeting", "To team meetings"]].forEach(function (x) { var r = el("div"); r.appendChild(el("b", "", x[1])); r.appendChild(num(T[x[0]] == null ? plTravelNew()[x[0]] : T[x[0]], 120, x[1] + ", minutes each way", function (v) { T[x[0]] = v; })); r.appendChild(el("span", "", "min each way")); h.appendChild(r); });
+  p.appendChild(h);
+  p.appendChild(el("p", "pnote", "Workouts and team meetings are told apart by their name in your calendar: lift, gym or workout; meeting, film or video. The numbers here are guesses until you change them."));
+  return p;
+}
 function drawCalSettings(box) {
   var S = HUB.plan;
   var wk = el("div", "panel"); wk.innerHTML = '<div class="ph"><h3>Your week</h3><span>classes, hockey and anything fixed</span></div><p class="pnote">Add every recurring commitment with its day and time. The planner leaves a buffer around each one, keeps study out of them, lowers the daily cap on hockey days and on days with five or more busy hours, and never schedules anything after your sleep cutoff.</p>';
@@ -196,6 +214,7 @@ function drawCalSettings(box) {
   form.appendChild(btn("Add", "go sm", function () { if (!nm.value.trim() || !f.value || !t.value) return; var ds = { one: [curD], mwf: [1, 3, 5], tth: [2, 4], wk: [1, 2, 3, 4, 5], all: [0, 1, 2, 3, 4, 5, 6] }[days.value]; ds.forEach(function (d) { S.week[d] = S.week[d] || []; S.week[d].push({ n: nm.value.trim(), k: kind.value, f: f.value, t: t.value }); }); S.at = Date.now(); saveSoon(); route(); }));
   wk.appendChild(form);
   box.appendChild(wk);
+  box.appendChild(drawMeals(S));
   box.appendChild(drawFeeds(S));
   box.appendChild(drawImported(S));
   box.appendChild(drawProjects(S));
@@ -205,26 +224,27 @@ function drawCalSettings(box) {
   var g = el("div", "grid3");
   function num(label, key, min, max, step, help) { var w = el("div", "field"); w.innerHTML = '<label class="f">' + label + '</label>'; var i = el("input"); i.type = "number"; i.min = min; i.max = max; i.step = step || 1; i.value = S[key]; i.onchange = function () { S[key] = +i.value; S.at = Date.now(); saveSoon(); }; w.appendChild(i); if (help) w.appendChild(el("div", "hint", help)); return w; }
   function time(label, key, help) { var w = el("div", "field"); w.innerHTML = '<label class="f">' + label + '</label>'; var i = el("input"); i.type = "time"; i.value = S[key]; i.onchange = function () { S[key] = i.value; S.at = Date.now(); saveSoon(); }; w.appendChild(i); if (help) w.appendChild(el("div", "hint", help)); return w; }
-  var sw = el("div", "field"); sw.innerHTML = '<label class="f" for="season">Daily limit</label><select id="season"><option value="0">use the limits here</option><option value="1">no limit, in season</option></select><div class="hint">In season the plan may use all the free time around classes and training. Schoolwork goes first. Sleep, wind-down and recovery after training stay free.</div>';
+  var sw = el("div", "field"); sw.innerHTML = '<label class="f" for="season">Daily limit</label><select id="season"><option value="0">out of season: the limits here</option><option value="1">in season: one limit, deadlines on top</option></select><div class="hint">In season, schoolwork with a real deadline has no limit, and everything else shares one daily limit. Sleep, wind-down and recovery after training stay free either way.</div>';
   var ss = sw.querySelector("select"); ss.value = S.season ? "1" : "0"; ss.onchange = function () { S.season = ss.value === "1"; S.at = Date.now(); saveSoon(); route(); }; g.appendChild(sw);
+  if (S.season) g.appendChild(num("Limit in season, without deadlines", "seasonCap", 10, 300, 5, "Series 63, lessons, Swedish, Quant, games and reading together. Homework, assignments and exam work come on top."));
   if (!S.season) {
-  g.appendChild(num("Share of free time for the skills, %", "share", 0, 100, 5, "Each day's budget is this share of its free time, after classes, hockey, everything on your calendars and assignment work. 0 turns it off and every day gets the cap."));
-  g.appendChild(num("Most study minutes on a day", "cap", 10, 300, 5, "The ceiling on an open day. Reviews, lessons, applied sessions, Polymath and school blocks all count inside it; homework and assignment blocks are reserved on top."));
+  g.appendChild(num("Share of free time for the skills, %", "share", 0, 100, 5, "Extra time on top of what school, Swedish and Quant need that day: this share of what your calendar leaves free. Games and reading come out of it. 0 turns it off and every day may fill its limit."));
+  g.appendChild(num("Most study minutes on a day", "cap", 10, 300, 5, "The ceiling on an open day. Homework, assignments, Series 63 hours, reviews, lessons, games and reading all count inside it. Work with a deadline stays on even when it needs more."));
   g.appendChild(num("Cap on hockey days", "hockeyCap", 5, 300, 5, "Lower, because you are tired and the day is short. Also used after a short night."));
   g.appendChild(num("Cap on game and travel days", "gameCap", 0, 300, 5, "Short reviews, a page or two and what school needs. Nothing new. An event named game, vs, away, bus or flight counts, or pick Game or travel for it."));
   g.appendChild(num("Cap on heavy days (5+ busy hours)", "heavyCap", 5, 300, 5, ""));
   }
-  var bw = el("div", "field"); bw.innerHTML = '<label class="f" for="bigday">Biggest day of the week</label><select id="bigday"><option value="">none, spread it evenly</option>' + PL_DAYS.map(function (n, i) { return '<option value="' + i + '">' + n + '</option>'; }).join("") + '</select><div class="hint">Gets the longest project session, the school lessons that could go on any day, one more new lesson and extra reading. Sleep that night is protected like any other.</div>';
+  var bw = el("div", "field"); bw.innerHTML = '<label class="f" for="bigday">Biggest day of the week</label><select id="bigday"><option value="">none, spread it evenly</option>' + PL_DAYS.map(function (n, i) { return '<option value="' + i + '">' + n + '</option>'; }).join("") + '</select><div class="hint">Gets the longest project session, the school lessons that could go on any day, and extra reading. Sleep that night is protected like any other.</div>';
   var bs = bw.querySelector("select"); bs.value = S.big == null ? "" : String(S.big); bs.onchange = function () { S.big = bs.value === "" ? null : +bs.value; S.at = Date.now(); saveSoon(); route(); }; g.appendChild(bw);
-  g.appendChild(num("New lessons a day, at most", "newPerDay", 0, 6, 1, "Across every skill, never two in one skill. Two is a cautious default: no study fixes the number, but it keeps the reviews from piling up."));
+  g.appendChild(num("New lessons a day, at most", "newPerDay", 0, 6, 1, "Outside MATH 250 and STAT 455, and never two in one skill. Two is a cautious default: no study fixes the number, but it keeps the reviews from piling up."));
   var hw = el("div", "field"); hw.innerHTML = '<label class="f" for="holdnew">New lessons and the reviews they bring</label><select id="holdnew"><option value="1">add a lesson when its reviews will fit</option><option value="0">always add lessons</option></select><div class="hint">A new lesson waits when the next five weeks cannot hold the reviews it brings. While a skill has more reviews due than one sitting can finish, it gets a second sitting in place of a new lesson, and no skill starts new lessons. School courses are never held.</div>';
   var hs = hw.querySelector("select"); hs.value = S.hold === false ? "0" : "1"; hs.onchange = function () { S.hold = hs.value === "1"; S.at = Date.now(); saveSoon(); }; g.appendChild(hw);
   g.appendChild(num("Smallest block, minutes", "minBlock", 5, 30, 1, ""));
-  g.appendChild(num("Buffer around commitments, minutes", "buffer", 0, 60, 5, "Getting there and back."));
-  g.appendChild(num("Break between blocks, minutes", "gap", 0, 30, 5, "Counted in the time the plan says you will finish."));
+  g.appendChild(num("Buffer around commitments, minutes", "buffer", 0, 60, 5, "Kept free on both sides of every event. Where the travel time below is longer, that is used instead."));
+  g.appendChild(num("Break between blocks, minutes", "gap", 0, 30, 5, "Five minutes longer after about 45 minutes of work. Counted in the time the plan says you will finish."));
   g.appendChild(num("Hours of sleep a night", "rest", 0, 11, 0.5, "Kept free every night. An early morning brings bedtime forward, and a late game moves the next day's start. 0 turns this off."));
   g.appendChild(num("Wind-down before bed, minutes", "wind", 0, 180, 15, "Nothing is planned in it."));
-  g.appendChild(num("Recovery after training, minutes", "recover", 0, 180, 15, "Shower, eat, get home. Nothing is planned in it."));
+  g.appendChild(num("Recovery after training, minutes", "recover", 0, 180, 15, "Shower and get home. Nothing is planned in it, though a meal may be."));
   g.appendChild(time("Up by", "wake", "No block before this, and none before training that starts within two hours of it."));
   function early(label, key, type, help) { var w = el("div", "field"); w.innerHTML = '<label class="f" for="early_' + key + '">' + label + '</label>'; var i = el("input"); i.type = type; i.id = "early_" + key; i.value = (S.early || {})[key] || ""; i.onchange = function () { if (key === "wake" && !i.value) { i.value = (S.early || PL_EARLY).wake; return; } S.early = Object.assign({ from: "", to: "", wake: PL_EARLY.wake }, S.early); S.early[key] = i.value; S.at = Date.now(); saveSoon(); }; w.appendChild(i); w.appendChild(el("div", "hint", help)); return w; }
   g.appendChild(early("Early mornings start", "from", "date", "Before this date, mornings start at the later time below, and hockey before it (practice, lift, film) is left out. Games and trips always stay. Blank: no start date."));
@@ -237,12 +257,12 @@ function drawCalSettings(box) {
   gw.appendChild(gi); g.appendChild(gw);
   st.appendChild(g);
   box.appendChild(st);
-  var pr = el("div", "panel"); pr.style.marginTop = "16px"; pr.innerHTML = '<div class="ph"><h3>Priorities</h3><span>who gets the budget first</span></div><p class="pnote">School is always first and always on. For the rest: 3 = focus (first pick for new lessons), 2 = normal, 1 = light (reviews mostly), 0 = paused (nothing scheduled; reviews still wait). For Polymath, 3 plans the whole page goal before new lessons, 2 shares the time with them, and 1 plans the minimum that keeps the streak.</p>';
+  var pr = el("div", "panel"); pr.style.marginTop = "16px"; pr.innerHTML = '<div class="ph"><h3>Priorities</h3><span>what is on, and how much</span></div><p class="pnote">Time goes out in this order: school (deadlines, then your courses, then Series 63), Swedish and Quant with a few protected minutes each, chess or poker on alternate days, then Polymath. Here you choose how much of each: 3 or 2 = the full share, 1 = light (reviews, no new lessons), 0 = paused (nothing scheduled, progress kept). A language you take off pause spreads its overdue reviews over several weeks.</p>';
   var pg = el("div", "prio");
   var tracks = [["poker", "Poker"]].concat(hubSkills().map(function (cid) { return [cid, COURSES[cid].name]; })).concat([["polymath", "Polymath"]]);
   SCHOOL_COURSES.forEach(function (sc) { pg.innerHTML += '<span>' + esc(sc.code) + ' · ' + esc(sc.name) + '</span><span class="tag school">school: always first</span>'; });
-  tracks.forEach(function (t) { var lab = el("span", "", esc(t[1])), sel = el("select"); [["3", "3 · focus"], ["2", "2 · normal"], ["1", "1 · light"], ["0", "0 · paused"]].forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; if (String(plPriority(S, t[0])) === o[0]) op.selected = true; sel.appendChild(op); }); sel.onchange = function () { S.priority[t[0]] = +sel.value; S.at = Date.now(); saveSoon(); }; pg.appendChild(lab); pg.appendChild(sel); });
-  pr.appendChild(pg); box.appendChild(pr);
+  tracks.forEach(function (t) { var lab = el("span", "", esc(t[1])), sel = el("select"); [["3", "3 · focus"], ["2", "2 · normal"], ["1", "1 · light"], ["0", "0 · paused"]].forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; if (String(plPriority(S, t[0])) === o[0]) op.selected = true; sel.appendChild(op); }); sel.onchange = function () { planPriority(t[0], +sel.value); }; pg.appendChild(lab); pg.appendChild(sel); });
+  pr.appendChild(pg); box.appendChild(pr); drawReviewSettings(box);
   var pc = el("div", "panel"); pc.style.marginTop = "16px"; pc.innerHTML = '<div class="ph"><h3>Your pace</h3><span>how long work really takes you</span></div><p class="pnote">Reviews, lessons, conversations, dictations, games, timed sets and recall are timed while you are active, and the next estimates move toward what it took. Recent sessions count most. The plan uses these numbers.</p>';
   var names = { review: "reviews", lesson: "lessons", card: "flashcards", conv: "conversations", listen: "dictation", write: "writing", play: "games", rush: "tactics rush", timed: "timed sets", board: "whiteboard", recall: "recall" }, rows = Object.keys(HUB.pace).filter(function (k) { return HUB.pace[k].n; }).sort();
   var rp = pmReadPace(PM), wt = (pmActive(PM) || {}).id; if (wt) rp.per = pmReadPace(PM, wt).per;
@@ -371,12 +391,13 @@ function qtTitle(G) { return G.group === "open" ? "OpenQuant " + G.name : G.name
 function qtClock(ms) { var t = Math.ceil(ms / 1000); return t >= 60 ? Math.floor(t / 60) + ":" + ("0" + t % 60).slice(-2) : String(t); }
 function drawQuant(box, gid, inCourse) {
   var S = HUB.quant;
+  if (gid === "today") { drawQuantToday(box); return; }
   if (!gid) {
     var lv = qtLevel(S);
     if (!inCourse) box.innerHTML = '<div class="vhead"><div><h1>Quant games</h1><p>Timed games like the ones quant firms screen with: Zetamac\'s arithmetic at its default settings, the Optiver 80 in 8 as applicants report it, all of OpenQuant\'s games, plus sequences, estimation, percentages and odds. No stakes; your score over time is the progress.</p></div></div>';
-    var three = qtToday(S, todayKey(), dayKey), left = three.filter(function (x) { return !x.done; }).length;
-    var hero = el("div", "hero"); hero.innerHTML = '<div class="kick">Level: ' + esc(lv.name) + '</div><h2>' + (left ? left < 3 ? "Today's three: " + left + " to go" : "Today's three" : "Today's three are done") + '</h2><p>Three short games a day, picked for you: what is slow, one arithmetic game, and what you have left longest. They are not counted against your study budget.</p>' +
-      '<div class="qthree">' + three.map(function (x, i) { var G = qtGame(x.id); return '<a href="#/quant/' + G.id + '"' + (x.done ? ' class="done"' : "") + '><small>' + (x.done ? "Done" : i + 1) + '</small><b>' + esc(qtTitle(G)) + '</b></a>'; }).join("") + '</div>'; box.appendChild(hero);
+    var B = qtTodayBlock(), left = B.steps.filter(function (x) { return !x.done; }).length;
+    var hero = el("div", "hero"); hero.innerHTML = '<div class="kick">Level: ' + esc(lv.name) + '</div><h2>' + (left ? "Today's block" : "Today's block is done") + '</h2><p>One short block a day, 10 to 15 minutes, counted in your study time: accuracy first, then speed. One or two timed games is enough for a normal day' + (B.games > QT_GAMES_DAY ? ', and today has had ' + B.games : '') + '.</p>' +
+      '<div class="qthree">' + B.steps.map(function (x, i) { return '<a href="#/quant/today"' + (x.done ? ' class="done"' : "") + '><small>' + (x.done ? "Done" : i + 1) + '</small><b>' + esc(qtStepText(x)[0]) + '</b></a>'; }).join("") + '</div>'; box.appendChild(hero);
     QT_SETS.forEach(function (Z) {
       box.appendChild(el("div", "qset", "<h3>" + esc(Z.name) + "</h3><span>" + esc(Z.sub) + "</span>"));
       var grid = el("div", "qgrid"); box.appendChild(grid);
@@ -413,7 +434,7 @@ function startQuant(gid) {
   clearTimeout(qwait);
   qrun = { g: gid, step: step, t0: Date.now(), end: Date.now() + G.secs * 1000, score: 0, n: 0, q: null, over: false, by: {} };
   if (gid === "slow") qrun.spots = qtSpots(HUB.quant).slice(0, 5).map(function (x) { return x.f; });
-  if (G.mode) qbStart(); else { qrun.q = qtQuestion(gid, qrun); qrun.at = Date.now(); qrun.k = {}; }
+  if (G.mode) qbStart(); else { qrun.q = qtQuestion(gid, qrun); qrun.at = Date.now(); qrun.k = {}; qrun.w = {}; qrun.marks = []; }
   route();
 }
 /* the seconds each kind of question takes, slowest first */
@@ -429,10 +450,12 @@ function qtAnswered(ok, shown) {
   var G = qtAt(qrun.g, qrun.step), q = qrun.q;
   qrun.n++; if (ok) qrun.score++; else if (G.mc) qrun.score--;
   /* tenths of a second on this kind of question; a long pause is somebody at the door, not arithmetic */
-  if (ok && QT_TIMED[qrun.g]) { var f = qtFine(q), took = Math.min(200, Math.round((Date.now() - qrun.at) / 100)); qrun.k[f] = qrun.k[f] || [0, 0]; qrun.k[f][0]++; qrun.k[f][1] += took; }
+  if (ok && QT_TIMED[qrun.g]) { var f = qtFine(q), took = Math.min(200, Math.round((Date.now() - qrun.at) / 100)); qrun.k[f] = qrun.k[f] || [0, 0]; qrun.k[f][0]++; qrun.k[f][1] += took; if (qrun.slip) qrun.w[f] = (qrun.w[f] || 0) + 1; }
+  qrun.marks.push(ok && !qrun.slip ? 1 : 0); qrun.slip = false;
   var k = q.kind; qrun.by[k] = qrun.by[k] || [0, 0]; qrun.by[k][0]++; if (ok) qrun.by[k][1]++;
   var li = el("i", ok ? "" : "no", esc(q.q.replace(" ≈ ?", "").replace(", ?", "")) + (q.q.indexOf("?") >= 0 && q.choices ? " → " : " = ") + esc(q.show || String(Math.round(q.a * 100) / 100)) + (ok ? "" : " (you: " + esc(shown) + ")"));
   $("qlog").prepend(li); $("qscore").textContent = qrun.score;
+  if (qrun.block && qtClimb(qrun.marks)) { qrun.early = 1; endQuant($("qhost")); return; }
   if (G.mc && qrun.n >= G.count) { endQuant($("qhost")); return; }
   qrun.q = qtQuestion(qrun.g, qrun); qrun.at = Date.now();
   qtShowQ();
@@ -462,7 +485,7 @@ function drawQuantRun(host) {
     inp.oninput = function () {
       clearTimeout(qwait);
       var v = inp.value, q = qrun.q;
-      if (!v.trim() || !qtCheck(q, v)) return;
+      if (!v.trim() || !qtCheck(q, v)) { if (G.noSkip && v.replace(/[^0-9]/g, "").length >= String(Math.abs(q.a)).length) qrun.slip = true; return; }   /* a whole wrong answer: right in the end, but not the first time */
       if (G.exact) { qtAnswered(true, v); return; }
       qwait = setTimeout(function () { if (qrun && !qrun.over && qrun.q === q && inp.value === v) qtAnswered(true, v); }, 600);
     };
@@ -480,14 +503,24 @@ function qtTick(host) {
 function endQuant(host) {
   if (qrun.over) return;
   qrun.over = true; clearTimeout(qwait);
-  var G = qtAt(qrun.g, qrun.step), R = qtRecord(HUB.quant, qrun.g, qrun.score, qrun.n, Date.now(), qrun.step, qrun.k), up = qtStepFor(HUB.quant, qrun.g) > qrun.step, secs = Math.min(G.secs, Math.round((Date.now() - qrun.t0) / 1000));
+  var G = qtAt(qrun.g, qrun.step); if (qrun.early) { qtStopped(host, G); return; }
+  var R = qtRecord(HUB.quant, qrun.g, qrun.score, qrun.n, Date.now(), qrun.step, qrun.k, qrun.w), up = qtStepFor(HUB.quant, qrun.g) > qrun.step, secs = Math.min(G.secs, Math.round((Date.now() - qrun.t0) / 1000));
   gmGain(null, Math.max(0, Math.min(15, Math.round(qrun.score / 3))), null); logDay("quant", secs, 0, 0); saveSoon(); gmCheckTrophies();
   var right = Object.keys(qrun.by).reduce(function (t, k) { return t + qrun.by[k][1]; }, 0);
   host.innerHTML = '<div class="qres"><b>' + qrun.score + '</b><span>' + (G.mode ? { memory: "right answers", risk: "points from " + plural(qrun.n, "balloon"), flex: right + " right, " + (qrun.n - right) + " wrong", letters: right + " of " + qrun.n + " right, points for speed" }[G.mode] : G.mc ? right + ' right, ' + (qrun.n - right) + ' wrong of ' + qrun.n + ' answered in ' + qtClock(secs * 1000) + (secs >= 60 ? '' : 's') : 'right in ' + G.secs + ' seconds, ' + qrun.n + ' attempted') + ' · target ' + G.target + (R.newBest ? ' · <b style="font-size:14px;color:var(--gold)">new best</b>' : '') + '</span></div>' +
     '<p class="pnote" style="text-align:center">' + (R.median != null ? "Median of the last five: " + R.median + " (target " + R.target + ")." : "Five runs set a median; " + (5 - qtHistory(HUB.quant, qrun.g, 5, qrun.step).length) + " more to go.") + (up ? " <b>You have the target: " + QT_STEP_NAMES[qrun.step + 1] + " is next.</b>" : "") + (qrun.step === QT_TOP && G.marks && qrun.score >= G.target ? " " + (qtNextMark(HUB.quant, qrun.g) ? "Next mark: " + qtNextMark(HUB.quant, qrun.g) + (G.noSkip ? ", which is " + (G.secs / qtNextMark(HUB.quant, qrun.g)).toFixed(1) + " seconds a question." : ".") : "Every mark reached.") : "") + '</p>' +
     '<div class="stats">' + Object.keys(qrun.by).map(function (k) { return '<div class="stat"><b>' + qrun.by[k][1] + '/' + qrun.by[k][0] + '</b><span>' + esc(QT_KIND_NAMES[k] || k) + '</span></div>'; }).join("") + '</div>' + (G.mode ? qbReport(qrun, G) : "");
   if (QT_TIMED[G.id] && right) qtSpotsPanel(host, G.id);
-  var r = el("div", "row"); r.style.justifyContent = "center"; if (up) r.appendChild(btn("Play " + QT_STEP_NAMES[qrun.step + 1], "go", function () { qstep[qrun.g] = qrun.step + 1; startQuant(qrun.g); })); r.appendChild(btn("Again", up ? "ghost" : "go", function () { qstep[qrun.g] = qrun.step; startQuant(qrun.g); })); r.appendChild(btn("All games", "ghost", function () { qrun = null; go("#/c/quant/apply"); })); host.appendChild(r);
+  var r = el("div", "row"); r.style.justifyContent = "center"; if (qrun.block) r.appendChild(btn("Back to today's block", "go", function () { qrun = null; go("#/quant/today"); })); if (up) r.appendChild(btn("Play " + QT_STEP_NAMES[qrun.step + 1], "go", function () { qstep[qrun.g] = qrun.step + 1; startQuant(qrun.g); })); r.appendChild(btn("Again", up || qrun.block ? "ghost" : "go", function () { qstep[qrun.g] = qrun.step; startQuant(qrun.g); })); r.appendChild(btn("All games", "ghost", function () { qrun = null; go("#/c/quant/apply"); })); host.appendChild(r);
+}
+
+/* a set in today's block stopped because errors were climbing: the time and the kinds count, the score does not */
+function qtStopped(host, G) {
+  var by = {}, secs = Math.min(G.secs, Math.round((Date.now() - qrun.t0) / 1000));
+  Object.keys(qrun.k).forEach(function (f) { by[f] = [qrun.k[f][0], qrun.k[f][1], qrun.w[f] || 0]; });
+  qtLogSet(HUB.quant, "stop", by, Date.now()); logDay("quant", secs, 0, 0); saveSoon();
+  host.innerHTML = '<div class="qres"><b>Stop here</b><span>Errors were climbing, so the clock is off. Speed built on misses does not hold. The score is not counted.</span></div>';
+  var r = el("div", "row"); r.style.justifyContent = "center"; r.appendChild(btn("Back to today's block", "go", function () { qrun = null; go("#/quant/today"); })); host.appendChild(r);
 }
 
 /* ============================================================ LIBRARY and METHOD ============================================================ */
@@ -511,7 +544,7 @@ function drawLibrary(box, sub) {
 }
 function drawMethod(box, embedded) {
   if (!embedded) box.innerHTML = '<div class="vhead"><div><h1>How this works</h1><p>The rules the hub runs on, each with the evidence behind it.</p></div></div>';
-  METHOD.forEach(function (m) { var p = el("div", "panel"); p.style.marginBottom = "12px"; p.innerHTML = '<div class="ph"><h3>' + esc(m.title) + '</h3></div><p style="font-size:15px;margin-bottom:8px"><b>' + esc(m.one) + '</b></p><p class="pnote" style="margin-top:0">' + esc(m.body) + '</p><p class="hint">' + esc(m.src) + '</p>'; box.appendChild(p); });
+  METHOD.forEach(function (m) { var p = el("div", "panel"); p.style.marginBottom = "12px"; p.innerHTML = '<div class="ph"><h3>' + esc(m.title) + '</h3></div><p style="font-size:15px;margin-bottom:8px"><b>' + esc(m.one) + '</b></p><p class="pnote" style="margin-top:0">' + esc(m.body) + '</p><ul class="mrules">' + m.rules.map(function (r) { return '<li class="' + r[0] + '"><span>' + METHOD_LABELS[r[0]] + '</span>' + esc(r[1]) + '</li>'; }).join("") + '</ul><p class="hint">' + esc(m.src) + '</p>'; box.appendChild(p); });
 }
 
 /* ============================================================ SYNC, BACKUP, INSTALL, SETTINGS ============================================================ */
@@ -520,7 +553,7 @@ function syncLoadCfg() { try { var c = JSON.parse(STORE.get(SYNC_CFG_KEY) || "nu
 function syncSaveCfg() { storeKeep(SYNC_CFG_KEY, JSON.stringify({ token: sync.token, gist: sync.gist, login: sync.login, auto: sync.auto, device: sync.device, log: sync.log.slice(-40), at: sync.at, last: sync.last })); }
 function guessDevice() { var u = navigator.userAgent || ""; return /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /iPhone/.test(u) ? "iPhone" : /Android/.test(u) ? "Android" : /Macintosh/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows PC" : "Device"; }
 function syncLogAdd(kind, msg) { sync.log.push({ t: Date.now(), k: kind, m: msg }); if (sync.log.length > 40) sync.log.shift(); }
-function syncLocal() { var pr = pokerRaw(); var m3 = null; try { m3 = JSON.parse(STORE.get("math340-progress-v1") || "null"); } catch (e) {} return { v: 1, hub: hubSnapshot(), poker: pr.course ? syncNorm(pr.course) : null, pokerGame: pr.game, pokerSim: pr.sim ? Object.assign({ at: 0 }, pr.sim) : null, math340: m3, polymath: pmSnapshot(), life: lifeSnapshot(), devices: {} }; }
+function syncLocal() { var pr = pokerRaw(); var m3 = null; try { m3 = JSON.parse(STORE.get("math340-progress-v1") || "null"); } catch (e) {} return { v: 1, hub: hubSnapshot(), poker: pr.course ? syncNorm(pr.course) : null, pokerGame: pr.game, pokerSim: pr.sim ? Object.assign({ at: 0 }, pr.sim) : null, math340: m3, polymath: pmSnapshot(), life: lifeSnapshot(), homework: hwSnapshot(), revlog: reviewLogSnapshot(), devices: {} }; }
 /* for the sync file. Goals and tasks are left out here unless the caller locks them before they go (lifeTo) */
 function syncOut(life) { var x = syncLocal(); x.life = life ? lifeSnapshot(true) : null; return x; }
 /* a calendar link is a secret, so the file gets none. Restoring merges, so the links on a device stay */
@@ -548,7 +581,7 @@ function saveBackup() {
 }
 function syncApply(merged) {
   var before = hsCanon(syncLocal()), pk = function () { var p = pokerRaw(); return hsCanon([p.course && syncNorm(p.course), p.game, p.sim]); }, pkWas = pk();
-  hubHydrate(merged.hub); saveRelease(); saveNow(); pmApplySync(merged.polymath); lifeApplySync(merged.life);
+  hubHydrate(merged.hub); saveRelease(); saveNow(); pmApplySync(merged.polymath); lifeApplySync(merged.life); hwApplySync(merged.homework); reviewLogApply(merged.revlog);
   try { if (merged.poker) STORE.set(POKER_KEYS.course, JSON.stringify(Object.assign({ openLayer: hsNum(hsObj(pokerRaw().course).openLayer) }, merged.poker))); if (merged.pokerGame) STORE.set(POKER_KEYS.game, JSON.stringify(merged.pokerGame)); if (merged.pokerSim) STORE.set(POKER_KEYS.sim, JSON.stringify(merged.pokerSim)); if (merged.math340) STORE.set("math340-progress-v1", JSON.stringify(merged.math340)); } catch (e) {}
   beginAgain(); restartSchedule();   /* a device with nothing saved can receive the old dates here */
   var changed = hsCanon(syncLocal()) !== before;
@@ -560,7 +593,7 @@ function syncApply(merged) {
 /* a sync brought something in: the page on screen shows it, at the same place, unless you are in the middle of something there.
    A lesson, a game, a conversation, a proof, a course page or a search is left alone; the next page you open is up to date */
 function syncDraw() {
-  var p = curHash.split("/"), mid = view === "drill" || view === "library" || (view === "school" && !!schoolPage) || (view === "quant" && !!qrun && !qrun.over) ||
+  var p = curHash.split("/"), mid = view === "drill" || view === "library" || (view === "school" && !!schoolPage) || (view === "quant" && (!!qrun && !qrun.over || !!qset)) ||
     (view === "c" && (!!p[4] || p[3] === "apply" || p[3] === "library"));
   if (mid || pmEditing() || lifeEditing()) return;
   var y = window.scrollY; route(); window.scrollTo(0, y);

@@ -7,7 +7,7 @@
    (syncReq, syncFindGist, syncRead, syncWrite) is PokerPro's own
    sync.js with the file name switched; the merges are here.
    Shape of the gist file:
-     { v: 1, hub: <hub snapshot>, poker: <PokerPro snapshot>, pokerGame, pokerSim, math340: <Math 340 store>, polymath: <Polymath store>, life: <goals and tasks, sb/life.js>, devices }
+     { v: 1, hub: <hub snapshot>, poker: <PokerPro snapshot>, pokerGame, pokerSim, math340: <Math 340 store>, polymath: <Polymath store>, life: <goals and tasks, sb/life.js>, homework: <problem sets, sb/homework.js>, revlog: <one line per review, src/revlog.js>, devices }
    Polymath has its own top-level key (not a field of hub) because a device still on an older version
    passes unknown top-level keys through, but drops unknown fields inside hub.
    ============================================================ */
@@ -18,6 +18,10 @@ var hsPolyMerge = typeof pmMerge === "function" ? pmMerge : require("./polymath.
 var hsLifeMerge = typeof lfMerge === "function" ? lfMerge : require("./life.js").lfMerge;
 
 var hsS63Merge = typeof nfMerge === "function" ? nfMerge : require("./s63.js").nfMerge;
+
+var hsHwMerge = typeof hwMerge === "function" ? hwMerge : require("./homework.js").hwMerge;
+var hsLogMerge = typeof rlMerge === "function" ? rlMerge : require("../src/revlog.js").rlMerge;
+var hsPlanMerge = typeof plMergePlans === "function" ? plMergePlans : require("./planner.js").plMergePlans;
 
 var HS_FILE = "skillbuilder-progress.json";
 
@@ -181,7 +185,7 @@ function hsMergeHub(a, b) {
     m.apply[k] = { n: hsMaxNum(p.n, q.n), sum: hsMaxNum(p.sum, q.sum), best: hsMaxNum(p.best, q.best), last: hsMaxNum(p.last, q.last), done: Object.assign({}, hsObj(p.done), hsObj(q.done)) };
   });
   m.logs = hsUnionBy(a.logs, b.logs, function (x) { return x.id; }, 2000, function (x) { return x.t; });
-  m.plan = hsNewer(a.plan, b.plan, "at");
+  m.plan = hsPlanMerge(a.plan, b.plan); if (m.plan) hsComeBack(m.skills, m.plan.back);
   Object.keys(a.placed).concat(Object.keys(b.placed)).forEach(function (k) { m.placed[k] = hsMaxNum(a.placed[k], b.placed[k]); });
   Object.keys(a.resets).concat(Object.keys(b.resets)).forEach(function (k) { m.resets[k] = hsMaxNum(a.resets[k], b.resets[k]); });
   hsApplyResets(m);
@@ -260,6 +264,17 @@ function hsApplyRestart(skills, r) {
   Object.keys(skills).forEach(function (id) { var s = skills[id]; if (!hsIsObj(s) || !(hsNum(s.due) > 0) || s.due >= r.day) return; skills[id] = Object.assign({}, s, { due: hsRestartDue(id, r) }); n++; });
   return n;
 }
+/* a track taken off pause: plan.back[track] = { at, day, days }. What came due while it was paused returns over several weeks, the
+   way a restart does (same dates on every device, only `due` moves), and only in that track */
+function hsComeBack(skills, back) {
+  var n = 0;
+  Object.keys(hsObj(back)).forEach(function (c) {
+    var r = hsRestart(back[c]); if (!r) return;
+    var mine = {}; Object.keys(skills).forEach(function (id) { if (id.indexOf(c + ":") === 0 || id.indexOf("rule:" + c + ":") === 0) mine[id] = skills[id]; });
+    var k = hsApplyRestart(mine, r); n += k; if (k) Object.keys(mine).forEach(function (id) { skills[id] = mine[id]; });
+  });
+  return n;
+}
 /* two devices that each restarted: the first one stands, so opening the second does not push the reviews back again */
 function hsFirstRestart(a, b) { a = hsRestart(a); b = hsRestart(b); if (!a || !b) return a || b; return a.at !== b.at ? (a.at < b.at ? a : b) : hsCanon(a) <= hsCanon(b) ? a : b; }
 
@@ -294,8 +309,8 @@ function hsMergeM340(a, b) {
 }
 
 /* the whole gist file */
-var HS_KEYS = ["v", "hub", "poker", "pokerGame", "pokerSim", "math340", "polymath", "life", "devices"];
-function hsEmpty() { return { v: 1, hub: hsEmptyHub(), poker: null, pokerGame: null, pokerSim: null, math340: null, polymath: null, life: null, devices: {} }; }
+var HS_KEYS = ["v", "hub", "poker", "pokerGame", "pokerSim", "math340", "polymath", "life", "homework", "revlog", "devices"];
+function hsEmpty() { return { v: 1, hub: hsEmptyHub(), poker: null, pokerGame: null, pokerSim: null, math340: null, polymath: null, life: null, homework: null, revlog: null, devices: {} }; }
 /* coerce a gist file to its shape; keys this version does not know are kept so a newer schema round-trips */
 function hsNorm(x) {
   var out = Object.assign(hsEmpty(), hsObj(x));
@@ -306,6 +321,8 @@ function hsNorm(x) {
   out.math340 = hsNormM340(out.math340);
   out.polymath = hsIsObj(out.polymath) ? out.polymath : null;
   out.life = hsIsObj(out.life) ? out.life : null;
+  out.homework = hsIsObj(out.homework) ? out.homework : null;
+  out.revlog = hsIsObj(out.revlog) ? out.revlog : null;
   out.devices = hsObjOf(out.devices);
   return out;
 }
@@ -325,6 +342,8 @@ function hsMergeAll(a, b) {
   out.math340 = hsMergeM340(a.math340, b.math340);
   out.polymath = hsPolyMerge(a.polymath, b.polymath);
   out.life = hsLifeMerge(a.life, b.life);
+  out.homework = hsHwMerge(a.homework, b.homework);
+  out.revlog = hsLogMerge(a.revlog, b.revlog);
   out.devices = syncMergeDevices(a.devices, b.devices);
   return out;
 }
@@ -351,4 +370,4 @@ function hsCanon(x) {
   return "{" + Object.keys(x).filter(function (k) { return k !== "devices" && x[k] !== undefined; }).sort().map(function (k) { return JSON.stringify(k) + ":" + hsCanon(x[k]); }).join(",") + "}";
 }
 
-if (typeof module !== "undefined") module.exports = { HS_FILE: HS_FILE, hsEmptyHub: hsEmptyHub, hsNormHub: hsNormHub, hsMergeHub: hsMergeHub, hsMergeM340: hsMergeM340, hsEmpty: hsEmpty, hsNorm: hsNorm, hsMergeAll: hsMergeAll, hsDayMerge: hsDayMerge, hsCanon: hsCanon, hsMergePokerGame: hsMergePokerGame, hsUnionBy: hsUnionBy, hsNewerSkill: hsNewerSkill, hsBeginHub: hsBeginHub, hsBeginPoker: hsBeginPoker, hsRestart: hsRestart, hsApplyRestart: hsApplyRestart, hsMergePlanDone: hsMergePlanDone };
+if (typeof module !== "undefined") module.exports = { HS_FILE: HS_FILE, hsEmptyHub: hsEmptyHub, hsNormHub: hsNormHub, hsMergeHub: hsMergeHub, hsMergeM340: hsMergeM340, hsEmpty: hsEmpty, hsNorm: hsNorm, hsMergeAll: hsMergeAll, hsDayMerge: hsDayMerge, hsCanon: hsCanon, hsMergePokerGame: hsMergePokerGame, hsUnionBy: hsUnionBy, hsNewerSkill: hsNewerSkill, hsBeginHub: hsBeginHub, hsBeginPoker: hsBeginPoker, hsRestart: hsRestart, hsApplyRestart: hsApplyRestart, hsComeBack: hsComeBack, hsMergePlanDone: hsMergePlanDone };

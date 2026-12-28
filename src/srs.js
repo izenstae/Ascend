@@ -1,10 +1,17 @@
 /* ============================================================
-   SRS: spaced repetition with a speed gate
-   A skill is one drill generator (or one lesson's rule, for recall
-   cards). It sits in a Leitner box. Each box has a review interval
-   that roughly doubles, and a time goal that tightens as the box
-   climbs, so a skill only reaches the top by being right *and* fast,
-   on separate days, weeks apart. That is what automatic means.
+   SRS: spaced repetition
+   A skill is one drill generator, one word, or one lesson's rule. It
+   sits in a Leitner box, and each box has a review interval that
+   roughly doubles. What a due review takes depends on its kind:
+     fact (a word, a rule card): one unaided right recall. A new one
+       takes two, with other items in between.
+     drill (a kind of problem): three different problems.
+   A slow right answer is a right answer: speed is kept as a score of
+   its own (srsFluency) and holds a box back only where speed is the
+   skill (opt.gate: quant, chess, poker), from box 5 up.
+   A right answer with a hint finishes the day's review but leaves the
+   interval as it was. A miss drops a box, and the skill cannot climb
+   again until the next day.
    ============================================================ */
 
 var SRS_DAY = 864e5;
@@ -24,46 +31,63 @@ function srsGoal(target, box) {
   return Math.round(10 * target * Math.max(0.6, 1 - 0.06 * box)) / 10;
 }
 
-/* clean answers in a row, on a due skill, to earn the next box */
-function srsNeed(box) { return box === 0 ? 5 : 3; }
+/* what a kind of skill is, for its review rule: words and rule cards are facts, everything else is a kind of problem */
+function srsKind(kind) { return kind === "rule" || kind === "word" || kind === "fact" ? "fact" : "drill"; }
+/* answers a due review takes. SRS_STRICT: one more of each, a setting of the hub (never set in PokerPro on its own) */
+var SRS_STRICT = 0;
+function srsNeed(box, kind) { return (srsKind(kind) === "fact" ? (box === 0 ? 2 : 1) : 3) + SRS_STRICT; }
+var SRS_GATE = 5;                                     /* the box from which speed counts, where it counts at all */
 
 function srsLevel(s) { return SRS_LEVELS[s ? s.box : 0]; }
 function srsIsDue(s, now) { return !s || now >= s.due; }
 
-/* One answer. Returns what happened: up, miss, slow, clean.
-   A miss drops a box and makes it due now, so it comes back this
-   session; but a skill that lapsed today cannot climb a box until the
-   next local day, so three quick retries do not undo the lapse. A slow
-   right answer does not count toward the run. Cramming a skill that is
-   not yet due builds the run but never promotes: only spacing does that. */
-function srsRecord(s, ok, secs, target, now) {
-  var goal = srsGoal(target, s.box);
+/* One answer. opt: { kind: "word" | "rule" | "drill" ..., hint: a hint was used, gate: speed counts for this skill }
+   Returns { ev, box, goal, slow (over the goal), ... }:
+     miss
+     up      a box higher, next in `days`
+     clean   right. run of need answers so far; held: why a finished review did not climb ("lapse", "hint", "speed", "top"), next in `days`
+   A miss makes the skill due now, so it comes back this session. In a drill a missed problem still counts as one of the
+   review's three, but the last one has to be right; a fact starts its count again.
+   Practice on a skill that is not due changes neither its box nor its count: only spacing moves it. */
+function srsRecord(s, ok, secs, target, now, opt) {
+  opt = opt || {};
+  var goal = srsGoal(target, s.box), slow = secs > goal, need = srsNeed(s.box, opt.kind), fact = srsKind(opt.kind) === "fact";
   s.n++; s.last = now;
   s.secs += Math.min(secs, target * 3 + 20);
   s.hist.push(ok ? Math.round(100 * secs / target) / 100 : -1);
   if (s.hist.length > SRS_HIST) s.hist.shift();
   if (!ok) {
     if (s.box > 0) { s.lapses++; s.box--; }
-    s.run = 0; s.due = now; s.lapsed = now;
-    return { ev: "miss", box: s.box, goal: goal };
+    s.run = fact || now < s.due ? 0 : Math.min((s.run || 0) + 1, srsNeed(s.box, opt.kind) - 1); s.due = now; s.lapsed = now;
+    return { ev: "miss", box: s.box, goal: goal, slow: slow };
   }
   s.ok++;
-  if (secs > goal) { s.run = 0; return { ev: "slow", box: s.box, goal: goal }; }
-  s.run++;
-  if (now >= s.due && s.run >= srsNeed(s.box) && s.box < SRS_TOP && srsCanClimb(s, now)) {
-    s.box++;
-    s.run = 0;
-    s.due = now + SRS_DAYS[s.box] * SRS_DAY - SRS_SLACK;
-    return { ev: "up", box: s.box, goal: goal, days: SRS_DAYS[s.box] };
-  }
-  /* a full clean run that cannot climb still finishes the day's review: a skill missed today comes back tomorrow
-     (it used to stay due, so one miss kept a session going to its cap), and the top box waits its interval again */
-  if (now >= s.due && s.run >= srsNeed(s.box)) {
-    if (srsCanClimb(s, now)) { s.run = 0; s.due = now + SRS_DAYS[SRS_TOP] * SRS_DAY - SRS_SLACK; }
-    else { var d = new Date(now); s.due = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(); }
-    return { ev: "clean", box: s.box, goal: goal, run: srsNeed(s.box), need: srsNeed(s.box), held: true };
-  }
-  return { ev: "clean", box: s.box, goal: goal, run: s.run, need: srsNeed(s.box) };
+  if (now < s.due) return { ev: "clean", box: s.box, goal: goal, slow: slow, run: s.run, need: need, early: true };
+  if (opt.hint) s.aid = 1;
+  s.run = Math.min((s.run || 0) + 1, need);
+  if (s.run < need) return { ev: "clean", box: s.box, goal: goal, slow: slow, run: s.run, need: need };
+  /* the review is done: up a box, unless something holds it */
+  var held = !srsCanClimb(s, now) ? "lapse" : s.aid ? "hint" : opt.gate && s.box >= SRS_GATE && srsPaceLast(s, 3) > goal / target ? "speed" : s.box >= SRS_TOP ? "top" : "";
+  s.run = 0; delete s.aid;
+  if (!held) { s.box++; s.due = now + SRS_DAYS[s.box] * SRS_DAY - SRS_SLACK; return { ev: "up", box: s.box, goal: goal, slow: slow, days: SRS_DAYS[s.box] }; }
+  if (held === "lapse") { var d = new Date(now); s.due = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(); return { ev: "clean", box: s.box, goal: goal, slow: slow, run: need, need: need, held: held, days: 1 }; }
+  s.due = now + Math.max(1, SRS_DAYS[s.box]) * SRS_DAY - SRS_SLACK;
+  return { ev: "clean", box: s.box, goal: goal, slow: slow, run: need, need: need, held: held, days: Math.max(1, SRS_DAYS[s.box]) };
+}
+/* work done outside the app that counts as one of a drill's problems (a homework problem solved alone). A review due within two
+   days takes it early, but only a due one can finish */
+function srsCredit(s, target, now) {
+  if (!s) return null;
+  if (now >= s.due) return srsRecord(s, true, target * 0.8, target, now, { kind: "drill" });
+  if (s.due - now <= 2 * SRS_DAY) { s.run = Math.min((s.run || 0) + 1, 2); return { ev: "clean", box: s.box, run: s.run, need: 3 }; }
+  return null;
+}
+/* the middle pace of the last k right answers, as a multiple of the target */
+function srsPaceLast(s, k) { var h = (s && s.hist || []).filter(function (x) { return x >= 0; }).slice(-k).sort(function (a, b) { return a - b; }); return h.length ? h[(h.length - 1) >> 1] : 0; }
+/* speed as a score of its own: the share of recent right answers inside the goal of the skill's box. null before there are three */
+function srsFluency(s, k) {
+  var h = (s && s.hist || []).slice(-(k || 10)).filter(function (x) { return x >= 0; }), g = srsGoal(1, s ? s.box : 0);
+  return h.length < 3 ? null : h.filter(function (x) { return x <= g + 1e-9; }).length / h.length;
 }
 
 /* promotion is gated to the day after the last lapse */
@@ -72,6 +96,13 @@ function srsCanClimb(s, now) { return !s.lapsed || srsDayKey(now) > srsDayKey(s.
 /* put a skill on the schedule after a passed checkpoint: first review tomorrow */
 function srsGraduate(s, now) {
   if (s.box < 1) { s.box = 1; s.run = 0; s.due = now + SRS_DAYS[1] * SRS_DAY - SRS_SLACK; }
+}
+
+/* a skill whose lesson was just passed. A problem type goes on the schedule for tomorrow: the checkpoint was its first session.
+   A fact needs two right recalls first, so one the checkpoint did not ask twice stays new and due now */
+function srsStart(s, now, kind) {
+  if (srsKind(kind) === "fact" && s.box < 1) { s.due = Math.min(s.due || now, now); return s; }
+  srsGraduate(s, now); return s;
 }
 
 /* recent accuracy and median speed (as a multiple of the drill's target) */
@@ -97,6 +128,9 @@ function srsPick(pool, skills, now, ctx, rnd) {
   for (var i = 0; i < retry.length; i++) {
     if (retry[i].wait <= 0 && pool.indexOf(retry[i].m) >= 0) return retry.splice(i, 1)[0].m;
   }
+  /* what waits for its turn again is left out, so other items come in between: but not when nothing else is left */
+  var wait = retry.filter(function (r) { return r.wait > 0; }).map(function (r) { return r.m; }), rest = pool.filter(function (m) { return wait.indexOf(m) < 0; });
+  if (rest.length) pool = rest;
   var w = pool.map(function (m) {
     var s = skills[m];
     var x;
@@ -121,6 +155,28 @@ function srsTickRetry(ctx) { (ctx.retry || []).forEach(function (r) { r.wait--; 
 function srsQueueRetry(ctx, m) {
   ctx.retry = ctx.retry || [];
   if (!ctx.retry.some(function (r) { return r.m === m; })) ctx.retry.push({ m: m, wait: 2 });
+}
+
+/* a second recall of a new fact, after two others */
+function srsAgain(ctx, m, res, kind) { if (srsKind(kind) === "fact" && res.ev === "clean" && !res.held && !res.early && res.run < res.need) srsQueueRetry(ctx, m); }
+
+/* never the same problem twice: what a question looks like, and another one when it was asked lately.
+   seen: { skill: [the last SRS_SEEN questions, as short codes] } */
+var SRS_SEEN = 30;
+function srsSig(q) {
+  var t = JSON.stringify([q.question, q.lines, q.board && q.board.fen, q.speak && q.speak.text, q.flash, q.cards, q.table, q.kind === "recall" ? q.rule : q.answer]), h = 5381;
+  for (var i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+function srsFresh(seen, make, idOf) {
+  var best = null, far = Infinity, id = null, g = "";
+  for (var i = 0; i < 25; i++) {
+    var q = make(), k = idOf(q), sig = srsSig(q), at = (seen[k] || []).lastIndexOf(sig);
+    if (at < far) { far = at; best = q; id = k; g = sig; }
+    if (at < 0) break;
+  }
+  seen[id] = (seen[id] || []).filter(function (x) { return x !== g; }).concat([g]).slice(-SRS_SEEN);
+  return best;
 }
 
 function srsDueList(ids, skills, now) {
@@ -151,5 +207,6 @@ if (typeof module !== "undefined") module.exports = {
   SRS_DAY: SRS_DAY, SRS_DAYS: SRS_DAYS, SRS_TOP: SRS_TOP, srsNew: srsNew, srsGoal: srsGoal, srsNeed: srsNeed,
   srsLevel: srsLevel, srsIsDue: srsIsDue, srsRecord: srsRecord, srsGraduate: srsGraduate, srsRecent: srsRecent,
   srsPick: srsPick, srsTickRetry: srsTickRetry, srsQueueRetry: srsQueueRetry, srsDueList: srsDueList,
-  srsDayKey: srsDayKey, srsDayStreak: srsDayStreak, srsPrevDay: srsPrevDay, srsCanClimb: srsCanClimb
+  srsDayKey: srsDayKey, srsDayStreak: srsDayStreak, srsPrevDay: srsPrevDay, srsCanClimb: srsCanClimb,
+  srsKind: srsKind, srsCredit: srsCredit, srsFluency: srsFluency, srsStart: srsStart, srsAgain: srsAgain, srsSig: srsSig, srsFresh: srsFresh
 };

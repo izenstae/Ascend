@@ -55,7 +55,9 @@ function lessonFull(L) {
   if (!passable(L)) return Math.round(read);
   var words = m.indexOf("words:") === 0 ? ((c.words || {})[m.slice(6)] || []).length : 0;
   var target = words ? 8 : m === "quiz" ? 30 : c.drills && c.drills[m] ? c.drills[m].target || 10 : 15;
-  return Math.max(3, Math.round(read + words * 0.25 + 1.3 * (L.of || 0) * (target + 12) / 60));
+  /* new words and the rule are recalled twice before they go on the schedule: what the checkpoint leaves of that */
+  var twice = (words ? Math.max(0, 2 * words - (L.of || 0)) : 0) * 14 / 60 + (c.ruleCards !== false && ruleOf(L) ? 1 : 0);
+  return Math.max(3, Math.round(read + words * 0.25 + twice + 1.3 * (L.of || 0) * (target + 12) / 60));
 }
 
 /* ---- skills: every drill, word, rule and quiz has an id and a schedule entry ----
@@ -95,6 +97,8 @@ function skInfo(id) {
   if (info) SK_CACHE[id] = info;
   return info;
 }
+/* does speed hold a box back in this skill (src/srs.js): only where being quick is part of it */
+function skGate(id) { var i = skInfo(id); return !!i && i.kind === "drill" && /^(quant|chess)$/.test(i.course); }
 function isSkillId(id) { return !!skInfo(id); }
 function skillName(id) { var i = skInfo(id); return i ? i.name : id; }
 function skillTarget(id) { var i = skInfo(id); return i ? i.target : 10; }

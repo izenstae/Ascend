@@ -1358,8 +1358,9 @@ table.tbl{font-size:15px} table.tbl th{font-size:13px; font-weight:650; color:va
       <details class="howsrs">
       <summary>How the schedule makes it stick</summary>
       <ol>
-        <li><b>Spacing.</b> Every skill sits in a box. It only climbs a box on a day it is due, after three clean answers in a row. The gaps grow: 1, 3, 7, 16, 35, 80, 180 days. Cramming a skill that is not due keeps it warm but never moves it up. Remembering across a gap is what makes it permanent.</li>
-        <li><b>Speed is the test.</b> Right is not enough. The clock goal starts at the drill's target and tightens 6% per box, down to 60% of it. A right answer over the goal does not count toward the run. Second nature means you stop computing and just know, and the only honest measure of that is the clock.</li>
+        <li><b>Spacing.</b> Every skill sits in a box. It only climbs a box on a day it is due: three different problems for a drill, one unaided recall for a rule. A missed problem counts as one of the three, but the last has to be right. The gaps grow: 1, 3, 7, 16, 35, 80, 180 days. Cramming a skill that is not due keeps it warm but never moves it up. Remembering across a gap is what makes it permanent.</li>
+        <li><b>Right first, then fast.</b> A slow right answer is a right answer: it counts and never sets you back. Speed is scored apart. From box 5 up it matters: the clock goal, which tightens 6% per box, has to be met to climb the last boxes, because second nature means you stop computing and just know.</li>
+        <li><b>Hints.</b> A right answer with a hint finishes the day's review, but the gap to the next one stays the same.</li>
         <li><b>Misses come back.</b> A wrong answer drops the skill one box, makes it due now, and puts it back in front of you two questions later, while the explanation is still fresh.</li>
         <li><b>Interleaving.</b> Sessions mix skills and never ask the same one twice running when there is a choice. Mixed practice feels harder and sticks far better, and it trains the thing you need at a table: recognising which tool the spot calls for.</li>
         <li><b>Recall.</b> Passing a lesson puts its &ldquo;Commit this&rdquo; rule on the same schedule. Say the rule out loud before you reveal it, then grade yourself honestly.</li>
@@ -5834,7 +5835,9 @@ function gmNextDay(key) {
 /* The streak: days the goal was hit, in a row. Walking forward from the
    first goal day, every GM_FREEZE_EVERY goal days earn a freeze (at most
    GM_FREEZE_MAX); a missed day spends one if there is one, else resets.
-   Today not finished yet never breaks it. */
+   Today not finished yet never breaks it, and neither does a light or a rest day
+   (rest: made light by hand, an odd number of presses; lt: made light by the
+   calendar): it is stepped over and costs no freeze. */
 function gmStreak(plog, now) {
   plog = plog || {};
   var today = gmDayKey(now);
@@ -5847,7 +5850,7 @@ function gmStreak(plog, now) {
       days++; earned++;
       if (earned % GM_FREEZE_EVERY === 0 && fz < GM_FREEZE_MAX) fz++;
       if (days > best) best = days;
-    } else if (k !== today) {
+    } else if (k !== today && !(plog[k] && (plog[k].lt || plog[k].rest % 2))) {
       if (fz > 0) { fz--; frozen++; }
       else { days = 0; earned = 0; frozen = 0; }
     }
@@ -5891,12 +5894,19 @@ function gmTrophies(s) {
 }
 
 /* ============================================================
-   SRS: spaced repetition with a speed gate
-   A skill is one drill generator (or one lesson's rule, for recall
-   cards). It sits in a Leitner box. Each box has a review interval
-   that roughly doubles, and a time goal that tightens as the box
-   climbs, so a skill only reaches the top by being right *and* fast,
-   on separate days, weeks apart. That is what automatic means.
+   SRS: spaced repetition
+   A skill is one drill generator, one word, or one lesson's rule. It
+   sits in a Leitner box, and each box has a review interval that
+   roughly doubles. What a due review takes depends on its kind:
+     fact (a word, a rule card): one unaided right recall. A new one
+       takes two, with other items in between.
+     drill (a kind of problem): three different problems.
+   A slow right answer is a right answer: speed is kept as a score of
+   its own (srsFluency) and holds a box back only where speed is the
+   skill (opt.gate: quant, chess, poker), from box 5 up.
+   A right answer with a hint finishes the day's review but leaves the
+   interval as it was. A miss drops a box, and the skill cannot climb
+   again until the next day.
    ============================================================ */
 
 var SRS_DAY = 864e5;
@@ -5916,46 +5926,63 @@ function srsGoal(target, box) {
   return Math.round(10 * target * Math.max(0.6, 1 - 0.06 * box)) / 10;
 }
 
-/* clean answers in a row, on a due skill, to earn the next box */
-function srsNeed(box) { return box === 0 ? 5 : 3; }
+/* what a kind of skill is, for its review rule: words and rule cards are facts, everything else is a kind of problem */
+function srsKind(kind) { return kind === "rule" || kind === "word" || kind === "fact" ? "fact" : "drill"; }
+/* answers a due review takes. SRS_STRICT: one more of each, a setting of the hub (never set in PokerPro on its own) */
+var SRS_STRICT = 0;
+function srsNeed(box, kind) { return (srsKind(kind) === "fact" ? (box === 0 ? 2 : 1) : 3) + SRS_STRICT; }
+var SRS_GATE = 5;                                     /* the box from which speed counts, where it counts at all */
 
 function srsLevel(s) { return SRS_LEVELS[s ? s.box : 0]; }
 function srsIsDue(s, now) { return !s || now >= s.due; }
 
-/* One answer. Returns what happened: up, miss, slow, clean.
-   A miss drops a box and makes it due now, so it comes back this
-   session; but a skill that lapsed today cannot climb a box until the
-   next local day, so three quick retries do not undo the lapse. A slow
-   right answer does not count toward the run. Cramming a skill that is
-   not yet due builds the run but never promotes: only spacing does that. */
-function srsRecord(s, ok, secs, target, now) {
-  var goal = srsGoal(target, s.box);
+/* One answer. opt: { kind: "word" | "rule" | "drill" ..., hint: a hint was used, gate: speed counts for this skill }
+   Returns { ev, box, goal, slow (over the goal), ... }:
+     miss
+     up      a box higher, next in `days`
+     clean   right. run of need answers so far; held: why a finished review did not climb ("lapse", "hint", "speed", "top"), next in `days`
+   A miss makes the skill due now, so it comes back this session. In a drill a missed problem still counts as one of the
+   review's three, but the last one has to be right; a fact starts its count again.
+   Practice on a skill that is not due changes neither its box nor its count: only spacing moves it. */
+function srsRecord(s, ok, secs, target, now, opt) {
+  opt = opt || {};
+  var goal = srsGoal(target, s.box), slow = secs > goal, need = srsNeed(s.box, opt.kind), fact = srsKind(opt.kind) === "fact";
   s.n++; s.last = now;
   s.secs += Math.min(secs, target * 3 + 20);
   s.hist.push(ok ? Math.round(100 * secs / target) / 100 : -1);
   if (s.hist.length > SRS_HIST) s.hist.shift();
   if (!ok) {
     if (s.box > 0) { s.lapses++; s.box--; }
-    s.run = 0; s.due = now; s.lapsed = now;
-    return { ev: "miss", box: s.box, goal: goal };
+    s.run = fact || now < s.due ? 0 : Math.min((s.run || 0) + 1, srsNeed(s.box, opt.kind) - 1); s.due = now; s.lapsed = now;
+    return { ev: "miss", box: s.box, goal: goal, slow: slow };
   }
   s.ok++;
-  if (secs > goal) { s.run = 0; return { ev: "slow", box: s.box, goal: goal }; }
-  s.run++;
-  if (now >= s.due && s.run >= srsNeed(s.box) && s.box < SRS_TOP && srsCanClimb(s, now)) {
-    s.box++;
-    s.run = 0;
-    s.due = now + SRS_DAYS[s.box] * SRS_DAY - SRS_SLACK;
-    return { ev: "up", box: s.box, goal: goal, days: SRS_DAYS[s.box] };
-  }
-  /* a full clean run that cannot climb still finishes the day's review: a skill missed today comes back tomorrow
-     (it used to stay due, so one miss kept a session going to its cap), and the top box waits its interval again */
-  if (now >= s.due && s.run >= srsNeed(s.box)) {
-    if (srsCanClimb(s, now)) { s.run = 0; s.due = now + SRS_DAYS[SRS_TOP] * SRS_DAY - SRS_SLACK; }
-    else { var d = new Date(now); s.due = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(); }
-    return { ev: "clean", box: s.box, goal: goal, run: srsNeed(s.box), need: srsNeed(s.box), held: true };
-  }
-  return { ev: "clean", box: s.box, goal: goal, run: s.run, need: srsNeed(s.box) };
+  if (now < s.due) return { ev: "clean", box: s.box, goal: goal, slow: slow, run: s.run, need: need, early: true };
+  if (opt.hint) s.aid = 1;
+  s.run = Math.min((s.run || 0) + 1, need);
+  if (s.run < need) return { ev: "clean", box: s.box, goal: goal, slow: slow, run: s.run, need: need };
+  /* the review is done: up a box, unless something holds it */
+  var held = !srsCanClimb(s, now) ? "lapse" : s.aid ? "hint" : opt.gate && s.box >= SRS_GATE && srsPaceLast(s, 3) > goal / target ? "speed" : s.box >= SRS_TOP ? "top" : "";
+  s.run = 0; delete s.aid;
+  if (!held) { s.box++; s.due = now + SRS_DAYS[s.box] * SRS_DAY - SRS_SLACK; return { ev: "up", box: s.box, goal: goal, slow: slow, days: SRS_DAYS[s.box] }; }
+  if (held === "lapse") { var d = new Date(now); s.due = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(); return { ev: "clean", box: s.box, goal: goal, slow: slow, run: need, need: need, held: held, days: 1 }; }
+  s.due = now + Math.max(1, SRS_DAYS[s.box]) * SRS_DAY - SRS_SLACK;
+  return { ev: "clean", box: s.box, goal: goal, slow: slow, run: need, need: need, held: held, days: Math.max(1, SRS_DAYS[s.box]) };
+}
+/* work done outside the app that counts as one of a drill's problems (a homework problem solved alone). A review due within two
+   days takes it early, but only a due one can finish */
+function srsCredit(s, target, now) {
+  if (!s) return null;
+  if (now >= s.due) return srsRecord(s, true, target * 0.8, target, now, { kind: "drill" });
+  if (s.due - now <= 2 * SRS_DAY) { s.run = Math.min((s.run || 0) + 1, 2); return { ev: "clean", box: s.box, run: s.run, need: 3 }; }
+  return null;
+}
+/* the middle pace of the last k right answers, as a multiple of the target */
+function srsPaceLast(s, k) { var h = (s && s.hist || []).filter(function (x) { return x >= 0; }).slice(-k).sort(function (a, b) { return a - b; }); return h.length ? h[(h.length - 1) >> 1] : 0; }
+/* speed as a score of its own: the share of recent right answers inside the goal of the skill's box. null before there are three */
+function srsFluency(s, k) {
+  var h = (s && s.hist || []).slice(-(k || 10)).filter(function (x) { return x >= 0; }), g = srsGoal(1, s ? s.box : 0);
+  return h.length < 3 ? null : h.filter(function (x) { return x <= g + 1e-9; }).length / h.length;
 }
 
 /* promotion is gated to the day after the last lapse */
@@ -5964,6 +5991,13 @@ function srsCanClimb(s, now) { return !s.lapsed || srsDayKey(now) > srsDayKey(s.
 /* put a skill on the schedule after a passed checkpoint: first review tomorrow */
 function srsGraduate(s, now) {
   if (s.box < 1) { s.box = 1; s.run = 0; s.due = now + SRS_DAYS[1] * SRS_DAY - SRS_SLACK; }
+}
+
+/* a skill whose lesson was just passed. A problem type goes on the schedule for tomorrow: the checkpoint was its first session.
+   A fact needs two right recalls first, so one the checkpoint did not ask twice stays new and due now */
+function srsStart(s, now, kind) {
+  if (srsKind(kind) === "fact" && s.box < 1) { s.due = Math.min(s.due || now, now); return s; }
+  srsGraduate(s, now); return s;
 }
 
 /* recent accuracy and median speed (as a multiple of the drill's target) */
@@ -5989,6 +6023,9 @@ function srsPick(pool, skills, now, ctx, rnd) {
   for (var i = 0; i < retry.length; i++) {
     if (retry[i].wait <= 0 && pool.indexOf(retry[i].m) >= 0) return retry.splice(i, 1)[0].m;
   }
+  /* what waits for its turn again is left out, so other items come in between: but not when nothing else is left */
+  var wait = retry.filter(function (r) { return r.wait > 0; }).map(function (r) { return r.m; }), rest = pool.filter(function (m) { return wait.indexOf(m) < 0; });
+  if (rest.length) pool = rest;
   var w = pool.map(function (m) {
     var s = skills[m];
     var x;
@@ -6015,6 +6052,28 @@ function srsQueueRetry(ctx, m) {
   if (!ctx.retry.some(function (r) { return r.m === m; })) ctx.retry.push({ m: m, wait: 2 });
 }
 
+/* a second recall of a new fact, after two others */
+function srsAgain(ctx, m, res, kind) { if (srsKind(kind) === "fact" && res.ev === "clean" && !res.held && !res.early && res.run < res.need) srsQueueRetry(ctx, m); }
+
+/* never the same problem twice: what a question looks like, and another one when it was asked lately.
+   seen: { skill: [the last SRS_SEEN questions, as short codes] } */
+var SRS_SEEN = 30;
+function srsSig(q) {
+  var t = JSON.stringify([q.question, q.lines, q.board && q.board.fen, q.speak && q.speak.text, q.flash, q.cards, q.table, q.kind === "recall" ? q.rule : q.answer]), h = 5381;
+  for (var i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+function srsFresh(seen, make, idOf) {
+  var best = null, far = Infinity, id = null, g = "";
+  for (var i = 0; i < 25; i++) {
+    var q = make(), k = idOf(q), sig = srsSig(q), at = (seen[k] || []).lastIndexOf(sig);
+    if (at < far) { far = at; best = q; id = k; g = sig; }
+    if (at < 0) break;
+  }
+  seen[id] = (seen[id] || []).filter(function (x) { return x !== g; }).concat([g]).slice(-SRS_SEEN);
+  return best;
+}
+
 function srsDueList(ids, skills, now) {
   return ids.filter(function (m) { return skills[m] && srsIsDue(skills[m], now); });
 }
@@ -6037,6 +6096,90 @@ function srsDayStreak(log, now) {
   if (!log[k]) k = srsPrevDay(k);                     /* today not started yet does not break it */
   while (log[k]) { n++; k = srsPrevDay(k); }
   return n;
+}
+
+/* ============================================================
+   REVLOG: one line for every review
+   { v: 1, r: { skillId: [[day, gap, ok, tenths, minute, box, hint], ...] } }
+     day     whole days since 1970, in local time
+     gap     days since this item was last answered, -1 for the first time
+     ok      1 right, 0 missed (the first answer of the day, which is the honest test of memory)
+     tenths  tenths of a second it took
+     minute  minutes into the day, so accuracy can be read by the hour
+     box     the box it was in when it was asked
+     hint    1 when a hint was used
+   One entry per item per day keeps it small. The newest RL_MAX entries stay, so it can never grow past a few hundred KB.
+   Shared by the hub and PokerPro, which write to the same browser storage. Pure functions: two copies merge into the same
+   log whichever comes first.
+   ============================================================ */
+var RL_KEY = "sb-revlog-v1", RL_MAX = 6000;
+
+function rlNew() { return { v: 1, r: {} }; }
+function rlDay(t) { var d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
+function rlRow(x) { return Array.isArray(x) && x.length >= 6 && x.every(function (n) { return typeof n === "number" && isFinite(n); }) && x[0] > 0; }
+function rlNorm(x) {
+  var out = rlNew(), r = x && typeof x === "object" && x.r;
+  if (!r || typeof r !== "object" || Array.isArray(r)) return out;
+  Object.keys(r).forEach(function (id) { var a = Array.isArray(r[id]) ? r[id].filter(rlRow) : []; if (a.length) out.r[id] = a; });
+  return out;
+}
+/* of two entries for one item and day, the earlier answer; a full tie falls to the text, so the order of merging never matters */
+function rlFirst(x, y) { return x[4] !== y[4] ? (x[4] < y[4] ? x : y) : JSON.stringify(x) <= JSON.stringify(y) ? x : y; }
+function rlTrim(L, max) {
+  var all = [];
+  Object.keys(L.r).forEach(function (id) { L.r[id].forEach(function (e) { all.push([e[0], id]); }); });
+  if (all.length <= max) return L;
+  all.sort(function (a, b) { return b[0] - a[0] || (a[1] < b[1] ? -1 : 1); });
+  var out = rlNew(), keep = {};
+  all.slice(0, max).forEach(function (a) { keep[a[1] + "|" + a[0]] = 1; });
+  Object.keys(L.r).forEach(function (id) { var a = L.r[id].filter(function (e) { return keep[id + "|" + e[0]]; }); if (a.length) out.r[id] = a; });
+  return out;
+}
+function rlMerge(a, b) {
+  if (!a && !b) return null;
+  a = rlNorm(a); b = rlNorm(b);
+  var out = rlNew();
+  Object.keys(a.r).concat(Object.keys(b.r)).forEach(function (id) {
+    if (out.r[id]) return;
+    var by = {};
+    (a.r[id] || []).concat(b.r[id] || []).forEach(function (e) { by[e[0]] = by[e[0]] ? rlFirst(by[e[0]], e) : e; });
+    out.r[id] = Object.keys(by).sort(function (x, y) { return x - y; }).map(function (d) { return by[d]; });
+  });
+  return rlTrim(out, RL_MAX);
+}
+/* one answer. s: the skill as it was before the answer. Only the first of the day is kept. Returns true when it was added */
+function rlAdd(L, id, s, ok, secs, hint, now) {
+  var day = rlDay(now), a = L.r[id] || [], last = a[a.length - 1];
+  if (last && last[0] >= day) return false;
+  var d = new Date(now), gap = s && s.last ? Math.max(0, day - rlDay(s.last)) : last ? day - last[0] : -1;
+  (L.r[id] = a).push([day, gap, ok ? 1 : 0, Math.max(0, Math.min(6000, Math.round(secs * 10))), d.getHours() * 60 + d.getMinutes(), s ? s.box || 0 : 0, hint ? 1 : 0]);
+  return true;
+}
+/* save beside whatever another tab or PokerPro has written since: merged, never replaced. store: { get, set } */
+function rlSave(store, L) {
+  var was = null; try { was = JSON.parse(store.get(RL_KEY) || "null"); } catch (e) {}
+  var m = rlMerge(was, L); store.set(RL_KEY, JSON.stringify(m)); return m;
+}
+function rlLoad(store) { try { return rlNorm(JSON.parse(store.get(RL_KEY) || "null")); } catch (e) { return rlNew(); } }
+function rlEach(L, fn) { Object.keys(L.r).forEach(function (id) { L.r[id].forEach(function (e) { fn(id, e); }); }); }
+function rlCount(L) { var n = 0; rlEach(L, function () { n++; }); return n; }
+
+/* accuracy by the hour, for the best study windows: only answers that were a real test (a day or more since the last one).
+   An hour is worked out with its neighbours, and pulled toward the average, so ten lucky answers do not make a best hour.
+   null until there are enough answers in enough hours. { avg, n, hours: { hour: { n, acc } }, best: [hours, best first] } */
+var RL_HOUR_ALL = 300, RL_HOUR_MIN = 40, RL_HOUR_PULL = 40;
+function rlHours(L) {
+  var n = [], ok = [], all = 0, right = 0, h;
+  for (h = 0; h < 24; h++) { n.push(0); ok.push(0); }
+  rlEach(L, function (id, e) { if (e[1] < 1) return; h = Math.floor(e[4] / 60) % 24; n[h]++; ok[h] += e[2]; all++; right += e[2]; });
+  if (all < RL_HOUR_ALL) return null;
+  var avg = right / all, out = { avg: avg, n: all, hours: {}, best: [] };
+  for (h = 0; h < 24; h++) {
+    var m = n[h] + ((n[h - 1] || 0) + (n[h + 1] || 0)) / 2, k = ok[h] + ((ok[h - 1] || 0) + (ok[h + 1] || 0)) / 2;
+    if (n[h] >= RL_HOUR_MIN) out.hours[h] = { n: n[h], acc: (k + RL_HOUR_PULL * avg) / (m + RL_HOUR_PULL) };
+  }
+  out.best = Object.keys(out.hours).map(Number).sort(function (a, b) { return out.hours[b].acc - out.hours[a].acc || a - b; });
+  return out.best.length >= 3 ? out : null;
 }
 
 /* ============================================================
@@ -8487,6 +8630,7 @@ function nextSeen(){ next(); drillSee(document.querySelector("#drillView .table"
 /* focus moved by the app, so Enter and a screen reader land on the right button: no ring until the person tabs to it */
 function quietFocus(b){ b.classList.add("qf"); b.addEventListener("blur", function(){ b.classList.remove("qf"); }, { once:true }); b.focus({ preventScroll:true }); }
 /* ---- render a question ---- */
+var askedSeen = {};
 function next(){
   var now = Date.now();
   if(doneAt){ logDay(Math.min(60, (now - doneAt) / 1000), 0, 0); doneAt = 0; }
@@ -8506,7 +8650,7 @@ function next(){
     mode = srsPick(sess ? sess.pool : ORDER.filter(function(m){ return active[m]; }), skills, now, ctx);
     ctx.last = mode;
   }
-  q = RULES[mode] ? ruleCard(mode) : easeDrill(mode, easeAt(mode));
+  q = RULES[mode] ? ruleCard(mode) : srsFresh(askedSeen, function(){ return easeDrill(mode, easeAt(mode)); }, function(){ return mode; });   /* never a problem asked lately */
   q.mode = mode;
   q.goal = srsGoal(q.target, skills[mode] ? skills[mode].box : 0);
 
@@ -8650,12 +8794,13 @@ function submit(raw){
   q.helped = !!q.asked && q.tier > 2;      /* on Guided and Easy a hint is free */
   $("help").querySelectorAll("button").forEach(function(b){ b.disabled = true; });
   if(q.tier && !(cp && cp.placement)){ if(easeWant[q.mode]) easeSet(sk, easeWant[q.mode]); q.step = easeRecord(sk, ok, q.helped, q.tier); delete easeWant[q.mode]; }
-  /* a right answer that took a hint counts as a slow one: it keeps the skill where it is */
-  q.res = srsRecord(sk, ok, q.helped ? Math.max(secs, q.goal + 1) : secs, q.target, Date.now());
+  logReview(q.mode, { box: sk.box, last: sk.last }, ok, secs, q.helped);
+  var kind = RULES[q.mode] ? "rule" : "drill";
+  q.res = srsRecord(sk, ok, secs, q.target, Date.now(), { kind: kind, hint: q.helped, gate: kind === "drill" });
   logDay(Math.min(secs, q.target * 3 + 20), 1, ok ? 1 : 0);
   q.xp = gmAnswer(q.mode, wasDue, ok, secs <= q.goal, q.kind === "recall", q.res.ev === "up" ? q.res.box : 0);
   doneAt = Date.now();
-  if(!ok && !cp) srsQueueRetry(sess ? sess.ctx : freeCtx, q.mode);
+  if(!cp){ if(!ok) srsQueueRetry(sess ? sess.ctx : freeCtx, q.mode); else srsAgain(sess ? sess.ctx : freeCtx, q.mode, q.res, kind); }
 
   if(q.kind !== "recall" && gstate.conf !== false){
     q.confPending = { ok: ok, said: said, secs: secs };
@@ -8699,18 +8844,25 @@ function gmCalibrated(){ var c = gstate.calib && gstate.calib.s; return !!(c && 
 /* what the answer did to the schedule, in one line */
 function srsLine(){
   var r = q.res, s = skills[q.mode], d = el("div","srsline " + r.ev);
+  var fact = !!RULES[q.mode], when = r.days === 1 ? "tomorrow" : "in " + r.days + " days";
   if(r.ev === "up")
-    d.innerHTML = "<b>Up to " + srsLevel(s) + ", box " + r.box + ".</b> Next review in " + r.days + (r.days === 1 ? " day." : " days.");
+    d.innerHTML = "<b>Up to " + srsLevel(s) + ", box " + r.box + ".</b> Next review " + when + ".";
   else if(r.ev === "miss")
-    d.innerHTML = "<b>" + (s.box || s.lapses ? "Down to box " + s.box : "Not yet") + ".</b> It comes back in two questions, while this is fresh.";
-  else if(r.ev === "slow" && q.helped)
-    d.innerHTML = "Right, with a <b>hint</b>. Answers without one build the run.";
-  else if(r.ev === "slow")
-    d.innerHTML = "Right, but over the <b>" + r.goal + "s</b> goal for this box. Only answers inside the goal build the run.";
-  else if(Date.now() >= s.due)
-    d.innerHTML = "Clean. <b>" + r.run + " of " + r.need + "</b> in a row toward the next box.";
+    d.innerHTML = "<b>" + (s.box || s.lapses ? "Down to box " + s.box : "Not yet") + ".</b> It comes back in two questions, and sooner after that.";
+  else if(r.held === "lapse")
+    d.innerHTML = "<b>That is it for today.</b> It was missed earlier, so it comes back tomorrow before it moves up.";
+  else if(r.held === "hint")
+    d.innerHTML = "<b>Today's review is done.</b> It took a hint, so the gap stays the same: back " + when + ".";
+  else if(r.held === "speed")
+    d.innerHTML = "<b>Right, and today's review is done.</b> From box 5 this one also asks for speed (" + r.goal + "s), so it stays in box " + r.box + ": back " + when + ".";
+  else if(r.held)
+    d.innerHTML = "<b>Still automatic.</b> Back " + when + ".";
+  else if(r.early)
+    d.innerHTML = "Right. Not due for <b>" + fmtIn(s.due - Date.now()) + "</b>; this keeps it warm, the review moves it up.";
+  else if(fact)
+    d.innerHTML = "Right. New, so <b>once more</b> after a couple of others.";
   else
-    d.innerHTML = "Clean. Not due for <b>" + fmtIn(s.due - Date.now()) + "</b>; this keeps it warm, the review moves it up.";
+    d.innerHTML = "Right. <b>Problem " + r.run + " of " + r.need + "</b> in today's review.";
   return d;
 }
 
@@ -8970,6 +9122,12 @@ var STORE = (function(){
 })();
 
 function canSave(){ return STORE.kind !== "none"; }
+/* the review log (revlog.js), in the store the hub keeps: merged with what is there, under ids of its own. A log is never worth stopping a session for */
+function logReview(id, was, ok, secs, hint){
+  if(STORE.kind !== "local") return;
+  var ls = { get: function(k){ return window.localStorage.getItem(k); }, set: function(k, v){ window.localStorage.setItem(k, v); } };
+  try{ var L = rlLoad(ls); if(rlAdd(L, "poker:" + id, was, ok, secs, hint, Date.now())) rlSave(ls, L); }catch(e){}
+}
 
 async function loadSaved(){
   if(!canSave()){ saveState = "off"; return; }
@@ -10388,7 +10546,7 @@ function endCp(){
   if(passed){
     if(!progress[cp.id]){ progress[cp.id] = 1; gmGain(GM_XP_LESSON, "Lesson passed"); }
     progress[cp.id] = 1;
-    [L.mode, "rule:" + L.id].forEach(function(id){ if(isSkill(id)) srsGraduate(skillOf(id), Date.now()); });
+    [L.mode, "rule:" + L.id].forEach(function(id){ if(isSkill(id)) srsStart(skillOf(id), Date.now(), id === L.mode ? "drill" : "rule"); });
     saveSoon();
   }
 
@@ -10397,7 +10555,7 @@ function endCp(){
   var nx = nextLesson(L);
   var h = el("h3", passed ? "pass" : "fail", passed ? L.title + ": passed" : hits + " of " + cp.of + ". Not yet.");
   var p = el("p", null, passed
-    ? "You got " + hits + " of " + cp.of + ". It is on your schedule now: first review tomorrow, in Train. " + (nx ? "Next up: " + nx.title + "." : "That is the whole course. Go and use it.")
+    ? "You got " + hits + " of " + cp.of + ". It is on your schedule now: first review tomorrow, in Train. " + (isSkill("rule:" + L.id) && skillOf("rule:" + L.id).box === 0 ? "Its rule waits in today's reviews, to say twice while it is fresh. " : "") + (nx ? "Next up: " + nx.title + "." : "That is the whole course. Go and use it.")
     : "You needed " + cp.need + ". Read the lesson again, in particular the boxed rule, then come straight back. This is arithmetic, not talent.");
   var row = el("div","row");
   var again = el("button","act","Try again"); again.type = "button";
