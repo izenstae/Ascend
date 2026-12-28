@@ -610,7 +610,13 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   var doneOf = function (id) { return done[id] || 0; }, doneTotal = Object.keys(done).filter(function (id) { return demand[id]; }).reduce(function (a, id) { return a + doneOf(id); }, 0);
 
   /* Series 63 worked in the app today counts toward its hours, so it comes off today's session */
-  fixed.forEach(function (b) { if (b.skill === "project:s63" && live(b) && doneOf("s63") >= 5) { b.min = Math.round(b.min - doneOf("s63")); if (b.min < 10) { b.min = Math.round(doneOf("s63")); b.done = true; } } });
+  var in63 = doneOf("s63") - fixed.reduce(function (a, b) { return a + (b.claimed || 0); }, 0);   /* claimed: app time a ticked session already counted */
+  fixed.forEach(function (b) {
+    if (b.skill !== "project:s63" || !live(b) || in63 < 5) return;
+    var was = b.min, more = fixed.some(function (x) { return x !== b && x.skill === b.skill && live(x) && fixed.indexOf(x) > fixed.indexOf(b); }), take = more ? Math.min(in63, was) : in63;
+    if (was - take < 10) { b.min = Math.round(take); b.done = true; } else { b.min = Math.round(was - take); b.app = Math.round(take); }
+    in63 -= take; if (b.fit) b.fit(b.done ? 0 : b.min);
+  });
   var cert = fixed.some(function (b) { return b.skill === "project:s63"; });
 
   /* a lesson's short version, when time is tight: what the class needs, and the checkpoint */
@@ -664,7 +670,7 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
 
   /* ---- tier 1 ---- */
   /* a session of hours takes what there is, and the rest of them go to the days after */
-  fixed.forEach(function (b) { if (b.kind === "project") b.shrink = function (most) { if (most < PL_PROJ_LEAST) return false; b.min = Math.floor(most / 5) * 5; return true; }; else if (b.kind === "review" && !b.shrink) b.shrink = function (most) { if (most < 5) return false; b.min = Math.floor(most); return true; }; });
+  fixed.forEach(function (b) { if (b.kind === "project") b.shrink = function (most) { if (most < PL_PROJ_LEAST) return false; b.min = Math.floor(most / 5) * 5; if (b.fit) b.fit(b.min); return true; }; else if (b.kind === "review" && !b.shrink) b.shrink = function (most) { if (most < 5) return false; b.min = Math.floor(most); return true; }; });
   used += sum(soft1.filter(function (b) { return b.marked; }));
   var turn1 = { review: 0, retry: 0, lesson: 1, project: 2, apply: 3 };
   soft1.filter(live).sort(function (a, b) { return (turn1[a.kind] == null ? 2 : turn1[a.kind]) - (turn1[b.kind] == null ? 2 : turn1[b.kind]); }).forEach(function (b) {

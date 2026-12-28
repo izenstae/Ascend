@@ -148,7 +148,7 @@ function clockKey() {
 }
 function clockTouch() {
   var now = Date.now();
-  if (CLOCK.key && CLOCK.last) CLOCK.s[CLOCK.key] = (CLOCK.s[CLOCK.key] || 0) + Math.min(120, (now - CLOCK.last) / 1000);
+  if (CLOCK.key && CLOCK.last) CLOCK.s[CLOCK.key] = (CLOCK.s[CLOCK.key] || 0) + Math.min(CLOCK.key === "nfbook" && document.querySelector(".kmpage") ? 600 : 120, (now - CLOCK.last) / 1000);   /* a dense textbook page can take five minutes without a touch */
   CLOCK.last = now; CLOCK.key = clockKey();
 }
 ["pointerdown", "keydown", "scroll"].forEach(function (e) { window.addEventListener(e, clockTouch, { capture: true, passive: true }); });
@@ -588,20 +588,49 @@ function assignBlocks(S, dk, today) {
       why: (d.type === "exam" || d.type === "quiz" ? "Study for it: " : "Work on it: ") + "about " + plHours(d.est) + " in all" + (d.done ? ", " + plHours(Math.round(d.done)) + " done, the rest" : ",") + " spread over " + plural(d.left, "day") + (d.left > 1 ? " left" : "") + " by how much free time each has. Mark it finished in Calendar › Forecast." };
   });
 }
-/* Series 63 sessions between today and dk, so each day of the week names its own pages. Pages read today mean today's session is used */
+/* the minutes of each Series 63 session between today and dk, so each day of the week names its own pages. A day already planned counts with the time it really had room for */
+var nfRoom = { key: "", by: {} }, nfMost = 0;   /* nfMost: hours a week to try instead, when asking how much would fit (nfFits) */
+function nfFitted(dk, plan) {
+  if (dk === todayKey()) nfRoom = { key: dk, by: {} };
+  var L = plan.blocks.filter(function (b) { return b.skill === "project:s63"; });
+  if (L[0] && L[0].fill) L[0].fill();   /* a session the day had no room for leaves its pages to the next one */
+  nfRoom.by[dk] = L.filter(function (b) { return !b.done && !b.marked && !b.deferred; }).map(function (b) { return b.min; });
+}
 function nfAhead(S, dk, today) {
-  if (!today || dk <= today) return 0;
-  var n = 0, read = Object.keys(HUB.s63.book).some(function (k) { return /^\d/.test(k) && HUB.s63.book[k].v && nfDayOf(HUB.s63.book[k].at) === today; });
-  for (var w = plKeyAdd(today, -plKeyDate(today).getDay()); w <= dk; w = plKeyAdd(w, 7)) plProjectWeek(S, w, today).forEach(function (p) { if (p.id === "s63") Object.keys(p.days).forEach(function (k) { if (p.days[k] > 0 && k >= today && k < dk && !(read && k === today)) n++; }); });
-  return n;
+  if (!today || dk <= today) return [];
+  var out = [];
+  for (var w = plKeyAdd(today, -plKeyDate(today).getDay()); w <= dk; w = plKeyAdd(w, 7)) plProjectWeek(S, w, today).forEach(function (p) {
+    if (p.id === "s63") Object.keys(p.days).sort().forEach(function (k) {
+      if (!(p.days[k] > 0) || k < today || k >= dk) return;
+      if (nfRoom.key === today && nfRoom.by[k]) { out = out.concat(nfRoom.by[k]); return; }
+      if (k !== today) { out = out.concat(nfSplit(p.days[k])); return; }
+      var m = p.days[k] - ((plWorked.s63 || {})[k] || 0); if (m >= 10) out = out.concat(nfSplit(m));
+    });
+  });
+  return out;
+}
+/* a day's Series 63 minutes as sessions of 45 or less, each with what fits in it. One ticked today keeps the words it was ticked with */
+function nfBlocks(S, dk, today, p) {
+  var ticks = dk === today ? ((HUB.gstate.planLog || {})[dk] || {}).t || {} : {}, marks = dk === today ? (HUB.gstate.planDone || {})[dk] || {} : {}, before = nfAhead(S, dk, today), rows = nfRows(), claimed = 0, L;
+  Object.keys(ticks).forEach(function (f) { if (ticks[f] && ticks[f].s === "project:s63") claimed += +ticks[f].c || 0; });
+  L = nfSplit(p.min).map(function (min, i) { return { skill: "project:s63", kind: "project", id: i ? "session" + (i + 1) : "session", min: min, href: "#/c/s63/exam", school: true }; });
+  function fill() {
+    var was = before.slice();
+    L.forEach(function (b) {
+      var t = ticks[planMarkKey(b)]; if (marks[planMarkKey(b)] && t && t.l) { b.label = t.l; b.why = "Done. What you covered is ticked under Your book."; return; }
+      if (b.empty) { b.label = "Series 63: today's session"; b.why = "Your time in the app covered it."; b.steps = []; return; }
+      var nx = nfNext(HUB.s63, rows, dk, was, b.min); if (!b.deferred) was.push(b.min); b.label = "Series 63: " + nx.label; b.steps = nx.steps || []; b.why = nx.why + " " + plHours(p.goal) + " this week" + (p.done ? ", " + plHours(p.done) + " done" : "") + ".";
+    });
+  }
+  L.forEach(function (b) { b.fill = fill; b.fit = function (m) { b.empty = !m; fill(); }; }); if (claimed) L[0].claimed = claimed;
+  fill(); return L;
 }
 /* a project's session for the day. Ticking it adds its minutes to the week's hours */
 function projectBlocks(S, dk, today) {
-  return plProjectWork(S, dk, today).map(function (p) {
-    if (p.id === "s63") { var nx = nfNext(HUB.s63, nfRows(), dk, nfAhead(S, dk, today)); return { skill: "project:s63", kind: "project", id: "session", min: p.min, label: "Series 63: " + nx.label, href: "#/c/s63/exam", school: true, why: nx.why + " " + plHours(p.goal) + " this week" + (p.done ? ", " + plHours(p.done) + " done" : "") + "." }; }
-    return { skill: "project:" + p.id, kind: "project", id: "session", min: p.min, label: p.n + ": work session", href: "#/school", school: true,
-      why: plHours(p.goal) + " this week" + (p.done ? ", " + plHours(p.done) + " done so far" : "") + ". Mark it done to add it to the week." };
-  });
+  return plProjectWork(S, dk, today).reduce(function (out, p) {
+    return out.concat(p.id === "s63" ? nfBlocks(S, dk, today, p) : { skill: "project:" + p.id, kind: "project", id: "session", min: p.min, label: p.n + ": work session", href: "#/school", school: true,
+      why: plHours(p.goal) + " this week" + (p.done ? ", " + plHours(p.done) + " done so far" : "") + ". Mark it done to add it to the week." });
+  }, []);
 }
 /* minutes ticked per project and per deadline, by day, for the planner */
 function projectWorked() {
@@ -611,7 +640,7 @@ function projectWorked() {
   plWorked = out; plDueWorked = due;
   Object.keys(plExams).forEach(function (k) { delete plExams[k]; });
   SCHOOL_COURSES.forEach(function (sc) { if (plPriority(HUB.plan, "school:" + sc.id) === 0) return; (sc.keyDates || []).forEach(function (k) { if (k.kind === "exam") plExams[k.date] = sc.code + " " + k.label.split("·")[0].trim().toLowerCase(); }); });
-  var x = nfPlan(HUB.s63, out.s63, todayKey()).project; plExtra.length = 0; if (x && HUB.plan.priority.s63 !== 0) plExtra.push(x);   /* paused in the settings: its hours too */
+  var x = nfPlan(HUB.s63, out.s63, todayKey()).project; plExtra.length = 0; if (x && HUB.plan.priority.s63 !== 0) { if (nfMost) x.h = nfMost; plExtra.push(x); }   /* paused in the settings: its hours too */
 }
 /* the last day each skill was practised before today, and the last day of each kind of use ("sv:listen") */
 function lastPractised(key) {
@@ -650,6 +679,7 @@ function planBuild(now, D, ahead, aheadFor, whole, fits) {   /* whole: the day f
   var plan = plPlan(S, d.getDay(), general, done, key, { did: lastPractised(key), math: M.min, mathAt: whole ? null : M.at, hours: rlHours(RLOG), tired: tiredOn(key), lead: dgLead(key), fixed: assignBlocks(S, key, key).concat(projectBlocks(S, key, key), school, stepBlocks(key, key)), spent: spent, hard: hwDoneOn(HW, null, key), fits: fits, from: whole ? 0 : d.getHours() * 60 + d.getMinutes(), marked: function (b) { return !!marks[planMarkKey(b)]; } });
   plan.demand = D; plan.done = done; plan.clear = schoolDone(plan, key);
   plan.blocks.forEach(function (b, i) { b.i = i; });
+  if (!whole) nfFitted(key, plan);
   return plan;
 }
 function planToday(now) { return weekPlan(now).rows[0].plan; }
@@ -673,7 +703,7 @@ function planMark(b) {
   m[planMarkKey(b)] = !m[planMarkKey(b)];
   if (b.kind === "homework") hwTick(b, key, m[planMarkKey(b)]);
   var L = (HUB.gstate.planLog || {})[key];   /* a block ticked by hand counts as its minutes done */
-  if (L && b.kind !== "step") { L.t = L.t || {}; if (m[planMarkKey(b)]) L.t[planMarkKey(b)] = { s: b.skill, m: b.min, k: didKind(b.skill, b.kind), w: planLogged(key, b) }; else delete L.t[planMarkKey(b)]; }
+  if (L && b.kind !== "step") { L.t = L.t || {}; if (m[planMarkKey(b)]) L.t[planMarkKey(b)] = Object.assign({ s: b.skill, m: b.min, k: didKind(b.skill, b.kind), w: planLogged(key, b) }, b.skill === "project:s63" ? { c: b.app || 0, l: b.label, u: (b.took ? [[b.took, 0]] : []).concat(nfDo(b.steps || [])) } : {}); else { if ((L.t[planMarkKey(b)] || {}).u) nfUndo(L.t[planMarkKey(b)].u); delete L.t[planMarkKey(b)]; } }
   Object.keys(PD).forEach(function (k) { if (k < dayKey(Date.now() - 7 * SRS_DAY)) delete PD[k]; });
   saveSoon();
 }

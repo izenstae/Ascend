@@ -963,7 +963,10 @@ html.gated{overflow:hidden}
 .nfsec{display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:14px; align-items:center; padding:11px 0; border-top:1px solid var(--rule)} .nfsec label{cursor:pointer} .nfsec label b{display:block; font-size:16px} .nfsec small{color:var(--ink2); font-size:13px} .nfsec em{font-style:normal; font-weight:700; color:var(--red)} .nfbar{display:block; height:7px; border-radius:5px; background:var(--rule); overflow:hidden; margin-top:7px} .nfbar i{display:block; height:100%; border-radius:5px}
 @media(max-width:620px){ .nfhead{grid-template-columns:1fr; padding:20px} .nfbig{display:flex; align-items:flex-end; gap:12px} .nfbig b{font-size:60px} .nfwhat h2{font-size:23px} }
 @media(prefers-reduced-motion:reduce){ .nfme{animation:none} }
-.nfwhat .row{margin-top:16px; gap:10px} .nfwhat .act{background:none; color:inherit; border:2px solid currentColor; min-height:46px; font-size:15px} .nfwhat .act.go,.kmdrop .act,.kcband .act.go{background:var(--k-gold); color:var(--o-gold); border-color:var(--k-gold)} .nfasked{display:flex; justify-content:space-between; margin:14px 0 6px; font-size:15px} .nfasked b{font-variant-numeric:tabular-nums}
+.nfwhat .row{margin-top:16px; gap:10px} .nfwhat .act{background:none; color:inherit; border:2px solid currentColor; min-height:46px; font-size:15px} .nfwhat .act.go,.kmdrop .act,.kcband .act.go{background:var(--k-gold); color:var(--o-gold); border-color:var(--k-gold)} .nfwhat .nfdid{border-top:1px solid color-mix(in srgb,currentColor 35%,transparent); padding-top:14px; align-items:flex-end} .nfwhat .nfdid label.f{color:inherit; white-space:nowrap} .nfwhat .nfdid input{min-height:46px; font-size:18px; font-weight:700; font-variant-numeric:tabular-nums}
+.nffit{margin:12px 0; padding:12px 14px; border-left:5px solid var(--tc); background:var(--soft,transparent); font-size:15px; line-height:1.5} .nffit.short{border-left-color:var(--k-gold)}
+.nfwork{margin:12px 0; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule)} .nfwork summary{cursor:pointer; padding:12px 0; font-weight:700; min-height:44px} .nfwork small{display:block; color:var(--ink2)} .kmparts label small{display:block; color:var(--ink2); font-size:13.5px; font-variant-numeric:tabular-nums}
+.nfasked{display:flex; justify-content:space-between; margin:14px 0 6px; font-size:15px} .nfasked b{font-variant-numeric:tabular-nums}
 .kmfile{position:absolute; width:1px; height:1px; opacity:0} label.act{position:relative; cursor:pointer} label.act:focus-within{outline:3px solid var(--accent); outline-offset:2px}
 .kmdrop,.kcband{padding:30px 32px; border-radius:8px; background:var(--tc); color:var(--on); margin-bottom:18px} .kmdrop h2,.kcband h2{font-family:var(--disp); font-size:clamp(30px,5vw,50px); font-weight:800; line-height:1.02; color:inherit; margin:0} .kmdrop p,.kcband p{margin:12px 0 18px; font-size:16.5px; line-height:1.5; max-width:60ch; color:inherit} .kmdrop .act{min-height:52px; padding:12px 24px; font-size:17px} .kmdrop.over{outline:4px dashed var(--on); outline-offset:-12px}
 .kcband p{margin:8px 0 16px} .kcband .act{background:none; color:inherit; border:2px solid currentColor; min-height:46px} .kcbar{display:flex; gap:3px; height:16px} .kcbar i{min-width:0; border-radius:4px; background:color-mix(in srgb, var(--on) 22%, transparent); transition:flex .6s var(--out)} .kcbar .m2{background:var(--on)} .kcbar .m1{background:color-mix(in srgb, var(--on) 68%, transparent)} .kcbar .m0{background:none; box-shadow:inset 0 0 0 2px var(--on)} .kckey{display:flex; flex-wrap:wrap; gap:4px 18px; margin:10px 0 18px; font-size:14.5px; font-variant-numeric:tabular-nums}
@@ -3897,7 +3900,13 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   var doneOf = function (id) { return done[id] || 0; }, doneTotal = Object.keys(done).filter(function (id) { return demand[id]; }).reduce(function (a, id) { return a + doneOf(id); }, 0);
 
   /* Series 63 worked in the app today counts toward its hours, so it comes off today's session */
-  fixed.forEach(function (b) { if (b.skill === "project:s63" && live(b) && doneOf("s63") >= 5) { b.min = Math.round(b.min - doneOf("s63")); if (b.min < 10) { b.min = Math.round(doneOf("s63")); b.done = true; } } });
+  var in63 = doneOf("s63") - fixed.reduce(function (a, b) { return a + (b.claimed || 0); }, 0);   /* claimed: app time a ticked session already counted */
+  fixed.forEach(function (b) {
+    if (b.skill !== "project:s63" || !live(b) || in63 < 5) return;
+    var was = b.min, more = fixed.some(function (x) { return x !== b && x.skill === b.skill && live(x) && fixed.indexOf(x) > fixed.indexOf(b); }), take = more ? Math.min(in63, was) : in63;
+    if (was - take < 10) { b.min = Math.round(take); b.done = true; } else { b.min = Math.round(was - take); b.app = Math.round(take); }
+    in63 -= take; if (b.fit) b.fit(b.done ? 0 : b.min);
+  });
   var cert = fixed.some(function (b) { return b.skill === "project:s63"; });
 
   /* a lesson's short version, when time is tight: what the class needs, and the checkpoint */
@@ -3951,7 +3960,7 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
 
   /* ---- tier 1 ---- */
   /* a session of hours takes what there is, and the rest of them go to the days after */
-  fixed.forEach(function (b) { if (b.kind === "project") b.shrink = function (most) { if (most < PL_PROJ_LEAST) return false; b.min = Math.floor(most / 5) * 5; return true; }; else if (b.kind === "review" && !b.shrink) b.shrink = function (most) { if (most < 5) return false; b.min = Math.floor(most); return true; }; });
+  fixed.forEach(function (b) { if (b.kind === "project") b.shrink = function (most) { if (most < PL_PROJ_LEAST) return false; b.min = Math.floor(most / 5) * 5; if (b.fit) b.fit(b.min); return true; }; else if (b.kind === "review" && !b.shrink) b.shrink = function (most) { if (most < 5) return false; b.min = Math.floor(most); return true; }; });
   used += sum(soft1.filter(function (b) { return b.marked; }));
   var turn1 = { review: 0, retry: 0, lesson: 1, project: 2, apply: 3 };
   soft1.filter(live).sort(function (a, b) { return (turn1[a.kind] == null ? 2 : turn1[a.kind]) - (turn1[b.kind] == null ? 2 : turn1[b.kind]); }).forEach(function (b) {
@@ -4307,6 +4316,7 @@ function plWeek(src) {
         plan = plPlan(S2, wd, D, {}, key, { today: src.key, fits: fits, did: Object.assign({}, did), tired: !!(src.tired && src.tired(i)), hours: src.hours, fixed: src.fixed(i, { due: function (k) { var l = due(k, i); return { n: l.length, min: mins(l) }; }, left: function (k) { return carry[k] || []; } }) });
         plan.demand = D;
       }
+      if (src.after) src.after(key, plan);
       plNote(S2, key, plan.blocks.filter(plLive));
       plan.blocks.forEach(function (b) { if (b.deferred || b.nofit) return; did[b.skill] = key; if (b.kind === "apply" && b.id) did[b.skill + ":" + b.id] = key; });
       Object.keys(plan.done || {}).forEach(function (k) { if (plan.done[k] >= 5) did[k] = key; });
@@ -7316,12 +7326,15 @@ async function rmLock(dev, text, fixed) {
    SERIES 63, THE PLAN: the exam date, the hours the bought prep
    course still needs, its scores, and what is weak.
    State (HUB.s63), all of it synced:
-     set:    { date, booked, by, start, hours, passed, items, at }   the newest copy wins
+     set:    { date, booked, by, start, hours, need, passed, items, at, v }   the newest copy wins. need: hours asked for by hand, or 0
+                                                     to add them up from what is left. (hours is what versions before that used)
      read:   { sectionId: { v, at } }                a section watched and read
      scores: { id: { d, s, n, ok, src, by, at } }    s: a section or "all", src: "km" (Knopman) or "own"
      hours:  { id: { d, min, at } }                  time logged by hand, beside the sessions ticked in the plan
      book:   { "1.1": { v, at } }                    a part of the textbook read; "n:1.1" its notes gone over, "r:1" chapter 1 read again,
-                                                     "p:tb" the page a file was left on
+                                                     "p:tb" the page a file was left on; "w:1.1" its video watched, "u:1.1" read up to this page,
+                                                     "ru:1" the second reading's page, "q:1" the chapter quiz done, "s:14" seconds given to
+                                                     that page in the reader, "t:id" minutes a session really took { v, n: videos, pg: pages }
      kc:     { hash: { m, iv, due, at } }            a Key Concepts card: 0 blank, 1 one check, 2 two checks, and when it comes back
    A removed entry stays as { del: 1, at }, so it cannot come back from another device.
    The hours become a project in the planner (plExtra in planner.js), so they follow
@@ -7330,20 +7343,26 @@ async function rmLock(dev, text, fixed) {
    only which page each part starts on. The files are opened on the device (s63_book.js, ui/44_s63_book.js).
    Pure functions; the page is ui/46_s63.js.
    ============================================================ */
-var NF_PASS = 43 / 60, NF_AIM = 0.8, NF_REVIEW_DAYS = 14, NF_RETAKE_DAYS = 30, NF_WEEK_MAX = 10;
+var NF_PASS = 43 / 60, NF_AIM = 0.8, NF_REVIEW_DAYS = 14, NF_RETAKE_DAYS = 30, NF_WEEK_MAX = 10, NF_SIT = 45;
+/* what the work takes, in minutes, until your own times say otherwise (nfPace). A video and a page: measured on 1.1 and 1.2 in December 2026.
+   The rest are guesses: a second reading at half the time, a question with going over it, notes and Key Concepts per part and at the end */
+var NF_VIDEO = 20, NF_PAGE = 5, NF_AGAIN = 0.5, NF_ASK = 2, NF_WARM = 5, NF_RECALL = 10, NF_LAST = 90, NF_QUIZ = 40;
 /* what the $200 package lists on knopman.com, December 2026. It can be corrected on the page */
 var NF_ITEMS = ["Video lectures", "Textbook", "Question bank", "Flashcards", "Benchmark exams", "Faculty support"];
 /* the order to study in: who registers, then securities and the Administrator, then the two big sections closest to the exam */
 var NF_ORDER = ["bd", "ag", "ia", "iar", "sec", "rem", "com", "eth"];
 
 function nfIsObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
-function nfDefault() { return { date: "2027-02-26", booked: false, by: "2027-03-09", start: "2026-12-28", hours: 35, passed: "", items: NF_ITEMS.slice(), at: 0 }; }
+function nfDefault() { return { date: "2027-03-02", booked: false, by: "2027-08-01", start: "2026-12-28", hours: 35, need: 0, v: 2, passed: "", items: NF_ITEMS.slice(), at: 0 }; }
 function nfDate(x) { return typeof x === "string" && /^\d{4}-\d\d-\d\d$/.test(x) && !isNaN(new Date(x + "T12:00:00")); }
 function nfNorm(x) {
   x = nfIsObj(x) ? x : {};
   var D = nfDefault(), s = nfIsObj(x.set) ? x.set : {}, set = Object.assign({}, D, s);
   ["date", "by", "start"].forEach(function (k) { if (!nfDate(set[k])) set[k] = D[k]; });
   if (!nfDate(set.passed)) set.passed = "";
+  /* saved before version 2: March 9 was the last day to book, not to pass, and 35 hours was this file's own guess. Hours or an exam date chosen by hand stay */
+  if (s.v !== 2) { if (set.by === "2027-03-09") set.by = D.by; if (!+s.at && set.date === "2027-02-26") set.date = D.date; set.need = s.hours != null && isFinite(+s.hours) && +s.hours !== 35 ? +s.hours : 0; set.v = 2; }
+  set.need = +set.need > 0 ? Math.max(1, Math.min(200, +set.need)) : 0;
   set.booked = !!set.booked; set.hours = isFinite(+set.hours) && s.hours != null ? Math.max(1, Math.min(200, +set.hours)) : D.hours;
   set.items = Array.isArray(set.items) ? set.items.filter(function (i) { return typeof i === "string" && i; }).slice(0, 20) : D.items; set.at = isFinite(+set.at) ? +set.at : 0;
   function map(m, good) { var o = {}; if (nfIsObj(m)) Object.keys(m).forEach(function (k) { var v = m[k]; if (nfIsObj(v) && (v.del || good(v))) o[k] = v; }); return o; }
@@ -7366,15 +7385,37 @@ function nfLive(m) { return Object.keys(m).filter(function (k) { return !m[k].de
 function nfRead(st, id) { return !!(st.read[id] && st.read[id].v); }
 /* minutes per day logged by hand */
 function nfLogged(st) { var o = {}; nfLive(st.hours).forEach(function (h) { o[h.d] = (o[h.d] || 0) + +h.min; }); return o; }
-/* worked: { day: minutes }, everything done so far. The pace is set once a week, from what was left on its Sunday, so a session done today does not move the rest of the week */
+/* what one video and one page take: the first figures, pulled toward the times you gave and what the reader measured, newer sessions counting more */
+function nfPace(st) {
+  var B = st.book, T = Object.keys(B).filter(function (k) { return k.indexOf("t:") === 0 && !B[k].del && B[k].v > 0; }).map(function (k) { return B[k]; }).sort(function (a, b) { return b.at - a.at; }).slice(0, 15);
+  var v = NF_VIDEO * 2, vn = 2, p = NF_PAGE * 10, pn = 10, w = 1;
+  T.forEach(function (x) { if (!(x.pg > 0) && x.n > 0) { v += w * x.n * Math.max(5, Math.min(60, x.v / x.n)); vn += w * x.n; } w *= 0.9; });
+  var vid = v / vn; w = 1;
+  T.forEach(function (x) { if (x.pg > 0) { p += w * x.pg * Math.max(1, Math.min(15, (x.v - vid * (x.n || 0)) / x.pg)); pn += w * x.pg; } w *= 0.9; });
+  Object.keys(B).forEach(function (k) { if (k.indexOf("s:") === 0 && B[k].v >= 60) { p += Math.min(15, B[k].v / 60); pn++; } });
+  return { video: vid, page: p / pn, own: T.length > 0 || pn > 10 };
+}
+/* minutes still to do, by kind of work */
+function nfWork(st) {
+  var P = nfPace(st), o = { video: 0, read: 0, again: 0, ask: Math.max(0, NF_QUESTIONS - nfAsked(st)) * NF_ASK, recall: NF_LAST };
+  NF_BOOK.forEach(function (c) {
+    c.parts.forEach(function (p, i) { if (nfPart(st, c, p[0])) return; if (!nfSeen(st, p[0])) o.video += P.video; o.read += (nfPartEnd(c, i) - nfUpTo(st, c, i)) * P.page; o.recall += NF_RECALL; });
+    if (c.again && !nfAgain(st, c)) o.again += (c.ans - 1 - nfAgainTo(st, c)) * P.page * NF_AGAIN;
+  });
+  o.total = o.video + o.read + o.again + o.ask + o.recall; return o;
+}
+/* worked: { day: minutes }, everything done so far. The pace is set once a week, from what was left on its Sunday, so a session done today does not move the rest of the week.
+   What is left is the work itself, or the hours asked for by hand less those done */
 function nfPlan(st, worked, today) {
   var S = st.set, sun = nfKeyAdd(today, -new Date(today + "T12:00:00").getDay()), from = S.start > sun ? S.start : sun, to = nfKeyAdd(S.date, -1), all = 0, before = 0;
   Object.keys(worked || {}).forEach(function (k) { all += worked[k]; if (k < from) before += worked[k]; });
-  var left = Math.max(0, S.hours * 60 - before), days = nfDays(from, to) + 1, over = !!S.passed || today >= S.date;
+  var now = S.need ? Math.max(0, S.need * 60 - all) : nfWork(st).total, left = S.need ? Math.max(0, S.need * 60 - before) : now ? now + all - before : 0, days = nfDays(from, to) + 1, over = !!S.passed || today >= S.date;
   var h = over || days < 1 ? 0 : left / 60 / (days / 7), week = Math.min(NF_WEEK_MAX, Math.ceil(h * 2 - 0.05) / 2);
-  return { done: all, left: Math.max(0, S.hours * 60 - all), week: week, tight: h > NF_WEEK_MAX, days: nfDays(today, S.date), over: over,
-    project: over || !week ? null : { id: "s63", n: "Series 63", h: week, max: 45, from: S.start, to: to } };
+  return { done: all, left: now, total: S.need ? S.need * 60 : all + now, week: week, tight: h > NF_WEEK_MAX, days: nfDays(today, S.date), over: over,
+    project: over || !week ? null : { id: "s63", n: "Series 63", h: week, max: NF_SIT, from: S.start, to: to } };
 }
+/* a day's minutes as sessions of 45 or less, the first as long as it can be, none under 20 */
+function nfSplit(min) { var out = []; while (min > NF_SIT) { var m = Math.min(NF_SIT, Math.max(20, min - 20)); out.push(m); min -= m; } out.push(min); return out; }
 /* the last day a first try can fall on and still leave time for one retake before `by` */
 function nfRetakeBy(st) { return nfKeyAdd(st.set.by, -1 - NF_RETAKE_DAYS); }
 /* each section: read or not, the share right over its last three Knopman quizzes, and over this app's own questions. own: { drillId: { ok, n } } */
@@ -7404,7 +7445,7 @@ var NF_BOOK = [
   { n: 6, name: "Ethics", secs: ["eth"], from: 127, ans: 159, to: 162, again: true, parts: [["6.1", 128, "Fraud and unethical acts"], ["6.2", 132, "Prohibited practices"], ["6.3", 143, "Standards for advisers"], ["6.4", 149, "Continuity and cybersecurity"], ["6.5", 152, "Fees and compensation"], ["6.6", 156, "Inside information"]] }
 ];
 /* the coach's advice (December 2026): the whole book once, chapters 1, 5 and 6 again, notes gone over within two days, 500 questions, Key Concepts throughout */
-var NF_QUESTIONS = 500, NF_CHUNK = 14;
+var NF_QUESTIONS = 500;
 function nfDayOf(at) { var d = new Date(+at); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
 /* a chapter ticked among the eight sections counts as read, part by part, unless a part says otherwise */
 function nfPart(st, c, id) { var x = st.book[id]; return x && !x.del ? !!x.v : c.secs.every(function (s) { return nfRead(st, s); }); }
@@ -7412,19 +7453,45 @@ function nfChapter(st, c) { return c.parts.every(function (p) { return nfPart(st
 function nfAgain(st, c) { var x = st.book["r:" + c.n]; return !!(x && x.v); }
 /* where a part ends: the page before the next one, or before the chapter's answers */
 function nfPartEnd(c, i) { return (c.parts[i + 1] ? c.parts[i + 1][1] : c.ans) - 1; }
-/* the next session's reading: parts of one chapter, up to about fourteen pages, or null when the book is read */
-function nfReadNext(st) {
+function nfSeen(st, id) { var x = st.book["w:" + id]; return !!(x && x.v); }
+/* the last page read of a part, and of a chapter's second reading. The page before it starts when none is */
+function nfFrom(c, i) { return i ? c.parts[i][1] : c.from; }
+function nfUpTo(st, c, i) { var x = st.book["u:" + c.parts[i][0]], v = x ? +x.v : 0, f = nfFrom(c, i); return v >= f && v < nfPartEnd(c, i) ? v : f - 1; }
+function nfAgainTo(st, c) { var x = st.book["ru:" + c.n], v = x ? +x.v : 0; return v >= c.from && v < c.ans - 1 ? v : c.from - 1; }
+/* the chapter quiz comes after its last part, until it is ticked or a Knopman score in one of its sections, or a whole exam, is added. A chapter ticked without its parts is left alone */
+function nfQuizzed(st, c) { var x = st.book["q:" + c.n]; return !!(x && x.v) || !c.parts.some(function (p) { return st.book[p[0]]; }) || nfLive(st.scores).some(function (y) { return y.s === "all" || y.src !== "own" && c.secs.indexOf(y.s) >= 0; }); }
+/* the next session: what fits in it, in order. Each part is its video, then its pages, and a part can go on in the next session. A chapter ends with its quiz.
+   steps: { k: "v" a video, "p" pages, "q" the quiz; id; from, to; end: the part is finished; min }. to: stop at this page instead of at the time. null when the book is read */
+function nfReadNext(st, min, to) {
+  var P = nfPace(st), begun = NF_BOOK.some(function (c) { return c.parts.some(function (p) { return nfPart(st, c, p[0]) || nfSeen(st, p[0]); }); }), warm = begun ? NF_WARM : 0, room = (min || NF_SIT) - warm, S = [];
   for (var k = 0; k < NF_BOOK.length; k++) {
-    var c = NF_BOOK[k], ids = [], from = 0, to = 0;
-    for (var i = 0; i < c.parts.length; i++) {
-      if (nfPart(st, c, c.parts[i][0])) { if (ids.length) break; continue; }
-      if (ids.length && nfPartEnd(c, i) - from + 1 > NF_CHUNK) break;
-      if (!ids.length) from = i ? c.parts[i][1] : c.from;
-      ids.push(c.parts[i][0]); to = nfPartEnd(c, i);
+    var c = NF_BOOK[k], full = false;
+    for (var i = 0; i < c.parts.length && !full; i++) {
+      var id = c.parts[i][0], end = nfPartEnd(c, i); if (nfPart(st, c, id)) continue;
+      var a = nfUpTo(st, c, i) + 1; if (to && a > to) break;
+      if (!nfSeen(st, id)) { if (!to && S.length && room < P.video - 0.5) break; S.push({ k: "v", id: id, min: P.video }); room -= P.video; }
+      var n = to ? Math.min(end, to) - a + 1 : Math.min(end - a + 1, Math.floor(room / P.page + 0.05)); if (n < 1 && !S.length) n = 1;
+      if (n < 1) break;
+      S.push({ k: "p", id: id, from: a, to: a + n - 1, end: a + n - 1 === end, min: n * P.page }); room -= n * P.page; full = a + n - 1 < end;
     }
-    if (ids.length) return { c: c, ids: ids, from: from, to: to, last: c.parts.every(function (p) { return ids.indexOf(p[0]) >= 0 || nfPart(st, c, p[0]); }) };
+    /* the last few pages of a chapter leave room for its quiz the same day */
+    if (S.length && !to && room >= NF_QUIZ * 0.6 && S[S.length - 1].end && S[S.length - 1].id === c.parts[c.parts.length - 1][0] && !nfQuizzed(st, c)) { var qm = Math.min(room, NF_QUIZ); S.push({ k: "q", id: String(c.n), min: qm }); }
+    if (!S.length && !to && c.parts.every(function (p) { return nfPart(st, c, p[0]); }) && !nfQuizzed(st, c)) S.push({ k: "q", id: String(c.n), min: Math.min(room, NF_QUIZ) });
+    if (S.length) return { c: c, steps: S, warm: warm, min: warm + S.reduce(function (x, y) { return x + y.min; }, 0), last: !c.parts.some(function (p) { return !nfPart(st, c, p[0]) && !S.some(function (y) { return y.end && y.id === p[0]; }); }) };
   }
   return null;
+}
+/* what a finished session leaves in `book`: [key, value] in order */
+function nfKeys(steps) {
+  var o = []; steps.forEach(function (s) { if (s.k === "v") o.push(["w:" + s.id, 1]); if (s.k === "q") o.push(["q:" + s.id, 1]); if (s.k === "p") { o.push(["u:" + s.id, s.to]); if (s.end) o.push([s.id, 1]); } if (s.k === "r") { o.push(["ru:" + s.id, s.to]); if (s.end) o.push(["r:" + s.id, 1]); } });
+  return o;
+}
+function nfPp(a, b) { return "p. " + a + (b > a ? "–" + b : ""); }
+/* a session said short: watch 1.1, read p. 13–17. Pages in a row are one stretch */
+function nfSay(steps) {
+  var L = [], last = null;
+  steps.forEach(function (s) { if (last && last.k === s.k && s.k === "p") { last.to = s.to; return; } last = Object.assign({}, s); L.push(last); });
+  return L.map(function (s) { return s.k === "v" ? "watch " + s.id : s.k === "q" ? "chapter " + s.id + " quiz" : (s.k === "r" ? "read again, " : "read ") + nfPp(s.from, s.to); }).join(", ");
 }
 /* parts read on an earlier day whose notes have not been gone over. After a week they are left alone */
 function nfNotes(st, today) {
@@ -7436,26 +7503,34 @@ function nfAsked(st) { return nfLive(st.scores).reduce(function (a, x) { return 
 function nfAnd(L) { return L.length < 2 ? L.join("") : L.slice(0, -1).join(", ") + " and " + L[L.length - 1]; }
 /* parts in a row, said short: 3.1 to 3.4 */
 function nfIds(L) { return L.length > 2 && +L[L.length - 1].slice(2) - +L[0].slice(2) === L.length - 1 && L[0][0] === L[L.length - 1][0] ? L[0] + " to " + L[L.length - 1] : nfAnd(L); }
-/* what the next session is for. ahead: how many sessions come before it, for the days still to come */
-function nfNext(st, rows, today, ahead) {
+/* what the next session is for. ahead: the minutes of the sessions that come before it, for the days still to come (or how many, of 45). min: how long this one is */
+function nfNext(st, rows, today, ahead, min) {
+  if (typeof ahead === "number") ahead = Array.apply(null, Array(ahead)).map(function () { return NF_SIT; }); ahead = ahead || []; min = min || NF_SIT;
   var left = nfDays(today, st.set.date), weak = nfWeak(rows), R = nfReady(st);
   function nm(id) { return NF_SECTIONS.filter(function (s) { return s.id === id; })[0].name; }
   if (st.set.passed) return { kind: "done", label: "Passed", why: "Nothing left to do." };
   if (left > 0 && left <= 2) return { kind: "light", label: "Key Concepts, front to back", why: "The last two days: all of Key Concepts once, then the flowcharts. No new material." };
   var B = Object.assign({}, st.book), sim = Object.assign({}, st, { book: B });
-  for (var i = 0; i < (ahead || 0); i++) { var z = nfReadNext(sim); if (!z) break; z.ids.forEach(function (id) { B[id] = { v: 1, at: 0 }; }); }
-  var rd = nfReadNext(sim), notes = ahead ? [] : nfNotes(st, today), first = notes.length ? "Start with your notes from " + nfIds(notes) + ". " : "";
-  if (rd && left > NF_REVIEW_DAYS) return { kind: "read", s: rd.c.secs[0], ids: rd.ids, page: rd.from, label: "read " + nfIds(rd.ids) + ", p. " + rd.from + "–" + rd.to,
-    why: first + "Watch the lecture and read these pages in chapter " + rd.c.n + ", taking notes by hand" + (rd.last ? ", then take the chapter quiz in the question bank." : ".") + " Finish with its Key Concepts." };
+  for (var i = 0; i < ahead.length; i++) { var z = nfReadNext(sim, ahead[i]); if (!z) break; nfKeys(z.steps).forEach(function (x) { B[x[0]] = { v: x[1], at: 0 }; }); }
+  var rd = nfReadNext(sim, min), notes = ahead.length ? [] : nfNotes(st, today), first = notes.length ? "Start with your notes from " + nfIds(notes) + ". " : "";
+  if (rd && left > NF_REVIEW_DAYS) {
+    var Z = rd.steps, q = Z[0].k === "q", vs = Z.filter(function (x) { return x.k === "v"; }), ps = Z.filter(function (x) { return x.k === "p"; }), pg = ps.reduce(function (a, x) { return a + x.to - x.from + 1; }, 0), P = nfPace(st), m = function (x) { return Math.round(x) + " min"; };
+    var warm = first || (rd.warm ? "Start with five minutes of Key Concepts. " : "");
+    return { kind: q ? "quiz" : "read", s: rd.c.secs[0], ch: rd.c.n, steps: Z, page: ps.length ? ps[0].from : 0, to: ps.length ? ps[ps.length - 1].to : 0, est: Math.round(rd.min), label: nfSay(Z),
+      why: warm + (q ? "Take the chapter " + rd.c.n + " quiz in the question bank, about " + Math.max(8, Math.round((rd.min - rd.warm) / NF_ASK)) + " questions, and go over every miss. Add the score on the exam plan." : (vs.length ? (vs.length > 1 ? vs.length + " videos" : "The video") + " about " + m(P.video * vs.length) : "") + (vs.length && pg ? ", then " : "") + (pg ? pg + (pg > 1 ? " pages" : " page") + " at about " + (Math.round(P.page * 2) / 2) + " min" + (pg > 1 ? " each" : "") : "") + ", notes by hand." + (rd.last ? " That finishes chapter " + rd.c.n + (Z[Z.length - 1].k === "q" ? ". Then take its quiz in the question bank and add the score here." : ": its quiz is next.") : "")) };
+  }
   var E = nfExams(st), last = E[E.length - 1], gap = last ? Math.max(0, nfDays(last.d, today)) : 99, asked = nfAsked(st), more = asked < NF_QUESTIONS ? " " + asked + " of " + NF_QUESTIONS + " practice questions done." : "";
   var again = NF_BOOK.filter(function (c) { return c.again && !nfAgain(st, c); }).sort(function (a, b) { function lo(c) { return Math.min.apply(null, rows.filter(function (r) { return c.secs.indexOf(r.id) >= 0; }).map(function (r) { return r.seen >= 10 ? r.score : 1; })); } return lo(a) - lo(b) || a.n - b.n; })[0];
   if (gap <= 1 && weak.length) return { kind: "weak", s: weak[0].id, label: "fix " + weak[0].name.toLowerCase(), why: first + "Your weakest section for its size. Go over its notes, then a quiz on it alone." + more };
-  if (gap <= 2 && !rd && again) return { kind: "again", ch: again.n, page: again.from, label: "read chapter " + again.n + " again, p. " + again.from + "–" + (again.ans - 1), why: first + "Chapters 1, 5 and 6 carry 70% of the exam, so they are read twice. Then a quiz on it." + more };
+  if (gap <= 2 && !rd && again) {
+    var ra = nfAgainTo(st, again) + 1, rp = nfPace(st).page * NF_AGAIN, rt = Math.min(again.ans - 1, ra + Math.max(1, Math.floor((min - NF_WARM) / rp + 0.05)) - 1), rs = [{ k: "r", id: String(again.n), from: ra, to: rt, end: rt === again.ans - 1, min: (rt - ra + 1) * rp }];
+    return { kind: "again", ch: again.n, steps: rs, page: ra, to: rt, est: Math.round(NF_WARM + rs[0].min), label: "chapter " + again.n + " again, " + nfPp(ra, rt), why: first + "Chapters 1, 5 and 6 carry 70% of the exam, so they are read twice." + (rs[0].end ? " Then a quiz on it." : "") + more };
+  }
   if (gap <= 2 && weak.length) return { kind: "weak", s: weak[0].id, label: "fix " + weak[0].name.toLowerCase(), why: "Your weakest section for its size. Go over its notes, then a quiz on it alone." + more };
   if (R.ok && more) return { kind: "bank", label: "50 mixed questions", why: "Your exams are at 80%. Keep it there up to " + NF_QUESTIONS + " questions, with extra on chapters 1, 5 and 6." + more };
   if (R.ok) return { kind: "final", label: "final benchmark exam", why: "Two exams in a row at 80% or better. Take Knopman's final benchmark, then only light review." };
   var un = NF_BOOK.filter(function (c) { return !nfChapter(sim, c); });
-  return { kind: "exam", label: "practice exam", why: first + "A full practice exam in Knopman, timed. Go through every miss before you stop." + more + (un.length ? " Still unread: " + (un.length === 1 ? "chapter " : "chapters ") + nfAnd(un.map(function (c) { return c.n; })) + "." : "") };
+  return { kind: "exam", label: "practice exam", why: first + "A practice exam in Knopman, timed at 75 minutes, so it takes two sessions: go through every miss in the second. When there is only one today, stop the clock halfway, but sit at least one in a single go." + more + (un.length ? " Still unread: " + (un.length === 1 ? "chapter " : "chapters ") + nfAnd(un.map(function (c) { return c.n; })) + "." : "") };
 }
 /* ---- the Key Concepts cards. cards: [{ id, ch }], in the document's order ---- */
 /* a card marked: blank comes back tomorrow, one check within three days, two checks after longer and longer, but never later than two days before the exam */
@@ -33363,7 +33438,7 @@ function clockKey() {
 }
 function clockTouch() {
   var now = Date.now();
-  if (CLOCK.key && CLOCK.last) CLOCK.s[CLOCK.key] = (CLOCK.s[CLOCK.key] || 0) + Math.min(120, (now - CLOCK.last) / 1000);
+  if (CLOCK.key && CLOCK.last) CLOCK.s[CLOCK.key] = (CLOCK.s[CLOCK.key] || 0) + Math.min(CLOCK.key === "nfbook" && document.querySelector(".kmpage") ? 600 : 120, (now - CLOCK.last) / 1000);   /* a dense textbook page can take five minutes without a touch */
   CLOCK.last = now; CLOCK.key = clockKey();
 }
 ["pointerdown", "keydown", "scroll"].forEach(function (e) { window.addEventListener(e, clockTouch, { capture: true, passive: true }); });
@@ -33803,20 +33878,49 @@ function assignBlocks(S, dk, today) {
       why: (d.type === "exam" || d.type === "quiz" ? "Study for it: " : "Work on it: ") + "about " + plHours(d.est) + " in all" + (d.done ? ", " + plHours(Math.round(d.done)) + " done, the rest" : ",") + " spread over " + plural(d.left, "day") + (d.left > 1 ? " left" : "") + " by how much free time each has. Mark it finished in Calendar › Forecast." };
   });
 }
-/* Series 63 sessions between today and dk, so each day of the week names its own pages. Pages read today mean today's session is used */
+/* the minutes of each Series 63 session between today and dk, so each day of the week names its own pages. A day already planned counts with the time it really had room for */
+var nfRoom = { key: "", by: {} }, nfMost = 0;   /* nfMost: hours a week to try instead, when asking how much would fit (nfFits) */
+function nfFitted(dk, plan) {
+  if (dk === todayKey()) nfRoom = { key: dk, by: {} };
+  var L = plan.blocks.filter(function (b) { return b.skill === "project:s63"; });
+  if (L[0] && L[0].fill) L[0].fill();   /* a session the day had no room for leaves its pages to the next one */
+  nfRoom.by[dk] = L.filter(function (b) { return !b.done && !b.marked && !b.deferred; }).map(function (b) { return b.min; });
+}
 function nfAhead(S, dk, today) {
-  if (!today || dk <= today) return 0;
-  var n = 0, read = Object.keys(HUB.s63.book).some(function (k) { return /^\d/.test(k) && HUB.s63.book[k].v && nfDayOf(HUB.s63.book[k].at) === today; });
-  for (var w = plKeyAdd(today, -plKeyDate(today).getDay()); w <= dk; w = plKeyAdd(w, 7)) plProjectWeek(S, w, today).forEach(function (p) { if (p.id === "s63") Object.keys(p.days).forEach(function (k) { if (p.days[k] > 0 && k >= today && k < dk && !(read && k === today)) n++; }); });
-  return n;
+  if (!today || dk <= today) return [];
+  var out = [];
+  for (var w = plKeyAdd(today, -plKeyDate(today).getDay()); w <= dk; w = plKeyAdd(w, 7)) plProjectWeek(S, w, today).forEach(function (p) {
+    if (p.id === "s63") Object.keys(p.days).sort().forEach(function (k) {
+      if (!(p.days[k] > 0) || k < today || k >= dk) return;
+      if (nfRoom.key === today && nfRoom.by[k]) { out = out.concat(nfRoom.by[k]); return; }
+      if (k !== today) { out = out.concat(nfSplit(p.days[k])); return; }
+      var m = p.days[k] - ((plWorked.s63 || {})[k] || 0); if (m >= 10) out = out.concat(nfSplit(m));
+    });
+  });
+  return out;
+}
+/* a day's Series 63 minutes as sessions of 45 or less, each with what fits in it. One ticked today keeps the words it was ticked with */
+function nfBlocks(S, dk, today, p) {
+  var ticks = dk === today ? ((HUB.gstate.planLog || {})[dk] || {}).t || {} : {}, marks = dk === today ? (HUB.gstate.planDone || {})[dk] || {} : {}, before = nfAhead(S, dk, today), rows = nfRows(), claimed = 0, L;
+  Object.keys(ticks).forEach(function (f) { if (ticks[f] && ticks[f].s === "project:s63") claimed += +ticks[f].c || 0; });
+  L = nfSplit(p.min).map(function (min, i) { return { skill: "project:s63", kind: "project", id: i ? "session" + (i + 1) : "session", min: min, href: "#/c/s63/exam", school: true }; });
+  function fill() {
+    var was = before.slice();
+    L.forEach(function (b) {
+      var t = ticks[planMarkKey(b)]; if (marks[planMarkKey(b)] && t && t.l) { b.label = t.l; b.why = "Done. What you covered is ticked under Your book."; return; }
+      if (b.empty) { b.label = "Series 63: today's session"; b.why = "Your time in the app covered it."; b.steps = []; return; }
+      var nx = nfNext(HUB.s63, rows, dk, was, b.min); if (!b.deferred) was.push(b.min); b.label = "Series 63: " + nx.label; b.steps = nx.steps || []; b.why = nx.why + " " + plHours(p.goal) + " this week" + (p.done ? ", " + plHours(p.done) + " done" : "") + ".";
+    });
+  }
+  L.forEach(function (b) { b.fill = fill; b.fit = function (m) { b.empty = !m; fill(); }; }); if (claimed) L[0].claimed = claimed;
+  fill(); return L;
 }
 /* a project's session for the day. Ticking it adds its minutes to the week's hours */
 function projectBlocks(S, dk, today) {
-  return plProjectWork(S, dk, today).map(function (p) {
-    if (p.id === "s63") { var nx = nfNext(HUB.s63, nfRows(), dk, nfAhead(S, dk, today)); return { skill: "project:s63", kind: "project", id: "session", min: p.min, label: "Series 63: " + nx.label, href: "#/c/s63/exam", school: true, why: nx.why + " " + plHours(p.goal) + " this week" + (p.done ? ", " + plHours(p.done) + " done" : "") + "." }; }
-    return { skill: "project:" + p.id, kind: "project", id: "session", min: p.min, label: p.n + ": work session", href: "#/school", school: true,
-      why: plHours(p.goal) + " this week" + (p.done ? ", " + plHours(p.done) + " done so far" : "") + ". Mark it done to add it to the week." };
-  });
+  return plProjectWork(S, dk, today).reduce(function (out, p) {
+    return out.concat(p.id === "s63" ? nfBlocks(S, dk, today, p) : { skill: "project:" + p.id, kind: "project", id: "session", min: p.min, label: p.n + ": work session", href: "#/school", school: true,
+      why: plHours(p.goal) + " this week" + (p.done ? ", " + plHours(p.done) + " done so far" : "") + ". Mark it done to add it to the week." });
+  }, []);
 }
 /* minutes ticked per project and per deadline, by day, for the planner */
 function projectWorked() {
@@ -33826,7 +33930,7 @@ function projectWorked() {
   plWorked = out; plDueWorked = due;
   Object.keys(plExams).forEach(function (k) { delete plExams[k]; });
   SCHOOL_COURSES.forEach(function (sc) { if (plPriority(HUB.plan, "school:" + sc.id) === 0) return; (sc.keyDates || []).forEach(function (k) { if (k.kind === "exam") plExams[k.date] = sc.code + " " + k.label.split("·")[0].trim().toLowerCase(); }); });
-  var x = nfPlan(HUB.s63, out.s63, todayKey()).project; plExtra.length = 0; if (x && HUB.plan.priority.s63 !== 0) plExtra.push(x);   /* paused in the settings: its hours too */
+  var x = nfPlan(HUB.s63, out.s63, todayKey()).project; plExtra.length = 0; if (x && HUB.plan.priority.s63 !== 0) { if (nfMost) x.h = nfMost; plExtra.push(x); }   /* paused in the settings: its hours too */
 }
 /* the last day each skill was practised before today, and the last day of each kind of use ("sv:listen") */
 function lastPractised(key) {
@@ -33865,6 +33969,7 @@ function planBuild(now, D, ahead, aheadFor, whole, fits) {   /* whole: the day f
   var plan = plPlan(S, d.getDay(), general, done, key, { did: lastPractised(key), math: M.min, mathAt: whole ? null : M.at, hours: rlHours(RLOG), tired: tiredOn(key), lead: dgLead(key), fixed: assignBlocks(S, key, key).concat(projectBlocks(S, key, key), school, stepBlocks(key, key)), spent: spent, hard: hwDoneOn(HW, null, key), fits: fits, from: whole ? 0 : d.getHours() * 60 + d.getMinutes(), marked: function (b) { return !!marks[planMarkKey(b)]; } });
   plan.demand = D; plan.done = done; plan.clear = schoolDone(plan, key);
   plan.blocks.forEach(function (b, i) { b.i = i; });
+  if (!whole) nfFitted(key, plan);
   return plan;
 }
 function planToday(now) { return weekPlan(now).rows[0].plan; }
@@ -33888,7 +33993,7 @@ function planMark(b) {
   m[planMarkKey(b)] = !m[planMarkKey(b)];
   if (b.kind === "homework") hwTick(b, key, m[planMarkKey(b)]);
   var L = (HUB.gstate.planLog || {})[key];   /* a block ticked by hand counts as its minutes done */
-  if (L && b.kind !== "step") { L.t = L.t || {}; if (m[planMarkKey(b)]) L.t[planMarkKey(b)] = { s: b.skill, m: b.min, k: didKind(b.skill, b.kind), w: planLogged(key, b) }; else delete L.t[planMarkKey(b)]; }
+  if (L && b.kind !== "step") { L.t = L.t || {}; if (m[planMarkKey(b)]) L.t[planMarkKey(b)] = Object.assign({ s: b.skill, m: b.min, k: didKind(b.skill, b.kind), w: planLogged(key, b) }, b.skill === "project:s63" ? { c: b.app || 0, l: b.label, u: (b.took ? [[b.took, 0]] : []).concat(nfDo(b.steps || [])) } : {}); else { if ((L.t[planMarkKey(b)] || {}).u) nfUndo(L.t[planMarkKey(b)].u); delete L.t[planMarkKey(b)]; } }
   Object.keys(PD).forEach(function (k) { if (k < dayKey(Date.now() - 7 * SRS_DAY)) delete PD[k]; });
   saveSoon();
 }
@@ -39166,9 +39271,18 @@ function kmBook(id, v) { HUB.s63.book[id] = { v: v, at: Date.now() }; }
 function nfPartSet(c, ids, on) {
   var st = HUB.s63, was = c.parts.map(function (p) { return nfPart(st, c, p[0]); }), now = Date.now();
   c.parts.forEach(function (p, i) { var v = ids.indexOf(p[0]) >= 0 ? on : was[i]; if (v !== was[i] || st.book[p[0]] || ids.indexOf(p[0]) >= 0) { if (!st.book[p[0]] || !!st.book[p[0]].v !== v) kmBook(p[0], v ? 1 : 0); } else if (was[i]) st.book[p[0]] = { v: 1, at: 1 }; });
+  if (!on) ids.forEach(function (id) { ["w:", "u:"].forEach(function (k) { if ((st.book[k + id] || {}).v) kmBook(k + id, 0); }); });
   var all = c.parts.every(function (p) { return !!(st.book[p[0]] || {}).v; }); c.secs.forEach(function (s) { if (nfRead(st, s) !== all) st.read[s] = { v: all ? 1 : 0, at: now }; });
   if (on) gmGain("s63", 5 * ids.length, all ? "Chapter " + c.n + " read" : nfIds(ids) + " read");
 }
+
+/* a session's steps done: its videos, pages and quiz are marked. Returns what was there before, for nfUndo */
+function nfDo(steps) {
+  var B = HUB.s63.book, was = [];
+  nfKeys(steps).forEach(function (x) { var o = B[x[0]]; was.push([x[0], o && !o.del ? +o.v || 0 : 0]); if (/^\d\./.test(x[0])) nfPartSet(NF_BOOK[x[0][0] - 1], [x[0]], true); else { kmBook(x[0], x[1]); if (/^r:/.test(x[0])) gmGain("s63", 20, "Chapter " + x[0].slice(2) + " read again"); } });
+  return was;
+}
+function nfUndo(was) { was.slice().reverse().forEach(function (x) { if (/^\d\./.test(x[0])) { if (!x[1]) nfPartSet(NF_BOOK[x[0][0] - 1], [x[0]], false); } else kmBook(x[0], x[1]); }); }
 
 /* ---- adding the files ---- */
 async function kmRead(name, b) {
@@ -39243,18 +39357,18 @@ function kmFinder(F) {
 }
 /* the book as a climb: chapters, their parts, and the second reading of 1, 5 and 6 */
 function nfChapters() {
-  var st = HUB.s63, nx = nfReadNext(st), wrap = el("div", "kmchs"), tb = KM && KM.tb;
+  var st = HUB.s63, nx = nfReadNext(st), pace = nfPace(st), wrap = el("div", "kmchs"), tb = KM && KM.tb;
   NF_BOOK.forEach(function (c) {
     var on = c.parts.filter(function (p) { return nfPart(st, c, p[0]); }).length, q = NF_SECTIONS.reduce(function (a, s) { return a + (c.secs.indexOf(s.id) >= 0 ? s.n : 0); }, 0), d = el("details", "kmch" + (on === c.parts.length ? " done" : "")); d.open = !!nx && nx.c === c;
     d.innerHTML = '<summary><span class="kmn">' + c.n + "</span><b>" + esc(c.name) + "<small>" + q + " of 60 questions · p. " + c.from + "–" + (c.ans - 1) + (c.again ? " · read twice" : "") + "</small></b><em>" + on + " of " + c.parts.length + "</em></summary>";
     var l = el("div", "kmparts");
     c.parts.forEach(function (p, i) {
       var r = el("div"), id = "km_" + p[0].replace(".", "_"), has = nfPart(st, c, p[0]);
-      r.innerHTML = '<input type="checkbox" id="' + id + '"' + (has ? " checked" : "") + '><label for="' + id + '"><b>' + p[0] + "</b> " + esc(p[2]) + "</label>" + (tb ? '<a href="#/c/s63/book/tb/' + (p[1] + tb.off) + '" aria-label="Open ' + p[0] + ' in the textbook">p. ' + p[1] + "–" + nfPartEnd(c, i) + "</a>" : "<span>p. " + p[1] + "–" + nfPartEnd(c, i) + "</span>");
+      r.innerHTML = '<input type="checkbox" id="' + id + '"' + (has ? " checked" : "") + '><label for="' + id + '"><b>' + p[0] + "</b> " + esc(p[2]) + (has ? "" : "<small>" + (nfSeen(st, p[0]) ? "video watched, " : "video " + Math.round(pace.video) + " min, ") + (nfUpTo(st, c, i) >= nfFrom(c, i) ? "read to p. " + nfUpTo(st, c, i) + ", " : "") + "reading about " + Math.round((nfPartEnd(c, i) - nfUpTo(st, c, i)) * pace.page) + " min</small>") + "</label>" + (tb ? '<a href="#/c/s63/book/tb/' + (p[1] + tb.off) + '" aria-label="Open ' + p[0] + ' in the textbook">p. ' + p[1] + "–" + nfPartEnd(c, i) + "</a>" : "<span>p. " + p[1] + "–" + nfPartEnd(c, i) + "</span>");
       r.firstChild.onchange = function () { nfPartSet(c, [p[0]], this.checked); nfSave(); }; l.appendChild(r);
     });
     var z = el("div"); z.innerHTML = "<i></i><span>Answers to the pop quizzes, and the chapter checklist</span>" + (tb ? '<a href="#/c/s63/book/tb/' + (c.ans + tb.off) + '">p. ' + c.ans + "–" + c.to + "</a>" : "<span>p. " + c.ans + "–" + c.to + "</span>"); l.appendChild(z);
-    if (c.again) { var a = el("div"), aid = "km_r" + c.n; a.innerHTML = '<input type="checkbox" id="' + aid + '"' + (nfAgain(st, c) ? " checked" : "") + '><label for="' + aid + '"><b>Second reading</b></label><span>after the whole book</span>'; a.firstChild.onchange = function () { kmBook("r:" + c.n, this.checked ? 1 : 0); if (this.checked) gmGain("s63", 20, "Chapter " + c.n + " read again"); nfSave(); }; l.appendChild(a); }
+    if (c.again) { var a = el("div"), aid = "km_r" + c.n; a.innerHTML = '<input type="checkbox" id="' + aid + '"' + (nfAgain(st, c) ? " checked" : "") + '><label for="' + aid + '"><b>Second reading</b></label><span>after the whole book</span>'; a.firstChild.onchange = function () { kmBook("r:" + c.n, this.checked ? 1 : 0); if (!this.checked && (st.book["ru:" + c.n] || {}).v) kmBook("ru:" + c.n, 0); if (this.checked) gmGain("s63", 20, "Chapter " + c.n + " read again"); nfSave(); }; l.appendChild(a); }
     d.appendChild(l); wrap.appendChild(d);
   });
   return wrap;
@@ -39272,8 +39386,14 @@ function drawKmReader(box, f, page) {
   var prev = btn("‹ Back", "", function () { turn(R.p - 1); }), next = btn("Next ›", "go", function () { turn(R.p + 1); }), no = nfInput("number", "", { min: 1, max: f.n - f.off }), of = el("span"); no.setAttribute("aria-label", "Page"); no.onchange = function () { if (no.value) turn(Math.round(+no.value) + f.off); };
   var mid = el("div", "kmno"); mid.appendChild(no); mid.appendChild(of); foot.appendChild(prev); foot.appendChild(mid); foot.appendChild(next);
   v.tabIndex = 0; v.setAttribute("role", "group"); v.setAttribute("aria-label", kmSay(f) + ", one page at a time"); box.appendChild(top); box.appendChild(v); box.appendChild(foot); box.appendChild(under);
-  function turn(p) { p = Math.min(f.n, Math.max(1, p || 1)); if (p === R.p) { no.value = Math.max(1, p - f.off); return; } R.dir = p > R.p ? 1 : -1; R.p = p; clockTouch(); nfTime(120); show(); if (top.getBoundingClientRect().top < -40) top.scrollIntoView({ block: "start" }); }
-  R.turn = turn; R.el = v;
+  function turn(p) { p = Math.min(f.n, Math.max(1, p || 1)); if (p === R.p) { no.value = Math.max(1, p - f.off); return; } clockTouch(); if (f.kind === "tb") spent(R.p - f.off, p > R.p); R.dir = p > R.p ? 1 : -1; R.p = p; nfTime(120); R.t0 = nfClock(); show(); if (top.getBoundingClientRect().top < -40) top.scrollIntoView({ block: "start" }); }
+  R.turn = turn; R.el = v; R.t0 = nfClock();
+  /* a page left after real reading: its time teaches the plan your pace, and the next session starts after it */
+  function spent(no, on) {
+    var W = kmWhere(no), s = nfClock() - R.t0, st = HUB.s63, k = "s:" + no; if (!W || s < 45 || nfPart(st, W.c, W.part[0])) return;
+    kmBook(k, Math.round(Math.min(1200, s + ((st.book[k] || {}).v || 0))));
+    if (on && no === nfUpTo(st, W.c, W.i) + 1 && no < nfPartEnd(W.c, W.i)) kmBook("u:" + W.part[0], no);
+  }
   function show() {
     kmBook("p:" + f.kind, R.p); saveSoon(); prev.disabled = R.p === 1; next.disabled = R.p === f.n; no.value = Math.max(1, R.p - f.off); of.textContent = "of " + (f.n - f.off);
     var P = f.kind === "tb" ? kmWhere(R.p - f.off) : null;
@@ -39282,7 +39402,7 @@ function drawKmReader(box, f, page) {
     if (P) {
       var end = nfPartEnd(P.c, P.i) === R.p - f.off, has = nfPart(HUB.s63, P.c, P.part[0]);
       if (end && !has) under.appendChild(btn("I have read " + P.part[0], "go", function () { nfPartSet(P.c, [P.part[0]], true); saveSoon(); show(); }));
-      else under.appendChild(el("p", "pnote", has ? "✓ " + P.part[0] + " is read." : P.part[0] + " ends on page " + nfPartEnd(P.c, P.i) + "."));
+      else under.appendChild(el("p", "pnote", has ? "✓ " + P.part[0] + " is read." : P.part[0] + " ends on page " + nfPartEnd(P.c, P.i) + (nfUpTo(HUB.s63, P.c, P.i) >= nfFrom(P.c, P.i) ? ". You have read up to page " + nfUpTo(HUB.s63, P.c, P.i) : "") + "."));
       if (KM.kc && KM.kc.cards.length && (end || has)) { var k = btn("Key Concepts for chapter " + P.c.n, "ghost", function () { kcStart(P.c.n); }); under.appendChild(k); }
       under.appendChild(btn("Quiz answers, p. " + P.c.ans, "ghost sm", function () { turn(P.c.ans + f.off); }));
     }
@@ -39360,8 +39480,10 @@ document.addEventListener("keydown", function (e) {
 });
 
 /* ---- time in the reader and the cards counts as Knopman hours, once it is worth saying ---- */
+var nfFlushed = 0;
+function nfClock() { return nfFlushed + (CLOCK.s.nfbook || 0); }   /* seconds in the reader and the cards since the app was opened */
 function nfTime(least) {
-  var s = CLOCK.s.nfbook || 0; if (s < least) return; CLOCK.s.nfbook = 0; logDay("s63", s, 0, 0);
+  var s = CLOCK.s.nfbook || 0; if (s < least) return; CLOCK.s.nfbook = 0; nfFlushed += s; logDay("s63", s, 0, 0);
   var id = "r" + todayKey() + "." + ((sync.device || {}).id || "0"), x = HUB.s63.hours[id]; HUB.s63.hours[id] = { d: todayKey(), min: Math.round(10 * ((x && !x.del ? +x.min : 0) + s / 60)) / 10, src: "read", at: Date.now() }; projectWorked(); saveSoon();
 }
 window.addEventListener("pagehide", function () { clockTouch(); nfTime(10); saveNow(); });
@@ -39463,6 +39585,7 @@ function weekPlan(now, far, lessonsToo) {   /* lessonsToo: far, but with new les
   var items = weekItems(key, look);
   var W = plWeek({ S: S, key: key, days: days, quick: !!far, items: items, room: more && S.hold !== false ? weekRoom(key, look, items, now) : null, lessons: lessons, base: base, bank: Math.max(0, pmBank(PM, key)), did: lastPractised(key), hours: rlHours(RLOG), tired: function (i) { return tiredOn(plKeyAdd(key, i)); },
     today: function (ahead, forDay, fits) { todayFits = fits; Object.keys(courses).forEach(function (k) { courses[k].done = {}; courses[k].board = 0; }); var p = planBuild(now, D, ahead, forDay, false, fits); weekTook(courses, p.blocks, now); return p; },
+    after: nfFitted,
     read: function (i) { return pmReadOn(plKeyAdd(key, i)); },
     field: function (i, prev) { var F = pmPractice(plKeyAdd(key, i)), k = plKeyDate(plKeyAdd(key, i)).getDay(); return k ? F : pmPractice(plKeyAdd(key, i), prev.blocks.filter(function (b) { return plLive(b) && (b.kind === "field" || F.by.indexOf(b.skill) >= 0); }).reduce(function (a, b) { return a + b.min; }, 0)); },
     reviewsOf: function (k, id) { var x = courses[k]; return x && x.c && x.c.lessonById[id] ? lessonItems(x.c, x.c.lessonById[id], look) : []; },
@@ -40807,7 +40930,7 @@ function nfField(id, label, node, css) { var w = el("div", "field"); w.style.css
 function nfInput(type, v, o) { var i = el("input"); i.type = type; if (v != null) i.value = v; Object.keys(o || {}).forEach(function (k) { i[k] = o[k]; }); return i; }
 
 function drawExamPlan(box) {
-  projectWorked(); var st = HUB.s63, S = st.set, today = todayKey(), P = nfNow(), rows = nfRows(), nx = nfNext(st, rows, today), R = nfReady(st);
+  projectWorked(); var st = HUB.s63, S = st.set, today = todayKey(), P = nfNow(), rows = nfRows(), tb = nfTodayBlock(today), nx = nfNext(st, rows, today, null, tb && tb.min), R = nfReady(st);
   drawExamHead(box, st, P, nx, R, today);
   var g = el("div", "grid2 nfgrid"); g.appendChild(nfHoursPanel(P, today)); g.appendChild(nfScorePanel(st, R, today)); box.appendChild(g);
   box.appendChild(nfSectionPanel(st, rows));
@@ -40818,29 +40941,74 @@ function drawExamHead(box, st, P, nx, R, today) {
   if (S.passed) { h.innerHTML = '<div class="nfbig"><b>✓</b><span>passed ' + esc(nfDay(S.passed)) + '</span></div><div class="nfwhat"><h2>You passed the Series 63</h2><p>Its sessions are out of your plan. The lessons stay here for review.</p></div>'; box.appendChild(h); return; }
   var gone = P.days < 0;
   if (!KM) kmLoad();
-  h.innerHTML = '<div class="nfbig"><b>' + (gone ? "?" : P.days) + "</b><span>" + (gone ? "the date has passed" : (P.days === 1 ? "day" : "days") + " to " + esc(nfDay(S.date))) + (S.booked ? ", booked" : ", not booked yet") + '</span></div><div class="nfwhat"><h2>' + (gone ? "How did it go?" : P.days === 0 ? "Exam day" : "Next: " + esc(nx.label)) + "</h2><p>" + (gone ? "Mark it passed below, or set the date of the next try. A retake takes 30 days." : P.days === 0 ? "65 questions in 75 minutes. Answer every one: a guess costs nothing." : esc(nx.why)) + "</p></div>" +
+  h.innerHTML = '<div class="nfbig"><b>' + (gone ? "?" : P.days) + "</b><span>" + (gone ? "the date has passed" : (P.days === 1 ? "day" : "days") + " to " + esc(nfDay(S.date))) + (S.booked ? ", booked" : ", not booked yet") + '</span></div><div class="nfwhat"><h2>' + (gone ? "How did it go?" : P.days === 0 ? "Exam day" : "Next: " + esc(nx.label)) + "</h2><p>" + (gone ? "Mark it passed below, or set the date of the next try. A retake takes 30 days." : P.days === 0 ? "65 questions in 75 minutes. Answer every one: a guess costs nothing." : (nx.est ? "<b>About " + nx.est + " min.</b> " : "") + esc(nx.why)) + "</p></div>" +
     (gone ? "" : '<div class="nftrack" role="img" aria-label="Reading until two weeks before the exam, then practice exams"><i class="nfdone" style="width:' + at.toFixed(1) + '%"></i><i class="nfturn" style="left:' + rev.toFixed(1) + '%"></i><i class="nfme" style="left:' + at.toFixed(1) + '%"></i></div><div class="nfends"><span>Watch, read and quiz each section</span><span>Practice exams</span></div>');
-  if (!gone && P.days > 0) { var r = nfActs(st, nx, today); if (r.childNodes.length) h.querySelector(".nfwhat").appendChild(r); }
+  if (!gone && P.days > 0) { var r = nfActs(st, nx, today); if (r.childNodes.length) h.querySelector(".nfwhat").appendChild(r); h.querySelector(".nfwhat").appendChild(nfDoneForm(nx)); }
   box.appendChild(h);
+}
+/* today's next Series 63 session in the plan, or nothing */
+function nfTodayBlock(today) { return planToday(Date.now()).blocks.filter(function (b) { return b.skill === "project:s63" && !b.done && !b.marked && !b.deferred && b.min >= 10; })[0]; }
+/* the minutes the days before the exam could give it at most, everything else in the plan included. Kept until the day, the plan or the work changes */
+var nfFitMemo = { id: "", min: 0 };
+function nfFits() {
+  var today = todayKey(), S = HUB.s63.set, P = nfNow(), days = Math.min(63, nfDays(today, S.date)), id = [today, S.date, S.start, HUB.plan.at, JSON.stringify(HUB.plan.priority), Math.round(P.left / 30)].join("|"), room = nfRoom;
+  if (days < 1 || !plExtra.length) return null;
+  if (nfFitMemo.id !== id) {
+    var m = 0; nfMost = NF_WEEK_MAX;
+    try { projectWorked(); weekPlan(Date.now(), days, true).rows.forEach(function (r) { r.plan.blocks.forEach(function (b) { if (b.skill === "project:s63" && !b.done && !b.deferred) m += b.min; }); }); } finally { nfMost = 0; projectWorked(); nfRoom = room; }
+    nfFitMemo = { id: id, min: m };
+  }
+  return nfFitMemo.min;
+}
+function nfFitLine(node) {
+  var m = nfFits(), left = nfNow().left; if (m == null || left < 60) return;
+  var short = m < left * 0.95, h = function (x) { return plHours(Math.round(x / 30) * 30); };
+  node.hidden = false; node.className = "nffit" + (short ? " short" : "");
+  node.innerHTML = short ? "<b>Not all of it fits yet.</b> Beside everything else in your plan, about " + h(m) + " of the " + h(left) + " left fit before " + esc(nfDay(HUB.s63.set.date)) + ". A higher daily limit, a lower priority for another skill, or a later exam date makes room. <a href=\"#/calendar/settings\">Change the plan ›</a>"
+    : "<b>It fits.</b> Beside everything else in your plan there is room for all " + h(left) + " before " + esc(nfDay(HUB.s63.set.date)) + ".";
+}
+/* a session finished, with the minutes it really took. It ticks today's session in the plan, or goes on the hours when there is none, and the time teaches the plan your pace.
+   Time the reader and the cards logged today is part of those minutes, so it is not counted twice */
+function nfFinish(nx, steps, took) {
+  clockTouch(); nfTime(1); var today = todayKey(), b = nfTodayBlock(today), t = ((HUB.gstate.planLog || {})[today] || {}).t || {}, claimed = 0, own = 0, was = nfPace(HUB.s63), tid = "t:" + nfId();
+  Object.keys(t).forEach(function (f) { if (t[f] && t[f].s === "project:s63") claimed += +t[f].c || 0; }); nfLive(HUB.s63.hours).forEach(function (h) { if (h.d === today) { claimed += +h.c || 0; if (h.src !== "read") own += +h.min; } });
+  var app = Math.max(0, planLogged(today, { skill: "project:s63" }) - own - claimed), c = Math.min(app, took), net = Math.round(took - c), pg = 0, n = 0;
+  steps.forEach(function (x) { if (x.k === "p") pg += x.to - x.from + 1; if (x.k === "v") n++; });
+  if ((pg || n) && !steps.some(function (x) { return x.k === "q"; })) HUB.s63.book[tid] = { v: took, n: n, pg: pg, at: Date.now() };
+  if (b && (HUB.gstate.planLog || {})[today]) planMark(Object.assign({}, b, { min: net, app: c, steps: steps, label: "Series 63: " + (steps.length ? nfSay(steps) : nx.label), took: tid }));
+  else { nfDo(steps); if (net > 0) HUB.s63.hours[nfId()] = { d: today, min: net, c: c, at: Date.now() }; }
+  var p = nfPace(HUB.s63), v = function (x) { return (Math.round(x * 10) / 10) + " min"; };
+  toast("<b>" + took + " min.</b> " + (pg && Math.abs(p.page - was.page) >= 0.05 ? "Your pace is now " + v(p.page) + " a page, and the plan is timed by it." : n && !pg && Math.abs(p.video - was.video) >= 0.05 ? "Videos now count as " + v(p.video) + " each." : "It is on your hours."), "goal");
+  projectWorked(); nfSave();
+}
+/* the two things to say when a session is over: how far, and how long */
+function nfDoneForm(nx) {
+  var f = el("form", "row nfform nfdid"), S = nx.steps || [], pages = S.filter(function (x) { return x.k === "p"; }), c = NF_BOOK[(nx.ch || 1) - 1], to = null, m = nfInput("number", "", { min: 1, max: 600, placeholder: "min", required: true, inputMode: "numeric" });
+  if (pages.length) { to = nfInput("number", nx.to, { min: nx.page, max: c.ans - 1, inputMode: "numeric", required: true }); f.appendChild(nfField("nf_to", "I got to page", to, "width:120px")); }
+  f.appendChild(nfField("nf_took", "It took me (min)", m, "width:140px"));
+  var b = btn("Done", "go"); b.type = "submit"; f.appendChild(b);
+  f.onsubmit = function (e) { e.preventDefault(); var v = Math.round(+m.value), p = to ? Math.round(+to.value) : 0; if (!(v > 0 && v <= 600)) { m.focus(); return; } if (to && p !== nx.to) S = nfReadNext(HUB.s63, NF_SIT, Math.max(nx.page, Math.min(c.ans - 1, p))).steps; nfFinish(nx, S, v); };
+  return f;
 }
 /* what can be done about the next session, from here */
 function nfActs(st, nx, today) {
-  var r = el("div", "row"), tb = KM && KM.tb, C = kcNow(), notes = nfNotes(st, today), c = NF_BOOK.filter(function (x) { return x.n === nx.ch || nx.ids && x.parts.some(function (p) { return p[0] === nx.ids[0]; }); })[0];
+  var r = el("div", "row"), tb = KM && KM.tb, C = kcNow(), notes = nfNotes(st, today);
   if (nx.page && tb) r.appendChild(btn("Open page " + nx.page, "go", function () { go("#/c/s63/book/tb/" + (nx.page + tb.off)); }));
   if (KM && !Object.keys(KM).length) r.appendChild(btn("Add your Knopman files", "go", function () { go("#/c/s63/book"); }));
   if (nx.kind === "light" && KM && KM.fc) r.appendChild(btn("Flowcharts", "", function () { go("#/c/s63/book/fc/1"); }));
   if (notes.length) r.appendChild(btn("Notes from " + nfIds(notes) + " gone over", "", function () { notes.forEach(function (id) { kmBook("n:" + id, 1); }); gmGain("s63", 5, "Notes gone over"); nfSave(); }));
-  if (nx.kind === "read") r.appendChild(btn("I read " + nfIds(nx.ids), "", function () { nfPartSet(c, nx.ids, true); nfSave(); }));
-  if (nx.kind === "again") r.appendChild(btn("I read it again", "", function () { kmBook("r:" + nx.ch, 1); gmGain("s63", 20, "Chapter " + nx.ch + " read again"); nfSave(); }));
   if (C && C.due.length + C.fresh.length) r.appendChild(btn("Key Concepts" + (C.due.length ? ": " + C.due.length + " due" : ""), "", function () { kcStart(0); }));
   return r;
 }
 function nfHoursPanel(P, today) {
-  var p = el("div", "panel"), S = HUB.s63.set, W = plProjectWeek(HUB.plan, P.project && P.project.from > today ? P.project.from : today, today).filter(function (x) { return x.id === "s63"; })[0], pctDone = Math.min(100, 100 * P.done / (S.hours * 60));
+  var p = el("div", "panel"), S = HUB.s63.set, W = plProjectWeek(HUB.plan, P.project && P.project.from > today ? P.project.from : today, today).filter(function (x) { return x.id === "s63"; })[0], pctDone = Math.min(100, 100 * P.done / Math.max(1, P.total)), T = nfWork(HUB.s63), pc = nfPace(HUB.s63);
   var days = W ? Object.keys(W.days).sort().filter(function (k) { return !(k === today && nfWorked()[k] > 0); }) : [];
-  p.innerHTML = '<div class="ph"><h3>Knopman hours</h3><span>' + plHours(Math.round(P.done)) + " of " + S.hours + ' h</span></div><div class="pbar"><span style="width:' + pctDone.toFixed(0) + '%"></span></div>' +
-    (P.over ? "" : '<p class="pnote">' + (P.week ? "<b>" + P.week + " hours a week</b> gets you there in time. The sessions are in your calendar, after schoolwork and never on a game or travel day." : "The hours are done. What is left is practice exams and rest.") + (P.tight ? " That is the most it will plan: at this pace the hours will not all fit, so move the date or lower the hours." : "") + "</p>") +
-    (days.length ? '<div class="clist">' + days.map(function (k) { return "<div><span>" + (k === today ? "Today" : esc(nfDay(k, true))) + "</span><b>" + fmtMin(W.days[k]) + "</b></div>"; }).join("") + "</div>" : "") + (W && W.short >= 15 ? '<p class="pnote">' + plHours(Math.round(W.short)) + " of this week's hours have no free time.</p>" : "");
+  p.innerHTML = '<div class="ph"><h3>Knopman hours</h3><span>' + plHours(Math.round(P.done)) + " of " + (S.need ? "" : "about ") + plHours(Math.round(P.total / 30) * 30) + '</span></div><div class="pbar"><span style="width:' + pctDone.toFixed(0) + '%"></span></div>' +
+    (P.over ? "" : '<p class="pnote">' + (P.week ? "<b>" + P.week + " hours a week</b> is the pace that gets it all done. The sessions are in your calendar, after schoolwork and never on a game or travel day." : "The hours are done. What is left is practice exams and rest.") + (P.tight ? " That is the most it will plan: at this pace the hours will not all fit, so move the date or lower the hours." : "") + "</p>") +
+    (days.length ? '<div class="clist">' + days.map(function (k) { return "<div><span>" + (k === today ? "Today" : esc(nfDay(k, true))) + "</span><b>" + fmtMin(W.days[k]) + (nfSplit(W.days[k]).length > 1 ? "<small> in " + nfSplit(W.days[k]).length + " sessions</small>" : "") + "</b></div>"; }).join("") + "</div>" : "") + (W && W.short >= 15 ? '<p class="pnote">' + plHours(Math.round(W.short)) + " of this week's hours have no free time.</p>" : "");
+  if (P.project) { var fit = el("p", "nffit"); fit.hidden = true; p.appendChild(fit); setTimeout(function () { if (fit.isConnected) nfFitLine(fit); }, 60); }
+  if (!P.over) { var bits = [["Videos", T.video, "about " + Math.round(pc.video) + " min each"], ["Reading", T.read, "about " + (Math.round(pc.page * 10) / 10) + " min a page"], ["Chapters 1, 5 and 6 again", T.again, "half that a page"], ["Practice questions", T.ask, "2 min each with the misses, a guess"], ["Notes and Key Concepts", T.recall, "a guess"]].filter(function (x) { return x[1] >= 1; }), dt = el("details", "nfwork");
+    dt.innerHTML = "<summary>What is left: about " + plHours(Math.round(T.total / 30) * 30) + '</summary><div class="clist">' + bits.map(function (x) { return "<div><span>" + x[0] + "<small>" + x[2] + "</small></span><b>" + plHours(Math.round(x[1] / 5) * 5) + "</b></div>"; }).join("") + '</div><p class="pnote">' + (S.need ? "Your plan uses the " + S.need + " hours you set below. Clear that box to use this total." : pc.own ? "Timed at your own pace, from the sessions you have finished." : "It starts from the time 1.1 and 1.2 took you, and moves with every session you finish.") + "</p>"; p.appendChild(dt); }
   var f = el("div", "row nfform"), m = nfInput("number", "", { min: 5, max: 600, step: 5, placeholder: "min" }), d = nfInput("date", today, { max: today });
   f.appendChild(nfField("nf_min", "Minutes", m, "width:92px")); f.appendChild(nfField("nf_day", "Day", d, "width:150px"));
   f.appendChild(btn("Log time", "go sm", function () { var v = Math.round(+m.value); if (!(v > 0) || !d.value) { m.focus(); return; } HUB.s63.hours[nfId()] = { d: d.value, min: Math.min(600, v), at: Date.now() }; nfSave(); }));
@@ -40885,10 +41053,10 @@ function nfDatePanel(st, today) {
   var p = el("div", "panel"), S = st.set, safe = nfRetakeBy(st), late = S.date > safe, f = el("div", "row nfform");
   p.innerHTML = '<div class="ph"><h3>The exam</h3><span>change anything here</span></div>';
   function put(id, label, type, key, css, o) { var i = nfInput(type, S[key], o); i.onchange = function () { var v = type === "number" ? +i.value : i.value; if (!v) { i.value = S[key]; return; } nfSet(key, type === "number" ? Math.max(1, Math.min(200, v)) : v); }; f.appendChild(nfField(id, label, i, css)); }
-  put("nf_date", "Exam date", "date", "date", "width:160px"); put("nf_by", "Must be done before", "date", "by", "width:160px"); put("nf_start", "Start studying", "date", "start", "width:160px"); put("nf_hours", "Hours it needs", "number", "hours", "width:110px", { min: 1, max: 200 });
+  put("nf_date", "Exam date", "date", "date", "width:160px"); put("nf_by", "Must be passed before", "date", "by", "width:160px"); put("nf_start", "Start studying", "date", "start", "width:160px"); var hi = nfInput("number", S.need || "", { min: 1, max: 200, placeholder: "about " + Math.round(nfNow().total / 60) }); hi.onchange = function () { nfSet("need", hi.value ? Math.max(1, Math.min(200, +hi.value)) : 0); }; f.appendChild(nfField("nf_hours", "Hours, if you want to set them", hi, "width:220px"));
   p.appendChild(f);
   var c = el("label", "nfcheck"), k = nfInput("checkbox"); k.id = "nf_booked"; k.checked = S.booked; k.onchange = function () { nfSet("booked", k.checked); }; c.appendChild(k); c.appendChild(document.createTextNode(" It is booked")); p.appendChild(c);
-  p.appendChild(el("p", "pnote", (S.date >= S.by ? "<b>This date is not before " + esc(nfDay(S.by)) + ".</b> " : "") + (late ? "If you fail, the next try has to wait 30 days. To leave room for one before " + esc(nfDay(S.by)) + ", sit by <b>" + esc(nfDay(safe)) + "</b>." : "A first try on this date leaves room for one retake before " + esc(nfDay(S.by)) + ".") + ' Knopman recommends 30 to 40 hours. If a firm has not enrolled you, you enroll with <a href="https://www.finra.org/registration-exams-ce/qualification-exams/series63" target="_blank" rel="noopener">FINRA</a>: $147, and then 120 days to sit it.'));
+  p.appendChild(el("p", "pnote", (S.date >= S.by ? "<b>This date is not before " + esc(nfDay(S.by)) + ".</b> " : "") + (late ? "If you fail, the next try has to wait 30 days. To leave room for one before " + esc(nfDay(S.by)) + ", sit by <b>" + esc(nfDay(safe)) + "</b>." : "A first try on this date leaves room for one retake before " + esc(nfDay(S.by)) + ".") + ' Knopman recommends 30 to 40 hours in all; the plan adds up your own. If a firm has not enrolled you, you enroll with <a href="https://www.finra.org/registration-exams-ce/qualification-exams/series63" target="_blank" rel="noopener">FINRA</a>: $147, and then 120 days to sit it.'));
   p.appendChild(btn(S.passed ? "Not passed after all" : "I passed", S.passed ? "ghost sm" : "sm", function () { if (!S.passed) { gmGain("s63", 100, "Series 63 passed"); nfSet("passed", today); } else nfSet("passed", ""); }));
   return p;
 }

@@ -114,6 +114,7 @@ function plWeek(src) {
         plan = plPlan(S2, wd, D, {}, key, { today: src.key, fits: fits, did: Object.assign({}, did), tired: !!(src.tired && src.tired(i)), hours: src.hours, fixed: src.fixed(i, { due: function (k) { var l = due(k, i); return { n: l.length, min: mins(l) }; }, left: function (k) { return carry[k] || []; } }) });
         plan.demand = D;
       }
+      if (src.after) src.after(key, plan);
       plNote(S2, key, plan.blocks.filter(plLive));
       plan.blocks.forEach(function (b) { if (b.deferred || b.nofit) return; did[b.skill] = key; if (b.kind === "apply" && b.id) did[b.skill + ":" + b.id] = key; });
       Object.keys(plan.done || {}).forEach(function (k) { if (plan.done[k] >= 5) did[k] = key; });
