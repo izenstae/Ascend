@@ -8,15 +8,22 @@
 var qset = null;      /* the untimed set on screen: { g, of, n, marks, by, q, at, done } */
 
 function qtUntimed() { return tiredOn(todayKey()); }
-function qtTodayBlock() { return qtBlock(HUB.quant, { due: dueIds("quant").length, untimed: qtUntimed(), key: todayKey(), keyFn: dayKey, now: Date.now() }); }
+function qtTodayBlock() {
+  var B = qtBlock(HUB.quant, { due: dueIds("quant").length, untimed: qtUntimed(), key: todayKey(), keyFn: dayKey, now: Date.now() });
+  /* on a day the plan gives to a lesson, the block is that lesson, after what is due */
+  var L = planToday().blocks.filter(function (b) { return b.skill === "quant" && b.kind === "lesson" && !b.done && !b.late; })[0], nx = L && nextLesson(COURSES.quant);
+  if (nx) B.steps = B.steps.filter(function (x) { return x.id === "due"; }).concat([{ id: "lesson", title: nx.title, min: L.min - (L.rev || 0), href: "#/c/quant/learn/" + nx.id, done: false }]);
+  return B; }
 function qtStepText(x) {
   if (x.id === "due") return ["Reviews", plural(x.n, "review") + " due, five minutes at most"];
+  if (x.id === "lesson") return ["Lesson", x.title + ", about " + fmtMin(x.min) + " today"];
   if (x.id === "mix") return [qtUntimed() ? "Untimed review" : "Untimed practice", qtWeak(HUB.quant).length ? x.n + " questions, three in four of the kinds you are slowest at or miss" : x.n + " questions of every kind, to find what is slow"];
   if (x.id === "real") return ["This week's estimates", x.n + " realistic numbers: percentages, growth, multiples, chances, expected value"];
   var s = qtAt(x.game, qtStepNow(x.game)).secs; return [qtTitle(qtGame(x.game)), "One timed game, " + (s % 60 ? s + " seconds" : plural(s / 60, "minute"))];
 }
 function qtDoStep(x) {
   if (x.id === "due") { startSession("due", "quant", null, 5); if (sess) sess.back = "#/quant/today"; return; }
+  if (x.id === "lesson") { go(x.href); return; }
   if (x.id === "game") { startQuant(x.game); if (qrun) qrun.block = 1; go("#/quant/" + x.game); return; }
   qset = { g: x.id === "real" ? "real" : "block", of: x.n, n: 0, marks: [], by: {}, step: Math.max(1, qtStepNow("sprint")), weak: qtWeak(HUB.quant).slice(0, 5).map(function (k) { return k.f; }) };
   qsetNext(); route();
@@ -29,7 +36,7 @@ function drawQuantToday(box) {
   if (left.length) h.appendChild(btn("Start: " + (left[0].id === "game" ? qtStepText(left[0])[0] : qtStepText(left[0])[0].toLowerCase()), "go", function () { qtDoStep(left[0]); }));
   box.appendChild(h);
   var l = el("ol", "qsteps"); B.steps.forEach(function (x) { var t = qtStepText(x), li = el("li", x.done ? "done" : x === left[0] ? "now" : ""); li.innerHTML = "<b>" + esc(t[0]) + "</b><span>" + (x.done ? "Done" : esc(t[1])) + "</span>"; l.appendChild(li); }); box.appendChild(l);
-  var s = B.solid, why = qtUntimed() ? "No timed game today: yesterday was rated draining." : B.steps.some(function (x) { return x.id === "real"; }) ? "About once a week these take the place of the timed game." : s.ok || B.games ? "" : "A timed game joins once " + QT_SOLID_N + " untimed answers are at least " + pct(QT_SOLID) + " right. " + (s.n ? "So far: " + pct(s.acc) + " of " + s.n + "." : "");
+  var s = B.solid, why = B.steps.some(function (x) { return x.id === "lesson"; }) ? "" : qtUntimed() ? "No timed game today: yesterday was rated draining." : B.steps.some(function (x) { return x.id === "real"; }) ? "About once a week these take the place of the timed game." : s.ok || B.games ? "" : "A timed game joins once " + QT_SOLID_N + " untimed answers are at least " + pct(QT_SOLID) + " right. " + (s.n ? "So far: " + pct(s.acc) + " of " + s.n + "." : "");
   if (why) box.appendChild(el("p", "pnote", why));
   qtKindsPanel(box);
   var r = el("div", "row"); r.style.marginTop = "14px"; r.appendChild(btn("All games", "ghost", function () { go("#/c/quant/apply"); })); box.appendChild(r);

@@ -168,7 +168,7 @@ var odDemand = {
 };
 var odOrder = P.plPlan(OD, 0, odDemand, {}, "2026-10-04").blocks.filter(function (b) { return b.kind === "review" && !b.deferred; }).map(function (b) { return b.skill; });
 ok(odOrder.indexOf("sv") >= 0 && odOrder.indexOf("he") >= 0, "both languages: " + odOrder.join(","));
-eq(odOrder.filter(function (k) { return k === "chess" || k === "poker"; }).length, 1, "and one of the games, however overdue the other is");
+eq(odOrder.filter(function (k) { return k === "chess" || k === "poker"; }).length, 2, "and both games' reviews, once they have waited three days");
 
 /* ---- the plan is what is left of the day ---- */
 var one = function (x) { return { sv: Object.assign({ name: "Swedish", due: 60, dueMin: 70, overdue: 0, lesson: null, drill: { href: "#sd" }, apply: null, level: 0 }, x) }; };

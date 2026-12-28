@@ -113,7 +113,17 @@ function planRow(b) {
 }
 /* the first five rows; the rest on request, and then until the page is left */
 var planAll = false;
-function drawPlan(box, plan, now, fixed, todo) {
+/* the first day of the coming week whose plan holds this skill's reviews */
+function reviewsOn(W, skill) {
+  var r = W.rows.slice(1).filter(function (x) { return x.plan.blocks.some(function (b) { return b.skill === skill && (b.kind === "review" || b.rev) && b.at && !b.deferred; }); })[0];
+  return !r ? "" : r.i === 1 ? "tomorrow" : "on " + PL_DAYS[r.wd];
+}
+/* what is due and not on today, in the open: how much, why, and the day it has a place */
+function notToday(wait, W) {
+  var seen = {}, B = wait.filter(function (b) { return (b.kind === "review" || b.rev) && !b.again && !seen[b.skill] && (seen[b.skill] = 1); }); if (!B.length) return null;
+  return el("p", "pnote nottoday", "<b>Due, but not on today:</b> " + B.map(function (b) { var on = reviewsOn(W, b.skill); return "<span><b>" + esc(trackName(b.skill)) + "</b>" + (on ? ", planned for " + on.replace(/^on /, "") : "") + ". " + esc(b.why) + "</span>"; }).join(" ") + " After three days a review goes ahead of anything optional, so none waits for good.");
+}
+function drawPlan(box, plan, now, fixed, todo, W) {
   var h = el("div", "sech2", "<h3>The day, in order</h3><span>" + plural(todo.length, "block") + " left" + (todo.length ? ", " + fmtMin(plan.todo) + (todo.length > 1 && HUB.plan.gap ? " plus " + HUB.plan.gap + " min breaks" : "") : "") + "</span>"); box.appendChild(h);
   if (!plan.blocks.length) { box.appendChild(el("div", "empty", "No blocks today. Either nothing is due and every path is finished, or the calendar has no free time today.")); return; }
   var list = el("div", "plan"), n = nowMinutes(now), ahead = fixed.filter(function (f) { return f.t > n; }), wait = [];
@@ -127,6 +137,7 @@ function drawPlan(box, plan, now, fixed, todo) {
   ahead.forEach(fix); box.appendChild(list);
   if (list.children.length > 6 && !planAll) { list.classList.add("cut"); var more = btn("Show the whole day", "ghost planall", function () { planAll = true; list.classList.remove("cut"); more.remove(); }); box.appendChild(more); }
   if (wait.length) {
+    var nt = notToday(wait, W); if (nt) box.appendChild(nt);
     var d = el("details", "later"), sum = {}; wait.forEach(function (b) { sum[b.skill] = 1; });
     d.innerHTML = "<summary>" + plural(wait.length, "block") + " waiting for another day<i aria-hidden=\"true\">" + Object.keys(sum).map(function (k) { return '<u style="--tc:' + trackColor(k) + ";--on:" + trackOn(k) + '">' + trackGlyph(k) + "</u>"; }).join("") + "</i></summary>";
     var l = el("div", "plan"); wait.forEach(function (b) { l.appendChild(planRow(b)); }); d.appendChild(l); d.open = !!homeOpen; d.ontoggle = function () { homeOpen = d.open; }; box.appendChild(d);
@@ -200,7 +211,7 @@ function drawHome(box) {
   var sel = todo.filter(function (b) { return planMarkKey(b) === deckAt; })[0] || todo[0]; if (sel && !down) box.querySelectorAll(".day .st").forEach(function (x) { x.classList.toggle("sel", x.dataset.k === planMarkKey(sel)); });
   drawQuote(box);
   var cols = el("div", "hcols"), main = el("section"), side = el("div", "hside"); cols.appendChild(main); cols.appendChild(side); box.appendChild(cols);
-  drawTired(main, plan, todo); drawTasks(main, plan); drawPlan(main, plan, now, fixed, todo);
+  drawTired(main, plan, todo); drawTasks(main, plan); drawPlan(main, plan, now, fixed, todo, W);
   if (due.length) { var q = el("div", "quick"), mins = dueMinutes(due); if (mins > 12) q.appendChild(btn("10 min of reviews", "ghost", function () { startSession("due", null, null, 10); })); q.appendChild(btn("All reviews (" + due.length + ", " + fmtMin(mins) + ")", "ghost", function () { startSession("due", null); })); main.appendChild(q); }
   drawBacklog(main, W, now);
   main.appendChild(el("p", "pnote wkline", examLine(plan) + (plan.routine ? "<b>Class-day routine:</b> the same work in the same slot every Monday, Wednesday and Friday. " : "") + clearLine(plan) + nightLine(plan) + paceLine(plan) + weekLine(W) + reviewLine() + ' <a href="#/calendar/week">See the week</a>'));
