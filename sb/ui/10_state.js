@@ -101,7 +101,7 @@ function saveNow() {
 }
 function saveSoon() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(function () { saveTimer = 0; saveNow(); if (typeof syncSoon === "function") syncSoon(); if (typeof remindSoon === "function") remindSoon(); }, 400);
+  saveTimer = setTimeout(function () { saveTimer = 0; saveNow(); if (typeof dgTick === "function") dgTick(); if (typeof syncSoon === "function") syncSoon(); if (typeof remindSoon === "function") remindSoon(); }, 400);
 }
 window.addEventListener("pagehide", function () { if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; saveNow(); } if (typeof syncFlush === "function") syncFlush(); });
 function drawSaveTag() {
@@ -645,7 +645,7 @@ function planBuild(now, D, ahead, aheadFor, whole, fits) {   /* whole: the day f
   });
   var marks = (HUB.gstate.planDone && HUB.gstate.planDone[key]) || {};
   var M = mathToday(key);
-  var plan = plPlan(S, d.getDay(), general, done, key, { did: lastPractised(key), math: M.min, mathAt: whole ? null : M.at, hours: rlHours(RLOG), tired: tiredOn(key), fixed: assignBlocks(S, key, key).concat(projectBlocks(S, key, key), school, stepBlocks(key, key)), spent: spent, hard: hwDoneOn(HW, null, key), fits: fits, from: whole ? 0 : d.getHours() * 60 + d.getMinutes(), marked: function (b) { return !!marks[planMarkKey(b)]; } });
+  var plan = plPlan(S, d.getDay(), general, done, key, { did: lastPractised(key), math: M.min, mathAt: whole ? null : M.at, hours: rlHours(RLOG), tired: tiredOn(key), lead: dgLead(key), fixed: assignBlocks(S, key, key).concat(projectBlocks(S, key, key), school, stepBlocks(key, key)), spent: spent, hard: hwDoneOn(HW, null, key), fits: fits, from: whole ? 0 : d.getHours() * 60 + d.getMinutes(), marked: function (b) { return !!marks[planMarkKey(b)]; } });
   plan.demand = D; plan.done = done; plan.clear = schoolDone(plan, key);
   plan.blocks.forEach(function (b, i) { b.i = i; });
   return plan;
@@ -671,10 +671,12 @@ function planMark(b) {
   m[planMarkKey(b)] = !m[planMarkKey(b)];
   if (b.kind === "homework") hwTick(b, key, m[planMarkKey(b)]);
   var L = (HUB.gstate.planLog || {})[key];   /* a block ticked by hand counts as its minutes done */
-  if (L && b.kind !== "step") { L.t = L.t || {}; if (m[planMarkKey(b)]) L.t[planMarkKey(b)] = { s: b.skill, m: b.min, k: didKind(b.skill, b.kind), w: Math.round((didLogged(key)[b.skill + "|" + didKind(b.skill, b.kind)] || 0) * 10) / 10 }; else delete L.t[planMarkKey(b)]; }
+  if (L && b.kind !== "step") { L.t = L.t || {}; if (m[planMarkKey(b)]) L.t[planMarkKey(b)] = { s: b.skill, m: b.min, k: didKind(b.skill, b.kind), w: planLogged(key, b) }; else delete L.t[planMarkKey(b)]; }
   Object.keys(PD).forEach(function (k) { if (k < dayKey(Date.now() - 7 * SRS_DAY)) delete PD[k]; });
   saveSoon();
 }
+/* minutes already logged in a block's kind of work when it is ticked. A Series 63 session is logged under its course */
+function planLogged(key, b) { var L = didLogged(key), m = b.skill === "project:s63" ? (L["s63|o"] || 0) + (L["s63|review"] || 0) : L[b.skill + "|" + didKind(b.skill, b.kind)] || 0; return Math.round(m * 10) / 10; }
 function planRemember(plan) {
   var key = todayKey();
   lightMark(key);

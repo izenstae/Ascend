@@ -169,11 +169,12 @@ function plGameDay(S, wd, dk) { return plBusy(S, wd, dk).some(plIsGame); }
 /* the night before a day and the night after it.
    Up at the usual time, or PL_UP before an earlier commitment. In bed a full night before that, never later than the latest bedtime.
    A commitment that ends late moves bed, and with it the next morning, unless something is on that morning: then the night is short.
-   { start: nothing planned before, bed, end: nothing planned after, short: hours missing from the night before (0 = a full one), late: that night ran late } */
+   { start: nothing planned before, bed, end: nothing planned after, short: hours missing from the night before (0 = a full one), late: that night ran late,
+     went: the bedtime of the night before, moved by anything that ended late, as minutes from this day's midnight (-90 = 10:30 pm) } */
 var PL_UP = 45;
 function plNight(S, wd, dk) {
   var wake = plWake(S, dk), latest = plSleepMins(S), need = (S.rest == null ? 8.5 : +S.rest || 0) * 60, wind = S.wind == null ? 45 : Math.max(0, +S.wind || 0);
-  if (!need) return { start: wake, bed: latest, end: latest, short: 0, late: false };
+  if (!need) return { start: wake, bed: latest, end: latest, went: latest - 1440, short: 0, late: false };
   function list(o) { return plBusy(S, (wd + o + 7) % 7, dk ? plKeyAdd(dk, o) : null); }
   function first(L) { return L.reduce(function (a, b) { return b.f >= 180 ? Math.min(a, b.f - Math.max(0, plTrip(S, b) - 15)) : a; }, Infinity); }   /* a longer way there is an earlier start */
   function up(L, o) { return Math.min(plWake(S, dk ? plKeyAdd(dk, o) : null), first(L) - PL_UP); }
@@ -187,7 +188,7 @@ function plNight(S, wd, dk) {
   var A = list(-1), D = list(0), N = list(1), planned = bedOn(D, 0), went = Math.max(planned, last(-1, A) + (S.buffer || 0) + wind) - 1440;
   var must = first(D) - PL_UP, full = went + need, start = Math.max(wake, Math.min(full, Math.max(wake, must)));
   var short = full - Math.min(Math.max(full, up(D, 0)), must), bed = bedOn(N, 1);
-  return { start: Math.round(start), bed: Math.round(bed), end: Math.round(bed - wind), short: short >= 30 ? Math.round(short / 6) / 10 : 0, late: went + 1440 > planned };
+  return { start: Math.round(start), bed: Math.round(bed), end: Math.round(bed - wind), went: Math.round(went), short: short >= 30 ? Math.round(short / 6) / 10 : 0, late: went + 1440 > planned };
 }
 
 /* ---- the way there and back ----
@@ -506,6 +507,7 @@ function plLayout(wins, blocks, ctx) {
   }
   function cost(b, y, f, t) {
     var c = 0, h = (f - first) / 60, top = plHardest(b), eff = plEffort(b);
+    if (b.lead) return c + (f - first) / 5;   /* first today: as early as the rules allow */
     if (slot) { var want = slot(b); c += (want.length ? Math.min(Math.abs(f - want[0]), Math.abs(f - want[1]) + 30) : Math.abs(f - want)) / 10; }
     else if (top || b.skill === "quant") {
       if (H) { var mid = Math.floor((f + t) / 120) % 24, best = H.hours[H.best[0]].acc, a = H.hours[mid] ? H.hours[mid].acc : H.avg - 0.02; c += (best - a) * (top ? 150 : 90) + h * 0.2; }
@@ -549,9 +551,9 @@ function plLayout(wins, blocks, ctx) {
     return false;
   }
   /* the hard work picks first, then the rest by tier; Quant goes in once the others show where it can. Where that leaves it no place, it picks before the work that can move */
-  var turn = function (b) { return slot && plType(b) === "lang" && b.kind !== "review" ? -1 : plDeadline(b) ? 0 : b.kind === "lesson" && plTier(b.skill) <= 2 ? 1 : b.soft ? 6 : plOutside(b) ? 5.5 : 1 + plTier(b.skill) + (b.skill === "polymath" ? 3 : 0); };
+  var turn = function (b) { return b.lead ? -2 : slot && plType(b) === "lang" && b.kind !== "review" ? -1 : plDeadline(b) ? 0 : b.kind === "lesson" && plTier(b.skill) <= 2 ? 1 : b.soft ? 6 : plOutside(b) ? 5.5 : 1 + plTier(b.skill) + (b.skill === "polymath" ? 3 : 0); };
   var order = todo.map(function (b, i) { return [b, i]; }).sort(function (x, y) { return turn(x[0]) - turn(y[0]) || x[1] - y[1]; }).map(function (x) { return x[0]; });
-  var quant = order.filter(function (b) { return b.skill === "quant"; }), others = order.filter(function (b) { return b.skill !== "quant"; }), was0 = todo.map(function (b) { return { min: b.min, label: b.label, why: b.why, pages: b.pages }; });
+  var quant = order.filter(function (b) { return b.skill === "quant" && !b.lead; }), others = order.filter(function (b) { return b.skill !== "quant" || b.lead; }), was0 = todo.map(function (b) { return { min: b.min, label: b.label, why: b.why, pages: b.pages }; });
   function run(list, sure) { day = []; todo.forEach(function (b, i) { Object.keys(was0[i]).forEach(function (k) { if (was0[i][k] !== undefined) b[k] = was0[i][k]; }); }); var bad = 0; list.forEach(function (b) { if (!place(b, sure === true || b.skill === "quant" && sure !== false)) bad++; }); return bad; }
   run(others.concat(quant));
   if (quant.length && !day.some(function (x) { return x.y === "quant"; })) {
@@ -842,6 +844,9 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   var turnF = function (b) { return b.soft ? 4 : b.kind === "step" ? 3 : b.kind === "project" ? 2 : b.kind === "assignment" || b.kind === "homework" ? 0 : 1; };
   fixed = fixed.map(function (b, i) { return [b, i]; }).sort(function (x, y) { return turnF(x[0]) - turnF(y[0]) || x[1] - y[1]; }).map(function (x) { return x[0]; });
   blocks = fixed.concat(blocks);
+
+  /* a goal that says "never miss two in a row", the day after a miss: opts.lead(block) picks what would keep it, and that goes first */
+  var lead = opts.lead ? blocks.filter(function (b) { return live(b) && opts.lead(b); })[0] : null; if (lead) { lead.lead = true; lead.why = "First today, because yesterday was missed. " + lead.why; }
 
   /* into the free windows. A block no window can hold any more is not for today */
   plLayout(plFree(S, wd, dayKey), blocks, { S: S, wd: wd, from: opts.from, night: B.night, busy: plBusy(S, wd, dayKey), meals: plMeals(S, wd, dayKey), hours: opts.hours, mathAt: opts.mathAt });

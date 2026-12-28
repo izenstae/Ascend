@@ -674,6 +674,17 @@ main.v-polymath a:focus-visible,main.v-polymath button:focus-visible{outline:2px
 .wq{font-size:20px; font-weight:700; line-height:1.3; margin:8px 0 14px} .wa{font-size:16px; line-height:1.5; margin-bottom:14px}
 .ggrid{display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap:18px; align-items:start} .gbig{border-radius:8px; overflow:hidden; background:var(--card)} .gtop{position:relative; isolation:isolate; overflow:hidden; background:var(--tc); color:var(--on); padding:24px 26px} .gtop .cg{position:absolute; z-index:-1; right:2%; top:50%; transform:translateY(-54%); font-size:190px; line-height:1; font-weight:800; opacity:.18} .gtop > span{font-size:14.5px; font-weight:650} .gtop h2{font-size:38.4px; font-weight:850; font-family:var(--disp); letter-spacing:-.005em; line-height:1.04; margin:6px 0 16px; overflow-wrap:anywhere; text-wrap:balance} .gtop.slim h2{font-size:24px; margin:0 0 6px} .gtop b{font-size:14.5px; font-weight:650} .gtop .gb{background:color-mix(in srgb, var(--on) 26%, transparent); margin:0 0 10px} .gtop .gb i{background:var(--on)}
 .gbody{padding:12px 26px 22px} .gbody > .row{margin-top:12px} .lstep{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px} .lstep input{flex:1 1 100%} .lstep select{flex:1 1 112px; width:auto; min-width:0} .lstep select + select{flex:2 1 190px} .lstep .act{flex:0 1 auto} .lstep :is(input,select){min-height:46px; font-size:16px} .lform{max-width:760px} .lform :is(input,select,textarea){font-size:16px; min-height:46px} .lform textarea{resize:vertical} .lform .steps{margin:0 0 14px 20px; line-height:1.55} .lockf{margin-top:10px} .lockf input{flex:1 1 220px; min-height:46px; font-size:16px; background:var(--card); color:var(--ink); border:1px solid var(--rule2); border-radius:5px; padding:9px 11px}
+/* goals by days: every state has its own sign, so the colour only helps */
+.gday .gt strong{flex:1 1 100%; font-size:14.5px; font-weight:700; line-height:1.35} .gday small{flex:1 1 100%; color:var(--ink2)} .gday.met .pg svg{width:26px; height:26px} .gafter{margin:4px 0 12px; padding:12px 14px; border-radius:6px; background:var(--paper2); color:var(--ink)} .gafter p{font-size:14.5px; line-height:1.45} .gafter p + p{margin-top:8px} .gafter .row{margin-top:10px} .gbody .gafter{margin-top:14px}
+.gdayc .gnow{display:block; font-size:21px; font-weight:750; line-height:1.25; margin-bottom:4px} .gdayc .gtop h2 a{color:inherit; text-decoration:none} .gdayc .gtop h2 a:hover{text-decoration:underline}
+:is(.dgs,.dgkey) i{display:inline-grid; place-items:center; width:26px; height:26px; border-radius:4px; font-style:normal; font-size:15px; font-weight:800; line-height:1} .dgs{display:flex; flex-wrap:wrap; gap:5px} .dgs.wide{justify-content:space-between; max-width:560px} .dgs.wide div{text-align:center} .dgs.wide i{width:32px; height:32px} .dgs.wide small{display:block; font-size:12.5px; color:var(--ink2); margin-top:3px} @media(max-width:560px){ .dgs.wide{display:grid; grid-template-columns:repeat(7,1fr); gap:10px 6px} .dgs.wide i{width:100%} }
+:is(.dgs,.dgkey,.dgm) .met{background:var(--k-gold); color:var(--o-gold)} :is(.dgs,.dgkey,.dgm) .light{background:color-mix(in srgb, var(--k-gold) 38%, var(--card)); color:var(--ink)} :is(.dgs,.dgkey,.dgm) .miss{background:var(--card); color:var(--ink); box-shadow:inset 0 0 0 2px var(--ink3)} :is(.dgs,.dgkey,.dgm) .paused{background:repeating-linear-gradient(135deg, var(--rule2) 0 3px, var(--paper2) 3px 8px); color:var(--ink)} :is(.dgs,.dgkey,.dgm) .none{background:var(--paper2); color:var(--ink)} :is(.dgs,.dgkey,.dgm) :is(.off,.rest,.next){background:var(--paper2); color:var(--ink2)} :is(.dgs,.dgkey,.dgm) .today{background:var(--card); color:var(--ink); box-shadow:inset 0 0 0 3px var(--accent)}
+.dgtop{border-radius:8px; background:var(--tc); color:var(--on); padding:26px 30px; margin-bottom:18px; display:grid; grid-template-columns:auto minmax(0,1fr); gap:14px 34px; align-items:center} .dgbig{display:flex; align-items:flex-end; gap:12px} .dgbig b{font-size:clamp(84px, 11vw, 132px); font-weight:850; font-family:var(--disp); line-height:.82; font-variant-numeric:tabular-nums} .dgbig span{font-size:16px; font-weight:650; line-height:1.25; padding-bottom:4px} .dgsay h2{font-size:27px; font-weight:800; line-height:1.15; text-wrap:balance} .dgsay p{font-size:16px; line-height:1.45; margin-top:4px} .dgtop .dgsay small{display:block; color:inherit; font-size:14px; margin-top:8px} .dgsay .gb{background:color-mix(in srgb, var(--on) 26%, transparent); margin-top:12px} .dgsay .gb i{background:var(--on)} .dgtop .gafter{grid-column:1/-1; margin:4px 0 0; background:var(--card)} @media(max-width:760px){ .dgtop{grid-template-columns:1fr; padding:22px 20px} }
+:is(.dgs,.dgkey) i.light,.dgm .light i{font-size:0} :is(.dgs,.dgkey) i.light:before,.dgm .light i:before{content:""; width:13px; height:13px; border-radius:50%; border:2px solid currentColor; background:linear-gradient(90deg, currentColor 50%, transparent 50%)} .dgm .light i:before{display:block}
+.dgcal{display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap:22px 28px} .dgcal h4{font-size:16px; font-weight:700; margin-bottom:8px} .dgm{display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:4px} .dgm em{font-style:normal; font-size:12.5px; font-weight:650; color:var(--ink2); text-align:center} .dgm > :is(button,span){position:relative; min-width:0; height:48px; border:0; border-radius:5px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-family:var(--sans); padding:0} .dgm button{cursor:pointer} .dgm button b{font-size:12.5px; font-weight:650; line-height:1.1} .dgm button i{font-style:normal; font-size:19px; font-weight:850; line-height:.9; min-height:4px} .dgm .out{color:var(--ink3)} .dgm .out b{font-size:12.5px; font-weight:500} .dgm .now b{text-decoration:underline; text-underline-offset:2px} .dgm button:hover{filter:brightness(.95)} .dgm button[aria-pressed=true]{outline:3px solid var(--accent); outline-offset:1px} :is(.dgm button,.dgkey i) u{position:absolute; right:4px; top:4px; width:7px; height:7px; border-radius:50%; background:var(--ink)} .dgm .met u{background:var(--o-gold)} .dgkey i{position:relative} .dgkey .hand{background:var(--paper2)}
+.dgkey{display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:18px; font-size:14px; color:var(--ink2)} .dgkey span{display:inline-flex; align-items:center; gap:7px} .dgone{border-radius:6px; background:var(--paper2); padding:16px 18px; margin-bottom:18px} .dgone h4{font-size:15px; font-weight:650; color:var(--ink2)} .dgone > b{font-size:21px; font-weight:800} .dgone p{font-size:15px; line-height:1.5; margin-top:4px} .dgone small{font-size:14px; color:var(--ink2)} .dgone .row{margin-top:12px}
+.dgt{display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap:14px; margin-bottom:18px} .dgt a{display:flex; flex-direction:column; gap:6px; padding:20px 22px; border-radius:8px; background:var(--card); color:var(--ink); text-decoration:none; border-top:8px solid var(--tc); transition:transform .25s var(--pop)} .dgt a:hover{transform:translateY(-3px)} .dgt b{font-size:22px; font-weight:800; line-height:1.15} .dgt span{font-size:15px; line-height:1.4} .dgt small{font-size:13.5px; line-height:1.45; color:var(--ink2)} .dgt .own{grid-column:1/-1; background:var(--k-gold); color:var(--o-gold); border-color:var(--k-gold)} .dgmany{padding:12px 16px; margin-bottom:16px; border-radius:6px; background:var(--card); font-size:15px; line-height:1.45; max-width:760px}
+.dgf fieldset{border:0; padding:0; margin:24px 0 0} .dgf legend{font-size:19px; font-weight:750; padding:0 0 10px} .dgf fieldset > select{width:100%; margin-bottom:10px} .dgc{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px} .dgc select{flex:2 1 200px; width:auto; min-width:0} .dgc input{flex:0 0 84px; width:84px} .dgc input + select{flex:1 1 110px} .dgu{font-size:15.5px; color:var(--ink2)} .dgck{display:flex; gap:11px; align-items:flex-start; min-height:44px; padding:6px 0; font-size:15.5px; line-height:1.45; cursor:pointer} .lform .dgck input{flex:none; width:22px; height:22px; min-height:0; margin:0; accent-color:var(--accent)} .dg3{grid-template-columns:repeat(3, minmax(0,1fr))} .dgf .chip{min-height:44px; min-width:48px; font-size:14.5px} .dgout{margin:20px 0 18px; padding:16px 18px; border-radius:6px; background:var(--paper2)} .dgout h4{font-size:14.5px; font-weight:700; margin:14px 0 8px} .dgout .dgrule{font-size:17px; font-weight:650; line-height:1.45} @media(max-width:820px){ .dg3{grid-template-columns:1fr} }
 .cdots{display:flex; gap:5px} .cdots i{flex:1; height:26px; max-width:34px; border-radius:4px; background:var(--paper2)} .cdots i.on{background:var(--k-life)}
 .capture{position:fixed; z-index:30; right:28px; bottom:28px; width:62px; height:62px; border:0; border-radius:8px; background:var(--k-gold); color:var(--o-gold); display:grid; place-items:center; cursor:pointer; box-shadow:0 8px 24px rgba(10,17,48,.28); transition:transform .25s var(--pop)} .capture[hidden]{display:none} .capture:hover{transform:translateY(-3px) rotate(6deg)} .capture svg{width:28px; height:28px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round}
 .capsheet{border:0; border-radius:8px; padding:24px; width:min(520px, calc(100vw - 28px)); background:var(--card); color:var(--ink); margin:auto} .capsheet::backdrop{background:rgba(6,11,34,.55)} .capsheet[open]{animation:tin .22s ease-out} .capsheet label.f{font-size:20px; font-weight:750; color:var(--ink)} .capsheet input{font-size:17px; min-height:50px; width:100%; margin-top:10px; background:var(--paper2); color:var(--ink); border:1px solid var(--rule2); border-radius:5px; padding:9px 13px} .capsheet .chips{margin:14px 0} .capsheet .capday{display:flex; align-items:center; gap:12px; margin-bottom:14px} .capsheet .capday[hidden]{display:none} .capsheet .capday input{margin:0; width:auto; flex:1}
@@ -3445,11 +3456,12 @@ function plGameDay(S, wd, dk) { return plBusy(S, wd, dk).some(plIsGame); }
 /* the night before a day and the night after it.
    Up at the usual time, or PL_UP before an earlier commitment. In bed a full night before that, never later than the latest bedtime.
    A commitment that ends late moves bed, and with it the next morning, unless something is on that morning: then the night is short.
-   { start: nothing planned before, bed, end: nothing planned after, short: hours missing from the night before (0 = a full one), late: that night ran late } */
+   { start: nothing planned before, bed, end: nothing planned after, short: hours missing from the night before (0 = a full one), late: that night ran late,
+     went: the bedtime of the night before, moved by anything that ended late, as minutes from this day's midnight (-90 = 10:30 pm) } */
 var PL_UP = 45;
 function plNight(S, wd, dk) {
   var wake = plWake(S, dk), latest = plSleepMins(S), need = (S.rest == null ? 8.5 : +S.rest || 0) * 60, wind = S.wind == null ? 45 : Math.max(0, +S.wind || 0);
-  if (!need) return { start: wake, bed: latest, end: latest, short: 0, late: false };
+  if (!need) return { start: wake, bed: latest, end: latest, went: latest - 1440, short: 0, late: false };
   function list(o) { return plBusy(S, (wd + o + 7) % 7, dk ? plKeyAdd(dk, o) : null); }
   function first(L) { return L.reduce(function (a, b) { return b.f >= 180 ? Math.min(a, b.f - Math.max(0, plTrip(S, b) - 15)) : a; }, Infinity); }   /* a longer way there is an earlier start */
   function up(L, o) { return Math.min(plWake(S, dk ? plKeyAdd(dk, o) : null), first(L) - PL_UP); }
@@ -3463,7 +3475,7 @@ function plNight(S, wd, dk) {
   var A = list(-1), D = list(0), N = list(1), planned = bedOn(D, 0), went = Math.max(planned, last(-1, A) + (S.buffer || 0) + wind) - 1440;
   var must = first(D) - PL_UP, full = went + need, start = Math.max(wake, Math.min(full, Math.max(wake, must)));
   var short = full - Math.min(Math.max(full, up(D, 0)), must), bed = bedOn(N, 1);
-  return { start: Math.round(start), bed: Math.round(bed), end: Math.round(bed - wind), short: short >= 30 ? Math.round(short / 6) / 10 : 0, late: went + 1440 > planned };
+  return { start: Math.round(start), bed: Math.round(bed), end: Math.round(bed - wind), went: Math.round(went), short: short >= 30 ? Math.round(short / 6) / 10 : 0, late: went + 1440 > planned };
 }
 
 /* ---- the way there and back ----
@@ -3782,6 +3794,7 @@ function plLayout(wins, blocks, ctx) {
   }
   function cost(b, y, f, t) {
     var c = 0, h = (f - first) / 60, top = plHardest(b), eff = plEffort(b);
+    if (b.lead) return c + (f - first) / 5;   /* first today: as early as the rules allow */
     if (slot) { var want = slot(b); c += (want.length ? Math.min(Math.abs(f - want[0]), Math.abs(f - want[1]) + 30) : Math.abs(f - want)) / 10; }
     else if (top || b.skill === "quant") {
       if (H) { var mid = Math.floor((f + t) / 120) % 24, best = H.hours[H.best[0]].acc, a = H.hours[mid] ? H.hours[mid].acc : H.avg - 0.02; c += (best - a) * (top ? 150 : 90) + h * 0.2; }
@@ -3825,9 +3838,9 @@ function plLayout(wins, blocks, ctx) {
     return false;
   }
   /* the hard work picks first, then the rest by tier; Quant goes in once the others show where it can. Where that leaves it no place, it picks before the work that can move */
-  var turn = function (b) { return slot && plType(b) === "lang" && b.kind !== "review" ? -1 : plDeadline(b) ? 0 : b.kind === "lesson" && plTier(b.skill) <= 2 ? 1 : b.soft ? 6 : plOutside(b) ? 5.5 : 1 + plTier(b.skill) + (b.skill === "polymath" ? 3 : 0); };
+  var turn = function (b) { return b.lead ? -2 : slot && plType(b) === "lang" && b.kind !== "review" ? -1 : plDeadline(b) ? 0 : b.kind === "lesson" && plTier(b.skill) <= 2 ? 1 : b.soft ? 6 : plOutside(b) ? 5.5 : 1 + plTier(b.skill) + (b.skill === "polymath" ? 3 : 0); };
   var order = todo.map(function (b, i) { return [b, i]; }).sort(function (x, y) { return turn(x[0]) - turn(y[0]) || x[1] - y[1]; }).map(function (x) { return x[0]; });
-  var quant = order.filter(function (b) { return b.skill === "quant"; }), others = order.filter(function (b) { return b.skill !== "quant"; }), was0 = todo.map(function (b) { return { min: b.min, label: b.label, why: b.why, pages: b.pages }; });
+  var quant = order.filter(function (b) { return b.skill === "quant" && !b.lead; }), others = order.filter(function (b) { return b.skill !== "quant" || b.lead; }), was0 = todo.map(function (b) { return { min: b.min, label: b.label, why: b.why, pages: b.pages }; });
   function run(list, sure) { day = []; todo.forEach(function (b, i) { Object.keys(was0[i]).forEach(function (k) { if (was0[i][k] !== undefined) b[k] = was0[i][k]; }); }); var bad = 0; list.forEach(function (b) { if (!place(b, sure === true || b.skill === "quant" && sure !== false)) bad++; }); return bad; }
   run(others.concat(quant));
   if (quant.length && !day.some(function (x) { return x.y === "quant"; })) {
@@ -4118,6 +4131,9 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   var turnF = function (b) { return b.soft ? 4 : b.kind === "step" ? 3 : b.kind === "project" ? 2 : b.kind === "assignment" || b.kind === "homework" ? 0 : 1; };
   fixed = fixed.map(function (b, i) { return [b, i]; }).sort(function (x, y) { return turnF(x[0]) - turnF(y[0]) || x[1] - y[1]; }).map(function (x) { return x[0]; });
   blocks = fixed.concat(blocks);
+
+  /* a goal that says "never miss two in a row", the day after a miss: opts.lead(block) picks what would keep it, and that goes first */
+  var lead = opts.lead ? blocks.filter(function (b) { return live(b) && opts.lead(b); })[0] : null; if (lead) { lead.lead = true; lead.why = "First today, because yesterday was missed. " + lead.why; }
 
   /* into the free windows. A block no window can hold any more is not for today */
   plLayout(plFree(S, wd, dayKey), blocks, { S: S, wd: wd, from: opts.from, night: B.night, busy: plBusy(S, wd, dayKey), meals: plMeals(S, wd, dayKey), hours: opts.hours, mathAt: opts.mathAt });
@@ -5810,6 +5826,255 @@ function lfQuote(L, today, skip) {
 }
 
 /* ============================================================
+   DAYS I DO SOMETHING: a goal scored yes or no each day, from what was done
+   A goal of this type is an ordinary goal (sb/life.js) with a `rule`:
+     { ..., kind: "days", from, to (or ""), target, rule, vers: [[day, rule id]], pauses: [[from, to or ""]], ease: [[from, to]] }
+     rule: { all: true or false (any), conds: [cond], light: { src, amt, unit } or null, days: { k: "every" } | { k: "wd", on: [0..6] } | { k: "n", n: 4 }, two: true }
+     cond: { src, amt, unit, plan: 1 when it is asked for only on days with schoolwork planned or due }
+     target: days to hit by `to`; with no end date, days to hit each week
+   It is the `rule` that makes the type, not `kind`: an older version of the app may change the kind of a goal it does not know,
+   and it keeps every field it has never heard of.
+   Results are kept in LIFE.weeks, one small record each, because older versions already merge that part record by record:
+     "d|<goal>|<day>"  { at, s: "met" | "miss" | "off", l: 1 on a light day, e: 1 in an easier week, p: 1 when school was planned, r: rule id, by: { source: amount }, h: 1 by hand, was }
+     "r|<id>"          { at: 1, r: the rule }     named by its own content, so two devices never disagree about one
+     "l|<day>"         { at, l: 1 }               a light day, seen on the device that knew why. The reason is never saved
+     "s|<name>"        { at: 1 }                  a one-time setup that has run
+   A record's `at` is its day plus a rank, not the time it was written, so the newest-wins merge every version already has
+   can turn a miss into a met day and never the other way round. A day set by hand carries the real time, which is later than any rank.
+   Pure functions: today and the facts of a day are passed in. A day's facts:
+     { did: { track: minutes }, read: minutes, pages, hw: minutes, probs, less: { course: n }, bed: true | false | null (the night after the day, so it is known the next morning), train: n | null, ci: true | false, school: planned or due, light }
+   ============================================================ */
+/* every track: id, name, what it is called in minutes ("10 min of ..."), the keys it has in dayDid(), the groups it is in, and its course when it has lessons.
+   A new track joins with one line here. One that has no line yet still counts in "any study" */
+var DG_TRACKS = [
+  { id: "sv", n: "Swedish", in: ["lang", "svq"], course: "sv" }, { id: "he", n: "Hebrew", in: ["lang"], course: "he" }, { id: "es", n: "Spanish", in: ["lang"], course: "es" },
+  { id: "quant", n: "Quant", in: ["svq"], course: "quant" }, { id: "poker", n: "Poker", in: ["games"] }, { id: "chess", n: "Chess", in: ["games"], course: "chess" },
+  { id: "math250", n: "MATH 250", keys: ["school:math250"], in: ["school"], course: "math250" }, { id: "stat455", n: "STAT 455", keys: ["school:stat455"], in: ["school"], course: "stat455" },
+  { id: "s63", n: "Series 63", keys: ["s63", "project:s63"], in: ["school"], course: "s63" }, { id: "senior", n: "Senior project", keys: ["project:senior"], in: ["school"] }, { id: "due", n: "Assignments", in: ["school"] }
+];
+var DG_GROUPS = [["study", "Any study", "any study"], ["g:school", "School", "school"], ["g:lang", "Languages", "languages"], ["g:games", "Poker or chess", "poker or chess"], ["g:svq", "Swedish or Quant", "Swedish or Quant"]];
+var DG_UNITS = { min: "minutes", pages: "pages", lessons: "lessons", probs: "problems", night: "night", workouts: "workouts", evening: "check-in" };
+
+function dgIs(g) { return !!g && !!g.rule && typeof g.rule === "object" && Array.isArray(g.rule.conds); }
+function dgSchoolKey(k) { return /^(school:|project:|s63$|due$)/.test(k); }   /* a course added later is school without a line above */
+/* the list to choose from: { id, n: its name, of: "min of ...", units: only the ones that make sense, study: its minutes come from the plan's tracks } */
+function dgSources() {
+  return DG_GROUPS.map(function (g) { return { id: g[0], n: g[1], of: g[2], units: ["min"], study: true }; }).concat(
+    [{ id: "read", n: "Reading", of: "reading", units: ["pages", "min"], study: true }, { id: "lessons", n: "Lessons passed, any course", of: "", units: ["lessons"], study: true }, { id: "hw", n: "Homework", of: "homework", units: ["min", "probs"], study: true }],
+    DG_TRACKS.map(function (t) { return { id: t.id, n: t.n, of: t.n, units: t.course ? ["min", "lessons"] : ["min"], study: true }; }),
+    [{ id: "bed", n: "In bed on time (WHOOP)", of: "", units: ["night"] }, { id: "train", n: "A workout (WHOOP)", of: "", units: ["workouts"] }, { id: "ci", n: "The evening check-in", of: "", units: ["evening"] }]);
+}
+function dgSource(id) { return dgSources().filter(function (s) { return s.id === id; })[0] || null; }
+function dgOnce(unit) { return unit === "night" || unit === "evening"; }   /* done or not: no amount to choose */
+/* does a track's minutes count for this source? */
+function dgHas(src, key) {
+  if (src === "study") return true; if (src === "g:school") return dgSchoolKey(key); if (src === "read") return key === "polymath"; if (src === "hw") return key.indexOf("school:") === 0;
+  return DG_TRACKS.some(function (t) { return (t.id === src || src.indexOf("g:") === 0 && t.in.indexOf(src.slice(2)) >= 0) && (t.keys || [t.id]).indexOf(key) >= 0; });
+}
+
+/* ---- rules ---- */
+function dgInt(x, lo, hi) { x = Math.round(+x); return isFinite(x) ? Math.max(lo, Math.min(hi, x)) : lo; }
+function dgCond(c) {
+  c = c || {}; var s = dgSource(c.src) || dgSource("study"), u = s.units.indexOf(c.unit) >= 0 ? c.unit : s.units[0], out = { src: s.id, amt: dgOnce(u) ? 1 : dgInt(c.amt, 1, u === "min" ? 600 : u === "pages" ? 300 : 40), unit: u };
+  if (c.plan && dgHas("g:school", dgKeyOf(s.id))) out.plan = 1;
+  return out;
+}
+function dgKeyOf(src) { var t = DG_TRACKS.filter(function (x) { return x.id === src; })[0]; return src === "g:school" || src === "hw" ? "due" : t ? (t.keys || [t.id])[0] : ""; }
+function dgRule(r) {
+  r = r || {}; var d = r.days || {}, on = Array.isArray(d.on) ? d.on.map(Number).filter(function (x, i, a) { return x >= 0 && x <= 6 && a.indexOf(x) === i; }).sort() : [];
+  var days = d.k === "wd" && on.length && on.length < 7 ? { k: "wd", on: on } : d.k === "n" && +d.n < 7 ? { k: "n", n: dgInt(d.n, 1, 6) } : { k: "every" };
+  return { all: r.all !== false, conds: (r.conds && r.conds.length ? r.conds : [{ src: "study", amt: 10, unit: "min" }]).slice(0, 6).map(dgCond), light: r.light ? dgCond({ src: r.light.src, amt: r.light.amt, unit: r.light.unit }) : null, days: days, two: !!r.two && days.k !== "n" };
+}
+function dgText(x) { return x === null || typeof x !== "object" ? JSON.stringify(x) : Array.isArray(x) ? "[" + x.map(dgText).join() + "]" : "{" + Object.keys(x).filter(function (k) { return x[k] !== undefined; }).sort().map(function (k) { return k + ":" + dgText(x[k]); }).join() + "}"; }
+function dgRid(rule) { var s = dgText(rule), a = 5381, b = 52711; for (var i = 0; i < s.length; i++) { a = (a * 33 ^ s.charCodeAt(i)) >>> 0; b = (b * 31 + s.charCodeAt(i)) >>> 0; } return a.toString(36) + b.toString(36); }
+
+/* ---- days ---- */
+function dgAdd(k, n) { var p = k.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2] + n, 12); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+function dgWd(k) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2], 12).getDay(); }
+function dgSun(k) { return dgAdd(k, -dgWd(k)); }
+function dgIn(list, k) { return (Array.isArray(list) ? list : []).some(function (p) { return p && k >= p[0] && (!p[1] || k <= p[1]); }); }
+function dgPaused(g) { return (g.pauses || []).some(function (p) { return p && !p[1]; }); }
+function dgAsks(rule, k) { return rule.days.k !== "wd" || rule.days.on.indexOf(dgWd(k)) >= 0; }
+function dgRid0(g, k) { var id = ""; (g.vers || []).forEach(function (v) { if (!id || v[0] <= k) id = v[1]; }); return id; }
+/* the rule in force on a day, from the ones kept */
+function dgRuleOn(g, W, k) { var id = dgRid0(g, k), x = W["r|" + id]; return dgRule(x && x.r || g.rule); }
+/* the last day that can count */
+function dgLast(g) { return g.done && (!g.to || g.done < g.to) ? g.done : g.to || ""; }
+
+/* ---- scoring ---- */
+/* what a source has on a day: { v: amount, by: { track: amount } }, or null with no data. One condition counts a minute once: its tracks do not overlap */
+function dgHave(c, F) {
+  var by = {}, v = 0, did = F.did || {}, less = F.less || {};
+  function put(k, n) { if (n > 0) { by[k] = Math.round(n * 10) / 10; v += n; } }
+  if (c.src === "bed") return F.bed == null ? null : { v: F.bed ? 1 : 0, by: {} };
+  if (c.src === "train") return F.train == null ? null : { v: F.train, by: {} };
+  if (c.src === "ci") return { v: F.ci ? 1 : 0, by: {} };
+  if (c.unit === "pages") put("polymath", F.pages || 0);
+  else if (c.unit === "probs") put("hw", F.probs || 0);
+  else if (c.unit === "lessons") { if (c.src === "lessons") Object.keys(less).forEach(function (k) { put(k, less[k]); }); else { var t = DG_TRACKS.filter(function (x) { return x.id === c.src; })[0]; put(t.course, less[t.course] || 0); } }
+  else if (c.src === "read") put("polymath", F.read || 0);
+  else if (c.src === "hw") put("hw", F.hw || 0);
+  else Object.keys(did).forEach(function (k) { if (dgHas(c.src, k)) put(k, did[k]); });
+  return { v: v, by: by };
+}
+function dgPart(c, F) { var h = dgHave(c, F), v = h ? h.v : 0, ok = !!h && v >= c.amt - 0.05; return { c: c, none: !h, v: v, by: h ? h.by : {}, ok: ok, left: ok ? 0 : Math.max(1, Math.ceil(c.amt - v - 0.05)) }; }
+/* half of each amount, for an easier week without a light rule */
+function dgHalf(rule) { return Object.assign({}, rule, { conds: rule.conds.map(function (c) { return Object.assign({}, c, { amt: Math.max(1, Math.ceil(c.amt / 2)) }); }) }); }
+/* one day against one rule, and the only place where it is decided: { s: "met" | "miss" | "off" (nothing was asked) | "none" (no data yet), light, parts, left: what would do it, by }.
+   easy: the day is in an easier week */
+function dgScore(rule, F, easy) {
+  var light = !!rule.light && !!(F.light || easy), out = { s: "miss", light: light, by: {}, parts: [], left: [] };
+  function keep(p) { Object.keys(p.by).forEach(function (k) { out.by[p.c.unit === "min" ? k : k + "." + p.c.unit] = p.by[k]; }); }
+  if (easy && !rule.light) rule = dgHalf(rule);
+  var parts = rule.conds.filter(function (c) { return !c.plan || F.school; }).map(function (c) { return dgPart(c, F); }), ok = parts.filter(function (p) { return p.ok; }), none = parts.some(function (p) { return p.none; });
+  var full = parts.length && (rule.all ? ok.length === parts.length : ok.length > 0), l = light ? dgPart(rule.light, F) : null;
+  out.parts = l && !full ? [l] : parts;
+  if (full || l && l.ok) { out.s = "met"; out.parts.forEach(keep); return out; }
+  if (!parts.length && !l) { out.s = "off"; return out; }
+  if (l ? l.none : none && !(rule.all && parts.some(function (p) { return !p.ok && !p.none; }))) out.s = "none";
+  out.parts.forEach(keep); out.left = out.parts.filter(function (p) { return !p.ok; });
+  if (!l && !rule.all) out.left = out.left.sort(function (a, b) { return a.left / a.c.amt - b.left / b.c.amt; }).slice(0, 1);
+  return out;
+}
+
+/* ---- the record of each finished day ---- */
+var DG_RANK = { off: 1, miss: 3, met: 5 };
+function dgStamp(k, s, l) { var p = k.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) - 864e5 + (DG_RANK[s] || 0) + (l ? 1 : 0); }
+function dgId(gid, k) { return "d|" + gid + "|" + k; }
+/* everything there is to write down now: { record id: record }. facts(day) is asked only for days still open to change.
+   A day is judged once: later it keeps its light day, its school and its rule, and only more work can change it, from missed to met */
+function dgUpdate(g, W, today, facts) {
+  var out = {}, last = dgLast(g); if (!dgIs(g) || g.del || !g.from) return out;
+  var stop = last && last < today ? last : today;
+  for (var k = g.from; k <= stop; k = dgAdd(k, 1)) {
+    var id = dgId(g.id, k), was = W[id]; if (was && (was.h || was.s === "met") || dgIn(g.pauses, k)) continue;
+    var rid = was && was.r && W["r|" + was.r] ? was.r : dgRid0(g, k), rule = W["r|" + rid] ? dgRule(W["r|" + rid].r) : dgRule(g.rule), F; if (!dgAsks(rule, k)) continue;
+    F = Object.assign({}, facts(k)); if (was && !was.s) { rid = dgRid0(g, k); rule = W["r|" + rid] ? dgRule(W["r|" + rid].r) : rule; } else if (was) { F.light = !!was.l || !!(W["l|" + k] || {}).l; F.school = !!was.p; }
+    var easy = was && was.s ? !!was.e : dgIn(g.ease, k), x = dgScore(rule, F, easy);
+    if (x.s === "none" || k === today && x.s !== "met" || was && was.s && x.s !== "met") continue;
+    var rec = { at: Math.max(dgStamp(k, x.s, x.light), was ? (+was.at || 0) + 1 : 0), s: x.s, r: rid };
+    if (x.light) rec.l = 1; if (easy) rec.e = 1; if (F.school) rec.p = 1; if (Object.keys(x.by).length) rec.by = x.by;
+    out[id] = rec; if (!W["r|" + rid]) out["r|" + rid] = { at: 1, r: rule };
+  }
+  return out;
+}
+/* a day set by hand, and taking that back: the record it had returns */
+function dgByHand(W, gid, k, s, now) { var was = W[dgId(gid, k)], o = { at: now, s: s, h: 1 }; if (was && was.h) was = was.was; if (was) { o.was = Object.assign({}, was); delete o.was.was; if (was.r) o.r = was.r; } return o; }
+function dgUndoHand(W, gid, k, now) { var x = W[dgId(gid, k)]; return x && x.h ? x.was ? Object.assign({}, x.was, { at: now }) : { at: now, s: "" } : null; }
+
+/* what a day of the calendar shows: "out" | "met" | "miss" | "off" (nothing asked) | "rest" (not needed that week) | "paused" | "none" (no data yet) | "today" | "next".
+   met: whether today is met by now */
+function dgDay(g, W, k, today, met) {
+  if (!g.from || k < g.from || g.to && k > g.to) return "out";
+  var x = W[dgId(g.id, k)] || {};
+  if (x.h) return x.s; if (x.s === "met") return "met"; if (g.done && k > g.done) return "out"; if (dgIn(g.pauses, k)) return "paused";
+  var rule = dgRuleOn(g, W, k); if (!dgAsks(rule, k)) return "off";
+  if (k > today) return "next"; if (k === today) return met ? "met" : "today";
+  return x.s === "miss" ? rule.days.k === "n" ? "rest" : "miss" : x.s === "off" ? "off" : "none";
+}
+/* where the goal stands. With an end date over all of it, without one over this week; `weeks` has every week so far.
+   room: days that can still be met; left: misses still allowed; goal: the target, smaller by the share of days that were paused or asked nothing */
+function dgStats(g, W, today, met) {
+  var end = g.to || dgAdd(dgSun(today > g.from ? today : g.from), 6), last = dgLast(g), wk = {}, order = [], seq = [], S = { met: 0, light: 0, miss: 0, none: 0, paused: 0, all: 0, over: !!last && last < today, soon: today < g.from, weeks: [], pairs: [] };
+  for (var k = g.from; k <= end; k = dgAdd(k, 1)) {
+    var s = dgDay(g, W, k, today, met), sun = dgSun(k), w = wk[sun], rule = dgRuleOn(g, W, k), n = rule.days.k === "n" ? rule.days.n : 7; if (!w) { w = wk[sun] = { sun: sun, met: 0, days: 0, left: 0, none: 0, gone: 0, n: n }; order.push(w); }
+    if (s === "off" && !(W[dgId(g.id, k)] || {}).s) continue;   /* a weekday the goal does not ask for */
+    w.n = Math.max(w.n === 7 ? 0 : w.n, n) || 7;
+    if (s === "paused" || s === "off" || s === "out") { w.gone++; if (s === "paused") S.paused++; continue; }
+    w.days++; if (s === "met") { w.met++; if ((W[dgId(g.id, k)] || {}).l) S.light++; } else if (s === "none") { w.none++; S.none++; } else if (s === "today" || s === "next") w.left++; else if (s === "miss") S.miss++;
+    if (k <= today) seq.push([k, s]);
+  }
+  /* a week of "n days a week" holds n of its days at most */
+  order.forEach(function (w) { w.of = Math.min(w.n, w.days); w.room = Math.max(0, Math.min(w.left + w.none, w.n < 7 ? w.n - w.met : 7)); w.whole = Math.min(w.n, w.days + w.gone); });
+  var sum = function (f, l) { return (l || order).reduce(function (a, w) { return a + w[f]; }, 0); }, tgt = Math.max(1, +g.target || 1);
+  S.met = sum("met"); S.all = sum("whole"); S.days = sum("of");
+  S.weeks = order.filter(function (w) { return w.sun <= today; }).map(function (w) { return { sun: w.sun, met: w.met, of: g.to ? w.of : Math.min(tgt, w.of), room: w.room, open: dgAdd(w.sun, 6) >= today }; });
+  if (g.to) { S.goal = S.all ? Math.min(S.days, Math.ceil(tgt * S.days / S.all - 1e-9)) : 0; S.room = sum("room"); S.have = S.met; }
+  else { var c = order[order.length - 1] || { met: 0, room: 0, of: 0 }; S.goal = Math.min(tgt, c.of); S.room = c.room; S.have = c.met; }
+  S.left = S.have + S.room - S.goal; S.reached = S.goal > 0 && S.have >= S.goal; S.lost = S.left < 0 && !S.over;
+  /* on pace: the target spread evenly over the days that are finished */
+  var done = g.to ? order.reduce(function (a, w) { return a + (dgAdd(w.sun, 6) < today ? w.of : Math.min(w.of, w.days - w.left)) - w.none; }, 0) : (function (w) { return w ? Math.min(w.of, w.days - w.left) - w.none : 0; })(order[order.length - 1]), all = g.to ? S.days : (order[order.length - 1] || {}).of || 0;
+  S.behind = all ? Math.max(0, Math.floor(S.goal * done / all + 1e-9) - S.have) : 0;
+  /* the run, and two misses in a row. A paused day, or one with no data, is not a miss */
+  var i = seq.length - 1; if (i >= 0 && seq[i][1] === "today") i--;
+  S.yest = i >= 0 && seq[i][0] < today && seq[i][1] === "miss" ? seq[i][0] : ""; S.two = !!S.yest && i > 0 && seq[i - 1][1] === "miss";
+  var pairs = seq; seq = seq.filter(function (x) { return x[1] !== "none"; });
+  for (S.run = seq.length && seq[seq.length - 1][1] === "met" ? 1 : 0, i = seq.length - 2; i >= 0 && (S.run || seq[seq.length - 1][1] === "today") && seq[i][1] === "met"; i--) S.run++;
+  for (i = 1; i < pairs.length; i++) if (pairs[i][1] === "miss" && pairs[i - 1][1] === "miss") S.pairs.push([pairs[i - 1][0], pairs[i][0]]);
+  return S;
+}
+/* the days a goal will have: { all, by hand of the week }. For the form, as it is typed */
+function dgSpan(rule, from, to) { var n = 0, w = {}; if (!from || !to || to < from) return 0; for (var k = from; k <= to; k = dgAdd(k, 1)) if (dgAsks(rule, k)) { var s = dgSun(k); w[s] = (w[s] || 0) + 1; } Object.keys(w).forEach(function (s) { n += rule.days.k === "n" ? Math.min(rule.days.n, w[s]) : w[s]; }); return n; }
+function dgPerWeek(rule) { return rule.days.k === "n" ? rule.days.n : rule.days.k === "wd" ? rule.days.on.length : 7; }
+
+/* ---- in words ---- */
+function dgAmount(c, n) {
+  n = n == null ? c.amt : n; var s = dgSource(c.src), one = n === 1;
+  if (c.unit === "night") return "in bed on time"; if (c.unit === "evening") return "the evening check-in"; if (c.unit === "workouts") return one ? "a workout" : n + " workouts";
+  if (c.unit === "pages") return n + (one ? " page" : " pages"); if (c.unit === "probs") return n + " homework " + (one ? "problem" : "problems");
+  if (c.unit === "lessons") return n + " " + (s.of ? s.of + " " : "") + (one ? "lesson" : "lessons") + " passed"; return n + " min of " + s.of;
+}
+function dgJoin(l, w) { return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " " + w + " " + l[l.length - 1]; }
+var DG_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+/* the whole rule as plain sentences */
+function dgSay(rule) {
+  var parts = rule.conds.map(function (c) { return (c.unit === "min" || c.unit === "pages" ? "at least " : "") + dgAmount(c); }), D = rule.days, sch = rule.conds.filter(function (c) { return c.plan; });
+  var when = D.k === "wd" ? "every " + dgJoin(D.on.map(function (d) { return DG_DAYS[d]; }), "and") : D.k === "n" ? "on " + D.n + (D.n === 1 ? " day" : " days") + " a week" : "every day", s = dgJoin(parts, rule.all ? "and" : "or") + ", " + when;
+  s = s.charAt(0).toUpperCase() + s.slice(1);
+  if (sch.length) s += sch.length === rule.conds.length ? ", when schoolwork is planned or due" : "; the " + dgJoin(sch.map(function (c) { return dgSource(c.src).of; }), "and") + " part only when schoolwork is planned or due";
+  if (rule.light) s += "; on a light day, " + dgAmount(rule.light) + (rule.light.amt > 1 && rule.light.unit !== "min" ? " are enough" : " is enough"); if (rule.two) s += "; never miss two in a row";
+  return s + ".";
+}
+/* "10 min of Swedish or Quant left" */
+function dgLeft(x) { if (x.s === "met") return "done"; if (x.s === "off") return "nothing asked today"; var need = x.left.filter(function (p) { return !p.none; }); return need.length ? dgJoin(need.map(function (p) { return dgAmount(p.c, p.left); }), "and") + " left" : "no data yet"; }
+/* the smallest thing that is left, to begin with after a miss */
+function dgSmall(x) { return x.left.filter(function (p) { return !p.none; }).sort(function (a, b) { return a.left - b.left; })[0] || null; }
+
+/* ---- the first goal, added by itself once ---- */
+var DG_FIRST = "showup-2027", DG_SETUP = "s|first-goal-1";
+function dgShowRule() { return dgRule({ all: true, conds: [{ src: "g:school", amt: 15, unit: "min", plan: 1 }, { src: "g:svq", amt: 10, unit: "min" }], light: { src: "study", amt: 10, unit: "min" }, days: { k: "every" }, two: true }); }
+function dgFirst() {
+  var r = dgShowRule(), id = dgRid(r), g = { id: DG_FIRST, title: "Show up every day, never miss two in a row", area: "learning", kind: "days", ref: "", n: 0, on: "2026-12-28", from: "2027-01-04", to: "2027-03-17", target: 60, rule: r, vers: [["2027-01-04", id]], ord: 1, done: "", at: 1 }, W = {};
+  W["r|" + id] = { at: 1, r: r }; W[DG_SETUP] = { at: 1 }; return { goal: g, weeks: W };
+}
+/* o: { open: the goals here are unlocked and synced, used: there is saved progress }. The fixed id and the oldest possible stamp mean that an edit or a removal on any device wins */
+function dgSetup(L, o) { return !!o.open && !!o.used && !L.weeks[DG_SETUP] && !L.goals[DG_FIRST]; }
+
+/* ---- making and changing one ---- */
+/* [id, name, a line about it, the goal it fills in] */
+function dgTemplates() {
+  var one = function (src, amt, unit) { return [{ src: src, amt: amt, unit: unit }]; };
+  return [["show", "Show up every day", "A little school and a little Swedish or Quant, less on a light day.", { title: "Show up every day", area: "learning", target: 6, rule: dgShowRule() }],
+    ["skill", "Practice one skill", "Ten minutes of the one thing you want to get better at.", { title: "Practice Swedish", area: "learning", target: 5, rule: { conds: one("sv", 10, "min"), light: { src: "sv", amt: 5, unit: "min" }, two: true } }],
+    ["read", "Read", "A few pages, most days.", { title: "Read most days", area: "learning", target: 5, rule: { conds: one("read", 10, "pages"), light: { src: "read", amt: 2, unit: "pages" } } }],
+    ["sleep", "Get to bed on time", "Asleep within 30 minutes of the bedtime in your plan, counted from WHOOP. Waking up in the night does not matter.", { title: "Get to bed on time", area: "body", target: 5, rule: { conds: one("bed", 1, "night") } }],
+    ["train", "Train", "A workout on some days of the week, counted from WHOOP.", { title: "Train four days a week", area: "body", target: 4, rule: { conds: one("train", 1, "workouts"), days: { k: "n", n: 4 } } }],
+    ["evening", "Evening check-in", "Close the day with its three lines.", { title: "Check in every evening", area: "life", target: 6, rule: { conds: one("ci", 1, "evening"), two: true } }]].map(function (t) { t[3].rule = dgRule(t[3].rule); return t; });
+}
+/* what an existing goal would be as days */
+function dgGuess(g) {
+  var c = g.kind === "course" ? { src: g.ref, amt: 1, unit: "lessons" } : g.kind === "read" ? { src: "read", amt: 10, unit: "pages" } : g.kind === "sleep" ? { src: "bed", amt: 1, unit: "night" } : g.kind === "train" ? { src: "train", amt: 1, unit: "workouts" } : { src: g.kind === "study" && g.ref || "study", amt: 10, unit: "min" };
+  if (!dgSource(c.src)) c = { src: "study", amt: 10, unit: "min" };
+  return { title: g.title, area: g.area, target: g.kind === "read" || g.kind === "sleep" || g.kind === "train" ? Math.max(1, Math.min(7, g.n)) : 5, rule: dgRule({ conds: [c] }) };
+}
+/* the fields to save. f: { title, area, from, to, target, rule }; old: the goal being changed, or null.
+   A changed rule starts today and leaves the days before it alone. A goal of another kind keeps its title, its kind and its history */
+function dgSaved(f, old, today) {
+  var rule = dgRule(f.rule), id = dgRid(rule), was = dgIs(old) ? old : null, begun = !!was && was.from <= today, from = begun ? was.from : f.from || today; if (old && !was && from < today) from = today;
+  var to = f.to && f.to >= from ? f.to : "", most = to ? dgSpan(rule, from, to) : dgPerWeek(rule), vers = [[from, id]], W = {};
+  if (begun) { vers = (was.vers || []).slice(); if (!vers.length || dgRid0(was, today) !== id) vers = vers.filter(function (v) { return v[0] < today; }).concat([[today, id]]); }
+  W["r|" + id] = { at: 1, r: rule };
+  return { weeks: W, goal: Object.assign({ title: f.title, area: f.area, from: from, to: to, target: dgInt(f.target, 1, Math.max(1, most)), rule: rule, vers: vers }, old ? {} : { kind: "days", ref: "", n: 0, on: today, done: "", pauses: [], ease: [] }) };
+}
+function dgPause(g, today, on) {
+  var P = (g.pauses || []).map(function (p) { return p.slice(); });
+  if (on) { if (!dgPaused(g)) P.push([today, ""]); return P; }
+  return P.map(function (p) { return p[1] ? p : [p[0], dgAdd(today, -1)]; }).filter(function (p) { return p[1] >= p[0]; });
+}
+/* opened again after it was ended: the days between are a pause, not misses */
+function dgReopen(g, today) { var a = dgAdd(g.done, 1), b = dgAdd(today, -1); return b >= a ? (g.pauses || []).concat([[a, b]]) : g.pauses || []; }
+
+/* ============================================================
    GRADES: where each class stands and what the final has to be
    The rules, with no screen in them. The records live in the goals
    store (sb/life.js), so they leave the device only locked with the
@@ -6682,6 +6947,9 @@ function hlSleep(D, key, n) {
 /* bed and wake as minutes from the midnight between them: 11 pm is -60 */
 function hlBed(r) { return r.bed == null ? null : r.bed >= 720 ? r.bed - 1440 : r.bed; }
 function hlWake(r) { var b = hlBed(r); return r.wake == null || b == null ? null : r.wake > b ? r.wake : r.wake + 1440; }
+/* asleep on time? planned: the bedtime from plNight (its `went`). Waking in the night, or early, changes nothing. null when the night is not known */
+var HL_LATE = 30;   /* minutes after the planned bedtime that still count */
+function hlOnTime(r, planned) { var b = r ? hlBed(r) : null; return b == null ? null : b <= planned + HL_LATE; }
 /* how far bedtime and wake time usually stray, in minutes, over two weeks */
 function hlSteady(D, key) {
   var b = [], w = []; for (var i = 0; i < 14; i++) { var r = D[hlAdd(key, -i)]; if (r && hlWake(r) != null) { b.push(hlBed(r)); w.push(hlWake(r)); } }
@@ -6921,7 +7189,7 @@ function wdPick(W, kept, key) {
    the tasks and the economic calendar it makes the reminders of the
    next days:
      { id, kind, day, at, exp, title, body, go }
-   kind: "today" and "eve" (deadlines), "bed" (wind-down), "econ", and
+   kind: "today" and "eve" (deadlines), "show" (a goal scored by days, only while it is not met), "bed" (wind-down), "econ", and
    "check" (the evening check-in, which comes on top of the limit and
    is repeated until it is done).
    At most `max` a day, the most useful first, in that order. Never
@@ -6930,10 +7198,10 @@ function wdPick(W, kept, key) {
    Messages are locked here for each device (rmLock), so nothing the
    connector or a push service sees can be read.
    ============================================================ */
-var RM_DAYS = 14, RM_KINDS = ["today", "eve", "bed", "econ"], RM_EVE = 18 * 60, RM_PAD = 768, RM_NAG = [0, 10, 20, 30];   /* RM_NAG: minutes after the check-in is due that it is asked for */
+var RM_DAYS = 14, RM_KINDS = ["today", "eve", "show", "bed", "econ"], RM_EVE = 18 * 60, RM_PAD = 768, RM_NAG = [0, 10, 20, 30];   /* RM_NAG: minutes after the check-in is due that it is asked for */
 function rmFn(name, file) { return typeof globalThis[name] === "function" ? globalThis[name] : require(file)[name]; }
-/* the settings, with every gap filled: { due, bed, econ, max, ci, ciAt, ciOn }. ci: the check-in is asked for and holds the app; ciAt: its time ("21:30"), or "" for when wind-down starts; ciOn: when it was last switched on */
-function rmSet(x) { x = x && typeof x === "object" ? x : {}; return { due: x.due !== false, bed: x.bed !== false, econ: x.econ !== false, max: Math.max(1, Math.min(6, Math.round(+x.max) || 3)), ci: x.ci !== false, ciAt: /^([01]\d|2[0-3]):[0-5]\d$/.test(x.ciAt) ? x.ciAt : "", ciOn: +x.ciOn || 0 }; }
+/* the settings, with every gap filled: { due, bed, econ, show, max, ci, ciAt, ciOn }. show: a goal scored by days is not met yet, off until it is switched on; ci: the check-in is asked for and holds the app; ciAt: its time ("21:30"), or "" for when wind-down starts; ciOn: when it was last switched on */
+function rmSet(x) { x = x && typeof x === "object" ? x : {}; return { due: x.due !== false, bed: x.bed !== false, econ: x.econ !== false, show: x.show === true, max: Math.max(1, Math.min(6, Math.round(+x.max) || 3)), ci: x.ci !== false, ciAt: /^([01]\d|2[0-3]):[0-5]\d$/.test(x.ciAt) ? x.ciAt : "", ciOn: +x.ciOn || 0 }; }
 /* a minute of a day as a moment. The clock counts, so a day with a clock change stays right */
 function rmAt(k, m) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2], 0, Math.round(m)).getTime(); }
 /* the moment nearest before `want` that is free: before whatever is on then, else after it. null when neither is between lo and hi */
@@ -6983,7 +7251,8 @@ function rmDueText(word, L, fmt) {
   if (L.length === 1) return [word + ": " + rmName(L[0]), L[0].ad ? "Due by the end of the day." : when(L[0]).replace(/^./, function (c) { return c.toUpperCase(); }) + "."];
   return [word + ": " + L.length + " deadlines", rmCut(L.map(function (d) { return rmName(d) + (d.ad ? "" : ", " + when(d)); }).join("\n").replace(/\n/g, "; "), 170)];
 }
-/* o: { S: the planner's settings, todos: open to-dos that are deadlines [{ text, due }], econ: [{ id, at, out, v }], names: { id: { n, big } }, set, now, today, did: { day: true } for check-ins already done }.
+/* o: { S: the planner's settings, todos: open to-dos that are deadlines [{ text, due }], econ: [{ id, at, out, v }], names: { id: { n, big } }, set, now, today, did: { day: true } for check-ins already done,
+   show(day): what a goal scored by days still needs then, [title, body, link], or null when nothing is left }.
    Returns every reminder from `now` on, soonest first. The limit is taken over whole days, so what already went today counts */
 function rmPlan(o) {
   var night = rmFn("plNight", "./planner.js"), busyOn = rmFn("plBusy", "./planner.js"), dues = rmFn("plDeadlines", "./planner.js"), add = rmFn("plKeyAdd", "./planner.js"), date = rmFn("plKeyDate", "./planner.js"), fmt = rmFn("plFmt", "./planner.js");
@@ -7004,6 +7273,8 @@ function rmPlan(o) {
       put("today", "today:" + k, rmSlot(busy, want, lo, Math.max(lo, Math.min(last - 30, nt.end))), rmAt(k, Math.max(lo + 60, last)), rmDueText("Today", T, fmt), "#/tasks");
     }
     if (E.length) put("eve", "eve:" + k, rmSlot(busy, RM_EVE, lo, nt.end - 30), rmAt(k, nt.bed), rmDueText("Tomorrow", E, fmt), "#/tasks");
+    /* an hour and a half before wind-down, so there is time to do it, and never in it */
+    var need = set.show && o.show ? o.show(k) : null; if (need) put("show", "show:" + k, rmSlot(busy, nt.end - 90, lo, nt.end - 20), rmAt(k, nt.end), [rmCut(need[0], 60), rmCut(need[1], 150)], need[2]);
     if (set.bed && nt.bed > nt.end) {
       var t = nt.end; busy.forEach(function (b) { if (t > b.f - 5 && t < b.t) t = b.t + 5; });
       /* the check-in at the same moment says it already */
@@ -33045,7 +33316,7 @@ function saveNow() {
 }
 function saveSoon() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(function () { saveTimer = 0; saveNow(); if (typeof syncSoon === "function") syncSoon(); if (typeof remindSoon === "function") remindSoon(); }, 400);
+  saveTimer = setTimeout(function () { saveTimer = 0; saveNow(); if (typeof dgTick === "function") dgTick(); if (typeof syncSoon === "function") syncSoon(); if (typeof remindSoon === "function") remindSoon(); }, 400);
 }
 window.addEventListener("pagehide", function () { if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; saveNow(); } if (typeof syncFlush === "function") syncFlush(); });
 function drawSaveTag() {
@@ -33589,7 +33860,7 @@ function planBuild(now, D, ahead, aheadFor, whole, fits) {   /* whole: the day f
   });
   var marks = (HUB.gstate.planDone && HUB.gstate.planDone[key]) || {};
   var M = mathToday(key);
-  var plan = plPlan(S, d.getDay(), general, done, key, { did: lastPractised(key), math: M.min, mathAt: whole ? null : M.at, hours: rlHours(RLOG), tired: tiredOn(key), fixed: assignBlocks(S, key, key).concat(projectBlocks(S, key, key), school, stepBlocks(key, key)), spent: spent, hard: hwDoneOn(HW, null, key), fits: fits, from: whole ? 0 : d.getHours() * 60 + d.getMinutes(), marked: function (b) { return !!marks[planMarkKey(b)]; } });
+  var plan = plPlan(S, d.getDay(), general, done, key, { did: lastPractised(key), math: M.min, mathAt: whole ? null : M.at, hours: rlHours(RLOG), tired: tiredOn(key), lead: dgLead(key), fixed: assignBlocks(S, key, key).concat(projectBlocks(S, key, key), school, stepBlocks(key, key)), spent: spent, hard: hwDoneOn(HW, null, key), fits: fits, from: whole ? 0 : d.getHours() * 60 + d.getMinutes(), marked: function (b) { return !!marks[planMarkKey(b)]; } });
   plan.demand = D; plan.done = done; plan.clear = schoolDone(plan, key);
   plan.blocks.forEach(function (b, i) { b.i = i; });
   return plan;
@@ -33615,10 +33886,12 @@ function planMark(b) {
   m[planMarkKey(b)] = !m[planMarkKey(b)];
   if (b.kind === "homework") hwTick(b, key, m[planMarkKey(b)]);
   var L = (HUB.gstate.planLog || {})[key];   /* a block ticked by hand counts as its minutes done */
-  if (L && b.kind !== "step") { L.t = L.t || {}; if (m[planMarkKey(b)]) L.t[planMarkKey(b)] = { s: b.skill, m: b.min, k: didKind(b.skill, b.kind), w: Math.round((didLogged(key)[b.skill + "|" + didKind(b.skill, b.kind)] || 0) * 10) / 10 }; else delete L.t[planMarkKey(b)]; }
+  if (L && b.kind !== "step") { L.t = L.t || {}; if (m[planMarkKey(b)]) L.t[planMarkKey(b)] = { s: b.skill, m: b.min, k: didKind(b.skill, b.kind), w: planLogged(key, b) }; else delete L.t[planMarkKey(b)]; }
   Object.keys(PD).forEach(function (k) { if (k < dayKey(Date.now() - 7 * SRS_DAY)) delete PD[k]; });
   saveSoon();
 }
+/* minutes already logged in a block's kind of work when it is ticked. A Series 63 session is logged under its course */
+function planLogged(key, b) { var L = didLogged(key), m = b.skill === "project:s63" ? (L["s63|o"] || 0) + (L["s63|review"] || 0) : L[b.skill + "|" + didKind(b.skill, b.kind)] || 0; return Math.round(m * 10) / 10; }
 function planRemember(plan) {
   var key = todayKey();
   lightMark(key);
@@ -35918,6 +36191,285 @@ function ciSettings(set) {
 }
 
 /* ============================================================
+   UI 4c: goals scored yes or no each day, at #/goals/g/<id>, and
+   their form at #/goals/new. The rules and every decision about a
+   day are in sb/daygoal.js; this file gathers what was done on a day
+   from what is already logged, writes finished days down, and draws.
+   Nothing here goes into the open part of the sync file.
+   ============================================================ */
+var DGU = { since: Date.now(), sel: "", form: null };   /* since: when this window opened; sel: the calendar day that is open */
+
+/* ---- what was done on a day ---- */
+/* The light days: a game or trip, a low recovery score, a rating of 4 or 5 the evening before, or one made light by hand. "l|day" is
+   the mark left by whichever device knew. It never says why */
+function dgLight(k) {
+  var m = LIFE.weeks["l|" + k], p = plog[k] || {}, undone = p.rest > 0 && !lightDay(k);
+  return lightDay(k) || !!(m && m.l) || !!p.lt && !undone || plGameDay(HUB.plan, plKeyDate(k).getDay(), k) || plReady[k] != null && plReady[k] < 34 || tiredOn(k);
+}
+/* the bedtime of the night after a day, as minutes from the midnight that ends it: early mornings and late games move it */
+function dgBed(k) { var n = lfAdd(k, 1); return plNight(HUB.plan, plKeyDate(n).getDay(), n).went; }
+/* a function that gives the facts of a day (see sb/daygoal.js), each day worked out once */
+function dgFacts() {
+  var did = dayDid(), pages = pmPagesByDay(PM), b = pmActive(PM), per = b ? pmReadPace(PM, b.id).per : PM_PER_PAGE, H = healthAll(), known = HEALTH.deep ? dayKey(HEALTH.deep) : "", less = null, seen = {};
+  return function (k) {
+    if (seen[k]) return seen[k];
+    if (!less) { less = {}; Object.keys(progress).forEach(function (id) { if (!(progress[id] > 1)) return; var d = dayKey(progress[id]), c = id.split(":")[0], x = less[d] || (less[d] = {}); x[c] = (x[c] || 0) + 1; }); }
+    var D = did(k), r = H.days[k] || {}, w = Object.keys(H.workouts).filter(function (id) { return H.workouts[id].d === k; }).length, L = (HUB.gstate.planLog || {})[k], c = LIFE.days[k], hw = 0, probs = 0;
+    hwSets(HW).forEach(function (s) { var t = s.mins["tick." + k]; hw += Math.max(hwSpent(s, k), t && !t.del ? +t.m || 0 : 0); probs += hwProbs(s).filter(function (p) { return p.r && p.r !== "stuck" && p.d === k; }).length; });
+    var school = !!L && Object.keys(L.by || {}).some(function (s) { return dgHas("g:school", s) && L.by[s] > 0; }) || hwSets(HW).some(function (s) { return s.due === k; }) || plDeadlines(HUB.plan, k, 1).some(function (d) { return d.key === k; });
+    return seen[k] = { did: D, read: Math.max(0, (D.polymath || 0) - pmDeepOn(PM, k)), pages: pages[k] || 0, hw: hw, probs: probs, less: less[k] || {}, bed: hlOnTime(H.days[lfAdd(k, 1)], dgBed(k)), train: w || (known > k || known === k && k === todayKey() ? 0 : null),
+      ci: !!c && !!(c.ok || c.slip || c.next), school: school, light: dgLight(k) };
+  };
+}
+function dgGoals() { return lfGoals(LIFE).filter(dgIs); }
+/* today against one goal, or null on a day it does not ask for */
+function dgNow(g, facts) {
+  var k = todayKey(), x = LIFE.weeks[dgId(g.id, k)] || {}, d = dgDay(g, LIFE.weeks, k, k, false); if (x.h || d === "met") return { s: d, left: [], parts: [], by: x.by || {}, light: !!x.l };
+  return d === "today" ? dgScore(dgRuleOn(g, LIFE.weeks, k), (facts || dgFacts())(k), dgIn(g.ease, k)) : null;
+}
+function dgSee(g, facts) { var x = dgNow(g, facts); return { x: x, S: dgStats(g, LIFE.weeks, todayKey(), !!x && x.s === "met") }; }
+
+/* ---- writing it down ---- */
+/* runs after every save, every minute, after a sync and before Home and Goals are drawn */
+function dgTick(quiet) {
+  if (!LIFE || lifeHold || saveHold) return false;
+  var W = LIFE.weeks, today = todayKey(), now = Date.now(), out = {}, met = [];
+  if (dgSetup(LIFE, { open: lifeState() === "open" && !!sync.token && sync.state === "on" && sync.at >= DGU.since, used: Object.keys(progress).length > 0 || Object.keys(plog).some(function (k) { return plog[k].s > 0; }) })) { var f = dgFirst(); LIFE.goals[DG_FIRST] = f.goal; Object.assign(out, f.weeks); }
+  var G = lfList(LIFE, "goals").filter(function (g) { return dgIs(g) && g.from <= today; });
+  if (G.length) {
+    var L = (HUB.gstate.planLog || {})[today]; if (!L || L.e) { try { planLog(weekPlan(now), now); } catch (e) { if (window.console) console.error(e); } }   /* what today asks for, before the work on it moves it */
+    if (G.some(function (g) { return g.rule.light; })) [today, lfAdd(today, 1)].forEach(function (k, i) {
+      var m = W["l|" + k], on = i ? tiredOn(k) : dgLight(k), p = plog[k] || {};
+      if (on && !(m && m.l)) out["l|" + k] = lightDay(k) ? { at: now, l: 1, h: 1 } : { at: now, l: 1 };
+      else if (m && m.l && m.h && p.rest > 0 && !lightDay(k)) out["l|" + k] = { at: now, l: 0 };   /* made light by hand, and back */
+    });
+    Object.assign(W, out); var facts = dgFacts();
+    G.forEach(function (g) { var u = dgUpdate(g, W, today, facts); if (u[dgId(g.id, today)]) met.push(g); Object.assign(out, u); });
+  }
+  if (!Object.keys(out).length) return false;
+  Object.assign(W, out); lifeSave();
+  if (met.length && !quiet) { toast("<b>Today counts.</b> " + esc(met.map(function (g) { return g.title; }).join(", ")), "goal"); if (!lifeEditing()) { if (view === "home") homeRedraw(); else if (view === "goals") lifeRedraw(); } }
+  return true;
+}
+setTimeout(function () { dgTick(); }, 1200); setInterval(dgTick, 60000);
+document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") dgTick(true); });
+
+/* ---- what the plan and the reminders ask ---- */
+/* the day after a miss, for a goal that says never two: a test for the block that would keep it, or null */
+function dgLead(key) {
+  if (!LIFE || key !== todayKey()) return null; var facts = null, out = null;
+  dgGoals().forEach(function (g) { if (out || !g.rule.two || g.from >= key) return; facts = facts || dgFacts(); var s = dgSee(g, facts), p = s.S.yest && s.x && s.x.s === "miss" ? dgSmall(s.x) : null, src = p && dgSource(p.c.src); if (src && src.study) out = p.c; });
+  return out && function (b) { return b.kind !== "step" && (out.unit === "lessons" ? b.kind === "lesson" && (out.src === "lessons" || dgHas(out.src, b.skill)) : out.src === "hw" ? b.kind === "homework" : dgHas(out.src, b.skill)); };
+}
+/* for sb/remind.js: what a day still needs. Bedtime has its own reminder, and it and the check-in are not something an evening reminder can help with */
+function dgRemind() {
+  var today = todayKey(), facts = dgFacts(), G = dgGoals().filter(function (g) { return dgRuleOn(g, LIFE.weeks, today).conds.some(function (c) { return c.src !== "bed" && c.src !== "ci"; }); });
+  return function (k) {
+    var L = G.map(function (g) {
+      if (dgDay(g, LIFE.weeks, k, today, false) !== (k === today ? "today" : "next")) return null;
+      if (!g.to || g.rule.days.k === "n") { var w = dgSee(g, facts).S.weeks.slice(-1)[0]; if (w && k <= lfAdd(w.sun, 6) && w.met >= (g.rule.days.k === "n" ? g.rule.days.n : w.of)) return null; }
+      if (k > today) return [g, "Today needs " + dgJoin(dgRuleOn(g, LIFE.weeks, k).conds.map(function (c) { return dgAmount(c); }), g.rule.all ? "and" : "or") + "."];
+      var x = dgNow(g, facts); return x && x.s === "miss" ? [g, dgLeft(x).replace(/^./, function (c) { return c.toUpperCase(); }) + "."] : null;
+    }).filter(Boolean);
+    return L.length ? [L.length > 1 ? L.length + " goals are still open today" : L[0][0].title, L.map(function (x) { return L.length > 1 ? x[0].title + ": " + x[1] : x[1]; }).join(" "), L.length > 1 ? "#/goals" : "#/goals/g/" + L[0][0].id] : null;
+  };
+}
+
+/* ---- in words ---- */
+function dgDate(k, wd) { return plKeyDate(k).toLocaleDateString(undefined, wd ? { weekday: "long", month: "long", day: "numeric" } : { month: "long", day: "numeric" }); }
+function dgTodaySay(g, v) {
+  if (v.S.soon) return "Starts " + dgDate(g.from); if (g.done) return "Ended " + lifeDay(g.done); if (v.S.over) return "Finished " + dgDate(g.to); if (dgPaused(g)) return "Paused";
+  return "Today: " + (!v.x ? "a day off" : v.x.s === "none" && v.x.parts.some(function (p) { return p.c.src === "bed"; }) ? "in bed by " + plFmt((dgBed(todayKey()) + 1440) % 1440) : dgLeft(v.x));
+}
+function dgCountSay(g, S) { return S.have + " of " + plural(S.goal, "day") + (g.to ? "" : " this week"); }
+function dgPaceSay(S) { return S.over ? S.reached ? "target reached" : "target missed" : S.reached ? "target reached" : S.lost ? "target out of reach" : plural(S.left, "miss", "misses") + " left, " + (S.behind ? plural(S.behind, "day") + " behind pace" : "on pace"); }
+function dgBar(S) { return '<span class="gb"><i style="width:' + Math.round(100 * Math.min(1, S.goal ? S.have / S.goal : 0)) + '%"></i></span>'; }
+/* where to go to do it */
+function dgStart(c) {
+  var id = c.src, go1 = { study: "#/home", "g:school": "#/school", "g:lang": "#/c/sv", "g:svq": "#/c/sv", "g:games": "#/c/chess", read: "#/polymath", lessons: "#/skills", hw: "#/school", ci: "#/goals/checkin", train: "#/health/training", bed: "#/health/sleep", senior: "#/school", due: "#/calendar/forecast" }[id];
+  return go1 || trackHref(id);
+}
+/* the line on the front page, and the way back in after a miss */
+function drawDayLine(p, g, facts) {
+  var v = dgSee(g, facts), S = v.S, a = el("a", "gline gday" + (v.x && v.x.s === "met" ? " met" : "")); a.href = "#/goals/g/" + g.id; paint(a, "goal:" + g.id);
+  a.innerHTML = '<span class="pg" aria-hidden="true">' + (v.x && v.x.s === "met" ? TICK : lifeGlyph(g.id)) + '</span><span class="gt"><b>' + esc(g.title) + '</b><strong>' + esc(dgTodaySay(g, v)) + "</strong><small>" + (S.soon ? esc(dgSay(g.rule)) : esc(dgCountSay(g, S) + ", " + dgPaceSay(S))) + "</small>" + (S.soon ? "" : dgBar(S)) + "</span>"; p.appendChild(a);
+  drawDayAfter(p, g, v, true);
+}
+/* yesterday was missed: the smallest thing first. Two in a row: said once, with an easier day. A target gone: said plainly, with a new one */
+function drawDayAfter(p, g, v, small) {
+  if (g.done || v.S.soon || dgPaused(g)) return; var S = v.S, open = v.x && v.x.s === "miss", s = open && g.rule.two && S.yest ? dgSmall(v.x) : null, d = el("div", "gafter"), r = el("div", "row");
+  if (s) {
+    d.appendChild(el("p", "", S.two ? "<b>Two missed in a row.</b> It happens, and the goal goes on. An easier day is a good way back." : "<b>Yesterday was missed.</b> Start with the smallest part: " + esc(dgAmount(s.c, s.left)) + "."));
+    var a = el("a", "act go" + (small ? " sm" : ""), "Start: " + esc(dgAmount(s.c, s.left))); a.href = dgStart(s.c); r.appendChild(a);
+    if (S.two && g.rule.light && !v.x.light) r.appendChild(btn("Make today a light day", small ? "sm" : "", function () { lightSet(todayKey(), true); dgTick(true); lifeRedraw(); }));
+  }
+  if (S.lost) { d.appendChild(el("p", "", "<b>" + plural(S.goal, "day") + (g.to ? "" : " this week") + " can no longer be reached.</b> The most is now " + (S.have + S.room) + (S.have ? ", and the " + S.have + " you have still count." : "."))); if (g.to) { var n = el("a", "act" + (small ? " sm" : ""), "Set a new target"); n.href = "#/goals/edit/" + g.id; r.appendChild(n); } }
+  if (r.children.length) d.appendChild(r); if (d.children.length) p.appendChild(d);
+}
+/* the big card on the Goals page */
+function drawDayCard(grid, g, facts) {
+  var v = dgSee(g, facts), S = v.S, c = el("section", "gbig gdayc"); paint(c, "goal:" + g.id);
+  c.innerHTML = '<div class="gtop"><div class="cg" aria-hidden="true">' + lifeGlyph(g.id) + "</div><span>" + esc(lifeArea(g.area)[1]) + '</span><h2><a href="#/goals/g/' + g.id + '">' + esc(g.title) + "</a></h2>" + (S.soon ? "" : '<div class="gb"><i style="width:' + Math.round(100 * Math.min(1, S.goal ? S.have / S.goal : 0)) + '%"></i></div>') + '<strong class="gnow">' + esc(dgTodaySay(g, v)) + "</strong><b>" + (S.soon ? esc(dgSay(g.rule)) : esc(dgCountSay(g, S) + ". " + dgPaceSay(S).replace(/^./, function (x) { return x.toUpperCase(); }) + ".")) + "</b></div>";
+  var b = el("div", "gbody"); if (!S.soon) b.appendChild(dgStrip(g, v)); drawDayAfter(b, g, v); lfSteps(LIFE, g.id).filter(function (s) { return !s.done; }).forEach(function (s) { b.appendChild(lifeStepRow(s)); });
+  var r = el("div", "row"); [["#/goals/g/" + g.id, "See every day"], ["#/goals/edit/" + g.id, "Change"]].forEach(function (x) { var a = el("a", "act ghost sm", x[1]); a.href = x[0]; r.appendChild(a); }); b.appendChild(r); c.appendChild(b); grid.appendChild(c);
+}
+
+/* ---- the calendar ---- */
+/* state: [sign, word]. The sign says it without the colour */
+var DG_SHOW = { met: ["✓", "Met"], light: ["◐", "Met on a light day"], miss: ["✕", "Missed"], paused: ["=", "Paused"], none: ["?", "No data yet"], today: ["•", "Today"], next: ["", "Upcoming"], off: ["–", "Not asked for"], rest: ["–", "Not needed"], out: ["", ""] };
+function dgShown(g, k, met) { var s = dgDay(g, LIFE.weeks, k, todayKey(), met), x = LIFE.weeks[dgId(g.id, k)] || {}; return s === "met" && x.l ? "light" : s; }
+/* the last two weeks in a row of small marks */
+function dgStrip(g, v) {
+  var d = el("div", "dgs"), today = todayKey(), h = "", say = []; for (var i = 13; i >= 0; i--) { var k = lfAdd(today, -i), s = dgShown(g, k, !!v.x && v.x.s === "met"); if (s === "out") continue; h += '<i class="' + s + '">' + DG_SHOW[s][0] + "</i>"; say.push(lifeDay(k) + " " + DG_SHOW[s][1].toLowerCase()); }
+  d.innerHTML = h; d.setAttribute("role", "img"); d.setAttribute("aria-label", "The last days: " + say.join(", ")); return d;
+}
+function drawDayCal(box, g, met) {
+  var end = g.to || lfAdd(lfWeek(todayKey() > g.from ? todayKey() : g.from), 6), today = todayKey(), used = {}, m = g.from.slice(0, 7), list = [];
+  while (m <= end.slice(0, 7)) { list.push(m); m = lfAdd(m + "-28", 7).slice(0, 7); }
+  if (!g.to) list = list.slice(-6);
+  var w = el("div", "dgcal"); list.forEach(function (m) {
+    var s = el("section"), h = "<h4>" + plKeyDate(m + "-01").toLocaleDateString(undefined, { month: "long", year: "numeric" }) + '</h4><div class="dgm">' + ["S", "M", "T", "W", "T", "F", "S"].map(function (x) { return '<em aria-hidden="true">' + x + "</em>"; }).join(""); s.innerHTML = h + "</div>"; var grid = s.lastChild, pad = lfWeekday(m + "-01");
+    for (var k = m + "-01"; k.slice(0, 7) === m; k = lfAdd(k, 1)) {
+      var st = dgShown(g, k, met), x = LIFE.weeks[dgId(g.id, k)] || {}, c = st === "out" ? el("span", "out") : el("button", st + (k === today ? " now" : "")); used[st] = 1; if (pad) { c.style.gridColumnStart = pad + 1; pad = 0; }
+      c.innerHTML = "<b>" + +k.slice(8) + "</b>" + (st === "out" ? "" : "<i aria-hidden=\"true\">" + DG_SHOW[st][0] + "</i>" + (x.h ? "<u aria-hidden=\"true\"></u>" : ""));
+      if (st !== "out") { c.type = "button"; c.id = "dg_" + k; c.setAttribute("aria-label", dgDate(k, true) + ": " + DG_SHOW[st][1] + (x.h ? ", set by hand" : "")); c.setAttribute("aria-pressed", DGU.sel === k); (function (k) { c.onclick = function () { DGU.sel = DGU.sel === k ? "" : k; lifeRedraw("dg_" + k); }; })(k); }
+      grid.appendChild(c);
+    }
+    w.appendChild(s);
+  });
+  box.appendChild(w);
+  box.appendChild(el("div", "dgkey", Object.keys(DG_SHOW).filter(function (s) { return s !== "out" && (used[s] || s === "met" || s === "miss" || s === "light" && g.rule.light); }).map(function (s) { return '<span><i class="' + s + '" aria-hidden="true">' + DG_SHOW[s][0] + "</i>" + DG_SHOW[s][1] + "</span>"; }).join("") + '<span><i class="hand" aria-hidden="true"><u></u></i>Set by hand</span>'));
+}
+/* one day: what it was, why, and the way to correct it */
+function dgWhy(by) {
+  return Object.keys(by || {}).map(function (id) { var p = id.split("."), n = by[id], name = p[0] === "hw" ? "homework" : p[0] === "polymath" ? "reading" : p[0] === "s63" ? "Series 63" : trackName(p[0]); return p[1] === "pages" ? plural(n, "page") : p[1] === "probs" ? plural(n, "homework problem") : p[1] === "lessons" ? plural(n, "lesson") + " in " + name : Math.round(n) + " min of " + name; }).join(", ");
+}
+function drawDayOne(box, g, k, facts) {
+  var W = LIFE.weeks, x = W[dgId(g.id, k)] || {}, today = todayKey(), now = k === today ? dgNow(g, facts) : null, s = dgShown(g, k, !!now && now.s === "met"), p = el("div", "dgone"), r = el("div", "row"), rule = x.r && W["r|" + x.r] ? dgRule(W["r|" + x.r].r) : dgRuleOn(g, W, k), by = dgWhy(x.by || now && now.by), one = function (h) { p.appendChild(el("p", "", h)); };
+  p.setAttribute("role", "status"); p.innerHTML = "<h4>" + dgDate(k, true) + "</h4><b>" + DG_SHOW[s][1] + (x.h ? ", set by hand" : "") + "</b>";
+  if (k === today && now && s === "today") one(esc(dgLeft(now).replace(/^./, function (c) { return c.toUpperCase(); })) + "." + (by ? " So far: " + esc(by) + "." : ""));
+  else if (by) one((s === "miss" ? "Done that day: " : "Counted: ") + esc(by) + ".");
+  else if (s === "miss" && rule.conds.length === 1 && rule.conds[0].src === "bed") one("Asleep more than " + HL_LATE + " minutes after the bedtime in your plan."); else if (s === "miss") one("Nothing that this rule asks for was logged."); else if (s === "none") one("Nothing has come from WHOOP for this day. It is scored once it does, or you can set it yourself."); else if (s === "off") one("Nothing was asked that day."); else if (s === "paused") one("The goal was paused, so the day counts neither way.");
+  if (s !== "next" && s !== "paused") { one("<small>" + (x.l || now && now.light ? "A light day. " : "") + (x.e ? "An easier week. " : "") + (x.s && !x.p && rule.conds.some(function (c) { return c.plan; }) && !x.h ? "No schoolwork was planned or due. " : "") + "The rule that day: " + esc(dgSay(rule)) + "</small>"); }
+  if (k <= today && s !== "paused") {
+    if (x.h) r.appendChild(btn("Undo: go back to what was logged", "ghost sm", function () { W[dgId(g.id, k)] = dgUndoHand(W, g.id, k, Date.now()); lifeSave(); dgTick(true); lifeRedraw("dg_" + k); }));
+    else { var is = s === "met" || s === "light"; r.appendChild(btn(is ? "Mark this day as missed" : "I did it, away from Ascend", "ghost sm", function () { W[dgId(g.id, k)] = dgByHand(W, g.id, k, is ? "miss" : "met", Date.now()); lifeSave(); lifeRedraw("dg_" + k); })); }
+    p.appendChild(r);
+  }
+  box.appendChild(p);
+}
+
+/* ---- the goal's page ---- */
+function drawDayPage(box, g) {
+  dgTick(true); g = LIFE.goals[g.id]; var facts = dgFacts(), v = dgSee(g, facts), S = v.S, today = todayKey(), met = !!v.x && v.x.s === "met", steps = lfSteps(LIFE, g.id); paint(box, "goal:" + g.id); box.classList.add("tinted");
+  box.innerHTML = '<div class="crumbs"><a href="#/goals">Goals</a><span>›</span>' + esc(g.title) + '</div><div class="vhead"><div class="cg" aria-hidden="true">' + lifeGlyph(g.id) + "</div><div><h1>" + esc(g.title) + "</h1><p>" + esc(dgSay(g.rule)) + "</p></div></div>";
+  var top = el("section", "dgtop" + (met ? " met" : "")); top.innerHTML = '<div class="dgbig"><b>' + S.have + "</b><span>of " + plural(S.goal, "day") + (g.to ? "" : "<br>this week") + "</span></div><div class=\"dgsay\"><h2>" + esc(dgTodaySay(g, v)) + "</h2>" + (S.soon ? "<p>" + plural(S.goal, "day") + " of " + S.days + " by " + (g.to ? dgDate(g.to) : "the end of each week") + ", so " + plural(S.left, "miss", "misses") + " are fine. Nothing counts before it starts.</p>" : "<p>" + esc(dgPaceSay(S).replace(/^./, function (c) { return c.toUpperCase(); })) + ".</p>") + dgBar(S) +
+    '<small>' + [S.run > 1 ? plural(S.run, "day") + " in a row now" : "", g.to ? "" : plural(S.met, "day") + " met since " + dgDate(g.from), S.light ? plural(S.light, "light day") : "", S.goal < g.target && g.to ? "the target went from " + g.target + " to " + S.goal + " for days that were paused or asked nothing" : ""].filter(Boolean).join(" · ") + "</small></div>"; box.appendChild(top);
+  drawDayAfter(top, g, v);
+  var cal = el("section", "panel dgpanel"); cal.innerHTML = '<div class="sech2"><h3>Every day</h3><span>tap one to see why</span></div>'; if (DGU.sel && dgShown(g, DGU.sel, met) !== "out") drawDayOne(cal, g, DGU.sel, facts); drawDayCal(cal, g, met); box.appendChild(cal);
+  if (!g.to && S.weeks.length > 1) { var wk = el("section", "panel"); wk.style.marginTop = "18px"; wk.innerHTML = '<div class="sech2"><h3>Week by week</h3></div><div class="gweeks">' + S.weeks.slice(-8).map(function (x) { return '<div><b>' + x.met + '</b><span><i class="' + (x.met >= x.of ? "met" : "") + '" style="height:' + Math.round(100 * x.met / 7) + '%"></i></span><small>' + worldDate(x.sun) + "</small></div>"; }).join("") + "</div>"; box.appendChild(wk); }
+  var r = el("div", "row"); r.style.marginTop = "18px"; function link(h, t) { var a = el("a", "act ghost", t); a.href = h; r.appendChild(a); }
+  link("#/goals/edit/" + g.id, "Change"); link("#/goals/new/copy/" + g.id, "Duplicate");
+  if (!g.done && !S.soon && !S.over) r.appendChild(btn(dgPaused(g) ? "Start again" : "Pause", "ghost", function () { var on = !dgPaused(g); lifePut("goals", g.id, { pauses: dgPause(g, today, on) }); toast(on ? "<b>Paused.</b> Days count neither way until you start again." : "<b>Back on.</b> Today counts.", ""); lifeRedraw(); }));
+  r.appendChild(btn(g.done ? "Open it again" : "End goal", "ghost", function () { lifePut("goals", g.id, g.done ? { done: "", pauses: dgReopen(g, today) } : { done: today }); lifeRedraw(); })); box.appendChild(r);
+  if (steps.length) { var b = el("section", "panel"); b.style.marginTop = "18px"; b.innerHTML = '<div class="sech2"><h3>Steps</h3></div>'; steps.forEach(function (s) { b.appendChild(lifeStepRow(s)); }); box.appendChild(b); }
+  if (g.kind !== "days" && LIFE_KINDS.some(function (k) { return k[0] === g.kind; }) && g.on < g.from) drawGoalWeeks(box, g, lfWeek(lfAdd(g.from, -1)), "Before it counted days");
+}
+
+/* ============================================================ MAKING ONE ============================================================ */
+/* what to start from */
+function drawDayPick(box) {
+  lifeBack(box, "New goal", "Start from one of these and save it as it is, or change anything first. Each day is a yes or a no, from what you already log.");
+  dgMany(box); var g = el("div", "dgt");
+  dgTemplates().forEach(function (t) { var a = el("a", "", "<b>" + esc(t[1]) + "</b><span>" + esc(t[2]) + "</span><small>" + esc(dgSay(t[3].rule)) + "</small>"); a.href = "#/goals/new/days/" + t[0]; a.style.setProperty("--tc", "var(--k-" + ({ learning: "sv", body: "he", life: "life" }[t[3].area]) + ")"); g.appendChild(a); });
+  var own = el("a", "own", "<b>Build my own</b><span>Choose what counts, on which days, and how many days to hit.</span>"); own.href = "#/goals/new/days"; g.appendChild(own); box.appendChild(g);
+  box.appendChild(el("p", "pnote", 'Rather count something else? <a href="#/goals/new/steps">Steps to tick off, lessons a week or study minutes a week</a>.'));
+}
+function dgMany(box) { var n = dgGoals().filter(function (g) { return !dgPaused(g); }).length; if (n >= 3) box.appendChild(el("p", "dgmany", "<b>You have " + n + " of these going.</b> Finishing or pausing one first makes the next one easier to keep. You can still add it.")); }
+
+/* f: what the form holds: { title, area, from, to, target, rule }. g: the goal being changed */
+function drawDayForm(box, g, start) {
+  var today = todayKey(), old = g && dgIs(g), begun = old && g.from <= today, f = DGU.form = Object.assign({ title: "", area: "learning", from: today, to: "", target: 5, rule: dgRule({ conds: [{ src: "sv", amt: 10, unit: "min" }] }) }, JSON.parse(JSON.stringify(start || {}))), lit = f.rule.light || { src: f.rule.conds[0].src, amt: 5, unit: f.rule.conds[0].unit }, days = f.rule.days, wd = days.on || [1, 2, 3, 4, 5], per = days.n || 4;
+  lifeBack(box, g ? old ? "Change goal" : "Count it by days" : "New goal", begun ? "A new rule counts from today on. The days before keep the result they have." : g ? "It keeps its title and its history. Days count from the day it starts." : ""); if (!g) dgMany(box);
+  var form = el("form", "panel lform dgf"), title = lifeInput("Practice Swedish", f.title, 90), area = lifeSelect(LIFE_AREAS, f.area), two = el("div", "grid2"); form.appendChild(lifeField("gtitle", "Goal", title)); two.appendChild(lifeField("garea", "Part of life", area)); form.appendChild(two); title.oninput = function () { f.title = title.value; }; area.onchange = function () { f.area = area.value; };
+  function part(name) { var s = el("fieldset", "", "<legend>" + name + "</legend>"); form.appendChild(s); return s; }
+  function num(v, max, label, fn) { var i = el("input"); i.type = "number"; i.inputMode = "numeric"; i.min = 1; i.max = max; i.value = v; i.setAttribute("aria-label", label); i.oninput = function () { fn(Math.max(1, Math.round(+i.value) || 1)); say(); }; return i; }
+  function pick(opts, v, label, fn) { var s = lifeSelect(opts, v); s.setAttribute("aria-label", label); s.onchange = function () { fn(s.value); }; return s; }
+  function check(on, label, fn) { var l = el("label", "dgck"), i = el("input"); i.type = "checkbox"; i.checked = on; i.onchange = function () { fn(i.checked); }; l.appendChild(i); l.appendChild(el("span", "", label)); return l; }
+  var SRC = dgSources();
+  /* source, amount and unit. Only the units that make sense, and no amount for a yes or no */
+  function condRow(c, id, redraw) {
+    var r = el("div", "dgc"), src = pick(SRC.map(function (s) { return [s.id, s.n]; }), c.src, "What counts", function (v) { c.src = v; var s = dgSource(v); if (s.units.indexOf(c.unit) < 0) { c.unit = s.units[0]; c.amt = c.unit === "min" || c.unit === "pages" ? 10 : 1; } if (!dgHas("g:school", dgKeyOf(v))) delete c.plan; redraw(); }); src.id = id; r.appendChild(src); var s = dgSource(c.src);
+    if (!dgOnce(c.unit)) { r.appendChild(num(c.amt, 600, "How much", function (v) { c.amt = v; })); r.appendChild(s.units.length > 1 ? pick(s.units.map(function (u) { return [u, DG_UNITS[u]]; }), c.unit, "Unit", function (v) { c.unit = v; c.amt = v === "min" || v === "pages" ? 10 : 1; redraw(); }) : el("span", "dgu", DG_UNITS[c.unit])); }
+    return r;
+  }
+  var P1 = part("What counts"), P2 = part("Which days"), P3 = part("Dates and target"), P4 = part("When a day is hard"), out = el("div", "dgout"); out.setAttribute("aria-live", "polite"); form.appendChild(out);
+  function clear(p) { while (p.children.length > 1) p.removeChild(p.lastChild); }
+  function what(focus) {
+    clear(P1); if (f.rule.conds.length > 1) P1.appendChild(pick([["1", "All of these, on the same day"], ["", "Any one of these"]], f.rule.all ? "1" : "", "How they join", function (v) { f.rule.all = !!v; say(); }));
+    f.rule.conds.forEach(function (c, i) {
+      var r = condRow(c, "gc" + i, function () { what("gc" + i); }); if (f.rule.conds.length > 1) { var x = el("button", "tdel", "×"); x.type = "button"; x.setAttribute("aria-label", "Remove this condition"); x.onclick = function () { f.rule.conds.splice(i, 1); what("gc0"); }; r.appendChild(x); } P1.appendChild(r);
+      if (dgHas("g:school", dgKeyOf(c.src))) P1.appendChild(check(!!c.plan, "Only on days when schoolwork is planned or due", function (on) { if (on) c.plan = 1; else delete c.plan; say(); }));
+    });
+    if (f.rule.conds.length < 6) P1.appendChild(btn("Add another condition", "ghost sm", function () { f.rule.conds.push({ src: "study", amt: 10, unit: "min" }); what("gc" + (f.rule.conds.length - 1)); })); if (focus && $(focus)) $(focus).focus({ preventScroll: true }); say();
+  }
+  function when(focus) {
+    clear(P2); var k = f.rule.days.k, s = pick([["every", "Every day"], ["wd", "On chosen weekdays"], ["n", "A number of days a week"]], k, "Which days", function (v) { var was = dgPerWeek(dgRule(f.rule)); f.rule.days = v === "wd" ? { k: v, on: wd } : v === "n" ? { k: v, n: per } : { k: v }; if (!f.to) f.target = Math.max(1, Math.min(dgPerWeek(dgRule(f.rule)), v === "n" ? 7 : Math.round(f.target * dgPerWeek(dgRule(f.rule)) / was))); when("gdays"); aim(); hard(); }); s.id = "gdays"; P2.appendChild(s);
+    if (k === "wd") { var ch = el("div", "chips"); ch.setAttribute("role", "group"); ch.setAttribute("aria-label", "Weekdays"); PL_DAYS_SHORT.forEach(function (n, d) { var b = el("button", "chip", n); b.type = "button"; b.id = "gwd" + d; b.setAttribute("aria-pressed", wd.indexOf(d) >= 0); b.onclick = function () { var next = wd.indexOf(d) >= 0 ? wd.filter(function (x) { return x !== d; }) : wd.concat([d]).sort(); if (!next.length) return; wd = f.rule.days.on = next; if (!f.to) f.target = Math.min(f.target, wd.length); when("gwd" + d); aim(); }; ch.appendChild(b); }); P2.appendChild(ch); }
+    if (k === "n") { var r = el("div", "dgc"); r.appendChild(num(per, 6, "Days a week", function (v) { per = f.rule.days.n = Math.min(6, v); if (!f.to) f.target = per; aim(); })); r.appendChild(el("span", "dgu", "days a week, any days")); P2.appendChild(r); }
+    if (focus && $(focus)) $(focus).focus({ preventScroll: true }); say();
+  }
+  var from = el("input"), to = el("input"), tg = el("input"), ft, note = el("p", "pnote dgnote"); from.type = to.type = "date"; tg.type = "number"; tg.min = 1; tg.inputMode = "numeric"; from.value = f.from; to.value = f.to; from.disabled = begun; if (!begun) from.min = today;
+  var g3 = el("div", "grid2 dg3"); g3.appendChild(lifeField("gfrom", begun ? "Started" : "Starts", from)); g3.appendChild(lifeField("gto", "Ends (optional)", to)); ft = lifeField("gtarget", "", tg); g3.appendChild(ft); P3.appendChild(g3); P3.appendChild(note);
+  function total() { return f.to ? dgSpan(dgRule(f.rule), f.from, f.to) : dgPerWeek(dgRule(f.rule)); }
+  function aim() { var n = Math.max(1, total()); f.target = Math.max(1, Math.min(n, f.target)); tg.value = f.target; tg.max = n; aimSay(); }
+  function aimSay() { var n = total(), bad = f.to && f.to < f.from; ft.querySelector("label").textContent = f.to ? "Days to hit" : "Days to hit each week"; ft.hidden = !f.to && f.rule.days.k === "n"; note.textContent = bad ? "The end is before the start." : f.to ? plural(n, "day") + " in all, so " + plural(Math.max(0, n - f.target), "miss", "misses") + " allowed." : f.rule.days.k === "n" ? "No end date: each week is counted by itself." : "No end date: each week is counted by itself, with " + plural(Math.max(0, n - f.target), "miss", "misses") + " allowed out of " + plural(n, "day") + "."; }
+  from.onchange = function () { f.from = from.value || today; aim(); say(); }; tg.oninput = function () { f.target = Math.max(1, Math.min(Math.max(1, total()), Math.round(+tg.value) || 1)); aimSay(); }; tg.onblur = function () { tg.value = f.target; };
+  to.onchange = function () { var was = total(), n; f.to = to.value; n = total(); f.target = Math.max(1, Math.round(f.target * n / Math.max(1, was))); aim(); say(); };   /* the same share of the days */
+  function hard(focus) {
+    clear(P4); var on = check(!!f.rule.light, "A smaller minimum on light days: a game, travel, low recovery, or the day after a drained one", function (x) { f.rule.light = x ? lit : null; hard("glight"); }); on.querySelector("input").id = "glight"; P4.appendChild(on);
+    if (f.rule.light) P4.appendChild(condRow(f.rule.light, "glsrc", function () { hard("glsrc"); }));
+    if (f.rule.days.k !== "n") P4.appendChild(check(!!f.rule.two, "Never miss two in a row: after a miss, the smallest part comes first the next day", function (x) { f.rule.two = x; say(); })); if (focus && $(focus)) $(focus).focus({ preventScroll: true }); say();
+  }
+  /* the rule in a sentence, and what the last two weeks would have been */
+  var facts = dgFacts(), W14 = {};
+  function say() {
+    var R = dgRule(f.rule), h = "", n = 0, all = 0, words = [];
+    for (var i = 14; i > 0; i--) { var k = lfAdd(today, -i), s = "off"; if (dgAsks(R, k)) { var x = dgScore(R, facts(k)); s = x.s === "met" && x.light ? "light" : x.s === "miss" && R.days.k === "n" ? "rest" : x.s; } if (s === "met" || s === "light") n++; if (s !== "off" && s !== "none") all++; words.push(dgDate(k) + " " + DG_SHOW[s][1].toLowerCase()); h += '<div><i class="' + s + '">' + DG_SHOW[s][0] + "</i><small>" + plKeyDate(k).toLocaleDateString(undefined, { weekday: "narrow" }) + "</small></div>"; }
+    out.innerHTML = "<p class=\"dgrule\">" + esc(dgSay(R)) + '</p><h4>Preview: the last 14 days</h4><div class="dgs wide" role="img" aria-label="' + esc(words.join(", ")) + '">' + h + '</div><p class="pnote">It would have been met on ' + n + " of " + plural(all, "day") + ". This is only a preview: these days do not count.</p>";
+  }
+  what(); when(); hard(); aim();
+  var r = el("div", "row"), save = btn(g ? "Save" : "Add goal", "go", null); save.type = "submit"; r.appendChild(save); var c = el("a", "act ghost", "Cancel"); c.href = g ? "#/goals/g/" + g.id : "#/goals"; r.appendChild(c);
+  if (g) { var d = btn("Remove goal", "danger", function () { if (!d.dataset.armed) { d.dataset.armed = "1"; d.textContent = "Its days go too. Click again"; return; } lifePut("goals", g.id, { del: true }); go("#/goals"); }); r.appendChild(d); } form.appendChild(r);
+  form.onsubmit = function (e) {
+    e.preventDefault(); if (!f.title.trim()) { title.focus(); return; } if (f.to && f.to < f.from) { to.focus(); return; } if (f.to && !begun && total() < 1) { to.focus(); return; }
+    if (begun) dgTick(true);   /* the days so far, by the rule they were lived under */
+    var x = dgSaved(Object.assign({}, f, { title: f.title.trim(), target: !f.to && f.rule.days.k === "n" ? f.rule.days.n : f.target }), g && LIFE.goals[g.id], todayKey()); Object.keys(x.weeks).forEach(function (k) { if (!LIFE.weeks[k]) LIFE.weeks[k] = x.weeks[k]; });
+    var id = g ? g.id : lifeId(); lifePut("goals", id, Object.assign(x.goal, g ? {} : { ord: Date.now() })); dgTick(true); toast(g ? "<b>Saved.</b>" : "<b>Goal added.</b> It counts by itself from what you log.", "goal"); DGU.sel = ""; go("#/goals/g/" + id);
+  };
+  box.appendChild(form); if (!g && !f.title) title.focus();
+}
+/* #/goals/new and what is behind it, and #/goals/edit for this type. True when it drew the page */
+function drawDayRoute(box, parts) {
+  var g = LIFE.goals[parts[1]], t;
+  if (parts[0] === "edit" && g && !g.del && (dgIs(g) || parts[2] === "days")) { drawDayForm(box, g, dgIs(g) ? { title: g.title, area: g.area, from: g.from, to: g.to, target: g.target, rule: dgRule(g.rule) } : dgGuess(g)); return true; }
+  if (parts[0] !== "new") return false;
+  if (!parts[1]) { drawDayPick(box); return true; }
+  if (parts[1] === "sleep") parts = ["new", "days", "sleep"];   /* the health page offers it */
+  if (parts[1] === "days") { t = dgTemplates().filter(function (x) { return x[0] === parts[2]; })[0]; drawDayForm(box, null, t && t[3]); return true; }
+  if (parts[1] === "copy" && dgIs(LIFE.goals[parts[2]])) { t = LIFE.goals[parts[2]]; var day = todayKey(), up = t.from > day; drawDayForm(box, null, { title: t.title, area: t.area, from: up ? t.from : day, to: t.to >= day ? t.to : "", target: t.to && t.to < day ? 5 : t.target, rule: dgRule(t.rule) }); return true; }
+  return false;
+}
+/* the Sunday reset: last week's days, and after a short week an easier one, never catching up */
+function drawDayReset(b, g, week) {
+  var today = todayKey(), S = dgSee(g).S, w = S.weeks.filter(function (x) { return x.sun === week; })[0]; if (!w || g.from > lfAdd(week, 6)) return "New this week";
+  var want = g.to ? Math.round(w.of * S.goal / Math.max(1, S.days)) : w.of, end = lfAdd(lfWeek(today), 6);
+  if (dgIn(g.ease, today)) b.appendChild(el("p", "pnote", "<b>This week is an easier one</b>, until " + dgDate(end) + ": " + esc(g.rule.light ? dgAmount(dgRule(g.rule).light) + " is enough each day." : "half of each amount is enough.")));
+  else if (w.met < want && !g.done && !S.over && !dgPaused(g)) { b.appendChild(el("p", "pnote", "A short week. There is nothing to catch up on. An easier week can help: " + esc(g.rule.light ? dgAmount(dgRule(g.rule).light) + " each day is enough." : "half of each amount is enough."))); b.appendChild(btn("Make this week easier", "sm", function () { lifePut("goals", g.id, { ease: (g.ease || []).concat([[today, end]]) }); lifeRedraw(); })); }
+  return "Last week: " + w.met + " of " + plural(w.of, "day");
+}
+
+/* ============================================================
    UI 4g: Finances, at #/finances/<page>: your money in a company's
    statements. The rules are in sb/finance.js; Portfolio (43_folio.js)
    is one of its pages. Every line opens to who it was, and every one
@@ -36683,7 +37235,7 @@ window.addEventListener("storage", function (e) {
   if ((view === "home" || view === "goals" || view === "tasks" || view === "finances" || gradesOpen()) && !lifeEditing()) lifeRedraw();
 });
 /* someone is typing: a sync that lands now must not redraw the form away */
-function lifeEditing() { var a = document.activeElement; return (gradesOpen() || view === "goals" || view === "home" || view === "world" || view === "tasks" || view === "sync" || view === "calendar" || view === "finances") && !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox" && (view === "goals" || view === "finances" || gradesOpen() || !!a.value); }
+function lifeEditing() { var a = document.activeElement; if (view === "goals" && /^#\/goals\/(new|edit)\/./.test(curHash)) return true;   /* a goal being made is not saved until it is added */ return (gradesOpen() || view === "goals" || view === "home" || view === "world" || view === "tasks" || view === "sync" || view === "calendar" || view === "finances") && !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox" && (view === "goals" || view === "finances" || gradesOpen() || !!a.value); }
 function lifeRedraw(focus) { if (view === "home") homeRedraw(); else { var y = window.scrollY; route(); if (view === "finances") $("main").classList.add("still"); window.scrollTo(0, y); } var f = focus && $(focus); if (f) f.focus({ preventScroll: true }); }
 function lifeId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function lifePut(part, id, o) { LIFE[part][id] = Object.assign({ id: id }, LIFE[part][id], o, { at: Date.now() }); lifeSave(); return LIFE[part][id]; }
@@ -36800,10 +37352,13 @@ function drawTaskPage(box) {
 function lifeDueRow(d) { var a = el("a", "trow", '<span class="pck"><i class="cal"></i></span><span class="tt"><b>' + esc(d.n) + "</b><small>" + dueWhen({ key: d.key, ad: d.ad, due: d.min }, todayKey()) + ", from your calendar</small></span>"); a.href = "#/calendar/forecast"; return a; }
 function lifeTaskStep(s) { var r = lifeStepRow(s), t = r.querySelector("small"); t.textContent = LIFE.goals[s.g].title + (s.min ? ", " + s.min + " min" : ""); r.removeChild(r.querySelector(".tdel")); return r; }
 function drawGoalCard(box) {
+  dgTick(true);
   var G = lfGoals(LIFE), p = el("section", "panel gcard"), sun = lfWeek(todayKey()), F = G.length ? lifeFacts(sun) : null, R = lfReview(LIFE, todayKey());
   p.innerHTML = '<div class="sech2"><h3><a href="#/goals">Goals this week</a></h3></div>';
   if (!G.length) { p.appendChild(el("p", "pnote", "Pick two or three things this term is for. The app can count some of them itself: lessons, reading days, study time.")); var a = el("a", "act go", "Set your first goal"); a.href = "#/goals/new"; a.style.marginTop = "14px"; p.appendChild(a); }
+  var DF = G.some(dgIs) ? dgFacts() : null;
   G.slice(0, 5).forEach(function (g) {
+    if (dgIs(g)) { drawDayLine(p, g, DF); return; }
     var w = lfWeekOf(LIFE, g, sun, F), a = el("a", "gline"); a.href = "#/goals/g/" + g.id; paint(a, "goal:" + g.id);
     a.innerHTML = '<span class="pg" aria-hidden="true">' + lifeGlyph(g.id) + '</span><span class="gt"><b>' + esc(g.title) + "</b><small>" + lifeCount(w) + '</small><span class="gb"><i style="width:' + Math.round(100 * Math.min(1, w.of ? w.n / w.of : 0)) + '%"></i></span></span>'; p.appendChild(a);
   });
@@ -36821,11 +37376,13 @@ function drawTonight(box) {
 /* ============================================================ GOALS ============================================================ */
 function drawGoals(box, parts) {
   var p = parts[0];
+  if (drawDayRoute(box, parts)) return;
   if (p === "new" || p === "edit" && LIFE.goals[parts[1]]) { drawGoalForm(box, p === "edit" ? LIFE.goals[parts[1]] : null, parts[1]); return; }
-  if (p === "g" && LIFE.goals[parts[1]] && !LIFE.goals[parts[1]].del) { drawGoalPage(box, LIFE.goals[parts[1]]); return; }
+  if (p === "g" && LIFE.goals[parts[1]] && !LIFE.goals[parts[1]].del) { (dgIs(LIFE.goals[parts[1]]) ? drawDayPage : drawGoalPage)(box, LIFE.goals[parts[1]]); return; }
   if (p === "checkin") { drawCheckin(box); return; }
   if (p === "review") { drawReset(box); return; }
   if (p === "quotes") { drawQuotes(box); return; }
+  dgTick(true); var DF = dgGoals().length ? dgFacts() : null;
   var G = lfGoals(LIFE), sun = lfWeek(todayKey()), F = lifeFacts(sun), done = lfGoals(LIFE, true);
   box.innerHTML = '<div class="vhead"><div><h1>Goals</h1><p>A few for the term. Give each a next step, and the step gets time in your plan around classes, hockey and sleep.</p></div></div>';
   if (lifeHold) box.appendChild(el("p", "empty", "The saved goals on this device could not be read. Nothing is written over them. <a href='#/sync'>Sync or restore a backup</a>."));
@@ -36833,6 +37390,7 @@ function drawGoals(box, parts) {
   if (!G.length) box.appendChild(el("div", "empty", "No goals yet. Two or three is plenty: one for school, one for you, one for what comes next."));
   var grid = el("div", "ggrid");
   G.forEach(function (g) {
+    if (dgIs(g)) { drawDayCard(grid, g, DF); return; }
     var w = lfWeekOf(LIFE, g, sun, F), o = lifeOver(g), c = el("section", "gbig"), steps = lfSteps(LIFE, g.id).filter(function (s) { return !s.done || s.done >= sun; }); paint(c, "goal:" + g.id);
     c.innerHTML = '<div class="gtop"><div class="cg" aria-hidden="true">' + lifeGlyph(g.id) + "</div><span>" + esc(lifeArea(g.area)[1]) + "</span><h2><a href=\"#/goals/g/" + g.id + "\">" + esc(g.title) + '</a></h2><div class="gb"><i style="width:' + Math.round(100 * Math.min(1, o ? o.n / Math.max(1, o.of) : w.of ? w.n / w.of : 0)) + '%"></i></div><b>' + (o ? o.n + " of " + o.of + " lessons in all. " : "") + "This week: " + lifeCount(w) + "</b></div>";
     var b = el("div", "gbody"); steps.forEach(function (s) { b.appendChild(lifeStepRow(s)); }); b.appendChild(lifeStepForm(g));
@@ -36840,17 +37398,24 @@ function drawGoals(box, parts) {
     c.appendChild(b); grid.appendChild(c);
   });
   box.appendChild(grid); if (sync.token || lifeLock.key) drawLock(box);
-  if (done.length) { var dn = el("div", "panel"); dn.style.marginTop = "18px"; dn.innerHTML = '<div class="sech2"><h3>Reached</h3></div>'; done.forEach(function (g) { var r = el("div", "trow done"); r.appendChild(lifeTick(true, g.title, function () { lifePut("goals", g.id, { done: "" }); lifeRedraw(); })); r.appendChild(el("span", "tt", "<b>" + esc(g.title) + "</b><small>" + lifeDay(g.done) + "</small>")); dn.appendChild(r); }); box.appendChild(dn); }
+  if (done.length) { var dn = el("div", "panel"); dn.style.marginTop = "18px"; dn.innerHTML = '<div class="sech2"><h3>Reached and ended</h3></div>'; done.forEach(function (g) { var r = el("div", "trow done"); r.appendChild(lifeTick(true, g.title, function () { lifePut("goals", g.id, dgIs(g) ? { done: "", pauses: dgReopen(g, todayKey()) } : { done: "" }); lifeRedraw(); })); r.appendChild(el("span", "tt", "<b>" + (dgIs(g) ? '<a href="#/goals/g/' + g.id + '">' + esc(g.title) + "</a>" : esc(g.title)) + "</b><small>" + lifeDay(g.done) + "</small>")); dn.appendChild(r); }); box.appendChild(dn); }
 }
 function lifeBack(box, h, p, from) { from = from || ["#/goals", "Goals"]; box.innerHTML = '<div class="crumbs"><a href="' + from[0] + '">' + from[1] + '</a><span>›</span>' + h + '</div><div class="vhead"><div><h1>' + h + "</h1>" + (p ? "<p>" + p + "</p>" : "") + "</div></div>"; }
+/* a goal's eight weeks up to the one starting `sun` */
+function drawGoalWeeks(box, g, sun, name) {
+  var wk = [], a = el("section", "panel");
+  for (var i = 7; i >= 0; i--) { var k = lfAdd(sun, -7 * i); if (g.on && lfAdd(k, 6) < g.on) continue; var x = lfWeekOf(LIFE, g, k, lifeFacts(k)); wk.push({ k: k, n: x.n, of: x.of, word: x.word }); }
+  if (!wk.length) return a; var mx = Math.max.apply(null, wk.map(function (x) { return Math.max(x.n, x.of, 1); }));
+  a.innerHTML = '<div class="sech2"><h3>' + name + '</h3><span>' + wk[wk.length - 1].word + '</span></div><div class="gweeks">' + wk.map(function (x) { return '<div title="Week of ' + worldDate(x.k) + ": " + x.n + (x.of ? " of " + x.of : "") + '"><b>' + x.n + '</b><span><i class="' + (x.of && x.n >= x.of ? "met" : "") + '" style="height:' + Math.round(100 * x.n / mx) + '%"></i></span><small>' + worldDate(x.k) + "</small></div>"; }).join("") + "</div>";
+  if (box) { a.style.marginTop = "18px"; box.appendChild(a); } return a;
+}
 /* one goal: its last eight weeks, every step, and what feeds it */
 function drawGoalPage(box, g) {
-  var today = todayKey(), sun = lfWeek(today), o = lifeOver(g), wk = [], all = lfSteps(LIFE, g.id), w = lfWeekOf(LIFE, g, sun, lifeFacts(sun));
+  var today = todayKey(), sun = lfWeek(today), o = lifeOver(g), all = lfSteps(LIFE, g.id), w = lfWeekOf(LIFE, g, sun, lifeFacts(sun));
   paint(box, "goal:" + g.id); box.classList.add("tinted");
   box.innerHTML = '<div class="crumbs"><a href="#/goals">Goals</a><span>›</span>' + esc(g.title) + '</div><div class="vhead"><div class="cg" aria-hidden="true">' + lifeGlyph(g.id) + "</div><div><h1>" + esc(g.title) + "</h1><p>" + esc(lifeArea(g.area)[1]) + ". " + (g.done ? "Reached " + lifeDay(g.done) + "." : "This week: " + lifeCount(w) + ".") + (o ? " " + o.n + " of " + o.of + " lessons in all." : "") + "</p></div></div>";
-  for (var i = 7; i >= 0; i--) { var k = lfAdd(sun, -7 * i); if (g.on && lfAdd(k, 6) < g.on) continue; var x = i ? lfWeekOf(LIFE, g, k, lifeFacts(k)) : w; wk.push({ k: k, n: x.n, of: x.of, word: x.word }); }
-  var mx = Math.max.apply(null, wk.map(function (x) { return Math.max(x.n, x.of, 1); })), grid = el("div", "wcols"), a = el("section", "panel"), b = el("section", "panel");
-  a.innerHTML = '<div class="sech2"><h3>Week by week</h3><span>' + wk[wk.length - 1].word + '</span></div><div class="gweeks">' + wk.map(function (x) { return '<div title="Week of ' + worldDate(x.k) + ": " + x.n + (x.of ? " of " + x.of : "") + '"><b>' + x.n + '</b><span><i class="' + (x.of && x.n >= x.of ? "met" : "") + '" style="height:' + Math.round(100 * x.n / mx) + '%"></i></span><small>' + worldDate(x.k) + "</small></div>"; }).join("") + "</div>";
+  var grid = el("div", "wcols"), a, b = el("section", "panel");
+  a = drawGoalWeeks(null, g, sun, "Week by week");
   var src = g.kind === "course" ? trackHref(g.ref) : g.kind === "read" ? "#/polymath" : g.kind === "sleep" ? "#/health/sleep" : g.kind === "train" ? "#/health/training" : g.kind === "study" && g.ref ? trackHref(g.ref) : ""; if (src) { var go1 = el("a", "act go", "Open " + (g.kind === "read" ? "Polymath" : g.kind === "sleep" || g.kind === "train" ? "Health" : trackName(g.ref))); go1.href = src; go1.style.marginTop = "16px"; a.appendChild(go1); }
   b.innerHTML = '<div class="sech2"><h3>Steps</h3><span>' + (all.length ? all.filter(function (s) { return s.done; }).length + " of " + all.length + " done" : "") + "</span></div>";
   if (!g.done) b.appendChild(lifeStepForm(g)); all.filter(function (s) { return !s.done; }).concat(all.filter(function (s) { return s.done; }).reverse()).forEach(function (s) { b.appendChild(lifeStepRow(s)); });
@@ -36860,7 +37425,7 @@ function drawGoalPage(box, g) {
 /* first: a kind to start from, on a new goal */
 function drawGoalForm(box, g, first) {
   lifeBack(box, g ? "Change goal" : "New goal", "");
-  var f = el("form", "panel lform"), title = lifeInput("What do you want to have done or become?", g && g.title, 90), area = lifeSelect(LIFE_AREAS, g ? g.area : "learning"), kind = lifeSelect(LIFE_KINDS, g ? g.kind : first || "steps");
+  var f = el("form", "panel lform"), title = lifeInput("What do you want to have done or become?", g && g.title, 90), area = lifeSelect(LIFE_AREAS, g ? g.area : "learning"), kind = lifeSelect(LIFE_KINDS.filter(function (k) { return k[0] !== "sleep" || g && g.kind === "sleep"; }), g ? g.kind : first || "steps");
   if (!g && (kind.value === "sleep" || kind.value === "train")) { area.value = "body"; title.value = kind.value === "sleep" ? "Sleep enough to play and study well" : ""; }
   var course = lifeSelect(COURSE_ORDER.map(function (c) { return [c, COURSES[c].name]; }), g && g.kind === "course" ? g.ref : null), track = lifeSelect([["", "Everything"], ["poker", "Poker"]].concat(COURSE_ORDER.map(function (c) { return [c, COURSES[c].name]; })), g && g.kind === "study" ? g.ref : "");
   var n = el("input"); n.type = "number"; n.min = 1; n.max = 3000; n.value = g && g.n || 3;
@@ -36869,7 +37434,7 @@ function drawGoalForm(box, g, first) {
   function show(first) { var k = kind.value; fc.hidden = k !== "course"; ft.hidden = k !== "study"; fn.hidden = k === "steps"; fn.querySelector("label").textContent = { course: "Lessons a week", read: "Days a week", study: "Minutes a week", sleep: "Nights a week", train: "Workouts a week" }[k] || ""; n.max = k === "read" || k === "sleep" ? 7 : k === "course" ? 40 : 3000; if (!first) n.value = { course: 3, read: 5, study: 300, sleep: 5, train: 4 }[k] || 1; }
   kind.onchange = function () { show(); }; show(!!g);
   var r = el("div", "row"), s = btn(g ? "Save" : "Add goal", "go", null); s.type = "submit"; r.appendChild(s); var c = el("a", "act ghost", "Cancel"); c.href = "#/goals"; r.appendChild(c);
-  if (g) { var d = btn("Remove goal", "danger", function () { if (!d.dataset.armed) { d.dataset.armed = "1"; d.textContent = "Its steps go too. Click again"; return; } lifePut("goals", g.id, { del: true }); go("#/goals"); }); r.appendChild(d); }
+  if (g) { var by = el("a", "act ghost", "Count it by days instead"); by.href = "#/goals/edit/" + g.id + "/days"; r.appendChild(by); var d = btn("Remove goal", "danger", function () { if (!d.dataset.armed) { d.dataset.armed = "1"; d.textContent = "Its steps go too. Click again"; return; } lifePut("goals", g.id, { del: true }); go("#/goals"); }); r.appendChild(d); }
   f.appendChild(r);
   f.onsubmit = function (e) {
     e.preventDefault(); var t = title.value.trim(), k = kind.value; if (!t) { title.focus(); return; }
@@ -37052,9 +37617,9 @@ function drawReset(box) {
   box.appendChild(el("h3", "sech", "2. Update your goals"));
   G.forEach(function (g) {
     var w = lfWeekOf(LIFE, g, R.week, F), c = el("section", "gbig"); c.style.marginTop = "16px"; paint(c, "goal:" + g.id);
-    c.innerHTML = '<div class="gtop slim"><h2>' + esc(g.title) + "</h2><b>" + (g.on > days[6] ? "New this week" : "Last week: " + lifeCount(w)) + "</b></div>";
-    var b = el("div", "gbody"); lfSteps(LIFE, g.id).filter(function (s) { return !s.done; }).forEach(function (s) { b.appendChild(lifeStepRow(s)); }); b.appendChild(lifeStepForm(g));
-    var r = el("div", "row"), e = el("a", "act ghost sm", "Change"); e.href = "#/goals/edit/" + g.id; r.appendChild(e); r.appendChild(btn("Goal reached", "ghost sm", function () { lifePut("goals", g.id, { done: today }); lifeRedraw(); })); r.appendChild(btn("Drop it", "ghost sm", function () { lifePut("goals", g.id, { del: true }); toast("Dropped: " + esc(g.title), ""); lifeRedraw(); })); b.appendChild(r); c.appendChild(b); box.appendChild(c);
+    c.innerHTML = '<div class="gtop slim"><h2>' + esc(g.title) + "</h2><b>" + (dgIs(g) ? "" : g.on > days[6] ? "New this week" : "Last week: " + lifeCount(w)) + "</b></div>";
+    var b = el("div", "gbody"); if (dgIs(g)) c.querySelector(".gtop b").textContent = drawDayReset(b, g, R.week); lfSteps(LIFE, g.id).filter(function (s) { return !s.done; }).forEach(function (s) { b.appendChild(lifeStepRow(s)); }); if (!dgIs(g)) b.appendChild(lifeStepForm(g));
+    var r = el("div", "row"), e = el("a", "act ghost sm", "Change"); e.href = "#/goals/edit/" + g.id; r.appendChild(e); r.appendChild(btn(dgIs(g) ? "End goal" : "Goal reached", "ghost sm", function () { lifePut("goals", g.id, { done: today }); lifeRedraw(); })); r.appendChild(btn("Drop it", "ghost sm", function () { lifePut("goals", g.id, { del: true }); toast("Dropped: " + esc(g.title), ""); lifeRedraw(); })); b.appendChild(r); c.appendChild(b); box.appendChild(c);
   });
   if (!G.length) box.appendChild(el("p", "pnote", 'No goals to review. <a href="#/goals/new">Set one</a>.'));
   box.appendChild(el("h3", "sech", "3. Set the week ahead")); var a = el("section", "panel"), due = plDueAll(HUB.plan, today), next = lfWeekDays(lfAdd(R.week, 7)).filter(function (k) { return k >= today; }), open = lfTodos(LIFE, today); a.appendChild(lifeAddTask());
@@ -37884,7 +38449,7 @@ function remindSave(o) { try { STORE.set(RM_KEY, JSON.stringify(Object.assign(re
 function remindSet(o) { HUB.plan.remind = Object.assign(rmSet(HUB.plan.remind), o); HUB.plan.at = Date.now(); saveSoon(); }
 function remindList() {
   var W = worldNow(), today = todayKey();
-  return rmPlan({ S: HUB.plan, todos: lfList(LIFE, "todos").filter(function (t) { return t.by && t.due >= today && !t.done && !t.idea; }), econ: W ? W.cal : [], names: WORLD_EVENTS, set: HUB.plan.remind, now: Date.now(), today: today, did: LIFE.days });
+  return rmPlan({ S: HUB.plan, todos: lfList(LIFE, "todos").filter(function (t) { return t.by && t.due >= today && !t.done && !t.idea; }), econ: W ? W.cal : [], names: WORLD_EVENTS, set: HUB.plan.remind, now: Date.now(), today: today, did: LIFE.days, show: dgRemind() });
 }
 async function remindCall(path, body) {
   var c = newsCfg(), o = { headers: { authorization: "Bearer " + c.key }, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" };
@@ -37964,7 +38529,7 @@ async function remindTest(note) {
 
 /* ---- the page ---- */
 var BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>';
-var RM_TRACK = { check: "s63", today: "es", eve: "he", bed: "math250", econ: "poker" }, RM_GLYPH = { check: "✓", today: "!", eve: "→", bed: "☾", econ: "$" };
+var RM_TRACK = { check: "s63", show: "sv", today: "es", eve: "he", bed: "math250", econ: "poker" }, RM_GLYPH = { check: "✓", show: "◐", today: "!", eve: "→", bed: "☾", econ: "$" };
 function remindWhen(t) { var k = dayKey(t), d = lifeDay(k); return d.charAt(0).toUpperCase() + d.slice(1) + ", " + worldTime(t); }
 function drawReminders(box) {
   var c = newsCfg(), G = RM.got, mine = !!G && G.devices.some(function (d) { return d.id === remindCfg().id; }), L = remindList(), set = rmSet(HUB.plan.remind), why = remindBlock(), note = el("p", "rmnote"); note.setAttribute("role", "status");
@@ -37998,17 +38563,17 @@ function drawReminders(box) {
 
   var g = el("div", "wcols"), s = el("section", "panel"), n = el("section", "panel");
   s.innerHTML = '<div class="sech2"><h3>What to send</h3></div>';
-  [["due", "Deadlines", "The evening before, and again on the day. From your calendar, and tasks you marked as a deadline.", "today"], ["bed", "Wind-down", "When to stop, from your bedtime and what is on in the morning.", "bed"], ["econ", "Big economic releases", "Ten minutes before CPI, jobs, GDP, the Fed and the like.", "econ"]].forEach(function (t) {
+  [["due", "Deadlines", "The evening before, and again on the day. From your calendar, and tasks you marked as a deadline.", "today"], ["bed", "Wind-down", "When to stop, from your bedtime and what is on in the morning.", "bed"], ["econ", "Big economic releases", "Ten minutes before CPI, jobs, GDP, the Fed and the like.", "econ"], ["show", "A goal by days that is not met yet", "In the evening, before wind-down, and only while today is still open.", "show"]].forEach(function (t) {
     var b = el("button", "rmsw", '<span class="pg" aria-hidden="true">' + RM_GLYPH[t[3]] + "</span><span><b>" + t[1] + "</b><small>" + t[2] + '</small></span><i class="sw" aria-hidden="true"></i>'); b.type = "button"; b.id = "rm_" + t[0]; paint(b, RM_TRACK[t[3]]); b.setAttribute("role", "switch"); b.setAttribute("aria-checked", set[t[0]]); b.setAttribute("aria-label", t[1]);
     b.onclick = function () { var o = {}; o[t[0]] = !set[t[0]]; remindSet(o); lifeRedraw("rm_" + t[0]); }; s.appendChild(b);
   });
   s.appendChild(el("p", "f rmmax", "At most, in one day")); var ch = el("div", "chips"); ch.setAttribute("role", "group"); ch.setAttribute("aria-label", "At most, in one day");
   [1, 2, 3, 4, 5].forEach(function (m) { var b = el("button", "chip", String(m)); b.type = "button"; b.id = "rm_max" + m; b.setAttribute("aria-pressed", set.max === m); b.onclick = function () { remindSet({ max: m }); lifeRedraw("rm_max" + m); }; ch.appendChild(b); }); s.appendChild(ch);
-  s.appendChild(el("p", "pnote", "On a full day, deadlines go first, then wind-down, then releases."));
+  s.appendChild(el("p", "pnote", "On a full day, deadlines go first, then a goal that is not met, then wind-down, then releases."));
   n.innerHTML = '<div class="sech2"><h3>Coming up</h3><span>' + (L.length ? "the next few" : "") + "</span></div>";
   var soon = L.filter(function (r) { return r.kind === "check"; })[0];   /* the same every evening: only the next one */
   L.filter(function (r) { return r.kind !== "check" || r === soon; }).slice(0, 6).forEach(function (r, i) { var a = el("a", "rmsg", '<span class="pg" aria-hidden="true">' + RM_GLYPH[r.kind] + "</span><span><small>" + remindWhen(r.at) + "</small><b>" + esc(r.title) + "</b><em>" + esc(r.body) + "</em></span>"); a.href = r.go; a.style.setProperty("--i", i); paint(a, RM_TRACK[r.kind]); n.appendChild(a); });
-  if (!L.length) n.appendChild(el("p", "pnote", set.due || set.bed || set.econ || set.ci ? "Nothing in the next two weeks." : "Everything is switched off."));
+  if (!L.length) n.appendChild(el("p", "pnote", set.due || set.bed || set.econ || set.show || set.ci ? "Nothing in the next two weeks." : "Everything is switched off."));
   g.appendChild(n); s.insertBefore(ciSettings(set), s.children[1]); g.appendChild(s); box.appendChild(g);
 
   if (G && G.devices.length) {
@@ -38450,7 +39015,7 @@ function healthAdviceList(box, A) {
   var L = el("div", "hadv"); A.forEach(function (a) {
     var c = el("section", a.tone, "<h3>" + esc(a.t) + "</h3><p>" + esc(a.why) + "</p>");
     if (a.rest) c.appendChild(btn("Plan for " + a.rest + " h", "", function () { HUB.plan.rest = a.rest; HUB.plan.at = Date.now(); saveSoon(); toast("<b>The plan now keeps " + a.rest + " h a night.</b> Study moved to fit.", "goal"); route(); }));
-    if (a.id === "short" && !lfGoals(LIFE).some(function (g) { return g.kind === "sleep"; })) { var l = el("a", "act", "Make it a goal"); l.href = "#/goals/new/sleep"; c.appendChild(l); }
+    if (a.id === "short" && !lfGoals(LIFE).some(function (g) { return dgIs(g) ? g.rule.conds.some(function (c) { return c.src === "bed"; }) : g.kind === "sleep"; })) { var l = el("a", "act", "Make an earlier bedtime a goal"); l.href = "#/goals/new/sleep"; c.appendChild(l); }
     if (a.id === "hard") { var h = el("a", "act", "See today's plan"); h.href = "#/home"; c.appendChild(h); }
     L.appendChild(c);
   }); box.appendChild(L);
@@ -39016,6 +39581,8 @@ function didLogged(k, per, each, pk) {
     add(s + "|review", r); add(s + "|o", by[c].s / 60 - r);
   });
   if (pk[k]) add("poker|o", pk[k].s / 60);
+  /* Series 63 hours typed in by hand. Those marked "read" came from the reader, which logged them above already */
+  nfLive(HUB.s63.hours).forEach(function (h) { if (h.d === k && h.src !== "read") add("s63|o", +h.min); });
   add("polymath|field", pmDeepOn(PM, k)); add("polymath|o", pmDayMinutes(PM, k, per, each) - pmDeepOn(PM, k));
   return out;
 }
@@ -39026,7 +39593,11 @@ function dayDid() {
   return function (k) {
     var out = {}, log = didLogged(k, per, each, pk), t = ((HUB.gstate.planLog || {})[k] || {}).t || {}, tick = {};
     Object.keys(t).forEach(function (f) { var x = t[f]; if (!x || !x.s) return; var id = (x.s.indexOf("due:") === 0 ? "due" : x.s) + "|" + (x.k || "o"), y = tick[id] || (tick[id] = { m: 0, w: Infinity }); y.m += +x.m || 0; y.w = Math.min(y.w, +x.w || 0); });
-    Object.keys(tick).forEach(function (id) { log[id] = Math.max(log[id] || 0, tick[id].w + tick[id].m); });
+    Object.keys(tick).forEach(function (id) {
+      /* a Series 63 session is logged under the course, so what the course logged after the tick is that session's own time */
+      if (id === "project:s63|o") { log[id] = Math.max(0, tick[id].m - Math.max(0, (log["s63|o"] || 0) + (log["s63|review"] || 0) - tick[id].w)); return; }
+      log[id] = Math.max(log[id] || 0, tick[id].w + tick[id].m);
+    });
     Object.keys(log).forEach(function (id) { var s = id.split("|")[0]; if (log[id] > 0) out[s] = (out[s] || 0) + log[id]; });
     return out;
   };
@@ -39990,6 +40561,7 @@ function syncNow(why) {
       syncLogAdd(changedHere ? "pull" : changedThere ? "push" : "same", sync.last + " (" + why + ")");
     } catch (e) { sync.state = "error"; sync.msg = (e && e.message) || "sync failed"; syncLogAdd("error", sync.msg + " (" + why + ")"); }
     syncSaveCfg(); sync.busy = null; drawSyncPill(); drawSaveTag(); if (view === "sync") route();
+    if (sync.state === "on" && dgTick(true) && !lifeEditing() && (view === "home" || view === "goals")) lifeRedraw();
     if (sync.again) { sync.again = false; syncSoon(); } else remindSoon();
   })();
   return sync.busy;
