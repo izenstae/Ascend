@@ -37,6 +37,21 @@ ctx.CH_GUARDS.forEach(function (e) {
 [["4k3/8/3p4/4p3/8/5N2/8/4K3 w - - 0 1", "Nxe5", -2], ["4k3/8/3p4/4n3/8/5N2/8/4RK2 w - - 0 1", "Nxe5", 1], ["4k3/8/8/4p3/8/5N2/8/4K3 w - - 0 1", "Nxe5", 1], ["4r1k1/8/8/4r3/8/8/8/4R1K1 w - - 0 1", "Rxe5", 0], ["4k3/4n3/8/3p4/8/8/8/3RR1K1 w - - 0 1", "Rxd5", 1]].forEach(function (c) {
   var s = ctx.chFromFen(c[0]), m = ctx.chParseSan(s, c[1]); ok(ctx.chdTakeNet(s, m) === c[2], c[1] + " in " + c[0] + " nets " + ctx.chdTakeNet(s, m) + ", not " + c[2]);
 });
+/* a board question always says which side is yours, and on an unmarked board the words agree with the way it is turned */
+var turned = 0;
+for (var v = 0; v < 200; v++) {
+  var nq = ctx.CH_DRILLS.chnot.gen({ rnd: rnd }), nv = ctx.chdView(nq), me = nq.board.flip ? "Black" : "White";
+  if (nq.board.flip) turned++;
+  ok(nv.title === "You are " + me && nv.low === me && (nq.kind !== "square" || nq.question.indexOf("You are <b>" + me + "</b>") === 0), "notation says the side: " + nq.question);
+  if (nq.kind !== "square") continue;
+  var ps = /the (?:(second|third|fourth) )?column (?:from|furthest to) the (left|right) and the (?:(second|third|fourth) )?row (?:from|at) the (bottom|top)/.exec(nq.explain[1]), at = [undefined, "second", "third", "fourth"];
+  var col = ps && (ps[2] === "left" ? at.indexOf(ps[1]) : 7 - at.indexOf(ps[1])), row = ps && (ps[4] === "bottom" ? at.indexOf(ps[3]) : 7 - at.indexOf(ps[3]));
+  ok(ps && ctx.chName(nq.board.flip ? ctx.chSq(7 - col, 7 - row) : ctx.chSq(col, row)) === nq.answer, "notation explains where " + nq.answer + " is: " + nq.explain[1]);
+}
+ok(turned > 5, "some notation boards are seen from Black's side");
+[["move", "b", true, "You are Black", "your side is at the bottom"], ["move", "b", false, "You are Black", "White is at the bottom"], ["move", "w", false, "You are White", "your side is at the bottom"], ["choice", "b", false, "Seen from White's side", "White is at the bottom"], ["square", "b", true, "You are Black", "your side is at the bottom"]].forEach(function (c) {
+  var w = ctx.chdView({ kind: c[0], board: { fen: "8/8/8/8/8/8/8/8 " + c[1] + " - - 0 1", flip: c[2] } }); ok(w.title === c[3] && w.note === c[4], "the side of a " + c.join(" ") + ": " + w.title + ", " + w.note);
+});
 /* every diagram in the course is a legal position */
 ctx.COURSES.chess.lessonList.forEach(function (L) {
   (L.blocks || []).forEach(function (b) { if (b.t !== "board") return; var s = ctx.chFromFen(b.fen); ok(!ctx.chInCheck(s, -s.side), "diagram legal in " + L.id + ": " + b.fen); });

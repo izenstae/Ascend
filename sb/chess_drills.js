@@ -15,6 +15,13 @@ function chdPick(a, rnd) { return a[(rnd() * a.length) | 0]; }
 function chdSide(s) { return s.side > 0 ? "White" : "Black"; }
 function chdPos(s, opts) { return Object.assign({ fen: chToFen(s), flip: s.side < 0 }, opts || {}); }
 
+/* which side the learner has, in words beside every board question: the side that moves when they must find a move,
+   otherwise the side the board is seen from; a question about a position seen from White's side takes no side */
+function chdView(q) {
+  var b = q.board, low = b.flip ? "Black" : "White", you = q.kind === "move" ? (b.fen.split(" ")[1] === "b" ? "Black" : "White") : b.you || (b.flip ? "Black" : "");
+  return { you: you, low: low, title: you ? "You are " + you : "Seen from White's side", note: you === low ? "your side is at the bottom" : low + " is at the bottom" };
+}
+
 /* the difficulty a question is asked at (src/ease.js): 1 guided to 4 full; a caller that names none gets the full question */
 function chdTier(ctx) { return (ctx && ctx.tier) || 4; }
 /* a position to read: on the lower steps one from the bank of natural games, at full difficulty one from random moves */
@@ -166,9 +173,16 @@ CH_DRILLS.chmove = { name: "How the pieces move", target: 8, gen: function (ctx)
 
 CH_DRILLS.chnot = { name: "Notation", target: 5, gen: function (ctx) {
   var rnd = chdRnd(ctx), file = (rnd() * 8) | 0, rank = (rnd() * 8) | 0, name = chName(chSq(file, rank));
-  if (rnd() < 0.5) return { kind: "square", question: "Click <b>" + name + "</b>.", answer: name, target: 5, board: { fen: "8/8/8/8/8/8/8/8 w - - 0 1", flip: rnd() < 0.3, coords: false }, explain: ["Files a to h run left to right from White's side; ranks 1 to 8 run up from White's side. " + name + " is file " + name[0] + ", rank " + name[1] + "."] };
+  if (rnd() < 0.5) {
+    var black = rnd() < 0.3, nth = function (n) { return ["", "second ", "third ", "fourth "][n]; };
+    var across = black ? 7 - file : file, up = black ? 7 - rank : rank;
+    var where = "the " + (across < 4 ? nth(across) + "column from the left" : nth(7 - across) + "column from the right") + " and the " + (up < 4 ? nth(up) + "row from the bottom" : nth(7 - up) + "row from the top");
+    where = where.replace(/the column from the/, "the column furthest to the").replace(/the row from the/, "the row at the");
+    return { kind: "square", question: "You are <b>" + (black ? "Black" : "White") + "</b>. Click <b>" + name + "</b>.", answer: name, target: 5, board: { fen: "8/8/8/8/8/8/8/8 w - - 0 1", flip: black, you: black ? "Black" : "White", coords: false },
+      explain: [black ? "From Black's side the board is turned around: the files run h to a from left to right, and rank 1 is at the top." : "From White's side the files run a to h from left to right, and rank 1 is at the bottom.", "So " + name + " is " + where + "."] };
+  }
   var others = []; while (others.length < 3) { var o = chName(chSq((rnd() * 8) | 0, (rnd() * 8) | 0)); if (o !== name && others.indexOf(o) < 0) others.push(o); }
-  return { kind: "choice", question: "Which square is marked?", options: lgShuffle([name].concat(others), rnd), answer: name, target: 5, board: { fen: "8/8/8/8/8/8/8/8 w - - 0 1", mark: [name], coords: false }, explain: ["The marked square is " + name + "."] };
+  return { kind: "choice", question: "Which square is marked?", options: lgShuffle([name].concat(others), rnd), answer: name, target: 5, board: { fen: "8/8/8/8/8/8/8/8 w - - 0 1", mark: [name], you: "White", coords: false }, explain: ["The marked square is " + name + "."] };
 } };
 
 CH_DRILLS.chcheck = { name: "Check", target: 7, gen: function (ctx) {

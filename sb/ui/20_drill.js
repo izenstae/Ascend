@@ -107,6 +107,7 @@ function next() {
   $("eyebrow").innerHTML = esc(COURSES[cid].name) + " · " + esc(info2 ? info2.name : "") + (s ? "<small>" + srsLevel(s) + ", box " + s.box + "</small>" : "<small>new</small>");
   $("reveal").hidden = true; $("decay").style.width = "0%"; $("decay").classList.remove("over");
   var stage = $("stage"); stage.innerHTML = "";
+  if (q.board) stage.appendChild(boardSide(q));
   if (q.board) stage.appendChild(boardWidget(q.board.fen, { flip: q.board.flip, mark: (q.board.mark || []).concat(easeMarks(q)), coords: q.board.coords !== false, size: "", once: true, interactive: q.kind === "square" || q.kind === "move", onSquare: q.kind === "square" ? function (sq) { submit(sq); } : null, onMove: q.kind === "move" ? function (m, S) { submit(chSan(S, m)); } : null }));
   if (q.lines) { var facts = el("dl", "facts"); q.lines.forEach(function (p) { facts.innerHTML += "<div class='fact'><dt>" + esc(p[0]) + "</dt><dd>" + esc(p[1]) + "</dd></div>"; }); stage.appendChild(facts); }
   var ask = $("ask"); ask.className = "ask" + (askRtl(q) ? " rtl" : ""); ask.innerHTML = q.question || "";
@@ -239,6 +240,7 @@ function srsLine() {
 }
 function drawReveal(ok, said, secs, near) {
   var r = $("reveal"); r.innerHTML = ""; r.hidden = false;
+  var asked = q.board && $("stage").querySelector(".board"); if (asked && q.kind !== "move") asked.reveal(q.kind === "square" ? q.accept || [q.answer] : [], q.kind === "square" ? said : null);
   var v = el("div", "verdict"), rc = q.kind === "recall";
   v.appendChild(el("span", "badge " + (ok ? "ok" : near ? "near" : "no"), rc ? (ok ? "Had it" : "Missed") : ok ? "Correct" : near ? "One letter off" : "Off"));
   if (!rc) v.appendChild(el("span", "said" + (q.rtl ? " rtl" : ""), "Answer <b>" + esc(q.kind === "num" ? q.answer + (q.unit || "") : q.answer) + "</b> &nbsp;·&nbsp; you said " + esc(said == null || said === "" ? "–" : said)));
