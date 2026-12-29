@@ -211,7 +211,7 @@ function drawHome(box) {
   var sel = todo.filter(function (b) { return planMarkKey(b) === deckAt; })[0] || todo[0]; if (sel && !down) box.querySelectorAll(".day .st").forEach(function (x) { x.classList.toggle("sel", x.dataset.k === planMarkKey(sel)); });
   drawQuote(box);
   var cols = el("div", "hcols"), main = el("section"), side = el("div", "hside"); cols.appendChild(main); cols.appendChild(side); box.appendChild(cols);
-  drawTired(main, plan, todo); drawTasks(main, plan); drawPlan(main, plan, now, fixed, todo, W);
+  drawBedtime(main, plan); drawTired(main, plan, todo); drawTasks(main, plan); drawPlan(main, plan, now, fixed, todo, W);
   if (due.length) { var q = el("div", "quick"), mins = dueMinutes(due); if (mins > 12) q.appendChild(btn("10 min of reviews", "ghost", function () { startSession("due", null, null, 10); })); q.appendChild(btn("All reviews (" + due.length + ", " + fmtMin(mins) + ")", "ghost", function () { startSession("due", null); })); main.appendChild(q); }
   drawBacklog(main, W, now);
   main.appendChild(el("p", "pnote wkline", examLine(plan) + (plan.routine ? "<b>Class-day routine:</b> the same work in the same slot every Monday, Wednesday and Friday. " : "") + clearLine(plan) + nightLine(plan) + paceLine(plan) + weekLine(W) + reviewLine() + ' <a href="#/calendar/week">See the week</a>'));

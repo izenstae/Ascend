@@ -312,6 +312,17 @@ eq(qs.join(), "assignment60,step10,project70", "the deadline keeps its place and
 Q.sleep = "09:20"; ok(P.plPlan(Q, 1, {}, {}, null, { fixed: qf() }).blocks.filter(function (b) { return b.kind === "project"; })[0].nofit, "no session too short to be worth starting");
 
 /* the bedtime of the night before: the plan's own, and later after something that ended late */
+/* a bedtime chosen for one night */
+var O = withSleep(), O2 = withSleep(), od = "2026-12-28", o1 = "2026-12-29"; O.beds = {}; O.beds[od] = "00:00";
+var on = P.plNight(O, 1, od), oo = P.plNight(O2, 1, od), tn = P.plNight(O, 2, o1), to = P.plNight(O2, 2, o1);
+eq(JSON.stringify([on.bed, on.end, on.start]), JSON.stringify([1440, 1440 - O.wind, oo.start]), "midnight tonight: the wind-down goes with it");
+eq(JSON.stringify([tn.start, tn.bed, tn.end, tn.short, tn.late]), JSON.stringify([to.start, to.bed, to.end, to.short, to.late]), "and the day after is as it was"); eq(tn.went, 0, "the sleep goal is held to the time chosen");
+eq(JSON.stringify(P.plNight(O, 3, "2026-12-30")), JSON.stringify(P.plNight(O2, 3, "2026-12-30")), "nothing is left of it two days on");
+O.week[2] = O2.week[2] = [{ n: "Lift", k: "hockey", f: "06:00", t: "07:00" }]; eq(JSON.stringify([P.plNight(O, 1, od).bed, P.plNight(O, 2, o1).start]), JSON.stringify([1440, P.plNight(O2, 2, o1).start]), "an early morning does not overrule it");
+O.rest = 0; eq(JSON.stringify([P.plNight(O, 1, od).bed, P.plNight(O, 2, o1).went]), JSON.stringify([1440, 0]), "also with sleep off");
+eq(JSON.stringify([P.plBedSet({ beds: { x: "21:30" } }, "x"), P.plBedSet({ beds: { x: "9pm" } }, "x"), P.plBedSet({}, "x")]), JSON.stringify([1290, null, null]), "only a time counts");
+O = withSleep(); O.stops = {}; O.stops[od] = "23:00"; O.beds = {}; O.beds[od] = "00:00"; eq(JSON.stringify([P.plNight(O, 1, od).end, P.plNight(O, 1, od).bed, P.plNight(O, 2, o1).end]), JSON.stringify([1380, 1440, P.plNight(withSleep(), 2, o1).end]), "study to 11 and bed at 12, for one night");
+O.beds = {}; ok(P.plNight(O, 1, od).end <= P.plNight(O, 1, od).bed, "study never runs past bed");
 var wn = withSleep(), wp = P.plNight(wn, 3), wl = withSleep(); wl.week[2] = [{ n: "Game", k: "hockey", f: "20:00", t: "23:00" }]; eq(wp.went, P.plNight(wn, 2).bed - 1440, "last night's bedtime is the one planned that day"); ok(P.plNight(wl, 3).went > wp.went, "a late game moves it");
 
 /* the day after a miss: the block that keeps the goal comes first, in the list and on the clock */

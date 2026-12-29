@@ -292,7 +292,26 @@ function drawReady(box) {
 function nightLine(plan) {
   if (HUB.plan.rest === 0 || !plan.night) return "";
   var n = plan.night;
-  return "<b>Tonight:</b> study ends by " + plFmt(n.end) + ", bed by " + plFmt(n.bed) + " for " + (HUB.plan.rest == null ? 8.5 : HUB.plan.rest) + " h of sleep." + (n.short ? " Last night was about " + n.short + " h short, so today is smaller." : n.late ? " Last night ran late, so today starts at " + plFmt(n.start) + "." : "") + " ";
+  return "<b>Tonight:</b> study ends by " + plFmt(n.end) + ", bed by " + plFmt(n.bed) + (plBedSet(HUB.plan, todayKey()) == null && plStopSet(HUB.plan, todayKey()) == null ? " for " + (HUB.plan.rest == null ? 8.5 : HUB.plan.rest) + " h of sleep." : ", for tonight only.") + (n.short ? " Last night was about " + n.short + " h short, so today is smaller." : n.late ? " Last night ran late, so today starts at " + plFmt(n.start) + "." : "") + " ";
+}
+/* the end of study and the bedtime of tonight, and others for this night alone. The choice is kept under its date, so tomorrow is back to normal by itself */
+function nightSet(what, k, t) { var S = HUB.plan, b = Object.assign({}, S[what]); if (t) b[k] = t; else delete b[k]; S[what] = b; S.at = Date.now(); saveSoon(); }
+function drawBedtime(box, plan) {
+  if (!plan.night) return;
+  var k = todayKey(), own = plBedSet(HUB.plan, k), stop = plStopSet(HUB.plan, k);
+  var p = el("div", "bedset", "<b>Tonight</b><span>" + (own == null && stop == null ? "Change it for one night." : "For tonight only. Tomorrow is back to normal.") + "</span>");
+  function pick(id, label, what, field, set, from, to) {
+    var o = {}; o[what] = null;
+    var was = plNight(Object.assign({}, HUB.plan, o), plKeyDate(k).getDay(), k)[field], l = el("label", "", label), s = el("select"), L = []; s.id = id; l.htmlFor = id;
+    function add(v, m, more) { var x = el("option", "", plFmt(m) + (more || "")); x.value = v; s.appendChild(x); }
+    add("", was, " (usual)"); for (var m = from; m <= to; m += 15) L.push(m); if (set != null && L.indexOf(set) < 0) L.push(set);
+    L.sort(function (a, b) { return a - b; }).forEach(function (m) { if (m !== was || set === m) add(("0" + Math.floor(m / 60) % 24).slice(-2) + ":" + ("0" + m % 60).slice(-2), m); });
+    s.value = set == null ? "" : HUB.plan[what][k];
+    s.onchange = function () { nightSet(what, k, s.value); homeRedraw(); var n = $(id); if (n) n.focus({ preventScroll: true }); };
+    var w = el("div"); w.appendChild(l); w.appendChild(s); p.appendChild(w);
+  }
+  pick("stoptonight", "Study until", "stops", "end", stop, 18 * 60, plan.night.bed); pick("bedtonight", "Bedtime", "beds", "bed", own, 20 * 60, 27 * 60);
+  box.appendChild(p);
 }
 /* past the end of the study day */
 function windingDown(plan, now) { var d = new Date(now), m = d.getHours() * 60 + d.getMinutes(); return HUB.plan.rest !== 0 && !!plan.night && m >= plan.night.end; }

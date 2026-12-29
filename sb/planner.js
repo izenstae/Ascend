@@ -166,15 +166,21 @@ function plIsGame(b) {
   return b.k === "game" || b.k === "hockey" && /@|\b(game|vs|versus|tournament|playoffs?|scrimmage|away)\b/i.test(b.n) || b.k !== "class" && b.k !== "work" && /\b(travel|team bus|bus (to|from|leaves|departs)|flight|road trip|away game)\b/i.test(b.n);
 }
 function plGameDay(S, wd, dk) { return plBusy(S, wd, dk).some(plIsGame); }
+/* a bedtime, or the end of study, chosen for one night: S.beds and S.stops = { day: "HH:MM" }, by the day the evening belongs to. One before noon is after midnight. null for none */
+function plNightSet(L, dk) { var t = dk && L && L[dk], m; if (typeof t !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) return null; m = plMins(t); return m < 720 ? m + 1440 : m; }
+function plBedSet(S, dk) { return plNightSet(S.beds, dk); }
+function plStopSet(S, dk) { return plNightSet(S.stops, dk); }
 /* the night before a day and the night after it.
    Up at the usual time, or PL_UP before an earlier commitment. In bed a full night before that, never later than the latest bedtime.
    A commitment that ends late moves bed, and with it the next morning, unless something is on that morning: then the night is short.
+   A bedtime chosen for that night (plBedSet) moves bed and the wind-down before it, one for the end of study (plStopSet) only that, and leaves the day after as it was.
    { start: nothing planned before, bed, end: nothing planned after, short: hours missing from the night before (0 = a full one), late: that night ran late,
      went: the bedtime of the night before, moved by anything that ended late, as minutes from this day's midnight (-90 = 10:30 pm) } */
 var PL_UP = 45;
 function plNight(S, wd, dk) {
   var wake = plWake(S, dk), latest = plSleepMins(S), need = (S.rest == null ? 8.5 : +S.rest || 0) * 60, wind = S.wind == null ? 45 : Math.max(0, +S.wind || 0);
-  if (!need) return { start: wake, bed: latest, end: latest, went: latest - 1440, short: 0, late: false };
+  var own = plBedSet(S, dk), stop = plStopSet(S, dk), ownLast = dk ? plBedSet(S, plKeyAdd(dk, -1)) : null;
+  if (!need) return { start: wake, bed: own == null ? latest : own, end: Math.min(stop == null ? 1e4 : stop, own == null ? latest : own), went: (ownLast == null ? latest : ownLast) - 1440, short: 0, late: false };
   function list(o) { return plBusy(S, (wd + o + 7) % 7, dk ? plKeyAdd(dk, o) : null); }
   function first(L) { return L.reduce(function (a, b) { return b.f >= 180 ? Math.min(a, b.f - Math.max(0, plTrip(S, b) - 15)) : a; }, Infinity); }   /* a longer way there is an earlier start */
   function up(L, o) { return Math.min(plWake(S, dk ? plKeyAdd(dk, o) : null), first(L) - PL_UP); }
@@ -187,8 +193,8 @@ function plNight(S, wd, dk) {
   function bedOn(next, o) { return Math.min(latest, up(next, o) + 1440 - need); }
   var A = list(-1), D = list(0), N = list(1), planned = bedOn(D, 0), went = Math.max(planned, last(-1, A) + (S.buffer || 0) + wind) - 1440;
   var must = first(D) - PL_UP, full = went + need, start = Math.max(wake, Math.min(full, Math.max(wake, must)));
-  var short = full - Math.min(Math.max(full, up(D, 0)), must), bed = bedOn(N, 1);
-  return { start: Math.round(start), bed: Math.round(bed), end: Math.round(bed - wind), went: Math.round(went), short: short >= 30 ? Math.round(short / 6) / 10 : 0, late: went + 1440 > planned };
+  var short = full - Math.min(Math.max(full, up(D, 0)), must), bed = own == null ? bedOn(N, 1) : own;
+  return { start: Math.round(start), bed: Math.round(bed), end: Math.round(stop == null ? bed - wind : Math.min(stop, bed)), went: Math.round(ownLast == null ? went : ownLast - 1440), short: short >= 30 ? Math.round(short / 6) / 10 : 0, late: went + 1440 > planned };
 }
 
 /* ---- the way there and back ----
@@ -913,6 +919,6 @@ function plWeekLines(S) {
 if (typeof module !== "undefined") module.exports = { PL_VERSION: PL_VERSION, plMeals: plMeals, plTravel: plTravel, plTrip: plTrip, plTripKind: plTripKind, plExams: plExams, plExamEve: plExamEve, plExamHold: plExamHold, plUpgrade: plUpgrade, plMergePlans: plMergePlans, plDueWorked: plDueWorked, plCals: plCals, plProjectWeek: plProjectWeek, plProjectWork: plProjectWork, plWorked: plWorked, plExtra: plExtra, plBig: plBig,
   PL_EARLY: PL_EARLY, plEarlyOff: plEarlyOff, plWake: plWake, plNight: plNight, plIsGame: plIsGame, plGameDay: plGameDay, plReady: plReady,
   PL_DAYS: PL_DAYS, PL_DAYS_SHORT: PL_DAYS_SHORT, PL_KINDS: PL_KINDS, PL_TRACKS: PL_TRACKS, plDefault: plDefault, plPriority: plPriority, plMins: plMins, plFmt: plFmt, plFmt24: plFmt24,
-  plBusy: plBusy, plBusyRaw: plBusyRaw, plSleepMins: plSleepMins, plHas: plHas, plFree: plFree, plFreeMinutes: plFreeMinutes, plBudget: plBudget, plPlan: plPlan, plLayout: plLayout, plParts: plParts, plSpans: plSpans, plTier: plTier, plType: plType, plEffort: plEffort, plDeadline: plDeadline, plOutside: plOutside, plEasy: plEasy, plHwDays: plHwDays, plHwSame: plHwSame, plNote: plNote, plForecast: plForecast, plWeekLines: plWeekLines,
+  plBusy: plBusy, plBusyRaw: plBusyRaw, plSleepMins: plSleepMins, plBedSet: plBedSet, plStopSet: plStopSet, plHas: plHas, plFree: plFree, plFreeMinutes: plFreeMinutes, plBudget: plBudget, plPlan: plPlan, plLayout: plLayout, plParts: plParts, plSpans: plSpans, plTier: plTier, plType: plType, plEffort: plEffort, plDeadline: plDeadline, plOutside: plOutside, plEasy: plEasy, plHwDays: plHwDays, plHwSame: plHwSame, plNote: plNote, plForecast: plForecast, plWeekLines: plWeekLines,
   plBusyMinutes: plBusyMinutes, plDeadlines: plDeadlines, plDueAll: plDueAll, plDueWork: plDueWork, plKeyAdd: plKeyAdd, plKeyDate: plKeyDate, plHours: plHours
 };
