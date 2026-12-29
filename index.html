@@ -414,10 +414,12 @@ a.ccard{display:flex; flex-direction:column; min-height:236px; background:var(--
 /* gold is where you are: the last move, the piece in hand, a square the lesson points at */
 .sq.l.last{background-color:#F8DC8E} .sq.d.last{background-color:#D9AE45} .sq.last{--co:#5B4300} .sq.l.sel,.sq.d.sel{background-color:#F5B21A; --co:#0F1B3D}
 .sq.mark:before{content:""; position:absolute; inset:0; z-index:1; border:4px solid #F5B21A; border-width:min(1.1cqw, 5px); background:rgba(245,178,26,.28)}
+.sq.good:before,.sq.bad:before{content:""; position:absolute; inset:0; z-index:1; border:min(1.1cqw, 5px) solid #1F9D57; background:rgba(31,157,87,.42)} .sq.bad:before{border-color:#E5293F; background:rgba(229,41,63,.38)}
 .sq.hint:after{content:""; position:absolute; z-index:3; left:34%; top:34%; width:32%; height:32%; border-radius:50%; background:rgba(15,27,61,.42); pointer-events:none} .sq.hint.cap:after{inset:3%; width:auto; height:auto; background:none; border:min(1.2cqw, 5px) solid rgba(15,27,61,.62)}
 @media(hover:hover){ .board.live .sq.hint:hover{background-color:#F5B21A} .board.live .sq.hint:not(.cap):hover:after{opacity:0} }
 .sq.check:before{content:""; position:absolute; inset:0; z-index:1; background:radial-gradient(circle, #E5293F 20%, rgba(229,41,63,.55) 50%, transparent 74%)}
 .sq .co,.sq .cf{position:absolute; z-index:1; color:var(--co); font:750 max(9px, 2.5cqw)/1 var(--sans); pointer-events:none} .sq .co{left:6%; top:5%} .sq .cf{right:6%; bottom:4%}
+.byou{display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; margin-bottom:10px; font-size:18px} .byou b{font-weight:750} .byou small{font-size:14px; color:var(--ink2)} .byou.white:before,.byou.black:before{content:""; width:20px; height:20px; box-sizing:border-box; border-radius:50%; border:2px solid var(--ink2); background:#fff} .byou.black:before{background:#0A1230}
 .board.nocoords .co,.board.nocoords .cf{display:none}
 .bplate{display:flex; align-items:center; gap:10px; height:40px; max-width:var(--bw, 480px); font-size:15px} .bplate b{font-weight:750; white-space:nowrap} .bplate small{font-size:14px; color:var(--ink2); white-space:nowrap} .bplate:before{content:""; width:10px; height:10px; border-radius:50%; background:var(--rule2); flex:none} .bplate.turn:before{background:var(--k-gold); box-shadow:0 0 0 4px color-mix(in srgb, var(--k-gold) 30%, transparent)} .bplate.turn small{color:var(--ink); font-weight:650}
 .took{margin-left:auto; display:flex; align-items:center; min-width:0} .took .p{position:static; display:block; width:21px; height:21px; flex:none; margin-left:-8px} .took .p:first-child{margin-left:0} .took .pb,.took .w .pb,.took .w .pl{stroke:var(--ink2)} .took i{font-style:normal; font-weight:700; font-size:14px; margin-left:6px; color:var(--ink2)}
@@ -9565,6 +9567,13 @@ function chdPick(a, rnd) { return a[(rnd() * a.length) | 0]; }
 function chdSide(s) { return s.side > 0 ? "White" : "Black"; }
 function chdPos(s, opts) { return Object.assign({ fen: chToFen(s), flip: s.side < 0 }, opts || {}); }
 
+/* which side the learner has, in words beside every board question: the side that moves when they must find a move,
+   otherwise the side the board is seen from; a question about a position seen from White's side takes no side */
+function chdView(q) {
+  var b = q.board, low = b.flip ? "Black" : "White", you = q.kind === "move" ? (b.fen.split(" ")[1] === "b" ? "Black" : "White") : b.you || (b.flip ? "Black" : "");
+  return { you: you, low: low, title: you ? "You are " + you : "Seen from White's side", note: you === low ? "your side is at the bottom" : low + " is at the bottom" };
+}
+
 /* the difficulty a question is asked at (src/ease.js): 1 guided to 4 full; a caller that names none gets the full question */
 function chdTier(ctx) { return (ctx && ctx.tier) || 4; }
 /* a position to read: on the lower steps one from the bank of natural games, at full difficulty one from random moves */
@@ -9716,9 +9725,16 @@ CH_DRILLS.chmove = { name: "How the pieces move", target: 8, gen: function (ctx)
 
 CH_DRILLS.chnot = { name: "Notation", target: 5, gen: function (ctx) {
   var rnd = chdRnd(ctx), file = (rnd() * 8) | 0, rank = (rnd() * 8) | 0, name = chName(chSq(file, rank));
-  if (rnd() < 0.5) return { kind: "square", question: "Click <b>" + name + "</b>.", answer: name, target: 5, board: { fen: "8/8/8/8/8/8/8/8 w - - 0 1", flip: rnd() < 0.3, coords: false }, explain: ["Files a to h run left to right from White's side; ranks 1 to 8 run up from White's side. " + name + " is file " + name[0] + ", rank " + name[1] + "."] };
+  if (rnd() < 0.5) {
+    var black = rnd() < 0.3, nth = function (n) { return ["", "second ", "third ", "fourth "][n]; };
+    var across = black ? 7 - file : file, up = black ? 7 - rank : rank;
+    var where = "the " + (across < 4 ? nth(across) + "column from the left" : nth(7 - across) + "column from the right") + " and the " + (up < 4 ? nth(up) + "row from the bottom" : nth(7 - up) + "row from the top");
+    where = where.replace(/the column from the/, "the column furthest to the").replace(/the row from the/, "the row at the");
+    return { kind: "square", question: "You are <b>" + (black ? "Black" : "White") + "</b>. Click <b>" + name + "</b>.", answer: name, target: 5, board: { fen: "8/8/8/8/8/8/8/8 w - - 0 1", flip: black, you: black ? "Black" : "White", coords: false },
+      explain: [black ? "From Black's side the board is turned around: the files run h to a from left to right, and rank 1 is at the top." : "From White's side the files run a to h from left to right, and rank 1 is at the bottom.", "So " + name + " is " + where + "."] };
+  }
   var others = []; while (others.length < 3) { var o = chName(chSq((rnd() * 8) | 0, (rnd() * 8) | 0)); if (o !== name && others.indexOf(o) < 0) others.push(o); }
-  return { kind: "choice", question: "Which square is marked?", options: lgShuffle([name].concat(others), rnd), answer: name, target: 5, board: { fen: "8/8/8/8/8/8/8/8 w - - 0 1", mark: [name], coords: false }, explain: ["The marked square is " + name + "."] };
+  return { kind: "choice", question: "Which square is marked?", options: lgShuffle([name].concat(others), rnd), answer: name, target: 5, board: { fen: "8/8/8/8/8/8/8/8 w - - 0 1", mark: [name], you: "White", coords: false }, explain: ["The marked square is " + name + "."] };
 } };
 
 CH_DRILLS.chcheck = { name: "Check", target: 7, gen: function (ctx) {
@@ -34290,6 +34306,7 @@ function next() {
   $("eyebrow").innerHTML = esc(COURSES[cid].name) + " · " + esc(info2 ? info2.name : "") + (s ? "<small>" + srsLevel(s) + ", box " + s.box + "</small>" : "<small>new</small>");
   $("reveal").hidden = true; $("decay").style.width = "0%"; $("decay").classList.remove("over");
   var stage = $("stage"); stage.innerHTML = "";
+  if (q.board) stage.appendChild(boardSide(q));
   if (q.board) stage.appendChild(boardWidget(q.board.fen, { flip: q.board.flip, mark: (q.board.mark || []).concat(easeMarks(q)), coords: q.board.coords !== false, size: "", once: true, interactive: q.kind === "square" || q.kind === "move", onSquare: q.kind === "square" ? function (sq) { submit(sq); } : null, onMove: q.kind === "move" ? function (m, S) { submit(chSan(S, m)); } : null }));
   if (q.lines) { var facts = el("dl", "facts"); q.lines.forEach(function (p) { facts.innerHTML += "<div class='fact'><dt>" + esc(p[0]) + "</dt><dd>" + esc(p[1]) + "</dd></div>"; }); stage.appendChild(facts); }
   var ask = $("ask"); ask.className = "ask" + (askRtl(q) ? " rtl" : ""); ask.innerHTML = q.question || "";
@@ -34422,6 +34439,7 @@ function srsLine() {
 }
 function drawReveal(ok, said, secs, near) {
   var r = $("reveal"); r.innerHTML = ""; r.hidden = false;
+  var asked = q.board && $("stage").querySelector(".board"); if (asked && q.kind !== "move") asked.reveal(q.kind === "square" ? q.accept || [q.answer] : [], q.kind === "square" ? said : null);
   var v = el("div", "verdict"), rc = q.kind === "recall";
   v.appendChild(el("span", "badge " + (ok ? "ok" : near ? "near" : "no"), rc ? (ok ? "Had it" : "Missed") : ok ? "Correct" : near ? "One letter off" : "Off"));
   if (!rc) v.appendChild(el("span", "said" + (q.rtl ? " rtl" : ""), "Answer <b>" + esc(q.kind === "num" ? q.answer + (q.unit || "") : q.answer) + "</b> &nbsp;·&nbsp; you said " + esc(said == null || said === "" ? "–" : said)));
@@ -34642,12 +34660,18 @@ function chPiece(p) {
 }
 var chStill = matchMedia("(prefers-reduced-motion:reduce)");
 
+/* who the learner is on this board, above it, before anything is asked */
+function boardSide(q) {
+  var v = chdView(q);
+  return el("div", "byou" + (v.you ? " " + v.you.toLowerCase() : ""), "<b>" + esc(v.title) + "</b><small>" + esc(v.note) + "</small>");
+}
+
 /* The 64 squares are made once and stay: a click, a move or a flip only changes what is on them, so nothing blinks or shifts.
    A piece that moved slides from its old square. With a mouse a piece can also be dragged; a finger taps, so the page still scrolls. */
 function boardWidget(fen, opts) {
   opts = opts || {};
   var s = chFromFen(fen), box = el("div", "board" + (opts.size ? " " + opts.size : "") + (opts.coords === false ? " nocoords" : "") + (opts.interactive ? " live" : ""));
-  var flip = !!opts.flip, sel = null, legal = [], marks = opts.mark || [], last = opts.last || [];
+  var flip = !!opts.flip, sel = null, legal = [], marks = opts.mark || [], last = opts.last || [], good = [], bad = [];
   var kingInCheck = -1, cells = [], shown = {}, dropped = -1, drag = null;
   for (var i = 0; i < 64; i++) { var c = el("div", "sq"); c.at = {}; cells.push(c); box.appendChild(c); }
 
@@ -34667,7 +34691,7 @@ function boardWidget(fen, opts) {
         d.setAttribute("aria-label", name + (p ? ", " + (p > 0 ? "white " : "black ") + CH_NAMES[Math.abs(p)] : ""));
       }
       var to = legal.some(function (m) { return m.to === sq; });
-      d.className = "sq " + ((rank + file) % 2 ? "l" : "d") + (marks.indexOf(name) >= 0 ? " mark" : "") + (last.indexOf(name) >= 0 ? " last" : "") +
+      d.className = "sq " + ((rank + file) % 2 ? "l" : "d") + (marks.indexOf(name) >= 0 ? " mark" : "") + (last.indexOf(name) >= 0 ? " last" : "") + (good.indexOf(name) >= 0 ? " good" : "") + (bad.indexOf(name) >= 0 ? " bad" : "") +
         (sel === sq ? " sel" : "") + (to ? " hint" + (p ? " cap" : "") : "") + (sq === kingInCheck ? " check" : "") + (opts.interactive && p && (p > 0) === (s.side > 0) ? " mine" : "") + (d.classList.contains("moving") ? " moving" : "");
     }
     shown = {}; for (var k = 0; k < s.b.length; k++) if (s.b[k] && s.b[k] !== CH_OFF) shown[k] = s.b[k];
@@ -34754,6 +34778,8 @@ function boardWidget(fen, opts) {
     if (sq === g.sq || !tryTo(sq)) dropped = -1;
   }
   box.set = function (newFen, o) { dragStop(); closePicker(); s = chFromFen(newFen); sel = null; legal = []; if (o && o.last) last = o.last; if (o && o.mark) marks = o.mark; render(true); };
+  /* after the answer: the letters and numbers, the right squares in green and a wrong pick in red */
+  box.reveal = function (right, said) { box.classList.remove("nocoords"); good = right || []; bad = said && good.indexOf(said) < 0 ? [said] : []; render(); };
   box.flipped = flip;
   box.setFlip = function (f) { dragStop(); closePicker(); flip = !!f; box.flipped = flip; sel = null; legal = []; render(); };
   render();
@@ -35315,10 +35341,11 @@ function miniQ(box, c, L) {
   var qq = cpQuestion(c, L, { caps: capsFor(c.lang), box: 2, tierOf: function (id) { return easeOf(skills[id]); } });
   var ask = el("div", "ask" + (askRtl(qq) ? " rtl" : ""), qq.question); box.appendChild(ask);
   if (qq.speak) setTimeout(function () { speak(qq.speak.text, qq.speak.lang); }, 100);
+  if (qq.board) box.appendChild(boardSide(qq));
   if (qq.board) box.appendChild(boardWidget(qq.board.fen, { flip: qq.board.flip, mark: (qq.board.mark || []).concat(easeMarks(qq)), size: "sm", once: true, interactive: qq.kind === "square" || qq.kind === "move", onSquare: function (sq) { done(gradeAnswer(qq, sq).ok, sq); }, onMove: function (m, S) { done(gradeAnswer(qq, chSan(S, m)).ok, chSan(S, m)); } }));
   if (qq.tier) { var help = el("div", "easehelp"); easeHelp(help, qq, function (sqs) { var b = box.querySelector(".board"); if (b) b.set(qq.board.fen, { mark: (qq.board.mark || []).concat(sqs) }); }); box.appendChild(help); }
   var ctl = el("div", "row"); box.appendChild(ctl);
-  function done(ok, said) { ctl.innerHTML = ""; var v = el("div", "verdict"); v.appendChild(el("span", "badge " + (ok ? "ok" : "no"), ok ? "Correct" : "Off")); v.appendChild(el("span", "said", "Answer <b>" + esc(qq.answer) + "</b> · you said " + esc(said))); box.appendChild(v); var ex = el("div", "expl" + (qq.rtl ? " rtl" : "")); (qq.explain || []).forEach(function (l) { ex.appendChild(el("p", null, l)); }); box.appendChild(ex); if (qq.speakAfter) speak(qq.speakAfter.text, qq.speakAfter.lang); var again = btn("Another", "ghost sm", function () { miniQ(box, c, L); }); again.style.marginTop = "10px"; box.appendChild(again); typeset(box); }
+  function done(ok, said) { ctl.innerHTML = ""; if (qq.kind === "square") box.querySelector(".board").reveal(qq.accept || [qq.answer], said); var v = el("div", "verdict"); v.appendChild(el("span", "badge " + (ok ? "ok" : "no"), ok ? "Correct" : "Off")); v.appendChild(el("span", "said", "Answer <b>" + esc(qq.answer) + "</b> · you said " + esc(said))); box.appendChild(v); var ex = el("div", "expl" + (qq.rtl ? " rtl" : "")); (qq.explain || []).forEach(function (l) { ex.appendChild(el("p", null, l)); }); box.appendChild(ex); if (qq.speakAfter) speak(qq.speakAfter.text, qq.speakAfter.lang); var again = btn("Another", "ghost sm", function () { miniQ(box, c, L); }); again.style.marginTop = "10px"; box.appendChild(again); typeset(box); }
   if (qq.kind === "choice") { var opts = el("div", "opts" + (qq.rtl ? " rtl" : "")); qq.options.forEach(function (o) { var ob = btn(esc(o), "", function () { done(o === qq.answer, o); }); if (qq.rtl) ob.dir = "auto"; opts.appendChild(ob); }); ctl.appendChild(opts); }
   else if (qq.kind === "text" || qq.kind === "num" || qq.kind === "speak") { var w = el("div", "entry"), inp = el("input"); inp.type = "text"; if (qq.rtl) inp.className = "rtl"; w.appendChild(inp); ctl.appendChild(w); ctl.appendChild(btn("Check", "", function () { var g = gradeAnswer(Object.assign({}, qq, { kind: qq.kind === "speak" ? "text" : qq.kind }), inp.value, c.lang); if (g) done(g.ok, inp.value); })); inp.onkeydown = function (e) { if (e.key === "Enter") { var g = gradeAnswer(Object.assign({}, qq, { kind: qq.kind === "speak" ? "text" : qq.kind }), inp.value, c.lang); if (g) done(g.ok, inp.value); } }; }
   typeset(box);
