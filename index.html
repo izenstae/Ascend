@@ -696,6 +696,7 @@ main.v-polymath a:focus-visible,main.v-polymath button:focus-visible{outline:2px
 .qsteps{list-style:none; margin:16px 0; padding:0; display:grid; gap:10px} .qsteps li{display:flex; justify-content:space-between; gap:14px; align-items:baseline; padding:16px 20px; border-radius:5px; background:var(--paper2)} .qsteps li span{color:var(--ink2); text-align:right} .qsteps li.now{outline:2.5px solid var(--ink)} .qsteps li.done{opacity:.6}
 .qkinds>div{display:grid; grid-template-columns:minmax(0,1.4fr) 86px minmax(0,1.6fr) 46px; gap:12px; align-items:center; padding:7px 0} .qkinds .hd{color:var(--ink2); font-size:13px} .qkinds .hd span:last-child{grid-column:3/5} .qkinds i{display:block; height:10px; border-radius:5px; background:var(--paper2)} .qkinds u{display:block; height:100%; border-radius:5px; background:var(--k-quant)} .qkinds b{font-variant-numeric:tabular-nums}
 .qwhy{text-align:center; font-size:17px; margin:0 0 16px} .qform .row{margin-top:18px}
+.bedset{display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; padding:16px 24px; border-radius:5px; background:var(--card); margin-bottom:18px} .bedset b{font-size:20px} .bedset > span{flex:1 1 180px; color:var(--ink2)} .bedset label{display:block; font-size:13.5px; font-weight:600; color:var(--ink2); margin-bottom:4px} .bedset select{width:auto; min-height:46px; font-size:16px; font-weight:700}
 .tired{display:grid; gap:6px 18px; align-items:center; padding:20px 24px; border-radius:5px; background:var(--card); margin-bottom:18px} .tired b{font-size:20px} .tired>span{color:var(--ink2)} .tired .act{justify-self:start} .tpick{display:flex; gap:8px; flex-wrap:wrap} .tpick .act{min-width:48px; min-height:48px; justify-content:center} .tpick .act.on{background:var(--ink); color:var(--paper)}
 .stophint .act{margin-top:8px} .steps li.todo{color:transparent; background:var(--paper2); border-radius:5px; user-select:none} .steps li.todo *{visibility:hidden} .exshow{margin-top:10px} .exfold>summary{cursor:pointer; font-weight:700; padding:12px 0} .exfold summary small{display:block; font-weight:400; color:var(--ink2)} .pmsay{display:grid; gap:8px; margin-top:12px} .pmsay .act{justify-self:start} .lightbtn{margin:4px 0 18px} .missbox .board{max-width:460px}
 .hwband{display:grid; gap:12px; margin-bottom:18px} .hwband .act{min-height:48px; padding:12px 22px; font-size:15px}
@@ -3456,15 +3457,21 @@ function plIsGame(b) {
   return b.k === "game" || b.k === "hockey" && /@|\b(game|vs|versus|tournament|playoffs?|scrimmage|away)\b/i.test(b.n) || b.k !== "class" && b.k !== "work" && /\b(travel|team bus|bus (to|from|leaves|departs)|flight|road trip|away game)\b/i.test(b.n);
 }
 function plGameDay(S, wd, dk) { return plBusy(S, wd, dk).some(plIsGame); }
+/* a bedtime, or the end of study, chosen for one night: S.beds and S.stops = { day: "HH:MM" }, by the day the evening belongs to. One before noon is after midnight. null for none */
+function plNightSet(L, dk) { var t = dk && L && L[dk], m; if (typeof t !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) return null; m = plMins(t); return m < 720 ? m + 1440 : m; }
+function plBedSet(S, dk) { return plNightSet(S.beds, dk); }
+function plStopSet(S, dk) { return plNightSet(S.stops, dk); }
 /* the night before a day and the night after it.
    Up at the usual time, or PL_UP before an earlier commitment. In bed a full night before that, never later than the latest bedtime.
    A commitment that ends late moves bed, and with it the next morning, unless something is on that morning: then the night is short.
+   A bedtime chosen for that night (plBedSet) moves bed and the wind-down before it, one for the end of study (plStopSet) only that, and leaves the day after as it was.
    { start: nothing planned before, bed, end: nothing planned after, short: hours missing from the night before (0 = a full one), late: that night ran late,
      went: the bedtime of the night before, moved by anything that ended late, as minutes from this day's midnight (-90 = 10:30 pm) } */
 var PL_UP = 45;
 function plNight(S, wd, dk) {
   var wake = plWake(S, dk), latest = plSleepMins(S), need = (S.rest == null ? 8.5 : +S.rest || 0) * 60, wind = S.wind == null ? 45 : Math.max(0, +S.wind || 0);
-  if (!need) return { start: wake, bed: latest, end: latest, went: latest - 1440, short: 0, late: false };
+  var own = plBedSet(S, dk), stop = plStopSet(S, dk), ownLast = dk ? plBedSet(S, plKeyAdd(dk, -1)) : null;
+  if (!need) return { start: wake, bed: own == null ? latest : own, end: Math.min(stop == null ? 1e4 : stop, own == null ? latest : own), went: (ownLast == null ? latest : ownLast) - 1440, short: 0, late: false };
   function list(o) { return plBusy(S, (wd + o + 7) % 7, dk ? plKeyAdd(dk, o) : null); }
   function first(L) { return L.reduce(function (a, b) { return b.f >= 180 ? Math.min(a, b.f - Math.max(0, plTrip(S, b) - 15)) : a; }, Infinity); }   /* a longer way there is an earlier start */
   function up(L, o) { return Math.min(plWake(S, dk ? plKeyAdd(dk, o) : null), first(L) - PL_UP); }
@@ -3477,8 +3484,8 @@ function plNight(S, wd, dk) {
   function bedOn(next, o) { return Math.min(latest, up(next, o) + 1440 - need); }
   var A = list(-1), D = list(0), N = list(1), planned = bedOn(D, 0), went = Math.max(planned, last(-1, A) + (S.buffer || 0) + wind) - 1440;
   var must = first(D) - PL_UP, full = went + need, start = Math.max(wake, Math.min(full, Math.max(wake, must)));
-  var short = full - Math.min(Math.max(full, up(D, 0)), must), bed = bedOn(N, 1);
-  return { start: Math.round(start), bed: Math.round(bed), end: Math.round(bed - wind), went: Math.round(went), short: short >= 30 ? Math.round(short / 6) / 10 : 0, late: went + 1440 > planned };
+  var short = full - Math.min(Math.max(full, up(D, 0)), must), bed = own == null ? bedOn(N, 1) : own;
+  return { start: Math.round(start), bed: Math.round(bed), end: Math.round(stop == null ? bed - wind : Math.min(stop, bed)), went: Math.round(ownLast == null ? went : ownLast - 1440), short: short >= 30 ? Math.round(short / 6) / 10 : 0, late: went + 1440 > planned };
 }
 
 /* ---- the way there and back ----
@@ -35591,7 +35598,7 @@ function drawHome(box) {
   var sel = todo.filter(function (b) { return planMarkKey(b) === deckAt; })[0] || todo[0]; if (sel && !down) box.querySelectorAll(".day .st").forEach(function (x) { x.classList.toggle("sel", x.dataset.k === planMarkKey(sel)); });
   drawQuote(box);
   var cols = el("div", "hcols"), main = el("section"), side = el("div", "hside"); cols.appendChild(main); cols.appendChild(side); box.appendChild(cols);
-  drawTired(main, plan, todo); drawTasks(main, plan); drawPlan(main, plan, now, fixed, todo, W);
+  drawBedtime(main, plan); drawTired(main, plan, todo); drawTasks(main, plan); drawPlan(main, plan, now, fixed, todo, W);
   if (due.length) { var q = el("div", "quick"), mins = dueMinutes(due); if (mins > 12) q.appendChild(btn("10 min of reviews", "ghost", function () { startSession("due", null, null, 10); })); q.appendChild(btn("All reviews (" + due.length + ", " + fmtMin(mins) + ")", "ghost", function () { startSession("due", null); })); main.appendChild(q); }
   drawBacklog(main, W, now);
   main.appendChild(el("p", "pnote wkline", examLine(plan) + (plan.routine ? "<b>Class-day routine:</b> the same work in the same slot every Monday, Wednesday and Friday. " : "") + clearLine(plan) + nightLine(plan) + paceLine(plan) + weekLine(W) + reviewLine() + ' <a href="#/calendar/week">See the week</a>'));
@@ -39782,7 +39789,26 @@ function drawReady(box) {
 function nightLine(plan) {
   if (HUB.plan.rest === 0 || !plan.night) return "";
   var n = plan.night;
-  return "<b>Tonight:</b> study ends by " + plFmt(n.end) + ", bed by " + plFmt(n.bed) + " for " + (HUB.plan.rest == null ? 8.5 : HUB.plan.rest) + " h of sleep." + (n.short ? " Last night was about " + n.short + " h short, so today is smaller." : n.late ? " Last night ran late, so today starts at " + plFmt(n.start) + "." : "") + " ";
+  return "<b>Tonight:</b> study ends by " + plFmt(n.end) + ", bed by " + plFmt(n.bed) + (plBedSet(HUB.plan, todayKey()) == null && plStopSet(HUB.plan, todayKey()) == null ? " for " + (HUB.plan.rest == null ? 8.5 : HUB.plan.rest) + " h of sleep." : ", for tonight only.") + (n.short ? " Last night was about " + n.short + " h short, so today is smaller." : n.late ? " Last night ran late, so today starts at " + plFmt(n.start) + "." : "") + " ";
+}
+/* the end of study and the bedtime of tonight, and others for this night alone. The choice is kept under its date, so tomorrow is back to normal by itself */
+function nightSet(what, k, t) { var S = HUB.plan, b = Object.assign({}, S[what]); if (t) b[k] = t; else delete b[k]; S[what] = b; S.at = Date.now(); saveSoon(); }
+function drawBedtime(box, plan) {
+  if (!plan.night) return;
+  var k = todayKey(), own = plBedSet(HUB.plan, k), stop = plStopSet(HUB.plan, k);
+  var p = el("div", "bedset", "<b>Tonight</b><span>" + (own == null && stop == null ? "Change it for one night." : "For tonight only. Tomorrow is back to normal.") + "</span>");
+  function pick(id, label, what, field, set, from, to) {
+    var o = {}; o[what] = null;
+    var was = plNight(Object.assign({}, HUB.plan, o), plKeyDate(k).getDay(), k)[field], l = el("label", "", label), s = el("select"), L = []; s.id = id; l.htmlFor = id;
+    function add(v, m, more) { var x = el("option", "", plFmt(m) + (more || "")); x.value = v; s.appendChild(x); }
+    add("", was, " (usual)"); for (var m = from; m <= to; m += 15) L.push(m); if (set != null && L.indexOf(set) < 0) L.push(set);
+    L.sort(function (a, b) { return a - b; }).forEach(function (m) { if (m !== was || set === m) add(("0" + Math.floor(m / 60) % 24).slice(-2) + ":" + ("0" + m % 60).slice(-2), m); });
+    s.value = set == null ? "" : HUB.plan[what][k];
+    s.onchange = function () { nightSet(what, k, s.value); homeRedraw(); var n = $(id); if (n) n.focus({ preventScroll: true }); };
+    var w = el("div"); w.appendChild(l); w.appendChild(s); p.appendChild(w);
+  }
+  pick("stoptonight", "Study until", "stops", "end", stop, 18 * 60, plan.night.bed); pick("bedtonight", "Bedtime", "beds", "bed", own, 20 * 60, 27 * 60);
+  box.appendChild(p);
 }
 /* past the end of the study day */
 function windingDown(plan, now) { var d = new Date(now), m = d.getHours() * 60 + d.getMinutes(); return HUB.plan.rest !== 0 && !!plan.night && m >= plan.night.end; }
