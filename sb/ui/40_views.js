@@ -167,17 +167,18 @@ function drawPath(box, c) {
   /* an opening page without a checkpoint is never "next up": point to it until the first lesson is passed */
   if (!done && c.kind === "school" && !passable(intro)) { var io = el("div", "placebox", "<b>" + esc(intro.title) + "</b><span>" + esc(intro.gist) + "</span>"); io.appendChild(btn("Read this first", "go", function () { go("#/c/" + c.id + "/learn/" + intro.id); })); box.appendChild(io); }
   if (nx) { var pn = el("div", "pathnext"); pn.innerHTML = '<span>Next up</span><b>' + esc(nx.title) + '</b><em>Stage ' + nx.layer + ' · ' + 'about ' + lessonTime(nx) + ' min with its ' + nx.of + '-question checkpoint</em>'; pn.appendChild(btn("Open the lesson", "go", function () { go("#/c/" + c.id + "/learn/" + nx.id); })); box.appendChild(pn); }
+  var cl = courseLine(c); if (cl) box.appendChild(cl);
   if (done < total - 3) {
     var pb = el("div", "placebox", "<b>Already know some of this?</b><span>Take the placement test: a few questions per stage, and every stage you already know is marked passed and put on your review schedule so it stays fresh. Stop whenever you like, and the path picks up exactly where you landed.</span>");
     pb.appendChild(btn("Take the placement test", "ghost", function () { var first = c.stages.filter(function (S) { return S.lessons.some(function (L) { return passable(L) && !passed(c.id, L.id); }); })[0]; startPlacement(c.id, first ? first.n : 0); }));
     box.appendChild(pb);
   }
-  var list = el("ol", "stages"), open = openLayer[c.id] != null ? openLayer[c.id] : (nx ? nx.layer : 0);
+  var list = el("ol", "stages"), open = openLayer[c.id] != null ? openLayer[c.id] : (nx ? nx.layer : 0), ends = courseStageEnd(c);
   c.stages.forEach(function (S) {
-    var dn = stageDone(c, S), ct = S.lessons.length, isCur = nx ? nx.layer === S.n : false, isOpen = open === S.n;
+    var dn = stageDone(c, S), ct = S.lessons.length, isCur = nx ? nx.layer === S.n : false, isOpen = open === S.n, by = ends(S);
     var li = el("li", "stage" + (dn === ct ? " done" : "") + (isCur ? " cur" : ""));
     var hb = el("button", "shead"); hb.type = "button"; hb.setAttribute("aria-expanded", isOpen);
-    hb.innerHTML = '<span class="snum">' + (dn === ct ? "✓" : S.n) + '</span><span class="smain"><b>' + esc(S.title) + '</b><span>' + esc(S.blurb) + '</span></span><span class="sside"><span class="sprog"><i style="width:' + (100 * dn / ct).toFixed(0) + '%"></i></span><small>' + dn + '/' + ct + (S.sub ? ' · ' + esc(S.sub) : '') + '</small></span><span class="lcar">' + (isOpen ? "−" : "+") + '</span>';
+    hb.innerHTML = '<span class="snum">' + (dn === ct ? "✓" : S.n) + '</span><span class="smain"><b>' + esc(S.title) + '</b><span>' + esc(S.blurb) + '</span></span><span class="sside"><span class="sprog"><i style="width:' + (100 * dn / ct).toFixed(0) + '%"></i></span><small>' + dn + '/' + ct + (by ? ' · ' + esc(by) : S.sub ? ' · ' + esc(S.sub) : '') + '</small></span><span class="lcar">' + (isOpen ? "−" : "+") + '</span>';
     hb.onclick = function () { openLayer[c.id] = isOpen ? -1 : S.n; route(); };
     li.appendChild(hb);
     if (isOpen) {

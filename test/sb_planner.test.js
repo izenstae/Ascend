@@ -182,6 +182,22 @@ eq(t3.doneTotal, 25, "minutes done are counted");
 var done1 = P.plPlan(P.plDefault(), 0, { sv: Object.assign({}, demand.sv, { due: 0, lesson: null, applied: true }), poker: Object.assign({}, demand.poker, { due: 0, lesson: null }) }, {}, "2026-10-04");
 eq(done1.blocks.filter(function (b) { return b.skill === "sv" && b.kind === "apply" && !b.done; }).length, 0, "one applied session a day in a skill");
 
+/* every subject has a pace: once it is due, the next lesson has its place, whatever waits elsewhere */
+(function () {
+  var S = P.plDefault(); S.share = 0; S.cap = 120; S.priority.quant = 0; S.priority.poker = 0; S.priority.polymath = 0; S.priority.he = 0;
+  var T = function (o) { return Object.assign({ name: "T", due: 0, dueMin: 0, level: 1, lesson: { id: "l", title: "L", full: 20, href: "#" }, drill: { href: "#" }, apply: { href: "#", label: "use", min: 15 } }, o); };
+  var go = function (sv, ch, set, opts) { return P.plPlan(Object.assign({}, S, set), 0, { sv: T(sv), chess: T(ch) }, {}, "2026-10-14", opts || {}); };
+  var has = function (p, id) { return p.blocks.some(function (b) { return b.skill === id && b.kind === "lesson" && !b.deferred; }); }, revs = function (p, id) { return p.blocks.filter(function (b) { return b.skill === id && b.kind === "review" && !b.deferred; }).reduce(function (a, b) { return a + b.min; }, 0); };
+  var pile = { due: 60, dueMin: 90 }, full = { fits: { ok: function () { return false; }, take: function () {} } };
+  ok(!has(go(Object.assign({ since: 6 }, pile), { since: 0 }), "sv"), "a pile of its own slows a course"); ok(has(go(Object.assign({ since: 7 }, pile), { since: 0 }), "sv"), "to one lesson a week"); ok(revs(go(Object.assign({ since: 7 }, pile), { since: 0 }), "sv") >= 10, "with its reviews before it");
+  ok(!has(go(Object.assign({ since: 9, overdue: 7 }, pile), { since: 0 }), "sv"), "but not while a review has waited a week"); ok(!has(go(pile, {}), "sv"), "and nothing is owed without a date");
+  ok(!has(go({ since: 3 }, { since: 0 }, {}, full), "sv"), "weeks that are full halve the pace"); ok(has(go({ since: 4 }, { since: 0 }, {}, full), "sv"), "and do not stop it");
+  ok(has(go({ since: 0, learned: 1 }, { since: 3 }, { newPerDay: 1 }), "chess"), "an owed lesson may be one over the day's number"); ok(!has(go({ since: 0, learned: 1 }, { since: 2 }, { newPerDay: 1 }), "chess"), "one that is not owed may not");
+  ok(!has(go({ since: 99 }, { since: 99 }, { newPerDay: 0 }), "sv"), "no new lessons means none"); ok(!has(go({ since: 99 }, { since: 99 }, {}, { tired: true }), "chess"), "none on a tired day");
+  eq(P.plPace(Object.assign({}, S, { lessons: { sv: 5 } }), "sv") + ":" + P.plPace(S, "sv") + ":" + P.plPace(S, "he"), "5:3:0", "the pace can be set, and a paused subject has none");
+  var old = { at: 9, priority: {} }, mine = Object.assign({}, S, { at: 5, lessons: { sv: 4 } }); eq(P.plMergePlans(old, mine).lessons.sv, 4, "a device on the old version does not lose it");
+})();
+
 /* times: breaks between blocks, the end of the day, and nothing where no window holds it */
 var liveAt = am.blocks.filter(function (b) { return b.at; });
 ok(liveAt.every(function (b, i) { return !i || b.at.f - liveAt[i - 1].at.t >= 5; }), "five minutes between blocks");

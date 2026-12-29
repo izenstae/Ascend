@@ -83,7 +83,7 @@ function weekPlan(now, far, lessonsToo) {   /* lessonsToo: far, but with new les
   now = now || Date.now();
   var days = far || PL_WEEK, look = days + PL_LOOK, more = !far || lessonsToo;
   var S = HUB.plan, key = dayKey(now), D = buildDemand(), base = {}, lessons = {}, courses = {}, todayFits = null;
-  Object.keys(D).forEach(function (k) { if (D[k].school) return; base[k] = { name: D[k].name, drill: D[k].drill, sit: D[k].sit, apply: D[k].apply, applies: D[k].applies, level: D[k].level, word: D[k].word, dueHref: D[k].dueHref }; });
+  Object.keys(D).forEach(function (k) { if (D[k].school) return; base[k] = { name: D[k].name, drill: D[k].drill, sit: D[k].sit, apply: D[k].apply, applies: D[k].applies, level: D[k].level, since: D[k].since, word: D[k].word, dueHref: D[k].dueHref }; });
   if (more) hubSkills().forEach(function (cid) {
     var c = COURSES[cid];
     lessons[cid] = c.lessonList.filter(function (L) { return passable(L) && !passed(cid, L.id); }).slice(0, days).map(function (L) { return { id: L.id, title: L.title, full: lessonTime(L), href: "#/c/" + cid + "/learn/" + L.id, items: function () { return lessonItems(c, L, look); } }; });
@@ -167,7 +167,7 @@ function weekGist(x) {
 }
 function drawWeekAhead(box, W) {
   var t = plWeekSum(W), notes = plWeekNotes(W, W), B = backlog(W, Date.now()), p = el("div", "panel"); p.id = "weekahead"; p.style.marginBottom = "16px";
-  if (B.on) notes.push({ bad: false, text: (B.held.length ? "New lessons outside school wait while " + B.held.map(trackName).join(", ") + (B.held.length > 1 ? " catch up. " : " catches up. ") : "") + (B.caught ? "Caught up " + backWhen(B.caught) + "." : "Not caught up within eight weeks at this pace. Today shows what would help.") });
+  if (B.on) notes.push({ bad: false, text: (B.held.length ? "New lessons outside school slow down while " + B.held.map(trackName).join(", ") + (B.held.length > 1 ? " catch up. " : " catches up. ") : "") + (B.caught ? "Caught up " + backWhen(B.caught) + "." : "Not caught up within eight weeks at this pace. Today shows what would help.") });
   p.innerHTML = '<div class="ph"><h3>The next seven days</h3><span>' + fmtMin(t.min) + " in all" + (t.goal ? " · " + t.pages + " of " + t.goal + " pages" : "") + (t.lessons ? " · " + plural(t.lessons, "lesson") : "") + "</span></div>";
   p.appendChild(el("ul", "wnotes", notes.length ? notes.map(function (x) { return "<li" + (x.bad ? ' class="bad"' : "") + ">" + esc(x.text) + "</li>"; }).join("") : "<li>Everything fits.</li>"));
   var top = Math.max.apply(null, W.rows.map(function (x) { return Math.max(x.plan.budget, x.plan.doneTotal + x.plan.todo); }).concat([1]));
@@ -190,7 +190,7 @@ function drawBacklog(box, W, now) {
   d.innerHTML = '<div class="ph"><h3>Catching up</h3><span>' + (c ? "caught up " + esc(when) : "not within eight weeks") + "</span></div>" +
     (rows.length > 2 ? '<div class="tspark" role="img" aria-label="Reviews left over at the end of each day, from ' + fmtMin(rows[0]) + " tonight" + (c ? " to none " + esc(when) : " to " + fmtMin(rows[rows.length - 1]) + " in eight weeks") + '">' + rows.map(function (x) { return '<i class="on" style="height:' + Math.round(100 * x / top) + '%"></i>'; }).join("") + '</div><div class="tsparkcap"><span>tonight</span><span>' + (c ? esc(when.replace("about ", "")) : "in 8 weeks") + "</span></div>" : "") +
     '<p class="pnote">' + (B.left >= 5 ? "About <b>" + fmtMin(B.left) + "</b> of reviews will be left after today. " : "Today's sittings clear what is due. ") +
-    (said ? "New lessons wait while " + esc(said) + (names.length > 1 ? " catch" : " catches") + " up, and a second sitting takes their place when there is room. School lessons go on. " : "") +
+    (said ? "New lessons slow to one a week while " + esc(said) + (names.length > 1 ? " catch" : " catches") + " up, and a second sitting of reviews takes the rest of the time. School lessons go on. " : "") +
     (c ? "The date assumes you do each day's plan, and it moves as you go." : B.more ? "A study limit of <b>" + B.more.cap + " min</b> a day would have you caught up " + esc(backWhen(B.more.caught)) + "." : "What comes back keeps up with what you clear. Extra review sessions on free days would shorten it.") + ' <a href="#/calendar/settings">Settings</a></p>';
   box.appendChild(d);
 }
