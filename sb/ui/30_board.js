@@ -29,12 +29,18 @@ function chPiece(p) {
 }
 var chStill = matchMedia("(prefers-reduced-motion:reduce)");
 
+/* who the learner is on this board, above it, before anything is asked */
+function boardSide(q) {
+  var v = chdView(q);
+  return el("div", "byou" + (v.you ? " " + v.you.toLowerCase() : ""), "<b>" + esc(v.title) + "</b><small>" + esc(v.note) + "</small>");
+}
+
 /* The 64 squares are made once and stay: a click, a move or a flip only changes what is on them, so nothing blinks or shifts.
    A piece that moved slides from its old square. With a mouse a piece can also be dragged; a finger taps, so the page still scrolls. */
 function boardWidget(fen, opts) {
   opts = opts || {};
   var s = chFromFen(fen), box = el("div", "board" + (opts.size ? " " + opts.size : "") + (opts.coords === false ? " nocoords" : "") + (opts.interactive ? " live" : ""));
-  var flip = !!opts.flip, sel = null, legal = [], marks = opts.mark || [], last = opts.last || [];
+  var flip = !!opts.flip, sel = null, legal = [], marks = opts.mark || [], last = opts.last || [], good = [], bad = [];
   var kingInCheck = -1, cells = [], shown = {}, dropped = -1, drag = null;
   for (var i = 0; i < 64; i++) { var c = el("div", "sq"); c.at = {}; cells.push(c); box.appendChild(c); }
 
@@ -54,7 +60,7 @@ function boardWidget(fen, opts) {
         d.setAttribute("aria-label", name + (p ? ", " + (p > 0 ? "white " : "black ") + CH_NAMES[Math.abs(p)] : ""));
       }
       var to = legal.some(function (m) { return m.to === sq; });
-      d.className = "sq " + ((rank + file) % 2 ? "l" : "d") + (marks.indexOf(name) >= 0 ? " mark" : "") + (last.indexOf(name) >= 0 ? " last" : "") +
+      d.className = "sq " + ((rank + file) % 2 ? "l" : "d") + (marks.indexOf(name) >= 0 ? " mark" : "") + (last.indexOf(name) >= 0 ? " last" : "") + (good.indexOf(name) >= 0 ? " good" : "") + (bad.indexOf(name) >= 0 ? " bad" : "") +
         (sel === sq ? " sel" : "") + (to ? " hint" + (p ? " cap" : "") : "") + (sq === kingInCheck ? " check" : "") + (opts.interactive && p && (p > 0) === (s.side > 0) ? " mine" : "") + (d.classList.contains("moving") ? " moving" : "");
     }
     shown = {}; for (var k = 0; k < s.b.length; k++) if (s.b[k] && s.b[k] !== CH_OFF) shown[k] = s.b[k];
@@ -141,6 +147,8 @@ function boardWidget(fen, opts) {
     if (sq === g.sq || !tryTo(sq)) dropped = -1;
   }
   box.set = function (newFen, o) { dragStop(); closePicker(); s = chFromFen(newFen); sel = null; legal = []; if (o && o.last) last = o.last; if (o && o.mark) marks = o.mark; render(true); };
+  /* after the answer: the letters and numbers, the right squares in green and a wrong pick in red */
+  box.reveal = function (right, said) { box.classList.remove("nocoords"); good = right || []; bad = said && good.indexOf(said) < 0 ? [said] : []; render(); };
   box.flipped = flip;
   box.setFlip = function (f) { dragStop(); closePicker(); flip = !!f; box.flipped = flip; sel = null; legal = []; render(); };
   render();
