@@ -537,6 +537,11 @@ function learnedOn(c, key) {
   var at = {}; c.lessonList.forEach(function (L) { var t = progress[c.id + ":" + L.id]; if (t > 1 && dayKey(t) === key) at[t] = (at[t] || 0) + 1; });
   return Object.keys(at).filter(function (t) { return at[t] === 1; }).length;
 }
+/* whole days since the last lesson passed in a subject, for its pace; 99 before the first */
+function sinceLesson(cid) {
+  var t = 0; if (cid === "poker") t = ((HUB.apply || {})["poker:lesson"] || {}).last || 0; else COURSES[cid].lessonList.forEach(function (L) { var x = progress[cid + ":" + L.id]; if (x > 1) t = Math.max(t, x); });
+  return t ? Math.max(0, Math.min(99, Math.round((plKeyDate(todayKey()) - plKeyDate(dayKey(t))) / SRS_DAY))) : 99;
+}
 /* ---- what every track needs today, for the planner ---- */
 function buildDemand() {
   reviewRules(); if (!HUB.plan.pvAt) { HUB.plan.pvAt = todayKey(); saveSoon(); }   /* the day the new rules began here: a mark, not a change to the settings */
@@ -552,14 +557,14 @@ function buildDemand() {
       drill: { href: "#/c/" + cid + "/practice", label: "Practice" },
       apply: ap ? { href: "#/c/" + cid + "/apply", label: c.name + ": " + ap.label, min: applyTime(cid, ap.id) } : null,
       applies: (c.apply || []).filter(function (a) { return a.min && a.id !== "log" && a.id !== "mock"; }).map(function (a) { return { id: a.id, href: "#/c/" + cid + "/apply/" + a.id, label: c.name + ": " + a.label.toLowerCase(), min: applyTime(cid, a.id) }; }),
-      reviewed: ((by[cid] || {}).r || 0) / 60, applied: appliedOn(cid, key), learned: learnedOn(c, key) };
+      reviewed: ((by[cid] || {}).r || 0) / 60, applied: appliedOn(cid, key), learned: learnedOn(c, key), since: sinceLesson(cid) };
   });
   if (D.quant) D.quant.sit = { href: "#/quant/today", label: "Today's block" };
   var P = pokerRead();
   D.poker = { name: "Poker", due: P.due, dueMin: P.dueMin, overdue: P.overdue, level: P.level && P.level.placed ? P.level.level.index : 0,
     lesson: P.lessons < POKER_TOTAL_LESSONS ? { id: "next", title: "Next poker lesson", full: Math.round(POKER_LESSON_MIN * paceFactor(HUB.pace, "poker:lesson")), href: "#/poker/learn" } : null,
     drill: { href: "#/poker/practice/review", label: "Reviews" }, apply: { href: "#/poker/play", label: "Poker: play graded hands", min: 15 },
-    reviewed: P.reviewedToday, applied: appliedOn("poker", key), learned: appliedOn("poker", key, true) ? 1 : 0 };
+    reviewed: P.reviewedToday, applied: appliedOn("poker", key), learned: appliedOn("poker", key, true) ? 1 : 0, since: sinceLesson("poker") };
   if (typeof PM !== "undefined" && PM) D.polymath = pmDemand(key);
   schOrder(now).forEach(function (sc) {
     var R = schQuota(sc, schoolRead(sc), now), dm = schDemand(sc, R, now);

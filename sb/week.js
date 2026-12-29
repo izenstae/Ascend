@@ -87,7 +87,8 @@ function plWeek(src) {
   for (var r = 0; r < n; r++) reads.push(prio > 0 ? src.read(r) : null);
   function run(ahead, forDay) {
     var S2 = Object.assign({}, S, { lastNew: Object.assign({}, S.lastNew), lastApply: Object.assign({}, S.lastApply) }), did = Object.assign({}, src.did);
-    var pool = src.items.filter(function (x) { return plPriority(S, x.skill) > 0; }), queue = {}, rows = [], carry = {}, prev = null;
+    var pool = src.items.filter(function (x) { return plPriority(S, x.skill) > 0; }), queue = {}, rows = [], carry = {}, prev = null, had = {};   /* had: the day (from today) the last lesson of a skill was finished */
+    Object.keys(src.base).forEach(function (k) { if (src.base[k].since != null) had[k] = -src.base[k].since; });
     Object.keys(src.lessons).forEach(function (k) { queue[k] = src.lessons[k].slice(); });
     function due(skill, i) { return pool.filter(function (x) { return x.skill === skill && x.day <= i; }).sort(function (a, b) { return a.day - b.day; }); }
     function mins(list) { return list.reduce(function (a, x) { return a + x.min; }, 0); }
@@ -104,7 +105,7 @@ function plWeek(src) {
         Object.keys(src.base).forEach(function (k) {
           var list = due(k, i), L = (queue[k] || [])[0];
           D[k] = Object.assign({}, src.base[k], { due: list.length, dueMin: mins(list), overdue: list.length ? Math.max(0, i - list[0].day) : 0,
-            lesson: L ? { id: L.id, title: L.title, full: L.full, href: L.href } : null, reviewed: 0, learned: 0, applied: false });
+            lesson: L ? { id: L.id, title: L.title, full: L.full, href: L.href } : null, reviewed: 0, learned: 0, applied: false }, k in had ? { since: i - had[k] } : {});
         });
         if (D.polymath) {
           D.polymath.read = reads[i] ? Object.assign({ left: reads[i].goal, done: 0, ahead: ahead[i], aheadFor: forDay[i] }, reads[i]) : null;
@@ -134,7 +135,7 @@ function plWeek(src) {
         else if (b.kind === "lesson" && (queue[b.skill] || []).length) {
           var L = queue[b.skill][0];
           if (b.min - (b.rev || 0) < L.full - 1) queue[b.skill][0] = Object.assign({}, L, { full: L.full - b.min + (b.rev || 0) });   /* started: the rest is for another day */
-          else { queue[b.skill].shift(); bring(b.skill, L.items ? L.items() : [], i + 1); }
+          else { queue[b.skill].shift(); if (b.skill in had) had[b.skill] = i; bring(b.skill, L.items ? L.items() : [], i + 1); }
         }
       });
       var pages = (i ? 0 : (((plan.demand || {}).polymath || {}).read || {}).done || 0);
