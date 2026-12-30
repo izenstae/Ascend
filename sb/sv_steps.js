@@ -26,7 +26,7 @@ var SV_STEPS = (function () {
     ],
     sv_cons: [
       { h: "One rule covers K, G and SK", x: "The soft vowels are e, i, y, ä and ö. Before them K, G and SK go soft. Before anything else they stay hard.", ex: ex("*k*ök = kitchen|*g*öra = do|*sk*ön = comfortable|*k*att = cat|*g*ata = street|*sk*ola = school"), q: [
-        ["Which of these is a soft vowel?", "ö", ["o", "a", "å"], "The soft vowels are e, i, y, ä, ö."], ["Which of these is <b>not</b> a soft vowel?", "å", ["ä", "y", "e"], "The soft vowels are e, i, y, ä, ö. Å is a hard one."]] },
+        ["Which of these is a soft vowel?", "ö", ["o", "a", "å"], "The soft vowels are e, i, y, ä, ö."], ["Which of these is <b>not</b> a soft vowel?", "å", ["ä", "y", "e"], "The soft vowels are e, i, y, ä, ö. Å is a hard one."], ["What decides if k, g or sk is soft?", "the letter after it", ["the letter before it", "the length of the word"], "Look one letter ahead."]] },
       { h: "Now mixed", x: "Find the first letters, then look at the one after them.", ex: ex("*tj*ugo = twenty|*sj*u = seven|*dj*ur = animal"), d: "svsound" }
     ],
     sv_num: [

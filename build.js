@@ -25,7 +25,7 @@ const fill = (tpl, slots) => {
 
 /* ---- PokerPro (unchanged) ---- */
 const pokerEngine = ["engine.js", "range.js", "cfr.js", "leduc.js", "river.js", "turn.js", "drills.js", "drills2.js", "ease.js", "drills_ease.js", "ease_ui.js", "holdem.js", "bots.js", "coach.js", "play.js", "level.js", "game.js", "srs.js", "revlog.js", "sync.js", "library.js"].map(f => strip("src", f)).join("\n");
-const pokerCourse = ["lessons.js", "course.js", "lessons2.js", "path.js"].map(f => read("src", f)).join("\n");
+const pokerCourse = ["lessons.js", "course.js", "lessons2.js", "path.js", "checks.js"].map(f => read("src", f).replace(/\nif ?\(typeof module[\s\S]*$/, "")).join("\n");
 const poker = fill(read("src", "app.tpl.html"), { "/*__ENGINE__*/": pokerEngine, "/*__LESSONS__*/": pokerCourse });
 fs.mkdirSync(path.join(__dirname, "poker"), { recursive: true });
 fs.writeFileSync(path.join(__dirname, "poker", "index.html"), poker);
@@ -33,7 +33,7 @@ console.log("built poker/index.html  " + (poker.length / 1024).toFixed(0) + "kb"
 
 /* ---- the hub ---- */
 const shared = ["srs.js", "revlog.js", "ease.js", "ease_ui.js", "game.js", "level.js", "sync.js"].map(f => strip("src", f)).join("\n");
-const sb = ["lang.js", "pace.js", "core.js", "lang_ease.js", "ics.js", "feeds.js", "planner.js", "week.js", "school.js", "method.js", "polymath.js", "polymath_seed.js", "quotes.js", "life.js", "daygoal.js", "grades.js", "folio.js", "where.js", "finance.js", "health.js", "world.js", "remind.js", "s63.js", "s63_book.js", "homework.js", "hubsync.js", "quant.js", "quant_brain.js", "fsrs.js", "working.js", "chess.js", "chess_drills.js", "chess_bank.js", "chess_more.js", "chess_mid.js", "chess_ease.js", "chess_course.js", "trophies.js",
+const sb = ["lang.js", "pace.js", "core.js", "checks.js", "lang_ease.js", "ics.js", "feeds.js", "planner.js", "week.js", "school.js", "method.js", "polymath.js", "polymath_seed.js", "quotes.js", "life.js", "daygoal.js", "grades.js", "folio.js", "where.js", "finance.js", "health.js", "world.js", "remind.js", "s63.js", "s63_book.js", "homework.js", "hubsync.js", "quant.js", "quant_brain.js", "fsrs.js", "working.js", "chess.js", "chess_drills.js", "chess_bank.js", "chess_more.js", "chess_mid.js", "chess_ease.js", "chess_course.js", "trophies.js",
   "sv_data.js", "sv_read.js", "sv_more.js", "sv_sounds.js", "sv_steps.js", "sv_course.js", "vox.js", "he_data.js", "he_data2.js", "he_words.js", "he_read.js", "he_more.js", "he_course.js", "es_data.js", "es_words.js", "es_read.js", "es_more.js", "es_course.js", "quant_drills.js", "quant_course.js", "s63_drills.js", "s63_course.js",
   "la_drills.js", "la_course1.js", "la_course2.js", "st_drills.js", "st_course.js"].map(f => strip("sb", f)).join("\n");
 /* PokerPro's lessons, terms and formulas as the hub's search lists them: names and one line each, not the lessons themselves */

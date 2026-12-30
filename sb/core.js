@@ -20,7 +20,7 @@ function registerCourse(c) {
       if (!L) throw new Error(c.id + ": path names a missing lesson " + id);
       return L;
     });
-    ls.forEach(function (L, i) { L.layer = n; L.idx = i; L.of_n = ls.length; c.lessonList.push(L); c.lessonById[L.id] = L; });
+    ls.forEach(function (L, i) { if (typeof CHECKS !== "undefined" && CHECKS[L.id]) L.checks = CHECKS[L.id]; L.layer = n; L.idx = i; L.of_n = ls.length; c.lessonList.push(L); c.lessonById[L.id] = L; });
     c.stages.push({ n: n, title: S.title, sub: S.sub, blurb: S.blurb, lessons: ls });
   });
   /* vocabulary sets become items, each its own skill */
@@ -67,8 +67,8 @@ function lessonFull(L) {
 function ruleOf(L) { var k = (L.blocks || []).filter(function (b) { return b.t === "key"; })[0]; return k ? k.x : null; }
 /* the drills of a lesson: one, or one for each letter it teaches */
 function modesOf(L) { return L.modes || [L.mode]; }
-/* the small questions in a lesson's steps (sb/sv_steps.js), one idea each. They are what "rule:" skills ask */
-function checksOf(L) { return [].concat.apply([], (L.steps || []).map(function (s) { return s.q || []; })); }
+/* the small questions on a lesson, one idea each: in its steps (sb/sv_steps.js) or listed for it (sb/checks.js). They are what "rule:" skills ask */
+function checksOf(L) { return L.checks || [].concat.apply([], (L.steps || []).map(function (s) { return s.q || []; })); }
 function checkQ(k, rnd) { return { kind: "choice", question: k[0], options: lgShuffle([k[1]].concat(k[2]), rnd), answer: k[1], target: 9, explain: ["<b>" + k[1] + "</b>", k[3]].filter(Boolean) }; }
 function lessonSkillIds(c, L) {
   var out = [];
@@ -86,7 +86,7 @@ function skInfo(id) {
   var info = null, m;
   if ((m = id.match(/^rule:([^:]+):(.+)$/))) {
     var c0 = COURSES[m[1]], L0 = c0 && c0.lessonById[m[2]];
-    if (L0 && checksOf(L0).length) info = { id: id, course: m[1], kind: "drill", name: "Rules: " + L0.title, target: 9, lesson: L0, drill: { name: L0.title, target: 9, gen: function (ctx) { return checkQ(lgPick(checksOf(L0), ctx.rnd), ctx.rnd); } } };
+    if (L0 && checksOf(L0).length) info = { id: id, course: m[1], kind: "drill", name: "Rules: " + L0.title, target: 9, lesson: L0, drill: { name: L0.title, target: 9, gen: function (ctx) { var ks = checksOf(L0), r = ctx.rnd || Math.random; return checkQ(ks[(r() * ks.length) | 0], r); } } };
   } else if ((m = id.match(/^([^:]+):w:([^:]+):(\d+)$/))) {
     var c1 = COURSES[m[1]], it = c1 && c1.wordById[id];
     if (it) info = { id: id, course: m[1], kind: "word", name: it.w + " · " + it.g, target: 8, lesson: c1.lessonById[it.lesson], item: it };

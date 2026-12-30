@@ -4089,6 +4089,7 @@ function openLesson(id){
     body.appendChild(n);
   });
   if(fxs.length && !firstOf.fx) body.appendChild(fxSection(fxs, mark));
+  if(PK_CHECKS[L.id]) drawChecks(body, PK_CHECKS[L.id]);
   var tryMode = MODE_META[L.mode] ? L.mode : L.mode === "mixed" ? "allin" : null;
   if(tryMode){
     var tc = el("div", "trycard");
@@ -4234,6 +4235,26 @@ function miniFmt(qq, x){
   if(qq.unit === "$") return "$" + Math.round(x).toLocaleString();
   if(qq.unit === "%") return (Math.round(x * 10) / 10) + "%";
   return Math.abs(x) >= 100 ? Math.round(x).toLocaleString() : String(Math.round(x * 100) / 100);
+}
+/* a lesson's small questions (src/checks.js), one at a time; a miss goes to the back of the line */
+function drawChecks(host, list){
+  var box = el("div","trycard"), card = el("div","tryq"), todo = list.slice(), n = 0;
+  box.appendChild(el("h3","sech","Check yourself")); box.appendChild(card); host.appendChild(box);
+  function ask(){
+    card.innerHTML = "";
+    if(!todo.length){ card.appendChild(el("div","ask","\u2713 You have the ideas. Now the drill.")); return; }
+    var k = todo.shift(), opts = [k[1]].concat(k[2]).sort(function(){ return Math.random() - 0.5; }), grid = el("div","opts"), out = el("div","tryout"); n++;
+    card.appendChild(el("div","ask", k[0])); card.appendChild(grid); card.appendChild(out);
+    opts.forEach(function(o){
+      grid.appendChild(btnEl(o, "", function(){
+        var ok = o === k[1]; if(!ok) todo.push(k);
+        grid.querySelectorAll("button").forEach(function(b){ b.disabled = true; });
+        var v = el("div","verdict"); v.appendChild(el("span","badge " + (ok ? "ok" : "no"), ok ? "Correct" : "Not quite")); v.appendChild(el("span","said", ok ? k[3] : "<b>" + k[1] + "</b>. " + k[3] + " This one comes back."));
+        out.appendChild(v); var nx = btnEl(todo.length ? "Next question" : "Finish", "ghost", ask); nx.style.marginTop = "12px"; out.appendChild(nx);
+      }));
+    });
+  }
+  ask();
 }
 function miniQ(box, mode){
   var qq = easeDrill(mode, easeOf(skills[mode]));

@@ -1,7 +1,7 @@
 /* Series 63: the lessons and questions are complete, the plan spreads the hours up to the exam, and two devices agree on the scores. */
 var vm = require("vm"), fs = require("fs"), path = require("path");
 var ctx = { console: console }; vm.createContext(ctx);
-["src/ease.js", "sb/lang.js", "sb/core.js", "sb/s63_drills.js", "sb/s63.js", "sb/s63_course.js"].forEach(function (f) { vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8").replace(/\nif \(typeof module[\s\S]*$/, ""), ctx, { filename: f }); });
+["src/ease.js", "sb/lang.js", "sb/core.js", "sb/checks.js", "sb/s63_drills.js", "sb/s63.js", "sb/s63_course.js"].forEach(function (f) { vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8").replace(/\nif \(typeof module[\s\S]*$/, ""), ctx, { filename: f }); });
 var X = require("../sb/s63.js"), P = require("../sb/planner.js"), H = require("../sb/hubsync.js");
 var n = 0, fails = 0;
 function ok(c, m) { n++; if (!c) { fails++; if (fails < 30) console.log("  FAIL " + m); } }

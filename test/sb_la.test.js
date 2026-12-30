@@ -5,7 +5,7 @@ var vm = require("vm"), fs = require("fs"), path = require("path");
 var katex = require("../school/math340/lib/katex/katex.min.js");
 var ctx = { console: console, Math: Math, Date: Date, String: String, Object: Object, Array: Array, RegExp: RegExp, JSON: JSON, Number: Number, parseFloat: parseFloat, parseInt: parseInt, isFinite: isFinite, Error: Error, Intl: Intl };
 vm.createContext(ctx);
-["lang.js", "core.js", "school.js", "la_drills.js", "la_course1.js", "la_course2.js"].forEach(function (f) {
+["lang.js", "core.js", "checks.js", "school.js", "la_drills.js", "la_course1.js", "la_course2.js"].forEach(function (f) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../sb", f), "utf8").replace(/\nif \(typeof module[\s\S]*$/, ""), ctx, { filename: f });
 });
 var n = 0, fails = 0;

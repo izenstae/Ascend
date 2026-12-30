@@ -205,7 +205,7 @@ function drawPath(box, c) {
 }
 
 /* ---- the reader ---- */
-var SEC_NAME = { proof: "Proof", fig: "Picture", code: "In R", idea: "The idea", formula: "Formula", ex: "Worked examples", warn: "Watch out", key: "Remember", how: "In the drill", tbl: "Reference", board: "Position", verse: "The text", try: "Try one", fx: "Reference cards" };
+var SEC_NAME = { proof: "Proof", fig: "Picture", code: "In R", idea: "The idea", formula: "Formula", ex: "Worked examples", warn: "Watch out", key: "Remember", how: "In the drill", tbl: "Reference", board: "Position", verse: "The text", check: "Check yourself", try: "Try one", fx: "Reference cards" };
 var readerAt = null;   /* a section to open the next lesson at */
 function drawReader(box, c, L) {
   var brief = c.kind === "school" && curHash.split("/")[5] === "short", keep = { rule: 1, key: 1, how: 1 };
@@ -223,6 +223,7 @@ function drawReader(box, c, L) {
   L.blocks.forEach(function (b) { if (brief && !keep[b.t]) { if (b.t !== "ex" || keep.done) return; keep.done = 1; } var n = drawBlock(b, c); if (b.t === "ex") n = fadeExample(n, brief ? 0 : exampleFade(c, L, exN++)); var kind = b.t === "p" ? "idea" : b.t === "rule" ? "formula" : b.t; if (SEC_NAME[kind]) mark(kind, n); text.appendChild(n); });
   var fxs = c.formulas.filter(function (f) { return f.lesson === L.id; });
   if (fxs.length) { var fs = el("div", "fxsec"); fs.innerHTML = '<h3 class="sech">Reference cards</h3>' + fxs.map(function (f) { return fxCard(f, c, false); }).join(""); mark("fx", fs); text.appendChild(fs); }
+  if (L.checks && !steps) mark("check", drawChecks(body, L));
   if (passable(L) && L.mode !== "quiz" && !steps) { var tc = el("div", "trycard"); mark("try", tc); body.appendChild(tc); miniQ(tc, c, L); }
   r.appendChild(body);
   var jump = el("nav", "rjump"); jump.innerHTML = secs.map(function (k) { return '<a href="#sec-' + k + '" data-k="' + k + '">' + SEC_NAME[k] + '</a>'; }).join("");
@@ -301,7 +302,7 @@ function glossify(root, c, lessonId) {
   terms.sort(function (a, b) { return b.t.length - a.t.length; });
   var re = new RegExp("\\b(" + terms.map(function (x) { return x.t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")\\b", "i");
   var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nodes = [], seen = {};
-  while (walker.nextNode()) { var nd = walker.currentNode; if (nd.parentNode.closest(".rule,.keybox,.fx,.how,.board,.verse,table,.trycard,.katex,.proof,svg,h4,code,pre") || nd.nodeValue.indexOf("\\(") >= 0 || nd.nodeValue.indexOf("\\[") >= 0) continue; nodes.push(nd); }
+  while (walker.nextNode()) { var nd = walker.currentNode; if (nd.parentNode.closest(".rule,.keybox,.fx,.how,.board,.verse,table,.trycard,.steps1,.katex,.proof,svg,h4,code,pre") || nd.nodeValue.indexOf("\\(") >= 0 || nd.nodeValue.indexOf("\\[") >= 0) continue; nodes.push(nd); }
   nodes.forEach(function (nd) {
     var m = re.exec(nd.nodeValue); if (!m) return;
     var term = terms.filter(function (x) { return x.t.toLowerCase() === m[1].toLowerCase(); })[0]; if (!term || seen[term.g[0]] || term.g[3] === lessonId) return;

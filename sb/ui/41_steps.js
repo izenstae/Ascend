@@ -61,28 +61,33 @@ function drawSteps(host, c, L, steps) {
       });
       card.appendChild(g);
     }
-    var todo = stepAsks(c, L, s), all = todo.length, ask = el("div", "sask"); if (all) { card.appendChild(ask); one(ask, todo, all, i, true); } else full[i] = 1;
+    var todo = stepAsks(c, L, s), all = todo.length, ask = el("div", "sask"); if (all) { card.appendChild(ask); fwd.classList.remove("nudge"); askRun(ask, todo, all, function () { full[i] = 1; marks(); fwd.classList.add("nudge"); return "That is this card. " + (i + 1 < steps.length ? "On to the next." : "You are ready for the checkpoint."); }, true); } else full[i] = 1;
     marks(); if (!first && box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: "start" });
-  }
-  function one(ask, todo, all, i, quiet) {
-    ask.innerHTML = "";
-    if (!todo.length) { full[i] = 1; marks(); ask.appendChild(el("p", "sdone", "<b>✓</b> That is this card. " + (i + 1 < steps.length ? "On to the next." : "You are ready for the checkpoint."))); fwd.classList.add("nudge"); return; }
-    fwd.classList.remove("nudge");
-    var make = todo[0], Q = make(), top = el("div", "sqh", "<span>" + (all - todo.length + 1) + " of " + all + "</span>"), p = el("div", "sq", Q.question);
-    if (Q.speak) { var play = el("button", "splay", "🔊<span>Hear it</span>"); play.type = "button"; play.onclick = function () { speak(Q.speak.text, Q.speak.lang); }; if (!quiet) speak(Q.speak.text, Q.speak.lang); }
-    var opts = el("div", "opts sopts"), say = el("div", "ssay"); say.setAttribute("aria-live", "polite");
-    Q.options.forEach(function (o) {
-      opts.appendChild(btn(esc(o), "", function () {
-        var ok = o === Q.answer; todo.shift(); if (!ok) todo.push(make);
-        [].forEach.call(opts.children, function (b, k) { b.disabled = true; b.classList.add(Q.options[k] === Q.answer ? "right" : Q.options[k] === o ? "wrong" : "rest"); });
-        var why = (Q.explain || []).filter(Boolean); if (why.length > 1 && why[0] === "<b>" + Q.answer + "</b>") why.shift();
-        say.innerHTML = '<span class="badge ' + (ok ? "ok" : "no") + '">' + (ok ? "Right" : "Not quite") + "</span><p>" + why.slice(0, 2).join(" ") + (ok ? "" : " <i>This one comes back in a moment.</i>") + "</p>";
-        if (Q.speakAfter && (!Q.speak || !ok)) speak(Q.speakAfter.text, Q.speakAfter.lang);
-        var nx = btn(todo.length ? "Next question" : "Finish card", "", function () { one(ask, todo, all, i, false); }); say.appendChild(nx); nx.focus({ preventScroll: true });
-      }));
-    });
-    ask.appendChild(top); ask.appendChild(p); if (play) ask.appendChild(play); ask.appendChild(opts); ask.appendChild(say);
   }
   show(at, true);
   return box;
+}
+/* the questions of a card or a lesson, one at a time; a miss goes to the back of the line. done() says the last line */
+function askRun(ask, todo, all, done, quiet) {
+  ask.innerHTML = "";
+  if (!todo.length) { ask.appendChild(el("p", "sdone", "<b>✓</b> " + done())); return; }
+  var make = todo[0], Q = make(), top = el("div", "sqh", "<span>" + (all - todo.length + 1) + " of " + all + "</span>"), p = el("div", "sq", Q.question);
+  if (Q.speak) { var play = el("button", "splay", "🔊<span>Hear it</span>"); play.type = "button"; play.onclick = function () { speak(Q.speak.text, Q.speak.lang); }; if (!quiet) speak(Q.speak.text, Q.speak.lang); }
+  var opts = el("div", "opts sopts"), say = el("div", "ssay"); say.setAttribute("aria-live", "polite");
+  Q.options.forEach(function (o) {
+    opts.appendChild(btn(esc(o), "", function () {
+      var ok = o === Q.answer; todo.shift(); if (!ok) todo.push(make);
+      [].forEach.call(opts.children, function (b, k) { b.disabled = true; b.classList.add(Q.options[k] === Q.answer ? "right" : Q.options[k] === o ? "wrong" : "rest"); });
+      var why = (Q.explain || []).filter(Boolean); if (why.length > 1 && why[0] === "<b>" + Q.answer + "</b>") why.shift();
+      say.innerHTML = '<span class="badge ' + (ok ? "ok" : "no") + '">' + (ok ? "Right" : "Not quite") + "</span><p>" + why.slice(0, 2).join(" ") + (ok ? "" : " <i>This one comes back in a moment.</i>") + "</p>";
+      if (Q.speakAfter && (!Q.speak || !ok)) speak(Q.speakAfter.text, Q.speakAfter.lang);
+      var nx = btn(todo.length ? "Next question" : "Finish", "", function () { askRun(ask, todo, all, done, false); }); say.appendChild(nx); typeset(say); nx.focus({ preventScroll: true });
+    }));
+  });
+  ask.appendChild(top); ask.appendChild(p); if (play) ask.appendChild(play); ask.appendChild(opts); ask.appendChild(say); typeset(ask);
+}
+/* a lesson without cards: its small questions, under what it says */
+function drawChecks(host, L) {
+  var box = el("section", "steps1 checks1", '<h3 class="sech">Check yourself</h3>'), ask = el("div", "sask"), todo = L.checks.map(function (k) { return function () { return checkQ(k, Math.random); }; });
+  box.appendChild(ask); host.appendChild(box); askRun(ask, todo, todo.length, function () { return "You have the ideas. Now the drill."; }, true); return box;
 }
