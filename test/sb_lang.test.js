@@ -2,7 +2,7 @@
 var vm = require("vm"), fs = require("fs"), path = require("path");
 var ctx = { console: console, Math: Math, Date: Date, String: String, Object: Object, Array: Array, RegExp: RegExp, JSON: JSON, Number: Number, parseFloat: parseFloat, parseInt: parseInt, isFinite: isFinite, Error: Error, Intl: Intl };
 vm.createContext(ctx);
-["lang.js", "core.js", "lang_ease.js", "sv_data.js", "sv_read.js", "sv_more.js", "sv_course.js", "he_data.js", "he_data2.js", "he_words.js", "he_read.js", "he_more.js", "he_course.js", "es_data.js", "es_words.js", "es_read.js", "es_more.js", "es_course.js"].forEach(function (f) {
+["lang.js", "core.js", "lang_ease.js", "sv_data.js", "sv_read.js", "sv_more.js", "sv_sounds.js", "sv_steps.js", "sv_course.js", "he_data.js", "he_data2.js", "he_words.js", "he_read.js", "he_more.js", "he_course.js", "es_data.js", "es_words.js", "es_read.js", "es_more.js", "es_course.js"].forEach(function (f) {
   var src = fs.readFileSync(path.join(__dirname, "../sb", f), "utf8").replace(/\nif \(typeof module[\s\S]*$/, "");
   vm.runInContext(src, ctx, { filename: f });
 });
@@ -46,8 +46,8 @@ var rnd = require("./steady.js").rnd(12345);
       ok(ctx.gradeAnswer(q, q.answer, c.lang).ok, "drill " + m + " right answer grades right");
     }
   });
-  /* rules */
-  c.lessonList.forEach(function (L) { var r = "rule:" + cid + ":" + L.id; if (ctx.ruleOf(L)) ok(ctx.skQuestion(r, {}).kind === "recall", "rule card " + L.id); });
+  /* no "say the rule" cards: a lesson asks small questions about its rule, or nothing */
+  c.lessonList.forEach(function (L) { var r = "rule:" + cid + ":" + L.id; if (ctx.checksOf(L).length) ok(ctx.skQuestion(r, {}).kind === "choice", "small questions " + L.id); else ok(!ctx.skInfo(r), "no rule card " + L.id); });
   var lv0 = ctx.langLevel(c, { skills: {}, progress: {}, plog: {} });
   ok(lv0.name === "A0", cid + " starts at A0, got " + lv0.name);
   var sk = {}; Object.keys(c.words).forEach(function (lid) { c.words[lid].forEach(function (it) { sk[it.id] = { box: 4 }; }); });

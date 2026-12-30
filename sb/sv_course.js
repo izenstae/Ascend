@@ -27,8 +27,8 @@
   function add(L) { LESSONS[L.id] = L; return L; }
 
   /* ---------------- stage 0: sounds ---------------- */
-  add({ id: "sv_alpha", mode: "svletter", pass: 7, of: 10, title: "The nine vowels", sub: "Why Swedish sounds the way it does",
-    gist: "Swedish has 29 letters and nine vowels, each with a long and a short version. Get these right first and everything after is spelled the way it sounds.",
+  add({ id: "sv_alpha", mode: "svletter", pass: 7, of: 10, title: "All nine vowels", sub: "Mixed practice",
+    gist: "You know each vowel on its own. Now tell all nine apart.",
     blocks: [
       { t: "p", x: "Swedish spelling is honest: once you know what each letter does, you can read a word you have never seen and say it right. The whole difficulty sits in nine vowels, three of which do not exist in English, and in a handful of consonant rules. Train the ear first. Most structured courses, Pimsleur among them, start the same way: sounds, then words, then grammar." },
       { t: "tbl", head: ["Letter", "Sound"], rows: SV_LETTERS },
@@ -37,10 +37,10 @@
       { t: "p", x: "Swedish also has a pitch accent: most two-syllable words have either accent 1 (one peak, like English) or accent 2 (two peaks, a rise and fall). It separates anden (the duck) from anden (the spirit), but almost never causes misunderstanding. Imitate the melody of the voice in the drills and it comes with time." },
       { t: "warn", x: "The letter o is the trap: long o is usually 'oo' (bok, sol), but in some words it is å-like (som, kom). The u is not English 'oo': purse the lips hard and say 'ü'." },
       { t: "key", x: "Nine vowels, each long or short. Long before one consonant, short before two. Å = 'more', ä = 'air', ö = rounded 'earn', y = 'ee' with rounded lips, u = pursed 'ü'." },
-      { t: "how", drill: "Letters", ask: "Which sound does this letter make?", steps: ["Match the letter to its description.", "Say it aloud twice: once long, once short."], tip: "Hum the vowel for a full second to feel where the tongue sits." }
+      { t: "how", drill: "Letters", ask: "Which letter do you hear? How does it sound?", steps: ["Say the word aloud.", "Listen for the vowel only."], tip: "Hum the vowel for a full second to feel where the tongue sits." }
     ] });
   add({ id: "sv_pairs", mode: "svpair", pass: 7, of: 10, title: "Long or short", sub: "Minimal pairs by ear",
-    gist: "Tak or tack, vit or vitt: one sound apart, different words. Hearing the difference is a skill, and it is trained in minutes a day.",
+    gist: "Tak is a roof and tack is thanks. Only the length of the vowel differs.",
     blocks: [
       { t: "p", x: "Research on pronunciation training (minimal-pair discrimination, the method Gabriel Wyner builds Fluent Forever around) shows that adults can learn to hear a new contrast in a few hundred quick trials with immediate feedback. That is this drill. The device says one of two words; you pick the spelling." },
       { t: "tbl", head: ["Long vowel", "Short vowel", "Meanings"], rows: SV_PAIRS },
@@ -48,15 +48,15 @@
       { t: "key", x: "Hear the length, not just the letters: short vowels are clipped and the consonant after them is held longer." },
       { t: "how", drill: "Long or short", ask: "Which word did you hear?", steps: ["Play the word (or read the clue).", "Choose the spelling.", "Say both words aloud, exaggerating the difference."], tip: "Hold the consonant after a short vowel: tack is 'tak-k'." }
     ] });
-  add({ id: "sv_cons", mode: "svsound", pass: 7, of: 10, title: "Soft and hard: k, g, sk and the sj-sound", sub: "The consonant rules",
-    gist: "Before e, i, y, ä, ö the letters k, g and sk go soft. That one rule explains kök, göra, sju and skjorta.",
+  add({ id: "sv_cons", mode: "svsound", pass: 7, of: 10, title: "All the consonant sounds", sub: "Mixed practice",
+    gist: "K, G, SK and the rest, mixed, once you have met each one.",
     blocks: [
       { t: "p", x: "Swedish has two famous sounds. The tj-sound (as in kjol, kyrka, tjugo) is close to English 'sh' said with the tongue tip down, like 'ch' in German ich. The sj-sound (sju, sked, station) has no English equivalent: a breathy 'hw' made far back, as if blowing on cold hands. Both are triggered by spelling rules you can learn in a minute." },
       { t: "tbl", head: ["Spelling", "Before a, o, u, å (hard)", "Before e, i, y, ä, ö (soft)"], rows: [["k", "k: kaffe, katt, kort", "tj-sound: kök, kyrka, kille"], ["g", "g: gå, gul, god", "j-sound: ge, gärna, göra"], ["sk", "sk: skola, skåp", "sj-sound: sked, skida, skön"], ["kj, tj", "", "tj-sound always: kjol, tjugo"], ["sj, skj, stj, sch, -tion", "", "sj-sound always: sju, skjorta, stjärna, station"], ["dj, lj, hj, gj", "", "the first letter is silent: djur, ljus, hjärta, gjorde"]] },
       { t: "rule", x: "soft vowels: e, i, y, ä, ö\nk → tj   g → j   sk → sj   before a soft vowel", note: "Loanwords often keep the hard sound (gitarr, ketchup, skeptisk); kille follows the rule, and so does kö, from French queue: 'tjö'." },
       { t: "p", x: "Two more: r before s, t, d, n, l merges into a retroflex (fors sounds like 'fosh', bort like 'bawt' with a curled tongue), and in everyday speech a final -g is often dropped (jag sounds like 'ja', dag like 'da'); after l or r it sounds like j (älg, berg)." },
       { t: "key", x: "Soft vowels e i y ä ö make k→tj, g→j, sk→sj. sj/skj/stj/-tion are always the sj-sound. dj/lj/hj/gj drop the first letter." },
-      { t: "how", drill: "Sound rules", ask: "How is the first consonant of this word pronounced?", steps: ["Look at the vowel after the consonant.", "Soft vowel: pick the soft sound; otherwise hard.", "Watch for the always-soft clusters and the silent first letters."], tip: "Say the word before you answer. The rule should become a reflex of the mouth, not of the eye." }
+      { t: "how", drill: "Sound rules", ask: "How does it sound?", steps: ["Look at the vowel after the consonant.", "Soft vowel: pick the soft sound; otherwise hard.", "Watch for the always-soft clusters and the silent first letters."], tip: "Say the word before you answer. The rule should become a reflex of the mouth, not of the eye." }
     ] });
 
   /* ---------------- stage 1: first words ---------------- */
@@ -291,17 +291,20 @@
   /* ---------------- the path ---------------- */
   /* the grammar between the core and B2, from sv_more.js */
   SV_MORE.lessons.forEach(add);
+  /* the sounds, one letter at a time, from sv_sounds.js, and the grammar lessons in steps, from sv_steps.js */
+  SV_SOUNDLAB.lessons.forEach(add);
+  Object.keys(SV_STEPS).forEach(function (id) { LESSONS[id].steps = SV_STEPS[id]; });
 
   /* reading, writing and conversation start as soon as the present tense is in place, and later stages have their own readers */
   var PATH = [
-    { title: "Sounds", sub: "Train the ear first", blurb: "The nine vowels, long and short, and the consonant rules that make Swedish spelling honest.", ids: ["sv_alpha", "sv_pairs", "sv_cons"] },
+    { title: "Sounds", sub: "Train the ear first", blurb: "Hear one sound at a time, from nothing: the vowels, long and short, then the letters that change their sound.", ids: ["sv_s1", "sv_s2", "sv_s3", "sv_alpha", "sv_pairs", "sv_s4", "sv_s5", "sv_s6", "sv_s7", "sv_s8", "sv_cons"] },
     { title: "First words", sub: "The words in every sentence", blurb: "Pronouns, the core verbs, numbers, time, the first nouns, and the prepositions and little words in every sentence, each on its own schedule.", ids: ["sv_v1", "sv_verbs", "sv_num", "sv_v3", "sv_v4", "sv_v15", "sv_v16"] },
-    { title: "Grammar core", sub: "Gender, forms, verb second", blurb: "The machinery: en/ett, noun forms, the four verb groups and the verbs that run sentences, verb-second order, questions, negation, adjectives and agreement, 'the red car', pronouns.", ids: ["sv_gender", "sv_nouns", "sv_pres", "sv_v17", "sv_v2", "sv_qn", "sv_v18", "sv_adj", "sv_defadj", "sv_pron"] },
+    { title: "Grammar core", sub: "Gender, forms, verb second", blurb: "The machinery: en/ett, noun forms, the four verb groups and the verbs that run sentences, verb-second order, questions, negation, colours, adjectives and agreement, 'the red car', pronouns.", ids: ["sv_gender", "sv_nouns", "sv_pres", "sv_v17", "sv_v2", "sv_qn", "sv_v18", "sv_v22", "sv_adj", "sv_defadj", "sv_pron"] },
     { title: "First conversations", sub: "Use it now", blurb: "Everything so far, put to work: the first reader, dictation, writing and conversation. The sentences stay at your level and get harder as you do.", ids: ["sv_conv", "sv_r1", "sv_dict", "sv_write", "sv_shadow"] },
     { title: "Everyday life", sub: "Past five hundred words", blurb: "The core abstract nouns, adverbs and set phrases, food, daily life, the city, work and the body, with comparison, commands and the reflexive verbs.", ids: ["sv_v19", "sv_v20", "sv_comp", "sv_v21", "sv_v5", "sv_imp", "sv_v6", "sv_v7", "sv_refl", "sv_v8", "sv_v9", "sv_r7"] },
-    { title: "Telling what happened", sub: "Past, future, BIFF", blurb: "The two pasts, the futures and modals, subordinate word order and particle verbs, with feelings, nature and three readers.", ids: ["sv_past", "sv_r2", "sv_v10", "sv_mod", "sv_v11", "sv_biff", "sv_r3", "sv_part", "sv_r8"] },
-    { title: "Joining ideas", sub: "Passive, conditions, relatives", blurb: "The -s passive, 'if I had, I would', som, vars and där, connectors, idioms, society, and three readers.", ids: ["sv_v12", "sv_pass", "sv_v13", "sv_som", "sv_r4", "sv_cond", "sv_v14", "sv_r5", "sv_r9"] },
-    { title: "Toward a thousand words", sub: "From 600 to over 1,100", blurb: "Sixteen more sets: colours and order, the strong verbs, describing people and things, the calendar, home, town, health, money, the news, nature, feelings and argument, then two B2 readers.", ids: ["sv_v22", "sv_v23", "sv_v24", "sv_v25", "sv_v26", "sv_v27", "sv_v28", "sv_v29", "sv_v30", "sv_v31", "sv_v32", "sv_v33", "sv_v34", "sv_v35", "sv_v36", "sv_v37", "sv_r6", "sv_r10"] },
+    { title: "Telling what happened", sub: "Past, future, BIFF", blurb: "The two pasts, the futures and modals, connectors, subordinate word order and particle verbs, with feelings, nature and three readers.", ids: ["sv_past", "sv_r2", "sv_v10", "sv_mod", "sv_v11", "sv_v13", "sv_biff", "sv_r3", "sv_part", "sv_r8"] },
+    { title: "Joining ideas", sub: "Passive, conditions, relatives", blurb: "The -s passive, 'if I had, I would', som, vars and där, idioms, society, and three readers.", ids: ["sv_v12", "sv_pass", "sv_som", "sv_r4", "sv_cond", "sv_v14", "sv_r5", "sv_r9"] },
+    { title: "Toward a thousand words", sub: "From 600 to over 1,100", blurb: "Fifteen more sets: the strong verbs, describing people and things, the calendar, home, town, health, money, the news, nature, feelings and argument, then two B2 readers.", ids: ["sv_v23", "sv_v24", "sv_v25", "sv_v26", "sv_v27", "sv_v28", "sv_v29", "sv_v30", "sv_v31", "sv_v32", "sv_v33", "sv_v34", "sv_v35", "sv_v36", "sv_v37", "sv_r6", "sv_r10"] },
     { title: "Past B2", sub: "Whole texts, C1 and up", blurb: "Two essays, one to read and one to hear, and the opening of Nils Holgersson. With these, the debate in Apply.", ids: ["sv_r11", "sv_r12", "sv_r13"] },
     { title: "The pro path", sub: "B1 to native", blurb: "Hours, sources, tandem speaking, and how the level model tracks the part the drills cannot do.", ids: ["sv_pro"] }
   ];
@@ -432,19 +435,11 @@
       explain: ["<b>" + r[k] + "</b>", "Present: " + r[0] + " · Past: " + r[1] + " · Perfect: " + r[2] + " · Future: " + r[3]], speakAfter: tts(r[k], ctx.caps) };
   }
   var DRILLS = {
-    svletter: { name: "Letters", target: 6, gen: function (ctx) {
-      var row = pick(SV_LETTERS, ctx.rnd);
-      return { kind: "choice", question: "Which sound does <b class='tw'>" + row[0] + "</b> make?", options: lgOptions(row[1], SV_LETTERS.map(function (r) { return r[1]; }), 3, ctx.rnd, "sv"), answer: row[1], target: 6, explain: ["<b>" + row[0] + "</b>: " + row[1]], speakAfter: tts(row[0], ctx.caps) };
-    } },
     svpair: { name: "Long or short", target: 6, gen: function (ctx) {
       var p = pick(SV_PAIRS, ctx.rnd), which = ctx.rnd() < 0.5 ? 0 : 1, word = p[which];
       var expl = ["<b>" + p[0] + "</b> (long vowel) / <b>" + p[1] + "</b> (short vowel): " + p[2]];
       if (ctx.caps && ctx.caps.tts && !(ctx.caps.clip && p[3])) return { kind: "choice", question: "Listen. Which word did you hear?", options: [p[0], p[1]], answer: word, target: 6, explain: expl, speak: { text: word, lang: "sv-SE" }, hideText: true };
       return { kind: "choice", question: "Which spelling has the <b>" + (which ? "short" : "long") + "</b> vowel? (" + p[2] + ")", options: [p[0], p[1]], answer: word, target: 6, explain: expl };
-    } },
-    svsound: { name: "Sound rules", target: 6, gen: function (ctx) {
-      var row = pick(SV_SOUNDS, ctx.rnd), opts = lgOptions(row[1], SV_SOUND_RULES, 3, ctx.rnd, "sv");
-      return { kind: "choice", question: "How is the first consonant of <b class='tw'>" + row[0] + "</b> (" + row[2] + ") pronounced?", options: opts, answer: row[1], target: 6, explain: ["<b>" + row[0] + "</b>: " + row[1] + ". Look at the vowel after it: e, i, y, ä, ö soften k, g and sk."], speakAfter: tts(row[0], ctx.caps) };
     } },
     svnum: { name: "Numbers", target: 9, gen: function (ctx) {
       var n = ctx.rnd() < 0.4 ? (ctx.rnd() * 21) | 0 : ctx.rnd() < 0.7 ? 20 + ((ctx.rnd() * 80) | 0) : 100 + ((ctx.rnd() * 900) | 0);
@@ -493,7 +488,7 @@
     svdict: { name: "Dictation", target: 20, gen: function (ctx) {
       var r = pick(SV_DICTATION, ctx.rnd);
       /* a third of the time, a sentence nobody has heard before */
-      if (ctx.rnd() < 0.35) { var c = clause(ctx.rnd), f = ctx.rnd() < 0.5 ? adverbs("now", ctx.rnd) : null; r = [f ? sent(invC(c, "pres", f[0], ctx.rnd() < 0.3 ? "inte" : "")) : sent(mainC(c, ctx.rnd() < 0.5 ? "past" : "pres", ctx.rnd() < 0.3 ? "inte" : "")), "A2"]; }
+      if (ctx.rnd() < 0.35) { var c = clause(ctx.rnd), f = ctx.rnd() < 0.5 ? adverbs("now", ctx.rnd) : null; var t = !f && ctx.rnd() < 0.5 ? "past" : "pres"; r = [f ? sent(invC(c, t, f[0], ctx.rnd() < 0.3 ? "inte" : "")) : sent(mainC(c, t, ctx.rnd() < 0.3 ? "inte" : "")), t === "past" ? "A2" : "A1"]; }
       return { kind: "text", question: "Type what you " + (ctx.caps && ctx.caps.tts ? "hear" : "read, after it hides") + ". <small>(" + r[1] + ")</small>", answer: r[0], accept: [r[0]], target: 20, lenient: true, explain: ["<b>" + r[0] + "</b>"], speak: tts(r[0], ctx.caps), flash: !(ctx.caps && ctx.caps.tts) ? r[0] : null, hideText: true };
     } },
     svwrite: { name: "Writing", target: 20, gen: function (ctx) {
@@ -558,13 +553,28 @@
 
   var RANKS = [{ xp: 0, name: "Nybörjare" }, { xp: 300, name: "Elev" }, { xp: 1000, name: "Pratare" }, { xp: 2500, name: "Läsare" }, { xp: 5000, name: "Talare" }, { xp: 9000, name: "Flytande" }, { xp: 15000, name: "Infödd" }, { xp: 25000, name: "Mästare" }];
 
-  Object.assign(DRILLS, SV_MORE.drills);
+  Object.assign(DRILLS, SV_MORE.drills, SV_SOUNDLAB.drills);
+  /* which other forms of a word a lesson teaches: [word, lesson that owns the form, forms] */
+  var FORMS = [].concat(
+    SV_GEN.verbs.map(function (v) { return [v.inf, "", [v.pres]]; }), SV_GEN.verbs.map(function (v) { return [v.inf, "sv_past", [v.past, v.sup]]; }),
+    SV_GEN.verbs.filter(function (v) { return v.pass; }).map(function (v) { return [v.inf, "sv_pass", v.pass.concat(v.sup + "s")]; }),
+    SV_VERBS.rows.map(function (r) { return [r[0], "", [r[1]]]; }), SV_VERBS.rows.map(function (r) { return [r[0], "sv_past", r[2].split(" / ").concat(r[3])]; }),
+    SV_NOUNS.rows.map(function (r) { return [r[0].replace(/^(en|ett) /, ""), "", r.slice(1, 4)]; }), SV_ADJ.rows.map(function (r) { return [r[0], "", r.slice(1, 3)]; }));
   registerCourse({
-    id: "sv", name: "Swedish", short: "SV", glyph: "Sv", kind: "lang", lang: "sv", color: "#5B8CC4",
+    id: "sv", forms: FORMS, wordSteps: true, name: "Swedish", short: "SV", glyph: "Sv", kind: "lang", lang: "sv", color: "#5B8CC4",
     tagline: "Reading, writing, listening and speaking, from the alphabet to native.",
     blurb: "Sounds first, then the thousand words that matter, then the grammar that holds them, then output under pressure: scripted conversations, dictation, translation, and a logged immersion programme to the C levels.",
     path: PATH, lessons: LESSONS, drills: DRILLS, vocab: V, formulas: FORMULAS, glossary: GLOSSARY, reading: READING, ranks: RANKS,
     dialogues: SV_DIALOGUES, readings: SV_READINGS, need: 700,
     apply: [{ id: "conv", label: "Conversation", blurb: "Ten scenarios, graded turn by turn", min: 12 }, { id: "listen", label: "Dictation", blurb: "Hear it, write it", min: 8 }, { id: "write", label: "Writing", blurb: "Translate into Swedish", min: 8 }, { id: "log", label: "Immersion log", blurb: "Log native input and output", min: 0 }]
+  });
+  /* a reader's word list also explains the words in it that the course teaches later on */
+  var SV = COURSES.sv, at = lgFirsts(SV), means = {};
+  Object.keys(V).forEach(function (k) { V[k].forEach(function (r) { lgNorm(r[0] + " " + r[3], "sv").split(/[ ,\/]+/).forEach(function (w) { if (w && !means[w]) means[w] = r[0] === w ? r[1] : r[1] + " (" + r[0] + ")"; }); }); });
+  FORMS.forEach(function (f) { f[2].forEach(function (w) { if (!means[w] && means[f[0]]) means[w] = means[f[0]] + " (" + f[0] + ")"; }); });
+  SV.lessonList.forEach(function (L, i) {
+    if (!L.reading) return;
+    var T = L.blocks.filter(function (b) { return b.t === "tbl"; })[0], has = lgNorm(T.rows.map(function (r) { return r[0]; }).join(" "), "sv").split(" ");
+    T.rows = T.rows.concat(lgDistinct(lgNorm(L.reading.text.join(" "), "sv").split(" "), function (w) { return w; }).filter(function (w) { return at[w] > i && has.indexOf(w) < 0 && means[w]; }).map(function (w) { return [w, means[w]]; }));
   });
 })();

@@ -1,7 +1,7 @@
 /* The quant course: every lesson has its drill, every drill has its steps, and the answers agree with brute force. */
 var vm = require("vm"), fs = require("fs"), path = require("path");
 var ctx = { console: console }; vm.createContext(ctx);
-["src/ease.js", "sb/lang.js", "sb/core.js", "sb/quant.js", "sb/quant_drills.js", "sb/quant_course.js"].forEach(function (f) { vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8").replace(/\nif \(typeof module[\s\S]*$/, ""), ctx, { filename: f }); });
+["src/ease.js", "sb/lang.js", "sb/core.js", "sb/checks.js", "sb/quant.js", "sb/quant_drills.js", "sb/quant_course.js"].forEach(function (f) { vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8").replace(/\nif \(typeof module[\s\S]*$/, ""), ctx, { filename: f }); });
 var n = 0, fails = 0;
 function ok(c, m) { n++; if (!c) { fails++; if (fails < 30) console.log("  FAIL " + m); } }
 var rnd = require("./steady.js").rnd(1711), c = ctx.COURSES.quant, D = ctx.QF_DRILLS;

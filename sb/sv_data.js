@@ -1364,14 +1364,6 @@ var SV_GEN = {
 };
 
 /* pronunciation rules: [word, rule, meaning] */
-var SV_SOUND_RULES = ["hard k", "soft k (tj-sound)", "hard g", "soft g (j-sound)", "hard sk", "sj-sound", "silent first letter"];
-var SV_SOUNDS = [
-  ["kaffe", "hard k", "coffee"], ["kök", "soft k (tj-sound)", "kitchen"], ["kyrka", "soft k (tj-sound)", "church"], ["kille", "soft k (tj-sound)", "guy"], ["kär", "soft k (tj-sound)", "in love"], ["katt", "hard k", "cat"], ["kort", "hard k", "short"],
-  ["gå", "hard g", "go"], ["ge", "soft g (j-sound)", "give"], ["gärna", "soft g (j-sound)", "gladly"], ["göra", "soft g (j-sound)", "do"], ["gul", "hard g", "yellow"], ["gymnastik", "soft g (j-sound)", "gymnastics"], ["god", "hard g", "good"],
-  ["skola", "hard sk", "school"], ["sked", "sj-sound", "spoon"], ["skida", "sj-sound", "ski"], ["skjorta", "sj-sound", "shirt"], ["stjärna", "sj-sound", "star"], ["sju", "sj-sound", "seven"], ["skynda", "sj-sound", "hurry"], ["skåp", "hard sk", "cupboard"],
-  ["tjugo", "soft k (tj-sound)", "twenty"], ["kjol", "soft k (tj-sound)", "skirt"], ["djur", "silent first letter", "animal"], ["ljus", "silent first letter", "light"], ["hjärta", "silent first letter", "heart"], ["gjorde", "silent first letter", "did"],
-  ["station", "sj-sound", "station"], ["människa", "sj-sound", "human"], ["sjuk", "sj-sound", "ill"], ["skön", "sj-sound", "pleasant"], ["kall", "hard k", "cold"], ["köpa", "soft k (tj-sound)", "buy"]
-];
 /* minimal pairs: [long vowel word, short vowel word, meaning of each] */
 /* [long, short, meanings, 1 when the two recordings sound too alike to ask which was heard] */
 var SV_PAIRS = [
@@ -1490,5 +1482,5 @@ var SV_WRITING = [
 
 if (typeof module !== "undefined") module.exports = {
   SV_VOCAB: SV_VOCAB, SV_NOUNS: SV_NOUNS, SV_GENDER: SV_GENDER, SV_VERBS: SV_VERBS, SV_ADJ: SV_ADJ, SV_PRON: SV_PRON, SV_V2: SV_V2, SV_BIFF: SV_BIFF, SV_QN: SV_QN, SV_TENSE: SV_TENSE, SV_PASSIVE: SV_PASSIVE, SV_GEN: SV_GEN,
-  SV_SOUND_RULES: SV_SOUND_RULES, SV_SOUNDS: SV_SOUNDS, SV_PAIRS: SV_PAIRS, SV_LETTERS: SV_LETTERS, SV_DIALOGUES: SV_DIALOGUES, SV_READINGS: SV_READINGS, SV_DICTATION: SV_DICTATION, SV_WRITING: SV_WRITING
+  SV_PAIRS: SV_PAIRS, SV_LETTERS: SV_LETTERS, SV_DIALOGUES: SV_DIALOGUES, SV_READINGS: SV_READINGS, SV_DICTATION: SV_DICTATION, SV_WRITING: SV_WRITING
 };

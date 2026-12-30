@@ -18,7 +18,7 @@ function weekItems(key, days) {
   var out = [], native = {}; SCHOOL_COURSES.forEach(function (sc) { if (sc.native) native[sc.native] = "school:" + sc.id; });
   function add(skill, s, target, kind, f) { var d = weekDay(s.due || 0, key); if (d >= days) return; var x = weekItem(s, target, kind, f, days); x.skill = skill; x.day = Math.max(-60, d); out.push(x); }
   allSkillIds().forEach(function (id) { var i = skInfo(id); add(native[i.course] || i.course, skills[id], i.target, i.kind, paceFactor(HUB.pace, i.course + ":review")); });
-  try { var sk = (JSON.parse(STORE.get(POKER_KEYS.course) || "null") || {}).skills || {}, pf = paceFactor(HUB.pace, "poker:review"); Object.keys(sk).forEach(function (id) { add("poker", sk[id], 15, id.indexOf("rule:") === 0 ? "rule" : "drill", pf); }); } catch (e) {}
+  try { var sk = (JSON.parse(STORE.get(POKER_KEYS.course) || "null") || {}).skills || {}, pf = paceFactor(HUB.pace, "poker:review"); Object.keys(sk).filter(pokerSkill).forEach(function (id) { add("poker", sk[id], 15, "drill", pf); }); } catch (e) {}
   var R = pmRecall(PM, key).all, each = pmRecallEach();
   Object.keys(R).forEach(function (k) { var c = PM.cards[k], b = PM.books[c.b]; if (!b || b.del || !c.q.trim()) return; var d = Math.round((plKeyDate(R[k].due) - plKeyDate(key)) / SRS_DAY); if (d < days) out.push({ skill: "polymath", day: d, min: each, next: null }); });
   return out;

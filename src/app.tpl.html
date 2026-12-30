@@ -639,7 +639,6 @@ table.labTbl tr.bluff td:first-child{color:var(--bone); opacity:.85}
 .easehint{font:inherit; font-weight:650; min-height:44px; padding:6px 14px; border:0; border-radius:4px; background:var(--ez); color:var(--ez-on); cursor:pointer} .easehelp p+.easehint{margin-top:10px} .easehelp:has(> .easehint:first-child){background:none; padding:0}
 .easeline{margin:10px 0; padding:12px 16px; border-radius:4px; background:var(--ez-soft); color:var(--ez-ink)} .easeline.up{background:var(--ez); color:var(--ez-on); animation:easepopin .5s cubic-bezier(.3,1.7,.5,1)} @keyframes easepopin{from{transform:scale(.85); opacity:0}}
 @media(prefers-reduced-motion:reduce){ .ease button.pop:before,.easeline.up{animation:none} }
-.recall{font-family:var(--sans); font-size:15px; line-height:1.6; color:var(--bone); border-left:3px solid var(--gold); padding:10px 14px; margin-top:12px; background:var(--raise); border-radius:0 4px 4px 0}
 
 .savetag{font-size:12px; color:var(--dim)}
 .savetag i{font-style:normal; color:var(--faint)}
@@ -1358,12 +1357,11 @@ table.tbl{font-size:15px} table.tbl th{font-size:13px; font-weight:650; color:va
       <details class="howsrs">
       <summary>How the schedule makes it stick</summary>
       <ol>
-        <li><b>Spacing.</b> Every skill sits in a box. It only climbs a box on a day it is due: three different problems for a drill, one unaided recall for a rule. A missed problem counts as one of the three, but the last has to be right. The gaps grow: 1, 3, 7, 16, 35, 80, 180 days. Cramming a skill that is not due keeps it warm but never moves it up. Remembering across a gap is what makes it permanent.</li>
+        <li><b>Spacing.</b> Every skill sits in a box. It only climbs a box on a day it is due: three different problems. A missed problem counts as one of the three, but the last has to be right. The gaps grow: 1, 3, 7, 16, 35, 80, 180 days. Cramming a skill that is not due keeps it warm but never moves it up. Remembering across a gap is what makes it permanent.</li>
         <li><b>Right first, then fast.</b> A slow right answer is a right answer: it counts and never sets you back. Speed is scored apart. From box 5 up it matters: the clock goal, which tightens 6% per box, has to be met to climb the last boxes, because second nature means you stop computing and just know.</li>
         <li><b>Hints.</b> A right answer with a hint finishes the day's review, but the gap to the next one stays the same.</li>
         <li><b>Misses come back.</b> A wrong answer drops the skill one box, makes it due now, and puts it back in front of you two questions later, while the explanation is still fresh.</li>
         <li><b>Interleaving.</b> Sessions mix skills and never ask the same one twice running when there is a choice. Mixed practice feels harder and sticks far better, and it trains the thing you need at a table: recognising which tool the spot calls for.</li>
-        <li><b>Recall.</b> Passing a lesson puts its &ldquo;Commit this&rdquo; rule on the same schedule. Say the rule out loud before you reveal it, then grade yourself honestly.</li>
         <li><b>Little and often.</b> Fifteen or twenty minutes a day beats three hours on a Sunday. Clear the due list daily; the hours compound because nothing you have learned is allowed to decay.</li>
       </ol>
     </details>
@@ -1516,15 +1514,14 @@ var sess = null;                 /* a Train session, while one runs */
 var freeCtx = { last:null, retry:[] };
 var doneAt = 0;                  /* when the last answer landed, so reading the solution counts as training */
 
-var RULES = {}, LESSON_OF = {};
+var LESSON_OF = {};
 LESSONS.forEach(function(L){
   if(L.mode === "none") return;
   if(MODE_META[L.mode] && !LESSON_OF[L.mode]) LESSON_OF[L.mode] = L;
-  var k = L.blocks.filter(function(b){ return b.t === "key"; })[0];
-  if(k) RULES["rule:" + L.id] = { lesson:L, x:k.x };
 });
-function isSkill(id){ return !!(MODE_META[id] || RULES[id]); }
-function skillName(id){ return RULES[id] ? "Recall: " + RULES[id].lesson.title : MODE_META[id]; }
+/* an old "say the rule" card (rule:<lesson>) is no longer a skill: its record stays saved and asks for nothing */
+function isSkill(id){ return !!MODE_META[id]; }
+function skillName(id){ return MODE_META[id]; }
 function skillOf(id){ return skills[id] || (skills[id] = srsNew()); }
 function logDay(secs, n, ok){
   var k = srsDayKey(Date.now());
@@ -1696,10 +1693,6 @@ function trophyPanel(){
     '</ol></details></div>';
 }
 
-function ruleCard(id){
-  return { kind:"recall", target:20, options:["Had it","Missed it"], answer:"Had it", math:[], bar:null,
-    question:"Recall the rule from \u201c" + RULES[id].lesson.title + "\u201d. Say it out loud, then reveal it." };
-}
 function fmtIn(ms){
   if(ms <= 0) return "due";
   var h = ms / 36e5;
@@ -1812,11 +1805,11 @@ function next(){
     mode = srsPick(sess ? sess.pool : ORDER.filter(function(m){ return active[m]; }), skills, now, ctx);
     ctx.last = mode;
   }
-  q = RULES[mode] ? ruleCard(mode) : srsFresh(askedSeen, function(){ return easeDrill(mode, easeAt(mode)); }, function(){ return mode; });   /* never a problem asked lately */
+  q = srsFresh(askedSeen, function(){ return easeDrill(mode, easeAt(mode)); }, function(){ return mode; });   /* never a problem asked lately */
   q.mode = mode;
   q.goal = srsGoal(q.target, skills[mode] ? skills[mode].box : 0);
 
-  $("eyebrow").textContent = (RULES[mode] ? "Recall" : MODE_META[mode]) + " \u00b7 " + srsLevel(skills[mode]);
+  $("eyebrow").textContent = MODE_META[mode] + " \u00b7 " + srsLevel(skills[mode]);
   $("reveal").hidden = true;
   $("decay").style.width = "0%";
   $("decay").classList.remove("over");
@@ -1866,14 +1859,6 @@ function seat(label, cards, blanks){
 function optCls(v){ return "act" + (/^(call|fold)$/i.test(v) ? " " + v.toLowerCase() : ""); }
 function buildControls(){
   var c = $("controls"); c.innerHTML = "";
-  if(q.kind === "recall"){
-    var sh = el("button","act","Show the rule"); sh.type = "button";
-    sh.onclick = showRule;
-    c.appendChild(sh);
-    quietFocus(sh);
-    $("hint").textContent = "Retrieve it before you look. Enter or Space reveals.";
-    return;
-  }
   if(q.kind === "choice"){
     var opts = q.options || ["CALL","FOLD"];
     var grid = el("div","opts"), cf = opts.length === 2 && opts[0] === "CALL"; c.appendChild(grid);
@@ -1906,28 +1891,12 @@ function buildControls(){
   }
 }
 
-/* recall cards: the clock stops at the reveal, then you grade yourself */
-function showRule(){
-  if(!q || q.kind !== "recall" || q.shown || answered) return;
-  q.shown = (performance.now() - t0) / 1000;
-  cancelAnimationFrame(raf);
-  $("ask").appendChild(el("div","recall", RULES[q.mode].x));
-  var c = $("controls"); c.innerHTML = "";
-  q.options.forEach(function(v){
-    var b = el("button","act", v); b.type = "button";
-    b.onclick = function(){ submit(v); };
-    c.appendChild(b);
-  });
-  $("hint").textContent = "Had it means the substance, not the wording. Keys 1 and 2 work too.";
-}
-
 /* ---- grading ---- */
 function submit(raw){
   if(answered || !q) return;
-  if(q.kind === "recall" && !q.shown) return;
-  var secs = q.kind === "recall" ? q.shown : (performance.now() - t0) / 1000;
+  var secs = (performance.now() - t0) / 1000;
   var ok, said;
-  if(q.kind === "choice" || q.kind === "recall"){
+  if(q.kind === "choice"){
     said = raw;
     ok = raw === q.answer;
   } else {
@@ -1939,13 +1908,11 @@ function submit(raw){
   answered = true;
   cancelAnimationFrame(raf);
 
-  if(!RULES[q.mode]){
-    stats.n++; stats.time += secs;
-    stats.mode[q.mode].n++;
-    if(ok){ stats.correct++; stats.streak++; stats.mode[q.mode].correct++; if(stats.streak > stats.best) stats.best = stats.streak; }
-    else stats.streak = 0;
-    if(ok && secs <= q.goal) stats.clean++;
-  }
+  stats.n++; stats.time += secs;
+  stats.mode[q.mode].n++;
+  if(ok){ stats.correct++; stats.streak++; stats.mode[q.mode].correct++; if(stats.streak > stats.best) stats.best = stats.streak; }
+  else stats.streak = 0;
+  if(ok && secs <= q.goal) stats.clean++;
 
   var sk = skillOf(q.mode);
   var wasDue = Date.now() >= sk.due;
@@ -1957,14 +1924,14 @@ function submit(raw){
   $("help").querySelectorAll("button").forEach(function(b){ b.disabled = true; });
   if(q.tier && !(cp && cp.placement)){ if(easeWant[q.mode]) easeSet(sk, easeWant[q.mode]); q.step = easeRecord(sk, ok, q.helped, q.tier); delete easeWant[q.mode]; }
   logReview(q.mode, { box: sk.box, last: sk.last }, ok, secs, q.helped);
-  var kind = RULES[q.mode] ? "rule" : "drill";
-  q.res = srsRecord(sk, ok, secs, q.target, Date.now(), { kind: kind, hint: q.helped, gate: kind === "drill" });
+  var kind = "drill";
+  q.res = srsRecord(sk, ok, secs, q.target, Date.now(), { kind: kind, hint: q.helped, gate: true });
   logDay(Math.min(secs, q.target * 3 + 20), 1, ok ? 1 : 0);
-  q.xp = gmAnswer(q.mode, wasDue, ok, secs <= q.goal, q.kind === "recall", q.res.ev === "up" ? q.res.box : 0);
+  q.xp = gmAnswer(q.mode, wasDue, ok, secs <= q.goal, false, q.res.ev === "up" ? q.res.box : 0);
   doneAt = Date.now();
   if(!cp){ if(!ok) srsQueueRetry(sess ? sess.ctx : freeCtx, q.mode); else srsAgain(sess ? sess.ctx : freeCtx, q.mode, q.res, kind); }
 
-  if(q.kind !== "recall" && gstate.conf !== false){
+  if(gstate.conf !== false){
     q.confPending = { ok: ok, said: said, secs: secs };
     askConfidence();
   } else drawReveal(ok, said, secs);
@@ -2006,7 +1973,7 @@ function gmCalibrated(){ var c = gstate.calib && gstate.calib.s; return !!(c && 
 /* what the answer did to the schedule, in one line */
 function srsLine(){
   var r = q.res, s = skills[q.mode], d = el("div","srsline " + r.ev);
-  var fact = !!RULES[q.mode], when = r.days === 1 ? "tomorrow" : "in " + r.days + " days";
+  var when = r.days === 1 ? "tomorrow" : "in " + r.days + " days";
   if(r.ev === "up")
     d.innerHTML = "<b>Up to " + srsLevel(s) + ", box " + r.box + ".</b> Next review " + when + ".";
   else if(r.ev === "miss")
@@ -2021,8 +1988,6 @@ function srsLine(){
     d.innerHTML = "<b>Still automatic.</b> Back " + when + ".";
   else if(r.early)
     d.innerHTML = "Right. Not due for <b>" + fmtIn(s.due - Date.now()) + "</b>; this keeps it warm, the review moves it up.";
-  else if(fact)
-    d.innerHTML = "Right. New, so <b>once more</b> after a couple of others.";
   else
     d.innerHTML = "Right. <b>Problem " + r.run + " of " + r.need + "</b> in today's review.";
   return d;
@@ -2122,9 +2087,8 @@ function drawReveal(ok, said, secs){
   var r = $("reveal"); r.innerHTML = ""; r.hidden = false;
 
   var v = el("div","verdict");
-  var rc = q.kind === "recall";
-  v.appendChild(el("span","badge " + (ok ? "ok" : "no"), rc ? (ok ? "Had it" : "Missed") : (ok ? "Correct" : "Off")));
-  if(!rc) v.appendChild(el("span","said","Answer <b>" + fmtAns() + "</b> &nbsp;&middot;&nbsp; you said " + fmtSaid(said)));
+  v.appendChild(el("span","badge " + (ok ? "ok" : "no"), ok ? "Correct" : "Off"));
+  v.appendChild(el("span","said","Answer <b>" + fmtAns() + "</b> &nbsp;&middot;&nbsp; you said " + fmtSaid(said)));
   var fast = secs <= q.goal;
   v.appendChild(el("span","pace " + (fast ? "fast" : "slow"), secs.toFixed(1) + "s " + (fast ? "in time" : "over " + q.goal + "s")));
   if(q.xp) v.appendChild(el("span","xpchip", "+" + q.xp + " XP"));
@@ -2142,7 +2106,7 @@ function drawReveal(ok, said, secs){
   var m = el("div","math");
   q.math.forEach(function(line){ m.appendChild(el("p", null, line)); });
   r.appendChild(m);
-  var LL = RULES[q.mode] ? RULES[q.mode].lesson : LESSON_OF[q.mode];
+  var LL = LESSON_OF[q.mode];
   if(LL){
     var tk = lvSkills(plevel, lvLearned()).filter(function(k){ return k.drill === q.mode && k.recent; })[0];
     r.appendChild(el("div", "rlinks", '<a href="#/learn/' + LL.id + '">Lesson: ' + LL.title + ' &rsaquo;</a>' +
@@ -2184,12 +2148,6 @@ function drawTape(){
 /* ---- keys ---- */
 document.addEventListener("keydown", function(e){
   if($("drillView").hidden) return;
-  if(!answered && q && q.kind === "recall"){
-    if(!q.shown && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); showRule(); return; }
-    if(q.shown && (e.key === "1" || e.key === "2")){ submit(q.options[+e.key - 1]); return; }
-    if(e.key === "Enter") e.preventDefault();
-    return;
-  }
   if(answered && q && q.confPending){
     var ci = ["1", "2", "3"].indexOf(e.key);
     if(ci >= 0){ e.preventDefault(); pickConfidence(CONF[ci][0]); }
@@ -2303,9 +2261,7 @@ async function loadSaved(){
     /* lessons passed before the schedule existed: put them on it, due now */
     LESSONS.forEach(function(L){
       if(!progress[L.id]) return;
-      [L.mode, "rule:" + L.id].forEach(function(id){
-        if(isSkill(id) && !skills[id]){ var k = skillOf(id); k.box = 1; k.due = Date.now(); }
-      });
+      if(isSkill(L.mode) && !skills[L.mode]){ var k = skillOf(L.mode); k.box = 1; k.due = Date.now(); }
     });
   }catch(e){
     /* no key yet is the normal first run, not a failure */
@@ -2925,10 +2881,7 @@ function syncWire(){
 function startSession(kind, only){
   var now = Date.now();
   var drills = ORDER.filter(function(m){ return skills[m]; });
-  var pool = only && only.length ? only.slice()
-    : kind === "due"
-    ? drills.concat(srsDueList(Object.keys(RULES), skills, now))
-    : drills;
+  var pool = only && only.length ? only.slice() : drills;
   if(!pool.length) return;
   sess = { kind:kind, pool:pool, ctx:{ last:null, retry:[], idle: kind === "due" ? 0.15 : 0.6 },
            n:0, ok:0, secs:0, cap: kind === "due" ? 60 : kind === "table" ? 15 : 20, from:{} };
@@ -3654,7 +3607,7 @@ function endPlacement(){
     S.lessons.filter(passable).forEach(function(L){
       if(progress[L.id]) return;
       progress[L.id] = 1; newly++;
-      [L.mode, "rule:" + L.id].forEach(function(id){ if(isSkill(id)) srsGraduate(skillOf(id), now); });
+      if(isSkill(L.mode)) srsGraduate(skillOf(L.mode), now);
     });
     P.placed += newly;
     if(newly) gmGain(GM_XP_PLACE * newly, null);
@@ -3708,7 +3661,7 @@ function endCp(){
   if(passed){
     if(!progress[cp.id]){ progress[cp.id] = 1; gmGain(GM_XP_LESSON, "Lesson passed"); }
     progress[cp.id] = 1;
-    [L.mode, "rule:" + L.id].forEach(function(id){ if(isSkill(id)) srsStart(skillOf(id), Date.now(), id === L.mode ? "drill" : "rule"); });
+    if(isSkill(L.mode)) srsStart(skillOf(L.mode), Date.now(), "drill");
     saveSoon();
   }
 
@@ -3717,7 +3670,7 @@ function endCp(){
   var nx = nextLesson(L);
   var h = el("h3", passed ? "pass" : "fail", passed ? L.title + ": passed" : hits + " of " + cp.of + ". Not yet.");
   var p = el("p", null, passed
-    ? "You got " + hits + " of " + cp.of + ". It is on your schedule now: first review tomorrow, in Train. " + (isSkill("rule:" + L.id) && skillOf("rule:" + L.id).box === 0 ? "Its rule waits in today's reviews, to say twice while it is fresh. " : "") + (nx ? "Next up: " + nx.title + "." : "That is the whole course. Go and use it.")
+    ? "You got " + hits + " of " + cp.of + ". It is on your schedule now: first review tomorrow, in Train. " + (nx ? "Next up: " + nx.title + "." : "That is the whole course. Go and use it.")
     : "You needed " + cp.need + ". Read the lesson again, in particular the boxed rule, then come straight back. This is arithmetic, not talent.");
   var row = el("div","row");
   var again = el("button","act","Try again"); again.type = "button";
@@ -3878,7 +3831,7 @@ function stageDone(S){ return S.lessons.filter(function(x){ return progress[x.id
 function stageCount(S){ return S.lessons.length; }
 function lessonDue(L){
   var now = Date.now();
-  return [L.mode, "rule:" + L.id].some(function(id){ return skills[id] && isSkill(id) && now >= skills[id].due; });
+  return !!skills[L.mode] && isSkill(L.mode) && now >= skills[L.mode].due;
 }
 function goLesson(id){ location.hash = "#/learn/" + id; }
 function btnEl(label, cls, fn){ var b = el("button", "act" + (cls ? " " + cls : ""), label); b.type = "button"; b.onclick = fn; return b; }
@@ -3892,7 +3845,7 @@ function homeHand(now, ids, due, nx, passed){
   if(due.length){
     var est = due.reduce(function(a, id){
       var s = skills[id];
-      return a + (RULES[id] ? 25 : (4 + s.box) * (s.n ? s.secs / s.n + 6 : 20));
+      return a + (4 + s.box) * (s.n ? s.secs / s.n + 6 : 20);
     }, 0);
     hand.push({ suit:"♥", rank:due.length, tag:"Reviews", kick:"Reviews, about " + Math.max(1, Math.round(est / 60)) + " min",
       h:due.length + (due.length === 1 ? " skill is due" : " skills are due"),
@@ -4136,6 +4089,7 @@ function openLesson(id){
     body.appendChild(n);
   });
   if(fxs.length && !firstOf.fx) body.appendChild(fxSection(fxs, mark));
+  if(PK_CHECKS[L.id]) drawChecks(body, PK_CHECKS[L.id]);
   var tryMode = MODE_META[L.mode] ? L.mode : L.mode === "mixed" ? "allin" : null;
   if(tryMode){
     var tc = el("div", "trycard");
@@ -4282,6 +4236,26 @@ function miniFmt(qq, x){
   if(qq.unit === "%") return (Math.round(x * 10) / 10) + "%";
   return Math.abs(x) >= 100 ? Math.round(x).toLocaleString() : String(Math.round(x * 100) / 100);
 }
+/* a lesson's small questions (src/checks.js), one at a time; a miss goes to the back of the line */
+function drawChecks(host, list){
+  var box = el("div","trycard"), card = el("div","tryq"), todo = list.slice(), n = 0;
+  box.appendChild(el("h3","sech","Check yourself")); box.appendChild(card); host.appendChild(box);
+  function ask(){
+    card.innerHTML = "";
+    if(!todo.length){ card.appendChild(el("div","ask","\u2713 You have the ideas. Now the drill.")); return; }
+    var k = todo.shift(), opts = [k[1]].concat(k[2]).sort(function(){ return Math.random() - 0.5; }), grid = el("div","opts"), out = el("div","tryout"); n++;
+    card.appendChild(el("div","ask", k[0])); card.appendChild(grid); card.appendChild(out);
+    opts.forEach(function(o){
+      grid.appendChild(btnEl(o, "", function(){
+        var ok = o === k[1]; if(!ok) todo.push(k);
+        grid.querySelectorAll("button").forEach(function(b){ b.disabled = true; });
+        var v = el("div","verdict"); v.appendChild(el("span","badge " + (ok ? "ok" : "no"), ok ? "Correct" : "Not quite")); v.appendChild(el("span","said", ok ? k[3] : "<b>" + k[1] + "</b>. " + k[3] + " This one comes back."));
+        out.appendChild(v); var nx = btnEl(todo.length ? "Next question" : "Finish", "ghost", ask); nx.style.marginTop = "12px"; out.appendChild(nx);
+      }));
+    });
+  }
+  ask();
+}
 function miniQ(box, mode){
   var qq = easeDrill(mode, easeOf(skills[mode]));
   box.innerHTML = '<h3 class="sech">Try one</h3><p class="trysub">Retrieval beats rereading. Answer before you look: this one is free, untimed, and not scored.</p>';
@@ -4374,13 +4348,13 @@ function drawToday(){
   var row = el("div","row");
   if(!ids.length){
     box.appendChild(el("h3", null, "Nothing on the schedule yet"));
-    box.appendChild(el("p", null, "Every lesson checkpoint you pass puts that skill and its rule here, with the first review tomorrow. From then on this page tells you exactly what to practise each day. Until then, free practice is open to everything."));
+    box.appendChild(el("p", null, "Every lesson checkpoint you pass puts that skill here, with the first review tomorrow. From then on this page tells you exactly what to practise each day. Until then, free practice is open to everything."));
     row.appendChild(btnEl("Go to the path", "go", function(){ location.hash = "#/learn"; }));
     row.appendChild(btnEl("Free practice", "ghost", function(){ location.hash = "#/practice/drill"; }));
   } else if(due.length){
     var est = due.reduce(function(a, id){
       var s = skills[id];
-      return a + (RULES[id] ? 25 : (4 + s.box) * (s.n ? s.secs / s.n + 6 : 20));
+      return a + (4 + s.box) * (s.n ? s.secs / s.n + 6 : 20);
     }, 0);
     box.appendChild(el("h3", null, due.length + (due.length === 1 ? " review" : " reviews") + " due"));
     box.appendChild(el("p", null, "About " + Math.max(1, Math.round(est / 60)) + " minutes, mixed together, with a little from your other skills woven in."));
@@ -4488,9 +4462,6 @@ function drawSkills(){
     var g = group(S.title, mine.filter(function(m){ return skills[m]; }).length + " of " + mine.length + " started");
     mine.forEach(function(m){ g.appendChild(srow(m, MODE_META[m])); });
   });
-  var rules = Object.keys(RULES).filter(function(id){ return skills[id]; });
-  var gr = group("Rules to recall", rules.length + " of " + Object.keys(RULES).length + " unlocked");
-  rules.forEach(function(id){ gr.appendChild(srow(id, RULES[id].lesson.title)); });
 }
 
 /* ============================================================

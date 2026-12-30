@@ -5,7 +5,7 @@ var vm = require("vm"), fs = require("fs"), path = require("path");
 var katex = require("../school/math340/lib/katex/katex.min.js");
 var ctx = { console: console, Math: Math, Date: Date, String: String, Object: Object, Array: Array, RegExp: RegExp, JSON: JSON, Number: Number, parseFloat: parseFloat, parseInt: parseInt, isFinite: isFinite, Error: Error, Intl: Intl };
 vm.createContext(ctx);
-["lang.js", "core.js", "school.js", "la_drills.js", "la_course1.js", "la_course2.js"].forEach(function (f) {
+["lang.js", "core.js", "checks.js", "school.js", "la_drills.js", "la_course1.js", "la_course2.js"].forEach(function (f) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../sb", f), "utf8").replace(/\nif \(typeof module[\s\S]*$/, ""), ctx, { filename: f });
 });
 var n = 0, fails = 0;
@@ -38,7 +38,7 @@ c.lessonList.forEach(function (L) {
   if (!ctx.passable(L)) return;
   if (L.mode !== "mixed") { used[L.mode] = 1; ok(c.drills[L.mode], L.id + " names a drill"); ok(ctx.ruleOf(L), L.id + " has a key block"); ok(L.blocks.some(function (b) { return b.t === "how"; }), L.id + " says how to attack the drill"); }
   var ids = ctx.lessonSkillIds(c, L); ids.forEach(function (id) { ok(ctx.skInfo(id), "skill resolves: " + id); });
-  ok(L.mode === "mixed" || ids.length === 2, L.id + " schedules its drill and its rule");
+  ok(L.mode === "mixed" || ids.length === 1 + (ctx.checksOf(L).length ? 1 : 0), L.id + " schedules its drill, and its small questions where it has them");
   for (var k = 0; k < 20; k++) { var q = ctx.cpQuestion(c, L, { rnd: rnd }); ok(q && ctx.gradeAnswer(q, q.answer, "en").ok, L.id + " checkpoint question"); }
 });
 var variants = 0;

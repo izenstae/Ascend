@@ -52,7 +52,7 @@ function laAdd(id, due, sec, title, sub, gist, blocks, key, how) {
       P(R`Most first courses in linear algebra teach you to push numbers around in grids. This one, and Axler's book, ask a different question: <b>why</b> do those methods work, and what else do they work for? You will meet a handful of definitions, and then prove things about them. The arithmetic stays small. The thinking is the hard part, and it is a new kind of thinking for almost everyone in the room.`),
       P(R`Nothing here needs calculus beyond "the derivative of \(x^2\) is \(2x\)", which appears in examples. What you do need is comfort with sets, functions and the way proofs are written. The book assumes it. Stage 0 of this path teaches it.`),
       Tbl(["Graded part", "Weight", "What it tests", "What to use here"], [
-        ["Reading quizzes", "25%", "Recall of the reading, at the start of most classes. Usually completion; occasionally graded for accuracy. Three lowest dropped.", "The lesson for that class, then its recall card in reviews"],
+        ["Reading quizzes", "25%", "Recall of the reading, at the start of most classes. Usually completion; occasionally graded for accuracy. Three lowest dropped.", "The lesson for that class, then its drill in reviews"],
         ["Homework presentations", "25%", "Explaining three problems per set at a whiteboard without notes", "Apply › Whiteboard"],
         ["Midterm, Mon Feb 8", "25%", "The schedule reaches §3E by then", "Stage 3's review, Apply › Timed set"],
         ["Final, Tue Mar 16, 3:00 pm", "25%", "The course", "The last review, Apply › Timed set"]

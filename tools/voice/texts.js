@@ -1,7 +1,7 @@
 /* Every Swedish or Hebrew text the app can say aloud, in the order the course meets it. Used by make.py (as JSON on stdout,
    for the language named: node texts.js he) and by test/sb_clips.test.js, so the recordings and the check always agree on what is needed. */
 const vm = require("vm"), fs = require("fs"), path = require("path");
-const FILES = ["../src/ease.js", "lang.js", "core.js", "lang_ease.js", "sv_data.js", "sv_read.js", "sv_more.js", "sv_course.js",
+const FILES = ["../src/ease.js", "lang.js", "core.js", "lang_ease.js", "sv_data.js", "sv_read.js", "sv_more.js", "sv_sounds.js", "sv_steps.js", "sv_course.js",
   "he_data.js", "he_data2.js", "he_words.js", "he_read.js", "he_more.js", "he_course.js", "vox.js"];
 function load() {
   const ctx = { console, Math, Date }; vm.createContext(ctx);
@@ -16,7 +16,8 @@ function texts(ctx, lang) {
   c.stages.forEach(s => s.lessons.forEach(L => {
     (c.words[L.id] || []).concat((L.mode || "").startsWith("words:") ? c.words[L.mode.slice(6)] || [] : []).forEach(w => { add(w.w, "word"); add(w.ex, "example"); });
     (L.blocks || []).forEach(b => { if (b.lang === lang) (b.parts || [b.x]).forEach(x => add(x, "reader")); if (b.t === "verse") add(b.v.text, "reader"); });
-    if (c.drills[L.mode]) drill(L.mode);
+    (L.steps || []).forEach(s => (s.ex || []).forEach(e => add(e[0], "word")));
+    ctx.modesOf(L).forEach(m => { if (c.drills[m]) drill(m); });
   }));
   Object.keys(c.drills).forEach(drill);
   c.dialogues.forEach(d => d.turns.forEach(t => add(t.bot, "talk")));

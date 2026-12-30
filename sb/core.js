@@ -20,7 +20,7 @@ function registerCourse(c) {
       if (!L) throw new Error(c.id + ": path names a missing lesson " + id);
       return L;
     });
-    ls.forEach(function (L, i) { L.layer = n; L.idx = i; L.of_n = ls.length; c.lessonList.push(L); c.lessonById[L.id] = L; });
+    ls.forEach(function (L, i) { if (typeof CHECKS !== "undefined" && CHECKS[L.id]) L.checks = CHECKS[L.id]; L.layer = n; L.idx = i; L.of_n = ls.length; c.lessonList.push(L); c.lessonById[L.id] = L; });
     c.stages.push({ n: n, title: S.title, sub: S.sub, blurb: S.blurb, lessons: ls });
   });
   /* vocabulary sets become items, each its own skill */
@@ -45,6 +45,8 @@ function lessonMinutes(L) {
     (b.rows || []).forEach(function (r) { chars += r.join(" ").length; });
     if (b.t === "verse") chars += 600;
   });
+  /* a lesson in small cards: its cards and their questions; the notes under them are there to look things up */
+  if (L.steps) return Math.max(2, Math.round(L.steps.reduce(function (n, s) { return n + 0.4 + 0.2 * (s.d ? 4 : (s.q || []).length); }, 0)));
   /* a line of mathematics is read slowly, more than once, and with a pencil */
   return Math.max(2, Math.round(chars / 5 / ((COURSES[L.course] || {}).math ? 60 : 190)));
 }
@@ -55,22 +57,26 @@ function lessonFull(L) {
   if (!passable(L)) return Math.round(read);
   var words = m.indexOf("words:") === 0 ? ((c.words || {})[m.slice(6)] || []).length : 0;
   var target = words ? 8 : m === "quiz" ? 30 : c.drills && c.drills[m] ? c.drills[m].target || 10 : 15;
-  /* new words and the rule are recalled twice before they go on the schedule: what the checkpoint leaves of that */
-  var twice = (words ? Math.max(0, 2 * words - (L.of || 0)) : 0) * 14 / 60 + (c.ruleCards !== false && ruleOf(L) ? 1 : 0);
+  /* new words are recalled twice before they go on the schedule: what the checkpoint leaves of that */
+  var twice = (words ? Math.max(0, 2 * words - (L.of || 0)) : 0) * 14 / 60;
   return Math.max(3, Math.round(read + words * 0.25 + twice + 1.3 * (L.of || 0) * (target + 12) / 60));
 }
 
 /* ---- skills: every drill, word, rule and quiz has an id and a schedule entry ----
-   ids: "<course>:<drill>" · "<course>:w:<lesson>:<i>" · "rule:<course>:<lesson>" · "<course>:q:<lesson>" */
+   ids: "<course>:<drill>" · "<course>:w:<lesson>:<i>" · "rule:<course>:<lesson>" (the small questions in its steps; there are no "say the rule" cards) · "<course>:q:<lesson>" */
 function ruleOf(L) { var k = (L.blocks || []).filter(function (b) { return b.t === "key"; })[0]; return k ? k.x : null; }
+/* the drills of a lesson: one, or one for each letter it teaches */
+function modesOf(L) { return L.modes || [L.mode]; }
+/* the small questions on a lesson, one idea each: in its steps (sb/sv_steps.js) or listed for it (sb/checks.js). They are what "rule:" skills ask */
+function checksOf(L) { return L.checks || [].concat.apply([], (L.steps || []).map(function (s) { return s.q || []; })); }
+function checkQ(k, rnd) { return { kind: "choice", question: k[0], options: lgShuffle([k[1]].concat(k[2]), rnd), answer: k[1], target: 9, explain: ["<b>" + k[1] + "</b>", k[3]].filter(Boolean) }; }
 function lessonSkillIds(c, L) {
   var out = [];
   if (!passable(L)) return out;
   if (L.mode.indexOf("words:") === 0) (c.words[L.mode.slice(6)] || []).forEach(function (it) { out.push(it.id); });
   else if (L.mode === "quiz") out.push(c.id + ":q:" + L.id);
-  else if (L.mode !== "mixed" && c.drills[L.mode]) out.push(c.id + ":" + L.mode);
-  /* a course with a board drill for every concept (chess) leaves the rule out of the schedule: the drill tests it */
-  if (ruleOf(L) && c.ruleCards !== false) out.push("rule:" + c.id + ":" + L.id);
+  else if (L.mode !== "mixed") modesOf(L).forEach(function (m) { if (c.drills[m]) out.push(c.id + ":" + m); });
+  if (checksOf(L).length) out.push("rule:" + c.id + ":" + L.id);
   return out;
 }
 /* what a skill id is: course, kind, display name, target seconds, its lesson, and a generator */
@@ -80,7 +86,7 @@ function skInfo(id) {
   var info = null, m;
   if ((m = id.match(/^rule:([^:]+):(.+)$/))) {
     var c0 = COURSES[m[1]], L0 = c0 && c0.lessonById[m[2]];
-    if (L0 && c0.ruleCards !== false) info = { id: id, course: m[1], kind: "rule", name: "Recall: " + L0.title, target: 25, lesson: L0, text: ruleOf(L0) };
+    if (L0 && checksOf(L0).length) info = { id: id, course: m[1], kind: "drill", name: "Rules: " + L0.title, target: 9, lesson: L0, drill: { name: L0.title, target: 9, gen: function (ctx) { var ks = checksOf(L0), r = ctx.rnd || Math.random; return checkQ(ks[(r() * ks.length) | 0], r); } } };
   } else if ((m = id.match(/^([^:]+):w:([^:]+):(\d+)$/))) {
     var c1 = COURSES[m[1]], it = c1 && c1.wordById[id];
     if (it) info = { id: id, course: m[1], kind: "word", name: it.w + " · " + it.g, target: 8, lesson: c1.lessonById[it.lesson], item: it };
@@ -90,7 +96,7 @@ function skInfo(id) {
   } else if ((m = id.match(/^([^:]+):(.+)$/))) {
     var c3 = COURSES[m[1]], d = c3 && c3.drills[m[2]];
     if (d) {
-      var LL = c3.lessonList.filter(function (L) { return L.mode === m[2]; })[0] || null;
+      var LL = c3.lessonList.filter(function (L) { return modesOf(L).indexOf(m[2]) >= 0; })[0] || null;
       info = { id: id, course: m[1], kind: "drill", name: d.name, target: d.target || 10, lesson: LL, drill: d, mode: m[2] };
     }
   }
@@ -140,13 +146,19 @@ function skQuestion(id, ctx) {
   var i = skInfo(id); if (!i) return null;
   var c = COURSES[i.course], q;
   ctx = ctx || {}; ctx.rnd = ctx.rnd || Math.random;
-  if (i.kind === "word") q = lgWordQ(i.item, ctx.box || 0, c.words[i.item.lesson], ctx.caps, ctx.rnd);
-  else if (i.kind === "rule") q = { kind: "recall", question: "Say the rule from <b>" + i.lesson.title + "</b> out loud, then reveal it.", answer: i.text, target: 25, explain: [], rule: i.text };
+  if (i.kind === "word") {
+    q = lgWordQ(i.item, ctx.box || 0, c.words[i.item.lesson], ctx.caps, ctx.rnd);
+    /* a whole sentence to write down only when its other words have been taught; else the word alone */
+    if (q.type === "listen" && q.answer !== i.item.w && c.forms && ctx.passed && lgUntaught(c, q, c.lessonList.indexOf(i.lesson), ctx.passed).length) q = Object.assign(q, { question: "Listen, then type what you heard.", answer: i.item.w, accept: [i.item.w].concat(i.item.alt || []), target: 10, speak: Object.assign({}, q.speak, { text: i.item.w }) });
+  }
   else if (i.kind === "quiz") { var qq = i.lesson.quiz[(ctx.rnd() * i.lesson.quiz.length) | 0]; q = { kind: "choice", question: qq.q, options: qq.options.slice(), answer: qq.answer, target: 20, explain: [qq.explain || ("<b>" + qq.answer + "</b>")], rtl: c.lang === "he" }; }
   else {
     /* a drill with difficulty steps: tierOf says which one this skill is on; without it the full question */
     var tier = ctx.tierOf && i.drill.eased ? ctx.tierOf(id) : 0;
-    q = tier ? i.drill.eased(tier, ctx) : i.drill.gen(ctx);
+    var draw = function () { return tier ? i.drill.eased(tier, ctx) : i.drill.gen(ctx); };
+    q = draw();
+    /* only what the course has taught by now, where it says so (c.forms): the plainest of a few draws. The sounds of stage 0 come with their meaning beside them */
+    if (c.forms && ctx.passed && i.lesson && i.lesson.layer) for (var up = c.lessonList.indexOf(i.lesson), bad = lgUntaught(c, q, up, ctx.passed).length, t = 0; bad && t < 40; t++) { var q2 = draw(), b2 = lgUntaught(c, q2, up, ctx.passed).length; if (b2 < bad) { q = q2; bad = b2; } }
   }
   q.skill = id; q.course = i.course;
   if (q.target == null) q.target = i.target;
@@ -168,7 +180,7 @@ function cpQuestion(c, L, ctx, asked) {
     var mode = modes[(ctx.rnd() * modes.length) | 0];
     return skQuestion(c.id + ":" + mode, ctx);
   }
-  return skQuestion(c.id + ":" + L.mode, ctx);
+  var ms = modesOf(L); return skQuestion(c.id + ":" + ms[(ctx.n != null ? ctx.n : (ctx.rnd() * ms.length) | 0) % ms.length], ctx);
 }
 
 /* every word form a course knows, normalised: a typed slip that lands on one of these is a wrong word, not a typo */
@@ -185,7 +197,7 @@ function lexiconOf(cid) {
 }
 /* grade an answer against a question */
 function gradeAnswer(q, raw, lang) {
-  if (q.kind === "choice" || q.kind === "recall") return { ok: raw === q.answer, said: raw };
+  if (q.kind === "choice") return { ok: raw === q.answer, said: raw };
   if (q.kind === "num") { var v = parseFloat(String(raw).replace(/[−–]/g, "-").replace(/[^0-9.\-]/g, "")); if (!isFinite(v)) return null; return { ok: Math.abs(v - q.answer) <= (q.tol || 0), said: v }; }
   if (q.kind === "text" || q.kind === "speak") {
     var acc = q.accept || [q.answer], ok = lgMatch(raw, acc, lang);

@@ -867,6 +867,23 @@ a.wn{color:inherit; text-decoration:none; border-radius:5px; margin:-8px; paddin
   .playgrid{--bw:min(100%, 420px, calc(100dvh - var(--bars, 72px))); grid-template-columns:minmax(0, min(420px, calc(100dvh - var(--bars, 72px)))) minmax(0, 1fr); gap:0 18px}
 }
 @media (max-height:500px) and (orientation:landscape) and (max-width:760px){ :root{--bars:calc(132px + env(safe-area-inset-bottom))} }
+/* ---- a lesson one small card at a time (sb/ui/41_steps.js) ---- */
+.hl{color:var(--red); font-weight:850} .steps1{background:var(--card); border-radius:8px; padding:20px 28px 22px; box-shadow:var(--shadow); overflow:hidden; scroll-margin-top:84px}
+.sbar{display:flex; gap:5px; margin:0 -4px 14px} .sbar button{flex:1; min-width:0; padding:14px 0; border:0; background:none; cursor:pointer} .sbar i{display:block; height:7px; border-radius:4px; background:var(--paper2); transition:background .3s, transform .3s var(--pop)} .sbar .on i{background:var(--tc)} .sbar .now i{background:var(--k-gold); transform:scaleY(1.6)}
+.scard.in{animation:sin .34s var(--out)} .scard.inb{animation:sinb .34s var(--out)} @keyframes sin{from{transform:translateX(46px); opacity:0}} @keyframes sinb{from{transform:translateX(-46px); opacity:0}}
+.scard h2{font-family:var(--disp); font-size:clamp(30px, 4vw, 42px); font-weight:850; line-height:1.05; margin:0 0 10px; text-wrap:balance} .sx{font-size:19px; line-height:1.5; margin:0 0 18px; max-width:34em}
+.shear{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px} .shear.long{grid-template-columns:repeat(auto-fill, minmax(min(100%, 270px), 1fr))} .shear.words{grid-template-columns:repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap:12px}
+.sword{position:relative; display:block; width:100%; text-align:left; border:0; border-radius:6px; padding:14px 16px 13px; background:var(--paper2); color:var(--ink); font-family:var(--sans); cursor:pointer; transition:transform .25s var(--pop)} .sword:hover{transform:translateY(-3px)} .sword:active{transform:scale(.97)}
+.sword > b{display:block; font-size:30px; font-weight:750; line-height:1.15; overflow-wrap:anywhere} .long .sword > b{font-size:21px} .sword > span{display:block; font-size:15px; color:var(--ink2); margin-top:3px} .sword:after{content:""; position:absolute; right:13px; top:14px; width:12px; height:14px; background:var(--ink3); clip-path:polygon(0 0, 100% 50%, 0 100%)} .sword.heard:after{background:var(--tc)}
+.sword.ping{animation:ping .6s ease-out} @keyframes ping{from{box-shadow:0 0 0 0 var(--tc)} to{box-shadow:0 0 0 12px transparent}}
+.swx{background:var(--paper2); border-radius:6px} .sex{display:block; width:100%; text-align:left; border:0; border-top:1px solid var(--rule); background:none; color:var(--ink); font:500 16px/1.4 var(--sans); padding:10px 16px 12px; cursor:pointer} .sex:hover{color:var(--tc)} .sex small{display:block; font-size:14px; color:var(--ink2)}
+.sask{margin-top:22px; padding-top:18px; border-top:3px solid var(--paper2); min-height:232px} .sqh{font-size:14px; font-weight:650; color:var(--ink2)} .sq{font-size:23px; font-weight:600; line-height:1.4; margin:4px 0 14px} .sq small{color:var(--ink2); font-weight:500}
+.splay{display:inline-flex; align-items:center; gap:10px; min-height:52px; padding:0 20px; margin:0 0 14px; border:0; border-radius:26px; background:var(--tc); color:var(--on); font:700 18px var(--sans); cursor:pointer; transition:transform .25s var(--pop)} .splay:hover{transform:scale(1.04)}
+.sopts .act:disabled{opacity:1} .sopts .act.rest{opacity:.5} .sopts .act.right{background:var(--green); color:var(--on-badge)} .sopts .act.wrong{background:var(--red); color:var(--on-badge); animation:sno .3s} @keyframes sno{25%{transform:translateX(-7px)} 75%{transform:translateX(7px)}}
+.ssay{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:14px} .ssay p{flex:1 1 240px; margin:0; font-size:17px; line-height:1.45} .ssay i{color:var(--ink2); font-style:normal} .sdone{font-size:20px; font-weight:650; margin:0; padding:34px 0} .sdone b{display:inline-grid; place-items:center; width:40px; height:40px; border-radius:50%; background:var(--green); color:var(--on-badge); margin-right:8px; animation:pop .4s var(--pop)} @keyframes pop{from{transform:scale(0)}}
+.snav{display:flex; align-items:center; gap:14px; margin-top:16px} .snav .act{min-height:52px; font-size:18px} .snav .act:last-child{margin-left:auto} .scount{font-size:15px; color:var(--ink2); font-variant-numeric:tabular-nums} .nudge{animation:nudge .7s var(--pop)} @keyframes nudge{40%{transform:translateX(9px)}}
+.checks1 .sech{margin:0} .checks1 .sask{border-top:0; margin-top:0; padding-top:8px} .snotes{margin-top:18px} .snotes > summary{cursor:pointer; font-weight:700; font-size:18px; padding:14px 0} .snotes > :not(summary){margin-top:16px}
+@media(max-width:760px){ .steps1{padding:10px 16px 18px} .shear{grid-template-columns:1fr 1fr} .shear.words,.shear.long{grid-template-columns:1fr} .sword > b{font-size:26px} .sx{font-size:17.5px} .sopts{grid-template-columns:1fr} .sopts .act{min-height:54px} .snav .act:last-child{flex:1 1 auto} }
 @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
 /* ============================================================
    The climb: the sky, the ridge, and what the pages wear under it
@@ -2553,7 +2570,7 @@ function registerCourse(c) {
       if (!L) throw new Error(c.id + ": path names a missing lesson " + id);
       return L;
     });
-    ls.forEach(function (L, i) { L.layer = n; L.idx = i; L.of_n = ls.length; c.lessonList.push(L); c.lessonById[L.id] = L; });
+    ls.forEach(function (L, i) { if (typeof CHECKS !== "undefined" && CHECKS[L.id]) L.checks = CHECKS[L.id]; L.layer = n; L.idx = i; L.of_n = ls.length; c.lessonList.push(L); c.lessonById[L.id] = L; });
     c.stages.push({ n: n, title: S.title, sub: S.sub, blurb: S.blurb, lessons: ls });
   });
   /* vocabulary sets become items, each its own skill */
@@ -2578,6 +2595,8 @@ function lessonMinutes(L) {
     (b.rows || []).forEach(function (r) { chars += r.join(" ").length; });
     if (b.t === "verse") chars += 600;
   });
+  /* a lesson in small cards: its cards and their questions; the notes under them are there to look things up */
+  if (L.steps) return Math.max(2, Math.round(L.steps.reduce(function (n, s) { return n + 0.4 + 0.2 * (s.d ? 4 : (s.q || []).length); }, 0)));
   /* a line of mathematics is read slowly, more than once, and with a pencil */
   return Math.max(2, Math.round(chars / 5 / ((COURSES[L.course] || {}).math ? 60 : 190)));
 }
@@ -2588,22 +2607,26 @@ function lessonFull(L) {
   if (!passable(L)) return Math.round(read);
   var words = m.indexOf("words:") === 0 ? ((c.words || {})[m.slice(6)] || []).length : 0;
   var target = words ? 8 : m === "quiz" ? 30 : c.drills && c.drills[m] ? c.drills[m].target || 10 : 15;
-  /* new words and the rule are recalled twice before they go on the schedule: what the checkpoint leaves of that */
-  var twice = (words ? Math.max(0, 2 * words - (L.of || 0)) : 0) * 14 / 60 + (c.ruleCards !== false && ruleOf(L) ? 1 : 0);
+  /* new words are recalled twice before they go on the schedule: what the checkpoint leaves of that */
+  var twice = (words ? Math.max(0, 2 * words - (L.of || 0)) : 0) * 14 / 60;
   return Math.max(3, Math.round(read + words * 0.25 + twice + 1.3 * (L.of || 0) * (target + 12) / 60));
 }
 
 /* ---- skills: every drill, word, rule and quiz has an id and a schedule entry ----
-   ids: "<course>:<drill>" · "<course>:w:<lesson>:<i>" · "rule:<course>:<lesson>" · "<course>:q:<lesson>" */
+   ids: "<course>:<drill>" · "<course>:w:<lesson>:<i>" · "rule:<course>:<lesson>" (the small questions in its steps; there are no "say the rule" cards) · "<course>:q:<lesson>" */
 function ruleOf(L) { var k = (L.blocks || []).filter(function (b) { return b.t === "key"; })[0]; return k ? k.x : null; }
+/* the drills of a lesson: one, or one for each letter it teaches */
+function modesOf(L) { return L.modes || [L.mode]; }
+/* the small questions on a lesson, one idea each: in its steps (sb/sv_steps.js) or listed for it (sb/checks.js). They are what "rule:" skills ask */
+function checksOf(L) { return L.checks || [].concat.apply([], (L.steps || []).map(function (s) { return s.q || []; })); }
+function checkQ(k, rnd) { return { kind: "choice", question: k[0], options: lgShuffle([k[1]].concat(k[2]), rnd), answer: k[1], target: 9, explain: ["<b>" + k[1] + "</b>", k[3]].filter(Boolean) }; }
 function lessonSkillIds(c, L) {
   var out = [];
   if (!passable(L)) return out;
   if (L.mode.indexOf("words:") === 0) (c.words[L.mode.slice(6)] || []).forEach(function (it) { out.push(it.id); });
   else if (L.mode === "quiz") out.push(c.id + ":q:" + L.id);
-  else if (L.mode !== "mixed" && c.drills[L.mode]) out.push(c.id + ":" + L.mode);
-  /* a course with a board drill for every concept (chess) leaves the rule out of the schedule: the drill tests it */
-  if (ruleOf(L) && c.ruleCards !== false) out.push("rule:" + c.id + ":" + L.id);
+  else if (L.mode !== "mixed") modesOf(L).forEach(function (m) { if (c.drills[m]) out.push(c.id + ":" + m); });
+  if (checksOf(L).length) out.push("rule:" + c.id + ":" + L.id);
   return out;
 }
 /* what a skill id is: course, kind, display name, target seconds, its lesson, and a generator */
@@ -2613,7 +2636,7 @@ function skInfo(id) {
   var info = null, m;
   if ((m = id.match(/^rule:([^:]+):(.+)$/))) {
     var c0 = COURSES[m[1]], L0 = c0 && c0.lessonById[m[2]];
-    if (L0 && c0.ruleCards !== false) info = { id: id, course: m[1], kind: "rule", name: "Recall: " + L0.title, target: 25, lesson: L0, text: ruleOf(L0) };
+    if (L0 && checksOf(L0).length) info = { id: id, course: m[1], kind: "drill", name: "Rules: " + L0.title, target: 9, lesson: L0, drill: { name: L0.title, target: 9, gen: function (ctx) { var ks = checksOf(L0), r = ctx.rnd || Math.random; return checkQ(ks[(r() * ks.length) | 0], r); } } };
   } else if ((m = id.match(/^([^:]+):w:([^:]+):(\d+)$/))) {
     var c1 = COURSES[m[1]], it = c1 && c1.wordById[id];
     if (it) info = { id: id, course: m[1], kind: "word", name: it.w + " · " + it.g, target: 8, lesson: c1.lessonById[it.lesson], item: it };
@@ -2623,7 +2646,7 @@ function skInfo(id) {
   } else if ((m = id.match(/^([^:]+):(.+)$/))) {
     var c3 = COURSES[m[1]], d = c3 && c3.drills[m[2]];
     if (d) {
-      var LL = c3.lessonList.filter(function (L) { return L.mode === m[2]; })[0] || null;
+      var LL = c3.lessonList.filter(function (L) { return modesOf(L).indexOf(m[2]) >= 0; })[0] || null;
       info = { id: id, course: m[1], kind: "drill", name: d.name, target: d.target || 10, lesson: LL, drill: d, mode: m[2] };
     }
   }
@@ -2673,13 +2696,19 @@ function skQuestion(id, ctx) {
   var i = skInfo(id); if (!i) return null;
   var c = COURSES[i.course], q;
   ctx = ctx || {}; ctx.rnd = ctx.rnd || Math.random;
-  if (i.kind === "word") q = lgWordQ(i.item, ctx.box || 0, c.words[i.item.lesson], ctx.caps, ctx.rnd);
-  else if (i.kind === "rule") q = { kind: "recall", question: "Say the rule from <b>" + i.lesson.title + "</b> out loud, then reveal it.", answer: i.text, target: 25, explain: [], rule: i.text };
+  if (i.kind === "word") {
+    q = lgWordQ(i.item, ctx.box || 0, c.words[i.item.lesson], ctx.caps, ctx.rnd);
+    /* a whole sentence to write down only when its other words have been taught; else the word alone */
+    if (q.type === "listen" && q.answer !== i.item.w && c.forms && ctx.passed && lgUntaught(c, q, c.lessonList.indexOf(i.lesson), ctx.passed).length) q = Object.assign(q, { question: "Listen, then type what you heard.", answer: i.item.w, accept: [i.item.w].concat(i.item.alt || []), target: 10, speak: Object.assign({}, q.speak, { text: i.item.w }) });
+  }
   else if (i.kind === "quiz") { var qq = i.lesson.quiz[(ctx.rnd() * i.lesson.quiz.length) | 0]; q = { kind: "choice", question: qq.q, options: qq.options.slice(), answer: qq.answer, target: 20, explain: [qq.explain || ("<b>" + qq.answer + "</b>")], rtl: c.lang === "he" }; }
   else {
     /* a drill with difficulty steps: tierOf says which one this skill is on; without it the full question */
     var tier = ctx.tierOf && i.drill.eased ? ctx.tierOf(id) : 0;
-    q = tier ? i.drill.eased(tier, ctx) : i.drill.gen(ctx);
+    var draw = function () { return tier ? i.drill.eased(tier, ctx) : i.drill.gen(ctx); };
+    q = draw();
+    /* only what the course has taught by now, where it says so (c.forms): the plainest of a few draws. The sounds of stage 0 come with their meaning beside them */
+    if (c.forms && ctx.passed && i.lesson && i.lesson.layer) for (var up = c.lessonList.indexOf(i.lesson), bad = lgUntaught(c, q, up, ctx.passed).length, t = 0; bad && t < 40; t++) { var q2 = draw(), b2 = lgUntaught(c, q2, up, ctx.passed).length; if (b2 < bad) { q = q2; bad = b2; } }
   }
   q.skill = id; q.course = i.course;
   if (q.target == null) q.target = i.target;
@@ -2701,7 +2730,7 @@ function cpQuestion(c, L, ctx, asked) {
     var mode = modes[(ctx.rnd() * modes.length) | 0];
     return skQuestion(c.id + ":" + mode, ctx);
   }
-  return skQuestion(c.id + ":" + L.mode, ctx);
+  var ms = modesOf(L); return skQuestion(c.id + ":" + ms[(ctx.n != null ? ctx.n : (ctx.rnd() * ms.length) | 0) % ms.length], ctx);
 }
 
 /* every word form a course knows, normalised: a typed slip that lands on one of these is a wrong word, not a typo */
@@ -2718,7 +2747,7 @@ function lexiconOf(cid) {
 }
 /* grade an answer against a question */
 function gradeAnswer(q, raw, lang) {
-  if (q.kind === "choice" || q.kind === "recall") return { ok: raw === q.answer, said: raw };
+  if (q.kind === "choice") return { ok: raw === q.answer, said: raw };
   if (q.kind === "num") { var v = parseFloat(String(raw).replace(/[−–]/g, "-").replace(/[^0-9.\-]/g, "")); if (!isFinite(v)) return null; return { ok: Math.abs(v - q.answer) <= (q.tol || 0), said: v }; }
   if (q.kind === "text" || q.kind === "speak") {
     var acc = q.accept || [q.answer], ok = lgMatch(raw, acc, lang);
@@ -2802,6 +2831,428 @@ function sbTrophies(s) {
 }
 
 /* ============================================================
+   SMALL QUESTIONS on what a lesson says, one idea each, for MATH 250,
+   STAT 455, Quant and Series 63. They sit under the lesson as "Check
+   yourself" and come back in reviews ("Rules: ..."), in place of
+   reciting the rule. Swedish has its own in sb/sv_steps.js.
+   # lesson id
+   question :: right answer :: wrong :: wrong >> why
+   At least three to a lesson. test/sb_checks.test.js reads them all.
+   ============================================================ */
+var CHECKS = (function (text) {
+  var out = {}, at = null;
+  text.split("\n").forEach(function (l) {
+    l = l.trim(); if (!l) return;
+    if (l.charAt(0) === "#") { at = out[l.slice(1).trim()] = []; return; }
+    var w = l.split(">>"), p = w[0].split("::").map(function (x) { return x.trim(); });
+    at.push([p[0], p[1], p.slice(2), (w[1] || "").trim()]);
+  });
+  return out;
+})(String.raw`
+# la_sets
+To show \(A \subseteq B\), how do you begin? :: Let \(x \in A\) :: Let \(x \in B\) :: Suppose \(A = B\) >> Take any element of A and show that it lies in B.
+You have shown \(A \subseteq B\). What is left for \(A = B\)? :: \(B \subseteq A\) :: \(A \cap B = \emptyset\) :: Nothing >> Two sets are equal when each contains the other.
+Which is true of \(\{1, 2\}\) and \(\{1, 2, 3\}\)? :: The first is a subset of the second :: The second is a subset of the first :: Neither >> 1 and 2 are both in the second set, but 3 is not in the first.
+# la_vectors
+Which is a linear combination of \(u\) and \(v\)? :: \(3u - 2v\) :: \(u + v + (1, 1)\) :: \(u\) times \(v\) >> Only scalars times the vectors, added up.
+Is \(0\) a linear combination of \(u\) and \(v\)? :: Yes, always :: Only if \(u = v\) :: Never >> Take both scalars to be 0.
+What is \(2(1, 0) + 3(0, 1)\)? :: \((2, 3)\) :: \((3, 2)\) :: \((5, 5)\) >> Scale each vector, then add slot by slot.
+# la_systems
+Which solution does every homogeneous system have? :: The zero solution :: A nonzero solution :: None >> Setting every unknown to 0 makes every left side 0.
+A homogeneous system has 3 equations and 5 unknowns. What must it have? :: A nonzero solution :: Only the zero solution :: No solution >> With more unknowns than equations some unknown is free.
+A row reduces to \(0 = 1\). What does that say about the system? :: It has no solution :: It has one solution :: It has infinitely many >> No choice of the unknowns makes 0 equal 1.
+# la_proof
+To prove “if P then Q”, what do you suppose? :: P :: Q :: Not P >> Suppose P and work to Q.
+How do you disprove “every x has this property”? :: Give one x without it :: Give one x with it :: Check many x >> One counterexample is enough.
+How do you prove there is only one such thing? :: Take two and show they are equal :: Find one :: Find a counterexample >> If any two of them agree, there is only one.
+# la_functions
+\(f(x) = f(y)\) always implies \(x = y\). What is \(f\)? :: Injective :: Surjective :: Constant >> Different inputs never share an output.
+Every \(y\) in the codomain is \(f(x)\) for some \(x\). What is \(f\)? :: Surjective :: Injective :: Linear >> Nothing in the codomain is missed.
+On \(\mathbb{R}\), is \(f(x) = x^2\) injective? :: No, \(f(2) = f(-2)\) :: Yes >> Two inputs share the output 4.
+# la_complex
+What is \(i^2\)? :: \(-1\) :: \(1\) :: \(i\) >> That is what defines i.
+What is the conjugate of \(3 + 2i\)? :: \(3 - 2i\) :: \(-3 + 2i\) :: \(-3 - 2i\) >> Only the sign of the imaginary part changes.
+What is \(z\overline{z}\) for \(z = 3 + 4i\)? :: \(25\) :: \(7\) :: \(-7\) >> It is \(3^2 + 4^2\), always real and never negative.
+# la_vs
+Which must every vector space contain? :: A zero vector :: The number 1 :: A basis of length 2 >> The additive identity is one of the requirements.
+What must \(1v\) equal? :: \(v\) :: \(1\) :: \(0\) >> The multiplicative identity is one of the axioms.
+Can polynomials be the vectors of a vector space? :: Yes, they can be added and scaled :: No, vectors are lists of numbers >> Anything with an addition and a scalar multiplication that obey the rules will do.
+# la_sub
+Which three things make a subset a subspace? :: Contains 0, closed under addition and under scalars :: Finite, nonempty, closed under addition :: Contains 0, 1 and \(-1\) >> Those three are enough: the other axioms come from V.
+Is the line \(y = x + 1\) a subspace of \(\mathbb{R}^2\)? :: No, it misses 0 :: Yes, it is a line >> (0, 0) is not on it.
+Is \(\{(x, y) : x \ge 0\}\) a subspace of \(\mathbb{R}^2\)? :: No, multiplying by \(-1\) leaves it :: Yes, it contains 0 >> It contains 0 and is closed under addition, but not under scalars.
+# la_sum
+What is in \(U + W\)? :: Every \(u + w\) with \(u \in U\), \(w \in W\) :: Only vectors in U or in W :: Only vectors in both >> The union is usually smaller, and usually not a subspace.
+\(U\) and \(W\) are two different lines through 0 in \(\mathbb{R}^2\). What is \(U + W\)? :: All of \(\mathbb{R}^2\) :: The two lines :: \(\{0\}\) >> Sums of vectors from the two lines fill the plane.
+Which subspace is \(U + W\)? :: The smallest one containing both :: The largest one inside both >> The largest one inside both is the intersection.
+# la_direct
+For two subspaces, when is \(U + W\) direct? :: \(U \cap W = \{0\}\) :: \(U \cap W = \emptyset\) :: \(U = W\) >> The intersection always holds 0, so it can never be empty.
+In a direct sum, how many ways can a vector be split into pieces? :: Exactly one :: At least two :: Infinitely many >> That uniqueness is the definition.
+In \(\mathbb{R}^3\), is the sum of the \(xy\)-plane and the \(yz\)-plane direct? :: No, they share the y-axis :: Yes, they are different planes >> The intersection is bigger than {0}.
+# la_span
+What is the span of a list? :: All its linear combinations :: The vectors in the list :: The number of vectors >> The list is finite; its span usually is not.
+What is \(\operatorname{span}((1, 0), (2, 0))\) in \(\mathbb{R}^2\)? :: The x-axis :: All of \(\mathbb{R}^2\) :: Two points >> The second vector is a multiple of the first and adds nothing.
+A list spans \(V\). What does that say? :: Every vector of V is a combination of it :: It is independent :: It has \(\dim V\) vectors >> A spanning list may be longer than the dimension.
+# la_indep
+What must \(a_1v_1 + \cdots + a_mv_m = 0\) force if the list is independent? :: Every \(a_k = 0\) :: Every \(v_k = 0\) :: Some \(a_k = 0\) >> The only way to reach 0 is the trivial way.
+Is a list that contains the vector \(0\) independent? :: Never :: Always :: Only if it is long >> Put 1 on the zero vector and 0 on the rest.
+Is \((1, 2), (2, 4)\) independent? :: No, the second is twice the first :: Yes, they are different >> 2(1, 2) − (2, 4) = 0.
+# la_basis
+A basis is a list that spans and is also what? :: Linearly independent :: Orthogonal :: As long as possible inside the span of one vector >> Both together, nothing more.
+In how many ways is a vector a combination of a given basis? :: Exactly one :: At least one :: At most one >> Spanning gives at least one, independence at most one.
+How many bases does \(\mathbb{R}^2\) have? :: Infinitely many :: One :: Two >> Any two vectors that are not multiples of each other are a basis.
+# la_dim
+What is \(\dim V\)? :: The length of any basis :: The number of vectors in V :: The length of any spanning list >> Every basis has the same length.
+Three independent vectors in a space of dimension 3. What are they? :: A basis :: Not enough to say >> With the right length, independent is enough.
+\(\dim U = 3\), \(\dim W = 4\), \(\dim(U \cap W) = 2\). What is \(\dim(U + W)\)? :: \(5\) :: \(7\) :: \(9\) >> 3 + 4 − 2: the overlap was counted twice.
+# la_maps
+Where does a linear map send \(0\)? :: To \(0\) :: Anywhere :: To a basis vector >> T0 = T(0 · v) = 0 · Tv = 0.
+Which is linear on \(\mathbb{R}\)? :: \(x \mapsto 3x\) :: \(x \mapsto 3x + 1\) :: \(x \mapsto x^2\) >> The other two fail additivity.
+What is enough to know a linear map completely? :: Its values on a basis :: Its value at 0 :: Its value on one vector >> And those values may be chosen freely.
+# la_null
+Where does \(\operatorname{null} T\) live, for \(T : V \to W\)? :: In V :: In W >> It is the inputs sent to 0. The range lives in W.
+\(\operatorname{null} T = \{0\}\). What does that say? :: T is injective :: T is surjective :: T is 0 >> Only 0 goes to 0, so no two inputs share an output.
+\(\operatorname{range} T = W\). What does that say? :: T is surjective :: T is injective >> Everything in W is hit.
+# la_ftlm
+\(T : \mathbb{R}^5 \to \mathbb{R}^3\) is surjective. What is \(\dim \operatorname{null} T\)? :: \(2\) :: \(3\) :: \(0\) >> 5 = nullity + 3.
+Which dimension do nullity and rank add up to? :: That of the domain :: That of the codomain >> dim V = dim null T + dim range T.
+Can a linear map \(\mathbb{R}^4 \to \mathbb{R}^3\) be injective? :: No :: Yes >> The range has dimension at most 3, so the null space has at least 1.
+# la_matrix
+What is in column \(k\) of \(\mathcal M(T)\)? :: The coordinates of \(Tv_k\) :: The coordinates of \(v_k\) :: \(T w_k\) >> Each column is the image of one basis vector of the domain.
+\(T : \mathbb{R}^2 \to \mathbb{R}^3\). What size is its matrix? :: 3 by 2 :: 2 by 3 :: 3 by 3 >> One column for each domain basis vector, one row for each in the codomain.
+\(T(1,0) = (4, 5)\) in the standard basis. Where do 4 and 5 go? :: The first column :: The first row >> The image of the first basis vector is column 1.
+# la_matmul
+For which product does \(\mathcal M(S)\mathcal M(T)\) stand? :: \(ST\): first T, then S :: \(TS\): first S, then T >> The map on the right acts first.
+How do you get entry \((j, k)\) of \(AB\)? :: Row j of A with column k of B :: Column j of A with row k of B :: \(A_{j,k}B_{j,k}\) >> Multiply slot by slot and add.
+A matrix has column rank 2. What is its row rank? :: \(2\) :: Not enough to say >> They are always equal.
+# la_inv
+When is a linear map invertible? :: Injective and surjective :: Injective only :: Never 0 >> Both, in general.
+\(\dim V = \dim W\) is finite and \(T\) is injective. Is it invertible? :: Yes :: Not enough to say >> With equal finite dimensions, one of the two gives the other.
+Can a map \(\mathbb{R}^2 \to \mathbb{R}^3\) be invertible? :: No, it cannot be surjective :: Yes, if it is injective >> The range has dimension at most 2.
+# la_iso
+When are two finite-dimensional spaces (over the same field) isomorphic? :: When their dimensions are equal :: When they are the same set :: Always >> Dimension is all that matters.
+\(\dim V = 2\), \(\dim W = 3\). What is \(\dim \mathcal L(V, W)\)? :: \(6\) :: \(5\) :: \(9\) >> As many as the entries of a 3 by 2 matrix.
+Which is isomorphic to the polynomials of degree at most 3, with real coefficients? :: \(\mathbb{R}^4\) :: \(\mathbb{R}^3\) >> The basis 1, x, x², x³ has four elements.
+# la_quot
+When is \(v + U = w + U\)? :: When \(v - w \in U\) :: Only when \(v = w\) :: When \(v + w \in U\) >> The two translates are the same when the difference lies in U.
+\(\dim V = 5\), \(\dim U = 2\). What is \(\dim V/U\)? :: \(3\) :: \(7\) :: \(10\) >> 5 − 2.
+\(\dim V = 2\), \(\dim W = 3\). What is \(\dim(V \times W)\)? :: \(5\) :: \(6\) >> Products add dimensions; it is L(V, W) that multiplies them.
+# la_poly
+\(p(2) = 0\). Which is a factor of \(p(z)\)? :: \(z - 2\) :: \(z + 2\) :: \(2z\) >> A zero λ gives the factor z − λ.
+At most how many zeros has a nonzero polynomial of degree 4? :: \(4\) :: \(5\) :: No limit >> Each zero takes out one linear factor.
+Over \(\mathbb{C}\), how does every nonconstant polynomial factor? :: Completely into linear factors :: Into quadratics at best >> Over the reals some quadratics, such as x² + 1, stay.
+# la_eig
+What makes \(\lambda\) an eigenvalue of \(T\)? :: \(Tv = \lambda v\) for some \(v \ne 0\) :: \(Tv = \lambda v\) for every \(v\) :: \(T\lambda = 0\) >> One nonzero vector that is only scaled.
+Can the vector \(0\) be an eigenvector? :: No :: Yes >> T0 = λ0 for every λ, so it would say nothing.
+Can the number \(0\) be an eigenvalue? :: Yes, when T is not injective :: No >> Then Tv = 0 for some nonzero v.
+# la_minpoly
+What are the zeros of the minimal polynomial? :: Exactly the eigenvalues :: Some of the eigenvalues :: The eigenvectors >> All of them and nothing else.
+The minimal polynomial is \(z^2 - 3z + 2\). What are the eigenvalues? :: \(1\) and \(2\) :: \(3\) and \(2\) :: \(-1\) and \(-2\) >> It factors as (z − 1)(z − 2).
+\(q(T) = 0\). How does \(q\) relate to the minimal polynomial? :: It is a multiple of it :: It equals it :: It is a factor of it >> The minimal polynomial divides every polynomial that kills T.
+# la_upper
+Where are the eigenvalues of an upper-triangular matrix? :: On the diagonal :: In the first row :: In the last column >> Just read them off.
+Over which field does every operator on a nonzero finite-dimensional space have an upper-triangular matrix in some basis? :: \(\mathbb{C}\) :: \(\mathbb{R}\) >> A rotation of the real plane has none.
+An upper-triangular matrix has a 0 on its diagonal. Is it invertible? :: No, 0 is an eigenvalue :: Yes, if the rest is not 0 >> An eigenvalue 0 means a nonzero null space.
+# la_diag
+What does a diagonalizable operator have? :: A basis of eigenvectors :: Only one eigenvalue :: No zero eigenvalue >> In that basis its matrix is diagonal.
+\(\dim V = 3\) and \(T\) has 3 distinct eigenvalues. Is it diagonalizable? :: Yes :: Not enough to say >> Eigenvectors for distinct eigenvalues are independent, so they are a basis.
+The minimal polynomial is \((z - 2)^2\). Is \(T\) diagonalizable? :: No, a factor repeats :: Yes, 2 is an eigenvalue >> It must be a product of distinct linear factors.
+# la_commute
+\(ST = TS\). What does \(T\) do to an eigenspace of \(S\)? :: Keeps it inside itself :: Sends it to 0 :: Nothing in particular >> It is invariant under T.
+Two diagonalizable operators commute. What do they share? :: A basis of eigenvectors :: Their eigenvalues :: Their null space >> Both are diagonal in that basis.
+Do any two operators commute? :: No :: Yes >> Order matters: ST and TS are usually different.
+# la_inner
+In which slot is the inner product linear, in Axler's convention? :: The first :: The second :: Neither >> In the second slot scalars come out conjugated.
+What is \(\langle v, u\rangle\) in terms of \(\langle u, v\rangle\)? :: Its conjugate :: Its negative :: Always equal >> Over the reals the conjugate changes nothing.
+\(\langle v, v\rangle = 0\). What is \(v\)? :: \(0\) :: A unit vector :: Any vector >> That is definiteness.
+# la_cs
+What does \(u \perp v\) mean? :: \(\langle u, v\rangle = 0\) :: \(\|u\| = \|v\|\) :: \(u = -v\) >> Orthogonal is inner product 0.
+\(\|u\| = 2\), \(\|v\| = 5\). How large can \(|\langle u, v\rangle|\) be? :: \(10\) :: \(7\) :: No limit >> Cauchy–Schwarz: at most the product of the norms.
+When does Cauchy–Schwarz hold with equality? :: One vector is a multiple of the other :: The vectors are orthogonal :: The norms are equal >> Orthogonal vectors give 0, the smallest value.
+# la_gs
+What does orthonormal add to orthogonal? :: Every length is 1 :: The list spans :: The vectors are real >> Normal here means norm 1.
+In an orthonormal basis, what is the coefficient of \(e_k\) in \(v\)? :: \(\langle v, e_k\rangle\) :: \(\|v\|\) :: \(\langle e_k, e_k\rangle\) >> No system to solve: one inner product each.
+What does Gram–Schmidt subtract from the next vector? :: Its projections on the earlier ones :: The earlier vectors :: Its length >> What is left is orthogonal to them; then divide by the norm.
+# la_proj
+Which vector of \(U\) is closest to \(v\)? :: \(P_Uv\) :: \(0\) :: Any unit vector of U >> The orthogonal projection.
+Where does \(v - P_Uv\) lie? :: In \(U^\perp\) :: In \(U\) >> The leftover is orthogonal to all of U.
+\(\dim V = 7\), \(\dim U = 3\). What is \(\dim U^\perp\)? :: \(4\) :: \(3\) :: \(10\) >> V is the direct sum of U and its complement.
+# la_adj
+Which equation defines the adjoint? :: \(\langle Tv, w\rangle = \langle v, T^*w\rangle\) :: \(\langle Tv, w\rangle = \langle T^*v, w\rangle\) :: \(TT^* = I\) >> T moves to the other slot as T*.
+In orthonormal bases, what is the matrix of \(T^*\)? :: The conjugate transpose :: The inverse :: The same matrix >> Flip rows and columns, and conjugate.
+\(T : V \to W\). Where does \(T^*\) go? :: From W to V :: From V to W >> It runs backwards.
+# la_sa
+\(T = T^*\). What are its eigenvalues? :: Real :: Positive :: Purely imaginary >> Real, but they may be negative.
+What makes \(T\) normal? :: \(TT^* = T^*T\) :: \(T = T^*\) :: \(TT^* = I\) >> Every self-adjoint operator is normal, but not the other way round.
+\(T\) is normal. How do eigenvectors for different eigenvalues lie? :: Orthogonal to each other :: Parallel :: In no special way >> For operators in general they are only independent.
+# la_spectral
+Over \(\mathbb{R}\), which operators have an orthonormal basis of eigenvectors? :: The self-adjoint ones :: The normal ones :: All of them >> A real rotation is normal and may have no eigenvector at all.
+Over \(\mathbb{C}\), which ones do? :: The normal ones :: Only the self-adjoint ones :: All of them >> Normal is enough, and needed, over the complex numbers.
+A real symmetric matrix. Is it diagonalizable? :: Yes, always :: Only with distinct eigenvalues >> Symmetric means self-adjoint in the standard basis.
+# st_lm
+A coefficient of 2 on hours, with age also in the model. What does it compare? :: Cases one hour apart with the same age :: Any two cases one hour apart :: One person before and after >> The other predictors are held the same.
+Which assumption matters most? :: The rows are independent :: The predictors are normal :: The slope is positive >> Dependent rows make the standard errors wrong.
+Must the predictors be normally distributed? :: No :: Yes >> The normality in the model is about the errors.
+# st_lik
+What does maximum likelihood choose? :: The parameter that makes the data most probable :: The most probable parameter :: The simplest model >> The likelihood is a statement about the data given the parameter.
+Two models of the same responses: AIC 210 and 204. Which is preferred? :: The one with 204 :: The one with 210 >> Lower is better.
+What does \(2k\) do in the AIC? :: It charges for each parameter :: It rewards a large sample :: It measures the fit >> k is the number of estimated parameters.
+# st_dist
+Goals scored in a game. Which distribution is the first to try? :: Poisson :: Binomial :: Normal >> A count with no fixed upper limit.
+Free throws made out of 10. Which distribution? :: Binomial :: Poisson :: Gamma >> Successes out of a known number of tries.
+Counts that vary far more than their mean. Which distribution? :: Negative binomial :: Poisson :: Bernoulli >> A Poisson variance equals its mean.
+Waiting times, positive with a long right tail. Which distribution? :: Gamma :: Normal :: Binomial >> Positive and skewed.
+# st_glm
+What does the link function connect? :: The mean and the linear predictor :: The response and its error :: Two predictors >> g(μ) = η.
+With a log link, on which scale is a coefficient? :: The log of the mean :: The mean itself >> Exponentiate it for a multiplier of the mean.
+Which is not one of the three parts of a GLM? :: A random intercept :: A distribution for the response :: A linear predictor >> The third part is the link. Random effects make it a mixed model.
+# st_odds
+\(p = 0.75\). What are the odds? :: \(3\) :: \(0.75\) :: \(4\) >> 0.75 / 0.25.
+The odds are 4. What is \(p\)? :: \(0.8\) :: \(0.75\) :: \(0.25\) >> 4 / (1 + 4).
+The log odds are 0. What is \(p\)? :: \(0.5\) :: \(0\) :: \(1\) >> The odds are 1: even.
+An odds ratio of 2. Does the probability double? :: No, the odds do :: Yes >> From p = 0.5 it goes to 0.67, not to 1.
+# st_logistic
+\(\beta_1 = 0.7\) and \(e^{0.7} \approx 2\). What does one more unit of \(x\) do? :: Doubles the odds :: Doubles the probability :: Adds 0.7 to the probability >> The coefficient acts on the log odds.
+One unit doubles the odds. What do three units do? :: Multiply them by 8 :: Multiply them by 6 :: Triple them >> 2 × 2 × 2.
+\(\beta_1 = 0.4\). At most how much does the probability change per unit, roughly? :: \(0.1\) :: \(0.4\) :: \(1.6\) >> Divide by 4.
+# st_pois
+\(e^{\beta_1} = 1.2\) in a Poisson regression. What does one more unit of \(x\) do? :: Raises the expected count by 20% :: Adds 1.2 to the count :: Raises the odds by 20% >> The effect multiplies the mean.
+Players had different minutes on the ice. How do you model a rate? :: Offset of log(minutes) :: Drop the short ones :: Predict minutes >> The offset has a fixed coefficient of 1.
+What does a Poisson distribution assume about the variance? :: It equals the mean :: It is constant :: It is 1 >> When it is larger you have overdispersion.
+# st_over
+\(X^2/df = 3\). What does that suggest? :: Overdispersion :: A perfect fit :: Too few predictors to run >> It should be near 1.
+Under overdispersion, what goes wrong first in a Poisson fit? :: The standard errors are too small :: The estimates are far too large :: The counts turn negative >> So effects look surer than they are.
+What do you do first? :: Look for something missing from the model :: Remove the large counts :: Switch to a normal model >> A missing predictor or group can be the cause. Then consider a negative binomial.
+\(\hat\phi = 4\). By what do you multiply the standard errors? :: \(2\) :: \(4\) :: \(16\) >> By the square root.
+# st_compare
+Nested models, one added parameter, the deviance drops by 5. Compare it with what? :: \(3.84\) :: \(5.99\) :: \(1.96\) >> 5 is over 3.84, so the parameter earns its place at the 5% level.
+Two models of the same data, neither inside the other. What compares them? :: AIC :: The drop in deviance >> The chi-squared test needs nested models.
+A test gives p = 0.4. What have you shown? :: There is no clear evidence of an effect :: There is no effect >> Absence of evidence is not evidence of absence.
+# st_groups
+What does \(\rho\) measure? :: The share of the variance between groups :: The number of groups :: The slope within groups >> 0 means groups tell you nothing, 1 means everyone in a group is the same.
+\(\rho = 0.1\) and groups of 11. What is the design effect? :: \(2\) :: \(1.1\) :: \(11\) >> 1 + 10 × 0.1.
+400 pupils, design effect 4. What is the effective sample size? :: \(100\) :: \(400\) :: \(1600\) >> 400 / 4.
+# st_ri
+What differs between groups in a random intercept model? :: The height of the line :: The slope of the line :: Nothing >> Parallel lines.
+How do you write a random intercept in R? :: (1 | group) :: (group | 1) :: 1 + group >> Read it as: an intercept for each group.
+How many parameters does the random part add, however many groups there are? :: One variance :: One for each group >> The group effects are drawn from one normal distribution.
+# st_rs
+What does (1 + x | group) let vary? :: The intercept and the slope of x :: Only the slope of x :: Only the intercept >> Each group gets its own line.
+The average slope is 5 with a standard deviation of 1. Where do about 95% of the slopes lie? :: From 3 to 7 :: From 4 to 6 :: From 0 to 10 >> Two standard deviations either side.
+What is in the random part besides the two variances? :: A correlation :: A third variance :: Nothing >> It says if groups that start high also climb faster.
+# st_shrink
+Which group is pulled hardest toward the overall mean? :: The smallest :: The largest :: All the same >> It has the least data of its own.
+\(w = 0.8\), the group mean is 10 and the overall mean 5. What is the estimate? :: \(9\) :: \(7.5\) :: \(6\) >> 0.8 × 10 + 0.2 × 5.
+A group with a huge \(n\). What is its \(w\)? :: Near 1 :: Near 0 :: One half >> It keeps its own mean.
+# st_nested
+Pupils in classes in schools. Nested or crossed? :: Nested :: Crossed >> Each class belongs to one school.
+Every student answers every item. Nested or crossed? :: Crossed :: Nested >> Each item meets many students, and each student many items.
+A predictor describes the school. What is its sample size? :: The number of schools :: The number of pupils >> Pupils in one school share the value.
+# st_infer
+You compare models with different fixed effects. ML or REML? :: ML :: REML >> REML likelihoods are only comparable with the same fixed effects.
+You report the variances of the final model. ML or REML? :: REML :: ML >> ML makes the variances a little too small.
+The usual test of whether a variance is 0. How is its p-value? :: Too large :: Too small :: Exact >> 0 is at the edge of what a variance can be.
+# st_acf
+What is \(\rho_1\)? :: The correlation of the series with itself one step back :: The first value :: The trend >> Lag 1.
+White noise with \(n = 100\). Within what do most autocorrelations stay? :: \(\pm 0.2\) :: \(\pm 0.02\) :: \(\pm 1\) >> 2 / √100.
+The autocorrelations fall off very slowly. What does that suggest? :: The series is not stationary :: White noise :: A sample that is too small >> A trend or a random walk does this.
+Monthly data with a spike at lag 12. What is it? :: A season :: A random walk :: An outlier >> A year apart is alike.
+# st_ar
+AR(1) with \(\phi = 0.5\). What is the autocorrelation at lag 2? :: \(0.25\) :: \(0.5\) :: \(1\) >> 0.5 squared.
+Mean 10, now at 14, \(\phi = 0.5\). What is the forecast one step ahead? :: \(12\) :: \(14\) :: \(7\) >> Half of the distance of 4 is left.
+Where does an AR(1) forecast go far ahead? :: To the mean :: To the last value :: To 0 >> The distance shrinks by φ at each step.
+When is an AR(1) stationary? :: \(|\phi| \lt 1\) :: \(\phi > 0\) :: Always >> At φ = 1 it is a random walk.
+# st_arima
+What does the d in ARIMA(p, d, q) count? :: Differences taken :: Past values :: Past shocks >> p is the past values, q the shocks.
+What is the forecast of a random walk without drift? :: Its last value :: Its mean :: Its trend line >> The steps ahead average 0.
+What happens to the forecast error of a random walk further ahead? :: Its variance keeps growing :: It levels off :: It shrinks >> One more shock is added at each step.
+# st_tsreg
+Errors are positively autocorrelated. What does ordinary regression get wrong? :: The standard error is too small :: The slope is biased :: Nothing >> Neighbouring points repeat each other, so there is less information than rows.
+Two unrelated random walks are regressed on each other. What can happen? :: A strong but false relation :: The slope is always 0 >> That is spurious regression.
+On which data do you test a forecast? :: Later data than it was fitted on :: Rows picked at random :: The same data >> Random rows let the model see the future.
+# st_spat
+Disease rates by county. What kind of data? :: Areal :: Geostatistical :: Point pattern >> One value for each region.
+Rainfall measured at 40 stations. What kind of data? :: Geostatistical :: Areal :: Point pattern >> A quantity that exists everywhere, measured at some places.
+Moran's I is well above 0. What are neighbours like? :: Alike :: Opposite :: Unrelated >> Below 0 they would tend to differ.
+# st_vario
+What is the sill? :: The height where it levels off :: The height near distance 0 :: The distance where it levels off >> The other two are the nugget and the range.
+Two sites are farther apart than the range. How are they related? :: Hardly at all :: Strongly :: Negatively >> Beyond the range, distance no longer matters.
+A small \(\gamma(d)\) means values at that distance are what? :: Alike :: Different :: Missing >> It is half the average squared difference.
+# st_krig
+What do the weights in ordinary kriging add up to? :: \(1\) :: \(0\) :: The number of sites >> That keeps the prediction unbiased.
+Three sites stand close together and one alone, all equally far away. Which gets the most weight? :: The one alone :: Each of the three :: All the same >> The three say nearly the same thing and share their weight.
+Where is the kriging error largest? :: Far from the sites :: At the sites :: The same everywhere >> There is less to lean on.
+# st_choose
+What do you ask first? :: What one row is, and which rows are related :: Which model has the best fit :: Whether p is small >> That gives the structure.
+Which question picks the distribution? :: What values can the response take? :: How many predictors are there? :: Which rows are related? >> Counts, yes or no, positive amounts, and so on.
+Yes or no answers from the same people many times. Which model? :: Logistic with a random intercept :: Linear regression :: Poisson >> Binary response, rows grouped by person.
+# qf_add
+83 − 47 by counting up. What are the steps? :: 3 to 50, then 33: 36 :: 7 off, then 40 off, then add 3 :: 80 − 40 = 40 >> From 47 to 50 is 3, from 50 to 83 is 33.
+From which side do you add in your head? :: The left :: The right >> Say the running total, big parts first.
+48 + 76? :: 124 :: 114 :: 126 >> 40 + 70 is 110, then 8 + 6 is 14.
+# qf_mul
+19 × 21, by the square trick? :: 400 − 1 :: 400 + 1 :: 361 + 21 − 1 >> Both are 1 away from 20: 20² − 1².
+How do you do 7 × 48 fast? :: 7 × 50 − 14 :: 7 × 50 − 2 :: 7 × 40 + 8 >> Round up by 2, then take off 7 twos.
+47 × 53? :: 2,491 :: 2,509 :: 2,500 >> 50² − 3² = 2,500 − 9.
+# qf_fast
+What takes you past 60 in the arithmetic game? :: Knowing facts by heart :: A cleverer method :: Typing faster >> Method costs seconds that recall does not.
+What do you train first? :: Your slowest kind :: Your best kind :: Everything equally >> That is where the seconds are.
+Which of these should you know cold? :: 16² = 256 :: 837 × 46 >> Tables, tens to 100, doubles and squares.
+# qf_pct
+16% of 25? :: 4 :: 6.25 :: 8 >> The same as 25% of 16.
+Up 10%, then down 10%. Where are you? :: Down 1% :: Back at the start :: Up 1% >> 1.1 × 0.9 = 0.99.
+From 80 to 100 is what change? :: +25% :: +20% >> Divide by the start: 20 / 80.
+# qf_est
+At 6% a year, about how long until money doubles? :: 12 years :: 6 years :: 17 years >> 72 / 6.
+You round one factor up in a product. How do you round the other? :: Down :: Up >> The errors then partly cancel.
+About how much is 2²⁰? :: A million :: A billion :: Twenty thousand >> 1,000 × 1,000.
+# qf_count
+How likely is a 7 with two dice? :: 6/36 :: 1/12 :: 7/36 >> Six of the 36 rolls.
+Chance of A or B when both can happen? :: Add, minus the overlap :: Add :: Multiply >> The overlap was counted twice.
+Two dice. How likely is a total of 12? :: 1/36 :: 1/12 :: 2/36 >> Only six and six.
+# qf_comb
+In how many ways can you pick 2 people out of 10? :: 45 :: 90 :: 20 >> 10 × 9 / 2: order does not matter.
+In how many orders can 4 books stand? :: 24 :: 16 :: 4 >> 4 × 3 × 2 × 1.
+Exactly 2 heads in 4 flips? :: 6/16 :: 2/4 :: 4/16 >> C(4, 2) = 6 of the 16 sequences.
+# qf_not
+At least one six in two rolls? :: 1 − (5/6)² :: 2/6 :: (1/6)² >> One minus the chance of none: 11/36.
+What is the opposite of “at least one”? :: None :: Exactly one :: All >> Which is why 1 − none works.
+For which wording is 1 − (1 − p)ⁿ right? :: At least one in n independent tries :: Exactly one in n tries :: All n tries >> The tries must be independent.
+# qf_cond
+Two cards without putting back. Chance of two aces? :: 4/52 × 3/51 :: 4/52 × 4/52 :: 8/52 >> One ace and one card fewer the second time.
+A die shows an even number. Chance that it is a 6? :: 1/3 :: 1/6 :: 1/2 >> Keep only 2, 4 and 6, and recount.
+What does “given B” do to the outcomes? :: Leaves only those in B :: Leaves only those in A :: Changes nothing >> B is the new whole.
+# qf_bayes
+Prior odds 1 to 9. The evidence is 9 times as likely if true. Odds now? :: 1 to 1 :: 9 to 1 :: 1 to 81 >> Multiply: 1/9 × 9.
+A rare disease and a 95% accurate test come back positive. Is it probably the disease? :: Not if it is rare enough :: Yes, 95% >> The false alarms among the many healthy can outnumber the true cases.
+What multiplies the prior odds? :: Chance of the evidence if true ÷ if false :: Chance of the evidence if true :: The posterior >> A ratio, not one chance alone.
+# qf_ev
+Win $10 with chance 0.3, else nothing. Fair price? :: $3 :: $10 :: $7 >> 10 × 0.3.
+The EV is $3.50 and you pay $3. What is your edge? :: $0.50 :: $3.50 :: $6.50 >> EV minus the price.
+What is the EV of one fair die? :: 3.5 :: 3 :: 4 >> The average of 1 to 6. You can never roll it.
+# qf_lin
+Do expected values add when the pieces depend on each other? :: Yes, always :: Only when independent >> That is what makes it so useful.
+Expected total of ten dice? :: 35 :: 30 :: 60 >> 10 × 3.5.
+Expected number of sixes in 12 rolls? :: 2 :: 6 :: 1 >> 12 × 1/6.
+# qf_wait
+Average number of rolls until the first six? :: 6 :: 3 :: 36 >> 1 / p.
+Five rolls without a six. How many more on average? :: 6 :: 1 :: 5 >> The wait starts afresh: the die has no memory.
+How do you find the wait for a pattern such as HH? :: Write E from what the first flip leads to :: 1 ÷ chance of HH, always >> For HH the wait is 6, not 4.
+# qf_stop
+Where do you start solving a stopping game? :: At the last turn :: At the first turn >> The value of the last turn tells you when to stop before it.
+A die, one reroll allowed. When do you keep the first roll? :: 4 or more :: 3 or more :: Only 6 >> A reroll is worth 3.5.
+When do you stop? :: What you hold beats the value of going on :: You are ahead :: You have lost twice >> Compare the two, nothing else.
+# qf_var
+100 fair flips. What is the spread (one standard deviation)? :: 5 heads :: 10 heads :: 50 heads >> √100 / 2.
+Four times as many independent bets. What happens to the spread? :: It doubles :: It quadruples :: It stays >> It grows with the square root.
+Which add for independent variables? :: Variances :: Standard deviations >> Take the root at the end.
+# qf_odds
+A contract that pays $1 trades at 40 cents. What chance does that price say? :: 40% :: 60% :: 4% >> Price in cents is the chance in percent.
+You think 50%, the price is 40 cents. What do you do? :: Buy :: Sell :: Nothing >> Edge: 50 − 40 = 10 cents.
+You think 30%, the price is 40 cents. What do you do? :: Sell :: Buy :: Nothing >> It is worth 30 to you.
+# qf_arb
+Exactly one of three outcomes pays 100. The best asks are 30, 30 and 35. What do you do? :: Buy all three :: Sell all three :: Nothing >> 95 paid, 100 back for sure.
+What makes a trade an arbitrage? :: It never loses in any outcome :: It wins on average :: It is cheap >> A good average with a possible loss is a bet, not an arbitrage.
+The best asks of all outcomes add to 104. Can you buy them all for a sure profit? :: No, you pay 104 for 100 :: Yes >> Look at the bids instead: above 100, selling them all works.
+# qf_kelly
+Even money, you win 60%. What share does Kelly bet? :: 20% :: 60% :: 10% >> 2 × 0.6 − 1.
+Even money, you win 50%. How much? :: Nothing :: 50% :: 10% >> No edge, no bet.
+What does half Kelly keep? :: Three quarters of the growth :: Half of the growth :: All of the growth >> With half the swings.
+# qf_quote
+You want to buy right now. Which price do you pay? :: The ask :: The bid :: The middle >> They sell at the ask.
+The market is 48 at 52 and you think 55. What do you do? :: Buy at 52 :: Sell at 48 :: Nothing >> Fair is above the ask.
+The market is 48 at 52 and you think 50. What do you do? :: Nothing :: Buy at 52 :: Sell at 48 >> Fair is inside the spread, so neither side has an edge.
+# qf_make
+What is the middle of your market? :: Your expected value :: The last price :: A round number >> Given everything you can see.
+You are very unsure of the value. How do you quote? :: Wider :: Tighter :: The same >> The width pays for what you do not know.
+Fair is 50 and you want 2 on each side. What is your market? :: 48 at 52 :: 50 at 54 :: 49 at 51 >> Equal steps out from the middle.
+# qf_adverse
+Someone buys from you at your ask. Which way do you move? :: Up :: Down :: Not at all >> The trade is evidence that it is worth more.
+The other side may know more than you. How do you quote? :: Wider :: Tighter :: The same >> You need more room for the trades you lose.
+Someone sells to you at your bid. What does it suggest? :: It may be worth less :: It may be worth more :: Nothing >> So lower your price.
+# qf_inv
+You are too long. What do you do to your quotes? :: Lower both :: Raise both :: Raise the bid only >> A lower ask invites buyers and a lower bid turns sellers away.
+You are too short. What do you do to your quotes? :: Raise both :: Lower both >> You want to buy.
+You are long a stock. Which hedge fits? :: Short something that moves with it :: Buy something that moves with it :: Buy more of it >> The gains and losses then cancel.
+# nf_sec
+Which is a security? :: A variable annuity :: A fixed annuity :: Whole life insurance >> Variable means the customer carries the investment risk.
+Which is not one of the four parts of the Howey test? :: A guaranteed return :: A common enterprise :: The efforts of others >> The four: money, common enterprise, expected profit, efforts of others.
+Who is not a person under the Act? :: A minor :: A corporation :: A state government >> Nor are the dead, or someone declared incompetent.
+# nf_bd
+A broker-dealer has an office in the state. When must it register there? :: Always :: Only with retail customers :: Only with more than five customers >> An office decides it.
+No office in the state, and its only customers there are banks and insurers. Must it register? :: No :: Yes >> Institutions, issuers and other broker-dealers are free.
+An existing customer is on holiday in another state. May the firm without an office there take the order? :: Yes :: No, it must register first >> A customer who is only passing through does not count.
+# nf_ag
+Who takes orders for a broker-dealer but has a clerical title? What are they? :: An agent :: Clerical staff, exempt >> The work decides, not the title.
+A person sells for an issuer, and the securities are exempt U.S. Treasuries. Agent? :: No :: Yes >> Representing an issuer in exempt securities like these is out.
+An issuer's employee sells its shares to fellow employees. When is that person not an agent? :: When there is no commission :: Always :: Never >> Pay for the sales brings them in.
+# nf_ag2
+How soon must an ordinary change to a U4 be filed? :: 30 days :: 10 days :: 90 days >> 10 days is for a statutory disqualification.
+How soon is a U5 filed after someone leaves? :: 30 days :: 10 days :: One year >> 30 days from the termination.
+An agent moves from one broker-dealer to another. Who tells the state? :: The agent and both firms :: Only the old firm :: Only the agent >> All three.
+An agent was convicted of a felony that has nothing to do with money, four years ago. Must it be disclosed, and can it bar them? :: Yes, any felony within 10 years :: No, only securities felonies count >> For misdemeanors it is only the ones about securities or money.
+# nf_ia
+Which three things make an investment adviser? :: Advice, as a business, for pay :: Advice, an office, a licence :: Orders, custody, pay >> All three must be there.
+From what assets under management must an adviser register with the SEC? :: $110 million :: $25 million :: $50 million >> From 100 it may, at 110 it must.
+An adviser with no office in the state has four retail clients there in twelve months. Must it register? :: No, five or fewer is allowed :: Yes >> The limit is five, not counting institutions.
+May an adviser hand your contract to another firm on its own? :: No, only with your consent :: Yes, with 30 days' notice >> Contracts cannot be assigned without it.
+# nf_iar
+Can an individual be “federal covered”? :: No, only firms can :: Yes, if the firm is >> Representatives register with states.
+A representative of a federal covered adviser. Where do they register? :: Where they have a place of business :: Wherever they have a client :: Nowhere >> The place of business decides.
+A representative leaves a federal covered adviser. Who reports it? :: The individual :: The firm >> With a state-registered adviser it is the firm.
+# nf_proc
+When does a registration become effective if nothing is wrong? :: 30 days after filing :: 10 days after filing :: At once >> At noon of the 30th day.
+When do the registrations of firms and individuals expire? :: December 31 :: One year after approval :: June 30 >> Each one is renewed every year.
+How long must an investment adviser keep its records? :: Five years :: Three years :: Ten years >> Three is for broker-dealers.
+# nf_sreg
+A security is being registered with the SEC as well. Which way in the state? :: Coordination :: Qualification :: None is needed >> Both go effective together.
+An offering in one state only, not filed with the SEC. Which way? :: Qualification :: Coordination >> The state itself looks at everything.
+Shares listed on the New York Stock Exchange. What are they? :: Federal covered :: Registered by qualification :: Exempt from the antifraud rules >> The state cannot make them register.
+How long does the registration of a security last? :: One year from its effective date :: Until December 31 :: Three years >> December 31 is for firms and people.
+# nf_ex
+A security is exempt from registration. Do the antifraud rules apply? :: Yes, always :: No >> Nothing is exempt from those.
+How many offers does the limited offering allow in 12 months? :: 10 :: 25 :: 35 >> Offers, not sales, and institutions do not count.
+Commercial paper is exempt up to which maturity? :: 9 months :: 12 months :: 3 months >> 270 days, in units of $50,000, with a top rating.
+# nf_adm
+An offer goes from Iowa to a buyer in Ohio, who accepts there. Which states have jurisdiction? :: Both :: Only Iowa :: Only Ohio >> From, to, or accepted in the state.
+What two things does revoking a registration take? :: A ground, and the public interest :: A conviction, and a fine :: A complaint, and a hearing >> One without the other is not enough.
+How many days do you have to appeal an order to the court? :: 60 :: 15 :: 30 >> 15 is for the hearing you ask for.
+# nf_liab
+What is the most a criminal conviction can bring under the Act? :: 3 years and $5,000 :: 5 years and $3,000 :: 10 years and $10,000 >> And it must be charged within 5 years.
+How long does a buyer have to sue? :: 3 years from the sale or 2 from discovery, the earlier :: 5 years from the sale :: 2 years from the sale >> Whichever comes first.
+What does the buyer get back? :: Price, interest, costs and fees, less income received :: Three times the loss :: The price only >> It puts them back where they began.
+# nf_disc
+May an agent say that the Administrator approved a security? :: Never :: Yes, if it is registered >> Registration is not approval.
+What does SIPC cover up to? :: $500,000, of which $250,000 cash :: $250,000, of which $100,000 cash :: Everything >> Per customer, in a failed firm.
+A stock falls by half. What does SIPC pay? :: Nothing :: The loss up to $500,000 >> It covers missing assets of failed firms, not prices.
+# nf_acct
+A customer says: “Buy 100 shares of X today, at whatever time you think best.” Is that discretion? :: No, only time and price are left :: Yes >> Security, side and size were all given.
+A customer says: “Buy some tech stock for me.” What do you need? :: Written authority beforehand :: A phone note afterwards :: Nothing >> The security and the size are left to you.
+When must the options disclosure document be given? :: At or before account approval :: Within 15 days :: After the first trade >> 15 days is for the signed agreement.
+How much must a customer put up for stock bought on margin? :: 50% :: 25% :: 75% >> Regulation T.
+# nf_comm
+The same message goes to 30 retail people in a week. What is it? :: Retail communication, approved first :: Correspondence :: Institutional >> More than 25 within 30 days.
+May you discuss a customer's order in a private chat app the firm does not keep? :: No :: Yes, if both agree >> Business only on channels with records.
+A customer complains by email. What do you do? :: Pass it to a supervisor :: Settle it yourself :: Wait for a letter >> Email is written, so it is a complaint.
+# nf_comp
+The firm sells a customer stock from its own inventory. What does it charge? :: A markup :: A commission :: Both >> It acts as principal.
+May a firm take a commission and a markup on the same trade? :: Never :: Yes, if disclosed >> It is agent or principal, never both.
+Which may be paid for with soft dollars? :: Research :: Office rent :: Travel to a seminar >> What helps the investment decisions.
+# nf_cust
+A customer who is a bank. May an agent borrow from it? :: Yes, lending is its business :: No, never >> The same goes for a broker-dealer.
+What does sharing in a customer's account take? :: Written consent of the customer and the firm :: A note in the file :: Nothing >> And it is for agents, not for adviser representatives.
+An adviser can take its fee straight out of client accounts. Is that custody? :: Yes :: No, it never holds the money >> Being able to take it counts.
+# nf_trade
+What decides whether trading is churning? :: The customer's needs and objectives :: More than ten trades a month :: Whether it lost money >> There is no fixed number.
+A friend passes on material, nonpublic news and you trade. Who is liable? :: Both of you :: Only the friend :: Only you >> Tipper and tippee.
+You hear inside information by accident. What do you do? :: Tell your firm and do not trade :: Trade before it is public :: Tell your customers >> Report it inside, and stay out.
+# nf_conf
+You want to sell a friend's private notes on the side. What must come first? :: Written notice to the firm, and its permission :: Telling it afterwards :: Nothing, it is your own time >> Otherwise it is selling away.
+When must a control relationship with the issuer be disclosed? :: Before the trade :: On the yearly statement :: Only if asked >> It may be oral at first, and in writing by the end of the trade.
+Suspected abuse of a 70-year-old customer. How long can a payout be held at first? :: Up to 15 business days :: Up to 60 days :: Not at all >> Report it to the Administrator and to adult protective services.
+`);
+
+/* ============================================================
    EASIER LANGUAGE DRILLS, and the parts the grammar lessons share
    Every language drill is asked at one of the four steps in
    src/ease.js. The help comes from the lesson itself: the steps in
@@ -2860,6 +3311,32 @@ function lgEaseCourse(c) {
 }
 /* how much a right answer at each step counts toward the CEFR estimate in a dictation or writing session */
 var LG_STEP_WORTH = [1, 0.4, 0.6, 0.8, 1];
+
+/* ---- nothing asked before it is taught ----
+   Where in the path each Swedish word and form first turns up: a word at its set, the past forms at the lesson on the past. A drill
+   that builds its sentences from everything the course has is drawn again until the sentence holds only what came before (skQuestion). */
+function lgFirsts(c) {
+  if (c.firsts) return c.firsts;
+  var at = {}, idx = function (id) { return c.lessonList.indexOf(c.lessonById[id]); };
+  var put = function (text, i) { lgNorm(text, c.lang).split(/[ ,\/]+/).forEach(function (w) { if (w && (at[w] == null || at[w] > i)) at[w] = i; }); };
+  c.lessonList.forEach(function (L, i) {
+    if ((L.mode || "").indexOf("words:") === 0) c.vocab[L.mode.slice(6)].forEach(function (r) { put(r[0], i); });
+  });
+  /* the other forms count from their word on, except those a grammar lesson owns */
+  (c.forms || []).forEach(function (f) { var own = f[1] ? idx(f[1]) : -1, base = at[lgNorm(f[0], c.lang)]; f[2].forEach(function (w) { lgNorm(w, c.lang).split(" ").forEach(function (x) { var i = Math.max(own, base == null ? 0 : base); if (at[x] == null) at[x] = i; }); }); });
+  c.lessonList.forEach(function (L, i) { if ((L.mode || "").indexOf("words:") === 0) c.vocab[L.mode.slice(6)].forEach(function (r) { lgNorm(r[3], c.lang).split(/[ ,\/]+/).forEach(function (w) { if (w && at[w] == null) at[w] = i; }); }); });
+  return (c.firsts = at);
+}
+/* the words of a question that no lesson so far has taught. upTo: the place in the path of the lesson asking; passed(id): lessons passed since */
+function lgUntaught(c, q, upTo, passed) {
+  var at = lgFirsts(c), out = [], text = (q.question.match(/<(b|span) class='tw'>.*?<\/\1>/g) || []).join(" ").replace(/<[^>]*>/g, " ") + " " + (q.lang === c.lang || q.kind === "text" ? q.answer : "") + " " + ((q.speak || q.speakAfter || {}).text || "");
+  lgNorm(text, c.lang).split(/[ _…+]+/).forEach(function (w) {
+    var i = at[w]; if (i == null || i <= upTo || out.indexOf(w) >= 0) return;
+    if (passed && passed(c.lessonList[i].id)) return;
+    out.push(w);
+  });
+  return out;
+}
 
 /* ---- building blocks for the grammar lessons in sv_more.js, he_more.js and es_more.js ---- */
 function lgPick(a, rnd) { return a[(rnd() * a.length) | 0]; }
@@ -8913,7 +9390,7 @@ function qbLetters(rows, rnd) {
 }
 
 /* ============================================================
-   FSRS: personal review timing for words, facts and rule cards
+   FSRS: personal review timing for words and facts
    The published FSRS-5 formulas with their default weights (the
    open-spaced-repetition project). Each item has
      S  stability: days until the chance of recall is 90%
@@ -12077,7 +12554,6 @@ Object.keys(CH_CUES).concat("chtactics", "chendgame").forEach(function (mode) { 
     id: "chess", name: "Chess", short: "CH", glyph: "♞", kind: "chess", color: "#34A96F",
     tagline: "Rules to master, with an engine that grades every move.",
     blurb: "The board, material, tactics verified by the engine, openings, endgame technique, strategy, calculation, and the mathematics of rating and evaluation. Play graded games against six engine levels; a tactics rating that moves like Elo.",
-    ruleCards: false,
     path: PATH, lessons: LESSONS, drills: CH_DRILLS, formulas: FORMULAS, glossary: GLOSSARY, reading: READING, ranks: RANKS,
     apply: [{ id: "play", label: "Play the engine", blurb: "Six levels, every move graded", min: 15 }, { id: "rush", label: "Tactics rush", blurb: "Ten rated puzzles", min: 8 }]
   });
@@ -13699,14 +14175,6 @@ var SV_GEN = {
 };
 
 /* pronunciation rules: [word, rule, meaning] */
-var SV_SOUND_RULES = ["hard k", "soft k (tj-sound)", "hard g", "soft g (j-sound)", "hard sk", "sj-sound", "silent first letter"];
-var SV_SOUNDS = [
-  ["kaffe", "hard k", "coffee"], ["kök", "soft k (tj-sound)", "kitchen"], ["kyrka", "soft k (tj-sound)", "church"], ["kille", "soft k (tj-sound)", "guy"], ["kär", "soft k (tj-sound)", "in love"], ["katt", "hard k", "cat"], ["kort", "hard k", "short"],
-  ["gå", "hard g", "go"], ["ge", "soft g (j-sound)", "give"], ["gärna", "soft g (j-sound)", "gladly"], ["göra", "soft g (j-sound)", "do"], ["gul", "hard g", "yellow"], ["gymnastik", "soft g (j-sound)", "gymnastics"], ["god", "hard g", "good"],
-  ["skola", "hard sk", "school"], ["sked", "sj-sound", "spoon"], ["skida", "sj-sound", "ski"], ["skjorta", "sj-sound", "shirt"], ["stjärna", "sj-sound", "star"], ["sju", "sj-sound", "seven"], ["skynda", "sj-sound", "hurry"], ["skåp", "hard sk", "cupboard"],
-  ["tjugo", "soft k (tj-sound)", "twenty"], ["kjol", "soft k (tj-sound)", "skirt"], ["djur", "silent first letter", "animal"], ["ljus", "silent first letter", "light"], ["hjärta", "silent first letter", "heart"], ["gjorde", "silent first letter", "did"],
-  ["station", "sj-sound", "station"], ["människa", "sj-sound", "human"], ["sjuk", "sj-sound", "ill"], ["skön", "sj-sound", "pleasant"], ["kall", "hard k", "cold"], ["köpa", "soft k (tj-sound)", "buy"]
-];
 /* minimal pairs: [long vowel word, short vowel word, meaning of each] */
 /* [long, short, meanings, 1 when the two recordings sound too alike to ask which was heard] */
 var SV_PAIRS = [
@@ -14064,6 +14532,407 @@ var SV_MORE = (function () {
   return { lessons: LESSONS, drills: DRILLS };
 })();
 /* ============================================================
+   SWEDISH: the sounds, from nothing, one letter at a time
+   Each letter (or spelling) is a drill and a schedule entry of its own.
+   It asks three small things: hear a word and pick the letter, see a
+   word and pick the sound, pick the word that has the sound. A letter
+   is only ever set against letters from its own lesson. svletter and
+   svsound mix them afterwards, using the lessons passed so far.
+   Sounds are described with English words, and every word here has a
+   recording.
+   ============================================================ */
+var SV_SOUNDLAB = (function () {
+  var DRILLS = {}, LESSONS = [];
+  function list(s) { return s.split(",").map(function (x) { var p = x.trim().split(":"); return [p[0], p[1]]; }); }
+  function tts(w, ctx) { return ctx.caps && ctx.caps.tts ? { text: w, lang: "sv-SE" } : null; }
+  function lit(w, l) { var i = w.indexOf(l); return i < 0 ? w : w.slice(0, i) + "<b class='hl'>" + l + "</b>" + w.slice(i + l.length); }
+  function word(w, l) { return "<span class='tw'>" + lit(w, l) + "</span>"; }
+  function mix(right, wrong, rnd) { return lgShuffle([right].concat(wrong), rnd); }
+  function choice(ctx, q, opts, ans, why, w, o) {
+    return Object.assign({ kind: "choice", question: q, options: opts, answer: ans, target: 7, explain: why, speakAfter: w ? tts(w, ctx) : null }, o);
+  }
+  function heard(ctx, q, opts, ans, why, w) { return choice(ctx, q, opts, ans, why, null, { speak: tts(w, ctx), hideText: true, target: 8 }); }
+
+  /* ---- the vowels: what each says, and words where it says it ---- */
+  var V = {
+    "å": { say: "aw, as in law", w: "gå:go,på:on,få:get,två:two,språk:language,år:year,båt:boat,blå:blue,tåg:train,våt:wet" },
+    "ä": { say: "e, as in bed", w: "här:here,där:there,väg:road,träd:tree,lätt:easy,vän:friend,äng:meadow,ägg:egg" },
+    "ö": { say: "the i in bird, lips rounded", w: "röd:red,grön:green,snö:snow,smör:butter,bröd:bread,söt:sweet,höst:autumn,lön:pay,öl:beer,dörr:door" },
+    "o": { say: "oo, as in moon", w: "bok:book,bo:live,god:good,ord:word,bord:table,sol:sun,stor:big,sko:shoe,fot:foot,ost:cheese" },
+    "u": { say: "the u in few, lips pursed tight", w: "hus:house,du:you,nu:now,ut:out,gul:yellow,ful:ugly,brun:brown,fru:wife" },
+    "y": { say: "ee, with lips rounded to whistle", w: "ny:new,dyr:expensive,fyra:four,hyra:rent,flyga:fly,byta:change,tyst:quiet" },
+    "a": { say: "ah, as in father", w: "tak:roof,glas:glass,dag:day,mat:food,bra:good,lag:team,land:country,tand:tooth" },
+    "e": { say: "ay, as in day, cut short", w: "se:see,tre:three,ben:leg,te:tea,ren:clean,het:hot,fel:wrong" },
+    "i": { say: "ee, as in see", w: "vi:we,vit:white,bil:car,liv:life,fin:nice,is:ice,tid:time,ni:you (two or more),rik:rich,vin:wine" }
+  };
+  Object.keys(V).forEach(function (l) { V[l].w = list(V[l].w); });
+  /* o has a second sound, å's */
+  var O2 = list("jobb:job,kopp:cup,kock:cook,kropp:body,moln:cloud,storm:storm,torg:square");
+  function vowelQ(ctx, l, set) {
+    var r = ctx.rnd, k = r(), W = lgPick(V[l].w, r), others = lgShuffle(set.filter(function (x) { return x !== l; }), r).slice(0, 2);
+    var why = ["<b>" + lit(W[0], l) + "</b> = " + W[1] + ". Here <b>" + l + "</b> says " + V[l].say + "."];
+    if (l === "o" && k > 0.75) {
+      W = lgPick(O2, r);
+      return choice(ctx, word(W[0], l) + " <small>(" + W[1] + ")</small><br>How does this o sound?", mix("aw, as in law", ["oo, as in moon", V.y.say], r), "aw, as in law", ["<b>" + lit(W[0], l) + "</b> = " + W[1] + ". Before two consonants o usually sounds like å: aw."], W[0]);
+    }
+    if (k < 0.45 && ctx.caps && ctx.caps.tts) return heard(ctx, "Listen. Which letter is missing? <span class='tw'>" + W[0].replace(l, "_") + "</span>", mix(l, others, r), l, why, W[0]);
+    if (k < 0.75) return choice(ctx, word(W[0], l) + " <small>(" + W[1] + ")</small><br>How does the " + l + " sound?", mix(V[l].say, others.map(function (x) { return V[x].say; }), r), V[l].say, why, W[0]);
+    return choice(ctx, "Which word has this sound: <b>" + V[l].say + "</b>?", mix(W[0], others.map(function (x) { return lgPick(V[x].w, r)[0]; }), r), W[0], why, W[0]);
+  }
+  function vowels(ids, letters) {
+    letters.forEach(function (l, i) {
+      DRILLS[ids[i]] = { name: "The letter " + l.toUpperCase(), target: 7, gen: function (ctx) { var q = vowelQ(ctx, l, letters); q.cue = l + " = " + V[l].say + (l === "o" ? ". Before two consonants: aw." : "."); return q; } };
+    });
+  }
+  vowels(["svs_ao", "svs_ae", "svs_oe"], ["å", "ä", "ö"]);
+  vowels(["svs_o", "svs_u", "svs_y"], ["o", "u", "y"]);
+  vowels(["svs_a", "svs_e", "svs_i"], ["a", "e", "i"]);
+  var CLOSE = { "å": ["ö", "a"], "ä": ["ö", "a"], "ö": ["ä", "u"], o: ["u", "a"], u: ["o", "y"], y: ["i", "u"], a: ["ä", "o"], e: ["i", "a"], i: ["y", "e"] };
+  /* the mix asks about the vowels already met: ctx.passed(lesson) says which. With none passed, the first lesson's */
+  function met(ctx, groups) {
+    var g = groups.filter(function (x) { return !ctx.passed || ctx.passed(x[0]); });
+    return [].concat.apply([], (g.length ? g : groups.slice(0, 1)).map(function (x) { return x[1]; }));
+  }
+  var VG = [["sv_s1", ["å", "ä", "ö"]], ["sv_s2", ["o", "u", "y"]], ["sv_s3", ["a", "e", "i"]]];
+  DRILLS.svletter = { name: "Vowels, mixed", target: 7, gen: function (ctx) {
+    var L = met(ctx, VG), l = lgPick(L, ctx.rnd), set = CLOSE[l].filter(function (x) { return L.indexOf(x) >= 0; });
+    if (set.length < 2) set = set.concat(L.filter(function (x) { return x !== l && set.indexOf(x) < 0 && !(l === "ä" && x === "e") && !(l === "e" && x === "ä"); })).slice(0, 2);
+    var q = vowelQ(ctx, l, [l].concat(set)); q.cue = [l].concat(set).sort().map(function (x) { return x + " = " + V[x].say; }).join(". ") + "."; return q;
+  } };
+
+  /* ---- k, g and sk: one spelling, two sounds, and the next letter decides ---- */
+  var TJ = "sh, light, at the front of the mouth", SJ = "a breathy hw, far back", Y = "y, as in yes";
+  var C = {
+    svs_k: { l: "k", hard: "k, as in cat", soft: TJ, no: "s, as in city", h: list("kaffe:coffee,katt:cat,kort:short,kall:cold,kopp:cup,kaka:cookie,korv:sausage,kust:coast"), s: list("kök:kitchen,kyrka:church,kär:in love,köpa:buy,kött:meat,känna:feel,kyss:kiss,kyckling:chicken,kärlek:love") },
+    svs_g: { l: "g", hard: "g, as in go", soft: Y, no: "j, as in jam", h: list("gå:go,gul:yellow,god:good,gata:street,gammal:old,golv:floor,gaffel:fork,gurka:cucumber,gång:time"), s: list("ge:give,gärna:gladly,göra:do,gäst:guest,genom:through,gissa:guess,gömma:hide,genast:at once"), end: list("berg:mountain,torg:square,älg:moose,arg:angry,varg:wolf") },
+    svs_sk: { l: "sk", hard: "sk, as in skate", soft: SJ, no: "sk, with a silent k", h: list("skola:school,skåp:cupboard,sko:shoe,skatt:tax,skada:injury,skog:forest,skål:cheers"), s: list("sked:spoon,skida:ski,skön:comfortable,skynda:hurry,skära:cut,skinka:ham,skämta:joke,skicka:send") }
+  };
+  var HARDV = ["a", "o", "u", "å"], SOFTV = ["e", "i", "y", "ä", "ö"];
+  function consQ(ctx, id) {
+    var r = ctx.rnd, k = r(), c = C[id], soft = r() < 0.5, W = lgPick(soft ? c.s : c.h, r), l = c.l, next = W[0].charAt(l.length), say = soft ? c.soft : c.hard, name = l.toUpperCase();
+    var why = ["<b>" + lit(W[0], l + next) + "</b> = " + W[1] + ". The letter after " + name + " is <b>" + next + "</b>, " + (soft ? "a soft vowel, so " + name + " says " + c.soft + "." : "not a soft vowel, so " + name + " stays hard: " + c.hard + ".")], both = [c.hard, c.soft];
+    if (c.end && k > 0.85) { W = lgPick(c.end, r); return choice(ctx, "<span class='tw'>" + W[0].slice(0, -1) + "<b class='hl'>g</b></span> <small>(" + W[1] + ")</small><br>How does the last g sound?", mix(Y, [c.hard, c.no], r), Y, ["<b>" + W[0] + "</b> = " + W[1] + ". After l or r, a final g says y."], W[0]); }
+    if (k < 0.25 && ctx.caps && ctx.caps.tts) return heard(ctx, "Listen. How does this word start?", both, say, why, W[0]);
+    if (k < 0.5) return choice(ctx, word(W[0], l) + " <small>(" + W[1] + ")</small><br>How does the " + name + " sound?", mix(say, [soft ? c.hard : c.soft, c.no], r), say, why, W[0]);
+    if (k < 0.7) {
+      var v = lgPick(soft ? SOFTV : HARDV, r);
+      return choice(ctx, "<span class='tw'>" + l + "<b class='hl'>" + v + "</b>…</span><br>" + name + " before <b>" + v + "</b>: hard or soft?", ["hard", "soft"], soft ? "soft" : "hard", [(soft ? "<b>" + v + "</b> is one of the five soft vowels, e i y ä ö, so " + name + " says " + c.soft + "." : "<b>" + v + "</b> is not one of the soft vowels, e i y ä ö, so " + name + " stays hard: " + c.hard + ".")], W[0].charAt(l.length) === v ? W[0] : "");
+    }
+    var wrong = lgShuffle((soft ? c.h : c.s).slice(), r).slice(0, 2).map(function (x) { return x[0]; });
+    return choice(ctx, "Which word has the <b>" + (soft ? "soft" : "hard") + " " + name + "</b>?", mix(W[0], wrong, r), W[0], why, W[0]);
+  }
+  Object.keys(C).forEach(function (id) {
+    var c = C[id], n = c.l.toUpperCase();
+    DRILLS[id] = { name: n + ", hard or soft", target: 7, gen: function (ctx) { var q = consQ(ctx, id); q.cue = "Look at the letter after " + n + ". e, i, y, ä or ö: soft (" + c.soft + "). Anything else: hard (" + c.hard + ")." + (c.end ? " At the end after l or r: y." : ""); return q; } };
+  });
+
+  /* ---- spellings that always make one sound ---- */
+  var A = {
+    svs_tj: { name: "TJ and KJ", say: TJ, w: [["tjugo", "twenty", "tj"], ["tjej", "girl", "tj"], ["tjock", "thick", "tj"], ["kjol", "skirt", "kj"]], cue: "tj and kj always make the light front sound, the same as a soft K." },
+    svs_sj: { name: "SJ, SKJ, STJ, CH and -TION", say: SJ, w: [["sju", "seven", "sj"], ["sjuk", "ill", "sj"], ["sjö", "lake", "sj"], ["sjunga", "sing", "sj"], ["skjorta", "shirt", "skj"], ["skjuta", "shoot", "skj"], ["stjärna", "star", "stj"], ["station", "station", "tion"], ["organisation", "organisation", "tion"], ["chef", "boss", "ch"], ["choklad", "chocolate", "ch"]], cue: "sj, skj, stj, ch and -tion make the breathy sound far back, the same as a soft SK." }
+  };
+  Object.keys(A).forEach(function (id) {
+    var c = A[id], o = A[id === "svs_tj" ? "svs_sj" : "svs_tj"];
+    DRILLS[id] = { name: c.name, target: 7, gen: function (ctx) {
+      var r = ctx.rnd, k = r(), W = lgPick(c.w, r), q, why = ["<b>" + lit(W[0], W[2]) + "</b> = " + W[1] + ". <b>" + W[2] + "</b> says " + c.say + "."];
+      if (k < 0.4 && ctx.caps && ctx.caps.tts) { var st = W[2] === "tion" ? lgPick(c.w.slice(0, 4), r) : W; why = st === W ? why : ["<b>" + lit(st[0], st[2]) + "</b> = " + st[1] + ". <b>" + st[2] + "</b> says " + c.say + "."]; q = heard(ctx, "Listen. How does this word start?", [TJ, SJ], c.say, why, st[0]); }
+      else if (k < 0.7) q = choice(ctx, word(W[0], W[2]) + " <small>(" + W[1] + ")</small><br>How does <b>" + W[2] + "</b> sound?", mix(c.say, [o.say, "each letter on its own"], r), c.say, why, W[0]);
+      else { var x = lgPick(o.w.filter(function (z) { return z[2] !== "tion"; }), r); q = choice(ctx, "Which word has this sound: <b>" + c.say + "</b>?", mix(W[0], [x[0], lgPick(["dag", "hus", "bok", "mat"], r)], r), W[0], why, W[0]); }
+      q.cue = c.cue; return q;
+    } };
+  });
+  var MUTE = [["djur", "animal", "d"], ["ljus", "light", "l"], ["ljuga", "tell a lie", "l"], ["hjärta", "heart", "h"], ["hjälp", "help", "h"], ["gjorde", "did", "g"], ["gjort", "done", "g"]], LOUD = { d: ["dag", "dörr"], l: ["land", "lampa"], h: ["hus", "hund"], g: ["gata", "gul"] };
+  DRILLS.svs_dj = { name: "DJ, LJ, HJ and GJ", target: 7, gen: function (ctx) {
+    var r = ctx.rnd, k = r(), W = lgPick(MUTE, r), l = W[2], why = ["<b>" + lit(W[0], l + "j") + "</b> = " + W[1] + ". The " + l + " is silent, and j says y, as in yes."], q;
+    if (k < 0.4) q = choice(ctx, word(W[0], l + "j") + " <small>(" + W[1] + ")</small><br>What sound does it start with?", mix(Y, [l + ", as in " + { d: "dog", l: "lamp", h: "hat", g: "go" }[l], "j, as in jam"], r), Y, why, W[0]);
+    else if (k < 0.65) q = choice(ctx, "Which letter is silent in <span class='tw'>" + W[0] + "</span>?", mix(l, ["j", W[0].charAt(2)], r), l, why, W[0]);
+    else q = choice(ctx, "Which word starts with the sound <b>y, as in yes</b>?", mix(W[0], LOUD[l], r), W[0], why, W[0]);
+    q.cue = "dj, lj, hj and gj: skip the first letter and say y."; return q;
+  } };
+  var RS = list("kurs:course,mars:March,person:person,torsdag:Thursday,korsning:crossing");
+  var FAST = [["jag", "I", "ya", ["yag, with a hard g", "jag, as in jagged"]], ["det", "it", "day, cut short", ["debt", "deet"]], ["de", "they", "dom", ["day", "dee"]], ["dem", "them", "dom", ["dem, as in hem", "deem"]], ["mig", "me", "may", ["mig, as in big", "my"]], ["dig", "you", "day", ["dig, as in big", "die"]], ["sig", "himself, herself", "say", ["sig, as in big", "sigh"]], ["är", "am, are, is", "eh", ["are", "ear"]], ["och", "and", "ock, or just o", ["otch", "oh-ch"]], ["vad", "what", "va", ["vade", "wad"]]];
+  DRILLS.svs_rs = { name: "RS, and words said short", target: 7, gen: function (ctx) {
+    var r = ctx.rnd, q, W;
+    if (r() < 0.35) { W = lgPick(RS, r); q = choice(ctx, word(W[0], "rs") + " <small>(" + W[1] + ")</small><br>How does <b>rs</b> sound?", mix("sh, as in ship", ["r, then s", "z, as in zoo"], r), "sh, as in ship", ["<b>" + lit(W[0], "rs") + "</b> = " + W[1] + ". In most of Sweden r and s melt into sh."], W[0]); }
+    else { W = lgPick(FAST, r); q = choice(ctx, "<span class='tw'>" + W[0] + "</span> <small>(" + W[1] + ")</small><br>How do people say it in everyday speech?", mix(W[2], W[3], r), W[2], ["<b>" + W[0] + "</b> = " + W[1] + ", said <b>" + W[2] + "</b>."]); }
+    q.cue = "rs says sh. Small words lose their last letter: jag is ya, det is day. De and dem are both dom. Mig, dig, sig rhyme with may."; return q;
+  } };
+  var CG = [["sv_s4", ["svs_k"]], ["sv_s5", ["svs_g"]], ["sv_s6", ["svs_sk"]], ["sv_s7", ["svs_tj", "svs_sj"]], ["sv_s8", ["svs_dj", "svs_rs"]]];
+  DRILLS.svsound = { name: "Consonants, mixed", target: 7, gen: function (ctx) { return DRILLS[lgPick(met(ctx, CG), ctx.rnd)].gen(ctx); } };
+
+  /* ---- the lessons. A step is [heading, text, words to hear, drill that asks about it] ---- */
+  function hear(l, words) { return list(words).map(function (x) { return [x[0], x[1], l]; }); }
+  function L(id, modes, title, sub, gist, steps, key, how) {
+    LESSONS.push({ id: id, mode: modes[0], modes: modes, pass: modes.length === 1 ? 5 : modes.length === 2 ? 6 : 7, of: modes.length === 1 ? 6 : modes.length === 2 ? 8 : 9, title: title, sub: sub, gist: gist,
+      steps: steps.map(function (s) { return { h: s[0], x: s[1], ex: s[2], d: s[3] }; }),
+      blocks: [{ t: "key", x: key }, { t: "how", drill: title, ask: "Hear it, see it, pick it.", steps: how }] });
+  }
+  L("sv_s1", ["svs_ao", "svs_ae", "svs_oe"], "Å, Ä and Ö", "Three letters English does not have", "Three new letters. Hear each one, copy it aloud, then tell them apart.", [
+    ["Å says aw", "Like the vowel in law. Tap each word, listen, and say it back.", hear("å", "gå:go,två:two,blå:blue,båt:boat"), "svs_ao"],
+    ["Ä says e, as in bed", "When it is long, it is the vowel of air. Open your mouth a little more than for an English e.", hear("ä", "här:here,vän:friend,ägg:egg,träd:tree"), "svs_ae"],
+    ["Ö is new", "Say the i in bird. Hold it, and round your lips. That is ö.", hear("ö", "röd:red,bröd:bread,snö:snow,dörr:door"), "svs_oe"]],
+    "Å says aw. Ä says e, as in bed. Ö is the i in bird with rounded lips.", ["Say the word aloud first.", "Å: aw. Ä: e, as in bed. Ö: rounded lips."]);
+  L("sv_s2", ["svs_o", "svs_u", "svs_y"], "O, U and Y", "Letters you know, sounds you don't", "These look English and do not sound it. O says oo, and U and Y are made with the lips.", [
+    ["O says oo", "Like the vowel in moon. Bok, book, rhymes roughly with spook.", hear("o", "bok:book,sol:sun,stor:big,sko:shoe"), "svs_o"],
+    ["Sometimes O says aw", "Before two consonants, o usually sounds like å.", hear("o", "jobb:job,kopp:cup,moln:cloud,torg:square"), "svs_o"],
+    ["U: purse your lips", "Start from the u in few. Push your lips forward until they almost close.", hear("u", "hus:house,du:you,nu:now,gul:yellow"), "svs_u"],
+    ["Y: say ee, then whistle", "Say ee. Keep your tongue still and round your lips as if to whistle.", hear("y", "ny:new,dyr:expensive,fyra:four,tyst:quiet"), "svs_y"]],
+    "O says oo, and aw before two consonants. U is the u in few with pursed lips. Y is ee with whistling lips.", ["Say the word aloud and feel your lips.", "O: oo. U: pursed. Y: whistling."]);
+  L("sv_s3", ["svs_a", "svs_e", "svs_i"], "A, E and I", "The three easy vowels", "Close to sounds you already make. The trap is reading them with their English names.", [
+    ["A says ah", "As in father, never as in name.", hear("a", "tak:roof,dag:day,mat:food,bra:good"), "svs_a"],
+    ["E says ay, cut short", "Like day, but stop before the y at the end.", hear("e", "se:see,tre:three,ben:leg,te:tea"), "svs_e"],
+    ["I says ee", "As in see, never as in time.", hear("i", "vi:we,bil:car,vit:white,tid:time"), "svs_i"]],
+    "A says ah. E says ay, cut short. I says ee.", ["Forget the English name of the letter.", "A: ah. E: ay. I: ee."]);
+  L("sv_s4", ["svs_k"], "K: hard or soft", "The next letter decides", "K has two sounds. Look one letter ahead and you know which.", [
+    ["Most of the time, K is just k", "Before a, o, u, å and before consonants.", hear("k", "katt:cat,kaffe:coffee,kort:short,kall:cold"), null],
+    ["Five vowels make it soft", "Before e, i, y, ä and ö, K turns into a light sh at the front of the mouth. These five are the soft vowels, and you will meet them again.", hear("k", "kök:kitchen,kyrka:church,köpa:buy,känna:feel"), "svs_k"],
+    ["Look one letter ahead", "Katt: a comes next, so hard. Kött: ö comes next, so soft.", hear("k", "katt:cat,kött:meat,kopp:cup,kyss:kiss"), "svs_k"]],
+    "K before e, i, y, ä, ö is a light sh. Before anything else it is k.", ["Find the letter after K.", "e, i, y, ä, ö: soft. Anything else: hard."]);
+  L("sv_s5", ["svs_g"], "G: hard or soft", "The same rule, a new sound", "The same five vowels soften G. It becomes the y in yes.", [
+    ["Hard G is the g in go", "Before a, o, u, å and before consonants.", hear("g", "gå:go,gul:yellow,gata:street,god:good"), null],
+    ["Soft G is y", "Before e, i, y, ä and ö, G says y, as in yes.", hear("g", "ge:give,göra:do,gärna:gladly,gäst:guest"), "svs_g"],
+    ["After L or R, at the end", "A final g after l or r also says y.", [["berg", "mountain", "rg"], ["torg", "square", "rg"], ["arg", "angry", "rg"]], "svs_g"]],
+    "G before e, i, y, ä, ö says y. A final g after l or r says y too. Otherwise it is the g in go.", ["Find the letter after G.", "e, i, y, ä, ö: y, as in yes. Anything else: g, as in go."]);
+  L("sv_s6", ["svs_sk"], "SK: hard or soft", "The rule a third time, and the sj-sound", "SK follows the same rule. Soft SK is the most Swedish sound there is.", [
+    ["Hard SK is the sk in skate", "Before a, o, u, å and before consonants.", hear("sk", "skola:school,sko:shoe,skåp:cupboard,skog:forest"), null],
+    ["Soft SK: blow on hot soup", "Before e, i, y, ä and ö. Say hw far back in your mouth, with a lot of air. It is called the sj-sound. Close is fine: Swedes from different places say it differently.", hear("sk", "sked:spoon,skön:comfortable,skida:ski,skynda:hurry"), "svs_sk"],
+    ["Side by side", "Skola is hard because of o. Sked is soft because of e.", hear("sk", "skola:school,sked:spoon,sko:shoe,skära:cut"), "svs_sk"]],
+    "SK before e, i, y, ä, ö is the sj-sound, a breathy hw. Before anything else it is sk.", ["Find the letter after SK.", "e, i, y, ä, ö: the breathy sound. Anything else: sk."]);
+  L("sv_s7", ["svs_tj", "svs_sj"], "TJ and SJ", "Spellings that never change", "You know both sounds already. These spellings always make them, whatever comes next.", [
+    ["TJ and KJ: the light one", "The same as the soft K in kök, at the front of the mouth.", [["tjugo", "twenty", "tj"], ["tjej", "girl", "tj"], ["tjock", "thick", "tj"], ["kjol", "skirt", "kj"]], "svs_tj"],
+    ["SJ, SKJ and STJ: the breathy one", "The same as the soft SK in sked, far back.", [["sju", "seven", "sj"], ["sjö", "lake", "sj"], ["skjorta", "shirt", "skj"], ["stjärna", "star", "stj"]], "svs_sj"],
+    ["CH and -TION: breathy too", "Borrowed words use the same sound.", [["chef", "boss", "ch"], ["choklad", "chocolate", "ch"], ["station", "station", "tion"]], "svs_sj"],
+    ["Front or back?", "Tjugo is light and at the front. Sju is breathy and at the back. Listen to them one after the other.", [["tjugo", "twenty", "tj"], ["sju", "seven", "sj"], ["tjock", "thick", "tj"], ["sjuk", "ill", "sj"]], "svs_tj"]],
+    "TJ and KJ are light and at the front. SJ, SKJ, STJ, CH and -TION are breathy and far back.", ["Find the spelling.", "tj, kj: front. sj, skj, stj, ch, tion: back."]);
+  L("sv_s8", ["svs_dj", "svs_rs"], "Letters you don't hear", "Silent letters and short words", "Some letters are only written. Skip them and you sound Swedish at once.", [
+    ["DJ, LJ, HJ, GJ: skip the first letter", "All four just say y, as in yes.", [["djur", "animal", "dj"], ["ljus", "light", "lj"], ["hjärta", "heart", "hj"], ["gjorde", "did", "gj"]], "svs_dj"],
+    ["RS says sh", "In most of Sweden, r and s melt together.", [["kurs", "course", "rs"], ["mars", "March", "rs"], ["person", "person", "rs"]], "svs_rs"],
+    ["Small words get shorter", "<b>Jag</b> (I) is said ya. <b>Det</b> (it) is day, cut short. <b>De</b> (they) and <b>dem</b> (them) are both dom. <b>Mig</b> (me) and <b>dig</b> (you) rhyme with may.", [], "svs_rs"]],
+    "DJ, LJ, HJ and GJ say y. RS says sh. Jag is ya, det is day, de and dem are dom, mig and dig rhyme with may.", ["dj, lj, hj, gj: skip the first letter.", "rs: sh. Small words: drop the last letter."]);
+  return { drills: DRILLS, lessons: LESSONS };
+})();
+/* ============================================================
+   SWEDISH: the grammar lessons in small steps
+   One idea to a step: a heading, a line or two, a few examples to
+   hear, and a question about that idea alone. The same questions are
+   what the schedule asks later ("Rules: Noun forms"), in place of
+   reciting the rule. The longer text of the lesson stays under "Full
+   notes". A question only uses what its own lesson or an earlier one
+   has taught; test/sb_lang_steps.test.js checks the examples.
+   step: { h, x, ex: [[Swedish, English, part to light up]], q: [[question, answer, [wrong answers], why]] }
+   ============================================================ */
+var SV_STEPS = (function () {
+  /* "sv = en" lines; *stars* light up a part */
+  function ex(s) {
+    return s ? s.split("|").map(function (l) { var p = l.split("="), m = /\*(.+?)\*/.exec(p[0]); return [p[0].replace(/\*/g, "").trim(), p[1].trim(), m ? m[1] : ""]; }) : [];
+  }
+  function S(h, x, e, q) { return { h: h, x: x, ex: ex(e), q: q || [] }; }
+  return {
+    sv_pairs: [
+      { h: "Some vowels are long, some are short", x: "Hold the vowel in the first word. Clip it in the second. That is the whole difference, and it changes the meaning.", ex: ex("glas = glass|glass = ice cream|tak = roof|tack = thanks"), d: "svpair" },
+      { h: "The spelling tells you", x: "One consonant after the vowel: long. Two consonants: short.", ex: ex("vi*t* = white|vi*tt* = white (with ett-words)|bu*s* = mischief|bu*ss* = bus"), q: [
+        ["Is the vowel in <b>tack</b> long or short?", "short", ["long"], "Two consonants, ck, follow it."], ["Is the vowel in <b>tak</b> long or short?", "long", ["short"], "One consonant follows it."], ["What makes a vowel short?", "two consonants after it", ["one consonant after it", "being the first letter"], "Glas is long, glass is short."], ["Which one has the long vowel?", "ful", ["full", "buss"], "One l: ful, ugly. Two: full."]] }
+    ],
+    sv_alpha: [
+      { h: "All nine together", x: "You have met every vowel. Now the questions mix them. If one keeps slipping, go back to its own lesson.", ex: ex("g*å* = go|h*ä*r = here|r*ö*d = red|b*o*k = book|h*u*s = house|n*y* = new"), d: "svletter" },
+      { h: "Close neighbours", x: "These pairs are the easy ones to mix up. Tap one, then the other, and feel your lips move.", ex: ex("n*y* = new|n*u* = now|v*i* = we|s*o*l = sun|sn*ö* = snow|bl*å* = blue"), d: "svletter" }
+    ],
+    sv_cons: [
+      { h: "One rule covers K, G and SK", x: "The soft vowels are e, i, y, ä and ö. Before them K, G and SK go soft. Before anything else they stay hard.", ex: ex("*k*ök = kitchen|*g*öra = do|*sk*ön = comfortable|*k*att = cat|*g*ata = street|*sk*ola = school"), q: [
+        ["Which of these is a soft vowel?", "ö", ["o", "a", "å"], "The soft vowels are e, i, y, ä, ö."], ["Which of these is <b>not</b> a soft vowel?", "å", ["ä", "y", "e"], "The soft vowels are e, i, y, ä, ö. Å is a hard one."], ["What decides if k, g or sk is soft?", "the letter after it", ["the letter before it", "the length of the word"], "Look one letter ahead."]] },
+      { h: "Now mixed", x: "Find the first letters, then look at the one after them.", ex: ex("*tj*ugo = twenty|*sj*u = seven|*dj*ur = animal"), d: "svsound" }
+    ],
+    sv_num: [
+      S("Zero to twelve", "Learn these by heart. Everything else is built from them.", "noll = 0|ett = 1|två = 2|tre = 3|fyra = 4|fem = 5|sex = 6|sju = 7|åtta = 8|nio = 9|tio = 10|elva = 11|tolv = 12", [
+        ["What is <b>sju</b>?", "7", ["6", "9"], "Sju is seven. Sex is six."], ["What is <b>åtta</b>?", "8", ["5", "11"], ""], ["How do you say 4?", "fyra", ["fem", "tre"], "Fyra is four, fem is five."]]),
+      S("The teens end in -ton", "Like -teen in English.", "tret*ton* = 13|fjor*ton* = 14|fem*ton* = 15|sex*ton* = 16|sjut*ton* = 17|ar*ton* = 18|nit*ton* = 19", [
+        ["What is <b>arton</b>?", "18", ["8", "80"], "Arton is the odd one: 18."], ["How do you say 15?", "femton", ["femtio", "fem"], "-ton is -teen, -tio is -ty."]]),
+      S("The tens end in -tio", "Like -ty in English. Twenty is the odd one: tjugo.", "tjugo = 20|tret*tio* = 30|fyr*tio* = 40|fem*tio* = 50|sex*tio* = 60|sjut*tio* = 70|åt*tio* = 80|nit*tio* = 90", [
+        ["What is <b>sextio</b>?", "60", ["16", "6"], "-tio is -ty."], ["What is <b>tjugo</b>?", "20", ["12", "10"], ""]]),
+      S("Tens, then units, one word", "Tjugo plus tre is tjugotre. No gap and no 'and'.", "tjugo*tre* = 23|trettio*fem* = 35|fyrtio*åtta* = 48|hundra = 100|tusen = 1000", [
+        ["How do you write 23?", "tjugotre", ["tretjugo", "tjugo och tre"], "Tens first, then the unit, joined."], ["What is <b>femtiosju</b>?", "57", ["75", "517"], "Femtio is 50, sju is 7."]]),
+      S("Halv fyra is half past THREE", "Halv means halfway to the next hour. Kvart över is quarter past, and kvart i is quarter to.", "Klockan är tre. = It is three o'clock.", [
+        ["What time is <b>halv fyra</b>?", "3:30", ["4:30", "4:00"], "Halfway to four."], ["What time is <b>halv åtta</b>?", "7:30", ["8:30", "8:15"], "Halfway to eight."], ["What time is <b>kvart i tre</b>?", "2:45", ["3:15", "3:45"], "I means to. Kvart över tre is 3:15."]])
+    ],
+    sv_gender: [
+      S("Every noun is an en-word or an ett-word", "Both mean a or an. The word itself does not show which it is, so learn the two together.", "*en* röd bil = a red car|*ett* stort hus = a big house", [
+        ["What do <b>en</b> and <b>ett</b> both mean?", "a / an", ["the", "one of the"], "En bil, a car. Ett hus, a house."]]),
+      S("People and animals: en", "Almost always.", "man = man (en)|kvinna = woman (en)|hund = dog (en)|katt = cat (en)", [
+        ["En or ett <b>hund</b> (dog)?", "en", ["ett"], "Animals are almost always en."], ["En or ett <b>kvinna</b> (woman)?", "en", ["ett"], "People are almost always en. The big exception is ett barn, a child."]]),
+      S("Not sure? Say en", "Three nouns in four are en-words. These common ones are ett, so learn them as a set.", "hus = house (ett)|barn = child (ett)|bord = table (ett)|rum = room (ett)|år = year (ett)|namn = name (ett)", [
+        ["Which one is an <b>ett</b>-word?", "hus", ["bil", "hund"], "Ett hus, but en bil and en hund."], ["En or ett <b>barn</b> (child)?", "ett", ["en"], "The exception among people."], ["You have to guess. Which is more likely?", "en", ["ett"], "About three nouns in four."]]),
+      S("Why it matters", "The choice shows up again at the end of the noun and on the adjective.", "bil*en* = the car|hus*et* = the house", [
+        ["The house is <b>huset</b>. So house is…", "ett hus", ["en hus"], "The -et at the end gives it away."]])
+    ],
+    sv_nouns: [
+      S("'The' goes on the end", "Swedish has no separate word for the. En-words add -en, ett-words add -et.", "bil*en* = the car|hund*en* = the dog|hus*et* = the house|bord*et* = the table", [
+        ["En hund. How do you say <b>the dog</b>?", "hunden", ["hundet", "en hunden"], "En-word: -en."], ["Ett bord. How do you say <b>the table</b>?", "bordet", ["borden", "bordt"], "Ett-word: -et."]]),
+      S("Already ends in a vowel? Just add -n or -t", "", "flicka*n* = the girl|gata*n* = the street|äpple*t* = the apple", [
+        ["En flicka. How do you say <b>the girl</b>?", "flickan", ["flickaen", "flicket"], "It ends in a vowel, so only -n."], ["Ett äpple. How do you say <b>the apple</b>?", "äpplet", ["äppleet", "äpplen"], "It ends in a vowel, so only -t."]]),
+      S("More than one: ends in -a, take -or", "The -a drops off and -or takes its place.", "flick*or* = girls|gat*or* = streets", [
+        ["En flicka. How do you say <b>girls</b>?", "flickor", ["flickar", "flickaer"], "En-words in -a: -or."]]),
+      S("Other en-words: mostly -ar, some -er", "Take -ar as your first guess. Short words that change their vowel often take -er.", "bil*ar* = cars|hund*ar* = dogs|stol*ar* = chairs|städ*er* = cities", [
+        ["En stol. How do you say <b>chairs</b>?", "stolar", ["stolor", "stol"], "Most en-words: -ar."]]),
+      S("Ett-words: nothing, or -n", "Ends in a consonant: no change at all. Ends in a vowel: -n.", "hus = houses (or house)|barn = children (or child)|äpple*n* = apples", [
+        ["Ett hus. How do you say <b>two houses</b>?", "två hus", ["två husar", "två husen"], "An ett-word ending in a consonant does not change."], ["Ett äpple. How do you say <b>two apples</b>?", "två äpplen", ["två äppler", "två äpple"], "Ends in a vowel: -n."]]),
+      S("The cars: plural, then -na", "After -or, -ar and -er, add -na. Hus becomes husen, and äpplen becomes äpplena.", "bilar*na* = the cars|flickor*na* = the girls|hus*en* = the houses|äpplen*a* = the apples", [
+        ["Bilar is cars. How do you say <b>the cars</b>?", "bilarna", ["bilaren", "bilen"], "After -ar: -na."], ["What does <b>husen</b> mean?", "the houses", ["the house", "houses"], "Huset is the house, husen is the houses."]])
+    ],
+    sv_pres: [
+      S("One form for everyone", "In English it is I go but she goes. Swedish uses one form for all: jag, du, hon, vi, de.", "Jag spelar hockey. = I play hockey.|De spelar hockey. = They play hockey.|Pojken spelar. = The boy plays.", [
+        ["Jag spelar. How do you say <b>she plays</b>?", "hon spelar", ["hon spelars", "hon spela"], "The verb never changes for the person."]]),
+      S("The present ends in -r", "The dictionary form usually ends in -a. The biggest group just adds -r.", "tala*r* = speak, speaks|arbeta*r* = work, works|fråga*r* = ask, asks", [
+        ["Tala is speak. How do you say <b>I speak</b>?", "jag talar", ["jag tala", "jag taler"], "Group 1: add -r."]]),
+      S("Some take -er", "The -a drops off and -er comes in. You learn which ones by meeting them.", "läs*er* = read, reads|köp*er* = buy, buys|skriv*er* = write, writes|kommer = come, comes", [
+        ["Köpa is buy. How do you say <b>we buy</b>?", "vi köper", ["vi köpar", "vi köpa"], "Köpa is an -er verb."], ["Skriva is write. How do you say <b>he writes</b>?", "han skriver", ["han skrivar", "han skriva"], "Skriva is an -er verb."]]),
+      S("Short verbs: just -r", "One syllable, ending in a vowel.", "bo*r* = live, lives|gå*r* = go, goes|se*r* = see, sees", [
+        ["Bo is live. How do you say <b>they live</b>?", "de bor", ["de boer", "de boar"], "A short verb: just -r."]]),
+      S("No ending after kan, vill, ska and måste", "The second verb stays in its dictionary form, with no -r and no att.", "Jag vill åka hem. = I want to go home.|Jag måste gå nu. = I have to go now.", [
+        ["How do you say <b>I want to eat</b>?", "Jag vill äta.", ["Jag vill äter.", "Jag vill att äta."], "After vill: the dictionary form, no att."]])
+    ],
+    sv_v2: [
+      S("Start with the person: same as English", "Person, verb, the rest.", "Jag dricker vatten. = I drink water.|Vi pratar svenska. = We speak Swedish.", []),
+      S("Start with something else: the verb still comes second", "Put idag first and the verb stays in second place, so the person moves behind it.", "Idag *äter* jag fisk. = Today I eat fish.|På lördag *spelar* vi hockey. = On Saturday we play hockey.", [
+        ["Idag … Which comes next?", "äter jag", ["jag äter"], "The verb is always second."], ["Which is right?", "Nu läser hon.", ["Nu hon läser."], "Nu is first, so the verb is second."], ["Which is right?", "På lördag spelar vi hockey.", ["På lördag vi spelar hockey."], "På lördag counts as one thing, so the verb comes straight after it."]]),
+      S("It works for any first word", "A time, a place, or a word like därför (that is why).", "Därför *tar* jag bussen. = That is why I take the bus.|Ibland *spelar* jag fotboll. = Sometimes I play football.", [
+        ["In <b>Därför tar jag bussen</b>, which word is the verb?", "tar", ["därför", "jag"], "Tar, take, in second place."], ["Which is right?", "Ibland tränar jag mycket.", ["Ibland jag tränar mycket."], "Verb second."]])
+    ],
+    sv_qn: [
+      S("A question: verb first", "Swap the person and the verb. There is no word for do.", "*Bor* du här? = Do you live here?|*Förstår* du? = Do you understand?", [
+        ["How do you ask <b>Do you live here?</b>", "Bor du här?", ["Du bor här?", "Gör du bor här?"], "Verb first, and no word for do."], ["Hon spelar hockey. Make it a question.", "Spelar hon hockey?", ["Hon spelar hockey?", "Är hon spelar hockey?"], "The verb moves to the front."]]),
+      S("With a question word", "Question word, then the verb, then the person.", "Var *bor* du? = Where do you live?|Vad *gör* du? = What are you doing?", [
+        ["How do you ask <b>Where do you live?</b>", "Var bor du?", ["Var du bor?", "Bor var du?"], "The verb comes straight after the question word."]]),
+      S("Not is inte, after the verb", "", "Du bor *inte* här. = You don't live here.|Hon spelar *inte* hockey. = She doesn't play hockey.", [
+        ["Which is right?", "Han är inte hemma.", ["Han inte är hemma.", "Inte han är hemma."], "Inte comes after the verb."], ["Vi kan simma. Make it negative.", "Vi kan inte simma.", ["Vi inte kan simma.", "Vi kan simma inte."], "After the first verb, kan."]]),
+      S("Jo: yes, I do", "When someone asks with inte and the answer is yes, say jo, not ja.", "", [
+        ["Bor du inte här? You do live here. You say…", "Jo!", ["Ja!", "Nej!"], "Jo is the yes that answers a negative question."]])
+    ],
+    sv_adj: [
+      S("With an en-word: no ending", "", "en stor bil = a big car|en röd bil = a red car", []),
+      S("With an ett-word: add -t", "", "ett stor*t* hus = a big house|ett dyr*t* hus = an expensive house", [
+        ["Ett … hus (a big house)", "stort", ["stor", "stora"], "Hus is an ett-word: -t."], ["En … bil (an expensive car)", "dyr", ["dyrt", "dyra"], "Bil is an en-word: no ending."]]),
+      S("More than one: add -a", "", "stor*a* = big (more than one)|varm*a* = warm (more than one)|billig*a* = cheap (more than one)", [
+        ["Två … bilar (two big cars)", "stora", ["stor", "stort"], "More than one: -a."], ["Tre … hus (three cheap houses)", "billiga", ["billigt", "billig"], "More than one: -a, for en-words and ett-words alike."]]),
+      S("Three that bend the rule", "Ny and röd double the t. Vacker drops its e before -a. Liten has forms of its own.", "ny*tt* = new (ett)|rö*tt* = red (ett)|vackra = beautiful (more than one)|litet = small (ett)|små = small (more than one)", [
+        ["Ett … hus (a new house)", "nytt", ["nyt", "ny"], "Ny doubles the t."], ["Två … hundar (two small dogs)", "små", ["litena", "liten"], "Liten, litet, små."]])
+    ],
+    sv_defadj: [
+      S("The car, the red car", "Bilen is the car. Put an adjective in, and you need a the in front as well. You say it twice.", "bilen = the car|*den* röda bil*en* = the red car", [
+        ["How do you say <b>the red car</b>?", "den röda bilen", ["röda bilen", "den röd bil"], "Den in front, and -en on the noun."]]),
+      S("Den, det or de", "Den for en-words, det for ett-words, de for more than one.", "*den* röda bilen = the red car|*det* stora huset = the big house|*de* röda bilarna = the red cars", [
+        ["… stora huset (the big house)", "det", ["den", "de"], "Hus is an ett-word."], ["… nya bilarna (the new cars)", "de", ["den", "det"], "More than one."]]),
+      S("The adjective always ends in -a", "Even for one car.", "den stor*a* bilen = the big car|det ny*a* huset = the new house|den *lilla* bilen = the small car", [
+        ["Det … huset (the new house)", "nya", ["nytt", "ny"], "After den, det and de: always -a."], ["Den … hunden (the small dog)", "lilla", ["liten", "små"], "Liten becomes lilla after den and det."]])
+    ],
+    sv_pron: [
+      S("Me, you, him, her", "After a verb or a small word like på, use these forms.", "mig = me|dig = you|honom = him|henne = her|oss = us|dem = them", [
+        ["Jag ser … (I see him)", "honom", ["han", "hans"], "Han does it, honom has it done to him."], ["Jag älskar … (I love her)", "henne", ["hon", "hennes"], "Hon, henne."]]),
+      S("My: min, mitt, mina", "It matches the thing you own. Din, ditt, dina (your) works the same way.", "Min familj bor i Kanada. = My family lives in Canada.|Mitt rum är litet. = My room is small.|Mina kläder är smutsiga. = My clothes are dirty.", [
+        ["… hus (my house)", "mitt", ["min", "mina"], "Ett hus, so mitt."], ["… bil (your car)", "din", ["ditt", "dina"], "En bil, so din."], ["… bilar (my cars)", "mina", ["min", "mitt"], "More than one: mina."]]),
+      S("His, her, their never change", "Hans, hennes and deras stay the same whatever is owned.", "hans = his|hennes = her, hers|deras = their", [
+        ["… hus (her house)", "hennes", ["hennest", "henne"], "Hennes never changes."]]),
+      S("His own: sin", "Sin points back at the person doing it. Hans points at some other man. It has three forms, sin, sitt and sina.", "sin = his own, her own (en)|sitt = his own, her own (ett)|sina = his own, her own (more than one)", [
+        ["Han tar sin bil. Whose car?", "his own", ["another man's"], "Sin points back at han."], ["Han tar hans bil. Whose car?", "another man's", ["his own"], "Hans is somebody else's."]])
+    ],
+    sv_comp: [
+      S("Bigger, faster: -are, then än", "Än means than.", "snabb = fast|billigare = cheaper", [
+        ["Snabb is fast. How do you say <b>faster</b>?", "snabbare", ["mer snabb", "snabbast"], "Add -are."], ["Anna är snabbare … Erik. (than)", "än", ["som", "och"], "Than is än."]]),
+      S("Fastest: -ast", "", "yngst = youngest|bäst = best|störst = biggest", [
+        ["Billig is cheap. How do you say <b>cheapest</b>?", "billigast", ["billigare", "mest billig"], "Add -ast."]]),
+      S("As fast as: lika … som", "The adjective keeps its plain form.", "", [
+        ["Anna är lika snabb … Erik.", "som", ["än", "att"], "Lika … som is as … as."], ["Which means <b>as strong as</b>?", "lika stark som", ["starkare än", "lika starkare som"], "Plain form between lika and som."]]),
+      S("The common ones change", "You use these every day, so learn them as they are.", "större = bigger|mindre = smaller|sämre = worse|yngre = younger|mer = more", [
+        ["Stor is big. How do you say <b>bigger</b>?", "större", ["storare", "störst"], "Stor, större, störst."], ["Bra is good. How do you say <b>better</b>?", "bättre", ["braare", "bäst"], "Bra, bättre, bäst."], ["What does <b>äldre</b> mean?", "older", ["younger", "oldest"], "Gammal, äldre, äldst."]])
+    ],
+    sv_imp: [
+      S("-ar verbs: drop the r", "Look at the present. If it ends in -ar, take the r away.", "Vänta lite! = Wait a little!|titta = look", [
+        ["Väntar is waits. Tell someone to <b>wait</b>.", "Vänta!", ["Väntar!", "Vänt!"], "Drop only the r."]]),
+      S("-er verbs: drop -er", "", "Kom hit! = Come here!|Skriv ditt namn här. = Write your name here.", [
+        ["Skriver is writes. Tell someone to <b>write</b>.", "Skriv!", ["Skriva!", "Skriver!"], "Drop the whole -er."], ["Kommer is comes. Tell someone to <b>come</b>.", "Kom!", ["Komma!", "Kommer!"], "Drop -er, and one m with it."]]),
+      S("Don't: add inte after", "", "", [
+        ["Tell someone <b>not to run</b>.", "Spring inte!", ["Inte spring!", "Gör inte spring!"], "Command first, then inte."]]),
+      S("Softer: Kan du …?", "Swedish has no everyday word for please. Asking kan du does the job.", "Kan du hjälpa mig? = Can you help me?|Kan du bära väskan? = Can you carry the bag?", [
+        ["Which is the polite way to ask for help?", "Kan du hjälpa mig?", ["Hjälp mig!", "Du hjälper mig."], "Kan du, then the dictionary form."]])
+    ],
+    sv_refl: [
+      S("Some verbs carry a small extra word", "Swedish says I feel myself tired. That extra word is part of the verb.", "Hon tvättar sig. = She washes.|Sätt dig ner. = Sit down.", [
+        ["What does <b>känna sig</b> mean?", "feel", ["know somebody", "touch"], "Känna alone is to know a person. With sig it is to feel."]]),
+      S("It matches the person", "Jag mig, du dig, vi oss, ni er.", "mig = with jag|dig = with du|oss = with vi", [
+        ["Jag känner … trött.", "mig", ["sig", "jag"], "Jag goes with mig."], ["Vi sätter … (we sit down)", "oss", ["sig", "vi"], "Vi goes with oss."]]),
+      S("Han, hon and de take sig", "", "Hon tvättar *sig*. = She washes.", [
+        ["Hon lär … svenska. (she is learning Swedish)", "sig", ["henne", "hon"], "Han, hon and de all take sig."], ["De skyndar … (they hurry)", "sig", ["dem", "oss"], "Sig, not dem."]])
+    ],
+    sv_past: [
+      S("Did it: the biggest group takes -ade", "The -ar verbs you know end in -ade in the past.", "tal*ade* = spoke|spel*ade* = played|fråg*ade* = asked", [
+        ["Spelar is plays. How do you say <b>played</b>?", "spelade", ["spelde", "spelat"], "-ar verbs: -ade."]]),
+      S("-er verbs: -de or -te", "After p, t, k or s it is -te. After anything else, -de.", "ring*de* = called|köp*te* = bought|läs*te* = read", [
+        ["Köper is buys. How do you say <b>bought</b>?", "köpte", ["köpde", "köpade"], "After p: -te."], ["Ringer is calls. How do you say <b>called</b>?", "ringde", ["ringte", "ringade"], "After g: -de."]]),
+      S("Short verbs: -dde", "", "bo*dde* = lived|tro*dde* = believed", [
+        ["Bor is lives. How do you say <b>lived</b>?", "bodde", ["boade", "bode"], "Short verbs double the d."]]),
+      S("Strong verbs change their vowel", "Like sing and sang. There is no ending, so learn each one.", "skrev = wrote|drack = drank|gick = went|var = was", [
+        ["Skriver is writes. How do you say <b>wrote</b>?", "skrev", ["skrivde", "skrivade"], "Skriva, skrev, skrivit."], ["What does <b>gick</b> mean?", "went", ["gave", "go"], "Gå, gick, gått."]]),
+      S("Have done it: har + a form in -t", "Use it when no finished time is named, much like English.", "har = have, has|spelat = played|köpt = bought|skrivit = written", [
+        ["Jag har … hockey. (played)", "spelat", ["spelade", "spelar"], "After har: the -t form."], ["Igår … jag hockey. (played)", "spelade", ["har spelat", "spelar"], "Igår is a finished time, so no har."]])
+    ],
+    sv_mod: [
+      S("Tomorrow: just use the present", "Add a time word and you are done.", "Vi träffas imorgon. = We'll meet tomorrow.|Vi fortsätter imorgon. = We'll carry on tomorrow.", [
+        ["What does <b>Jag åker imorgon</b> mean?", "I'm leaving tomorrow", ["I left yesterday", "I want to leave"], "The present with a time word is the everyday future."]]),
+      S("A plan: ska", "Ska, then the dictionary form.", "Vi ska spela hockey. = We are going to play hockey.|Hon ska bo i Lund. = She is going to live in Lund.", [
+        ["Vi ska … hockey. (play)", "spela", ["spelar", "att spela"], "After ska: no -r and no att."]]),
+      S("A forecast: kommer att", "Use it for what will happen whether anyone plans it or not.", "Jag kommer att vara trött. = I will be tired.", [
+        ["It will rain. Nobody planned it. Which fits?", "Det kommer att regna.", ["Det vill regna.", "Det måste regna."], "Kommer att is for predictions."]]),
+      S("Vill means want", "It looks like will, and it never means will.", "Jag vill åka hem. = I want to go home.", [
+        ["What does <b>Jag vill komma</b> mean?", "I want to come", ["I will come", "I came"], "Vill is want."]]),
+      S("Must, may, should", "Måste is must. Får is may. Borde is should.", "Jag måste gå nu. = I have to go now.|Får jag fråga? = May I ask?|Du borde sova mer. = You should sleep more.", [
+        ["Which one asks for permission?", "Får jag …?", ["Måste jag …?", "Vill jag …?"], "Får is may, be allowed to."], ["What does <b>borde</b> mean?", "should", ["must", "may"], "Du borde sova, you should sleep."]])
+    ],
+    sv_biff: [
+      S("Two kinds of sentence", "A main sentence stands alone. A clause that starts with att (that), om (if) or eftersom (because) leans on another one.", "att = that|om = if|eftersom = because", [
+        ["Which one cannot stand alone?", "eftersom jag är trött", ["jag är trött", "är jag trött?"], "Because I am tired: it leans on another sentence."]]),
+      S("In a leaning clause, inte jumps ahead of the verb", "Alone: han kommer inte. After att: han inte kommer.", "Jag vet att han *inte* kommer. = I know that he isn't coming.", [
+        ["Jag vet att han …", "inte kommer", ["kommer inte"], "After att, inte goes before the verb."], ["Vi går ut om det …", "inte regnar", ["regnar inte"], "After om, inte goes before the verb."], ["No att, no om: Han …", "kommer inte", ["inte kommer"], "A main sentence: inte after the verb."]]),
+      S("Always, never and often do the same", "Alltid, aldrig and ofta sit where inte sits.", "alltid = always|aldrig = never|ofta = often", [
+        ["Jag vet att hon …", "aldrig kommer", ["kommer aldrig"], "Aldrig behaves like inte."]]),
+      S("Clause first? Then the verb", "The whole clause counts as the first thing, so the main verb comes straight after it.", "", [
+        ["Om det regnar …", "stannar vi hemma", ["vi stannar hemma"], "The clause is first, so the verb is second."], ["Eftersom jag var trött …", "gick jag hem", ["jag gick hem"], "The clause is first, so the verb is second."]])
+    ],
+    sv_part: [
+      S("Verb + small word = new verb", "Like give and give up. Tycker om is like. Learn the two as one word, and stress the small one.", "Jag tycker *om* kaffe. = I like coffee.", [
+        ["Jag tycker … kaffe. (I like)", "om", ["på", "med"], "Tycka om is to like."]]),
+      S("On and off", "Slå på is turn on. Stänga av is turn off.", "Slå *på* ljuset, är du snäll. = Turn on the light, please.|Kan du stänga *av* datorn? = Can you turn off the computer?", [
+        ["Stäng … datorn! (turn off)", "av", ["på", "om"], "Av is off."], ["Slå … ljuset! (turn on)", "på", ["av", "in"], "På is on."]]),
+      S("The small word comes before him or it", "English says turn it off. Swedish says turn off it.", "Känner du *igen* honom? = Do you recognise him?", [
+        ["How do you say <b>I recognise him</b>?", "Jag känner igen honom.", ["Jag känner honom igen."], "The small word stays next to the verb."]])
+    ],
+    sv_pass: [
+      S("Is spoken, is sold: add -s", "When it doesn't matter who does it, put -s on the verb.", "Svenska tala*s* i Sverige. = Swedish is spoken in Sweden.|Biljetter sälj*s* här. = Tickets are sold here.", [
+        ["Svenska … i Sverige. (is spoken)", "talas", ["talar", "är talar"], "Talar loses its r and gains -s."], ["Säljer is sells. How do you say <b>is sold</b>?", "säljs", ["säljers", "är säljer"], "Drop -er, add -s."]]),
+      S("The past works the same way", "Take the past form and add -s.", "Dörren öppnade*s*. = The door was opened.", [
+        ["Öppnade is opened. How do you say <b>was opened</b>?", "öppnades", ["öppnas", "var öppnade"], "Past form + s. Öppnas is the present: is opened."]]),
+      S("Some verbs always have the -s", "They are not passive at all.", "hoppas = hope|trivas = be happy somewhere|minnas = remember", [
+        ["What does <b>Jag hoppas</b> mean?", "I hope", ["I am hoped", "I jump"], "Hoppas always has its -s."]])
+    ],
+    sv_som: [
+      S("Who, which and that: som", "One word for all three, and it never changes.", "som = who, which, that", [
+        ["Mannen … bor här (the man who lives here)", "som", ["vem", "att"], "Vem only asks questions."], ["Boken … jag läser (the book that I am reading)", "som", ["att", "vad"], "Som, for people and things."]]),
+      S("Where: där", "For a place.", "där = where, there", [
+        ["Staden … jag bor (the town where I live)", "där", ["som", "var"], "A place: där. Var only asks questions."]]),
+      S("Whose: vars", "", "", [
+        ["Flickan … pappa är tränare (the girl whose dad is a coach)", "vars", ["som", "hennes"], "Whose is vars."]]),
+      S("A question inside a sentence", "Inside another sentence, the person comes before the verb again.", "", [
+        ["Vet du när … ? (do you know when the train leaves)", "tåget går", ["går tåget"], "Inside a sentence: person or thing first, then the verb."]])
+    ],
+    sv_cond: [
+      S("If it rains: the ordinary present", "For something that may well happen.", "om = if", [
+        ["Om det … stannar vi hemma. (if it rains)", "regnar", ["skulle regna", "regnade"], "Quite possible, so the present."]]),
+      S("If I had time: past, then skulle", "For something imagined. The past goes after om, and skulle (would) goes in the other half.", "", [
+        ["Om jag … tid skulle jag resa. (if I had)", "hade", ["har", "skulle ha"], "Imagined: the past after om, never skulle."], ["Om jag hade tid … (I would travel)", "skulle jag resa", ["jag skulle resa", "jag reser"], "The om-clause is first, so the verb comes next."]]),
+      S("I would like", "Skulle vilja ha is the polite way to order.", "", [
+        ["Which is the polite way to order a coffee?", "Jag skulle vilja ha en kaffe.", ["Jag ska ha vilja en kaffe.", "Jag hade en kaffe."], "Skulle vilja ha, would like."]])
+    ]
+  };
+})();
+/* ============================================================
    SWEDISH: the course
    Eight stages from the alphabet to a C-level immersion programme.
    Every vocabulary set is a lesson whose words join the schedule
@@ -14092,8 +14961,8 @@ var SV_MORE = (function () {
   function add(L) { LESSONS[L.id] = L; return L; }
 
   /* ---------------- stage 0: sounds ---------------- */
-  add({ id: "sv_alpha", mode: "svletter", pass: 7, of: 10, title: "The nine vowels", sub: "Why Swedish sounds the way it does",
-    gist: "Swedish has 29 letters and nine vowels, each with a long and a short version. Get these right first and everything after is spelled the way it sounds.",
+  add({ id: "sv_alpha", mode: "svletter", pass: 7, of: 10, title: "All nine vowels", sub: "Mixed practice",
+    gist: "You know each vowel on its own. Now tell all nine apart.",
     blocks: [
       { t: "p", x: "Swedish spelling is honest: once you know what each letter does, you can read a word you have never seen and say it right. The whole difficulty sits in nine vowels, three of which do not exist in English, and in a handful of consonant rules. Train the ear first. Most structured courses, Pimsleur among them, start the same way: sounds, then words, then grammar." },
       { t: "tbl", head: ["Letter", "Sound"], rows: SV_LETTERS },
@@ -14102,10 +14971,10 @@ var SV_MORE = (function () {
       { t: "p", x: "Swedish also has a pitch accent: most two-syllable words have either accent 1 (one peak, like English) or accent 2 (two peaks, a rise and fall). It separates anden (the duck) from anden (the spirit), but almost never causes misunderstanding. Imitate the melody of the voice in the drills and it comes with time." },
       { t: "warn", x: "The letter o is the trap: long o is usually 'oo' (bok, sol), but in some words it is å-like (som, kom). The u is not English 'oo': purse the lips hard and say 'ü'." },
       { t: "key", x: "Nine vowels, each long or short. Long before one consonant, short before two. Å = 'more', ä = 'air', ö = rounded 'earn', y = 'ee' with rounded lips, u = pursed 'ü'." },
-      { t: "how", drill: "Letters", ask: "Which sound does this letter make?", steps: ["Match the letter to its description.", "Say it aloud twice: once long, once short."], tip: "Hum the vowel for a full second to feel where the tongue sits." }
+      { t: "how", drill: "Letters", ask: "Which letter do you hear? How does it sound?", steps: ["Say the word aloud.", "Listen for the vowel only."], tip: "Hum the vowel for a full second to feel where the tongue sits." }
     ] });
   add({ id: "sv_pairs", mode: "svpair", pass: 7, of: 10, title: "Long or short", sub: "Minimal pairs by ear",
-    gist: "Tak or tack, vit or vitt: one sound apart, different words. Hearing the difference is a skill, and it is trained in minutes a day.",
+    gist: "Tak is a roof and tack is thanks. Only the length of the vowel differs.",
     blocks: [
       { t: "p", x: "Research on pronunciation training (minimal-pair discrimination, the method Gabriel Wyner builds Fluent Forever around) shows that adults can learn to hear a new contrast in a few hundred quick trials with immediate feedback. That is this drill. The device says one of two words; you pick the spelling." },
       { t: "tbl", head: ["Long vowel", "Short vowel", "Meanings"], rows: SV_PAIRS },
@@ -14113,15 +14982,15 @@ var SV_MORE = (function () {
       { t: "key", x: "Hear the length, not just the letters: short vowels are clipped and the consonant after them is held longer." },
       { t: "how", drill: "Long or short", ask: "Which word did you hear?", steps: ["Play the word (or read the clue).", "Choose the spelling.", "Say both words aloud, exaggerating the difference."], tip: "Hold the consonant after a short vowel: tack is 'tak-k'." }
     ] });
-  add({ id: "sv_cons", mode: "svsound", pass: 7, of: 10, title: "Soft and hard: k, g, sk and the sj-sound", sub: "The consonant rules",
-    gist: "Before e, i, y, ä, ö the letters k, g and sk go soft. That one rule explains kök, göra, sju and skjorta.",
+  add({ id: "sv_cons", mode: "svsound", pass: 7, of: 10, title: "All the consonant sounds", sub: "Mixed practice",
+    gist: "K, G, SK and the rest, mixed, once you have met each one.",
     blocks: [
       { t: "p", x: "Swedish has two famous sounds. The tj-sound (as in kjol, kyrka, tjugo) is close to English 'sh' said with the tongue tip down, like 'ch' in German ich. The sj-sound (sju, sked, station) has no English equivalent: a breathy 'hw' made far back, as if blowing on cold hands. Both are triggered by spelling rules you can learn in a minute." },
       { t: "tbl", head: ["Spelling", "Before a, o, u, å (hard)", "Before e, i, y, ä, ö (soft)"], rows: [["k", "k: kaffe, katt, kort", "tj-sound: kök, kyrka, kille"], ["g", "g: gå, gul, god", "j-sound: ge, gärna, göra"], ["sk", "sk: skola, skåp", "sj-sound: sked, skida, skön"], ["kj, tj", "", "tj-sound always: kjol, tjugo"], ["sj, skj, stj, sch, -tion", "", "sj-sound always: sju, skjorta, stjärna, station"], ["dj, lj, hj, gj", "", "the first letter is silent: djur, ljus, hjärta, gjorde"]] },
       { t: "rule", x: "soft vowels: e, i, y, ä, ö\nk → tj   g → j   sk → sj   before a soft vowel", note: "Loanwords often keep the hard sound (gitarr, ketchup, skeptisk); kille follows the rule, and so does kö, from French queue: 'tjö'." },
       { t: "p", x: "Two more: r before s, t, d, n, l merges into a retroflex (fors sounds like 'fosh', bort like 'bawt' with a curled tongue), and in everyday speech a final -g is often dropped (jag sounds like 'ja', dag like 'da'); after l or r it sounds like j (älg, berg)." },
       { t: "key", x: "Soft vowels e i y ä ö make k→tj, g→j, sk→sj. sj/skj/stj/-tion are always the sj-sound. dj/lj/hj/gj drop the first letter." },
-      { t: "how", drill: "Sound rules", ask: "How is the first consonant of this word pronounced?", steps: ["Look at the vowel after the consonant.", "Soft vowel: pick the soft sound; otherwise hard.", "Watch for the always-soft clusters and the silent first letters."], tip: "Say the word before you answer. The rule should become a reflex of the mouth, not of the eye." }
+      { t: "how", drill: "Sound rules", ask: "How does it sound?", steps: ["Look at the vowel after the consonant.", "Soft vowel: pick the soft sound; otherwise hard.", "Watch for the always-soft clusters and the silent first letters."], tip: "Say the word before you answer. The rule should become a reflex of the mouth, not of the eye." }
     ] });
 
   /* ---------------- stage 1: first words ---------------- */
@@ -14356,17 +15225,20 @@ var SV_MORE = (function () {
   /* ---------------- the path ---------------- */
   /* the grammar between the core and B2, from sv_more.js */
   SV_MORE.lessons.forEach(add);
+  /* the sounds, one letter at a time, from sv_sounds.js, and the grammar lessons in steps, from sv_steps.js */
+  SV_SOUNDLAB.lessons.forEach(add);
+  Object.keys(SV_STEPS).forEach(function (id) { LESSONS[id].steps = SV_STEPS[id]; });
 
   /* reading, writing and conversation start as soon as the present tense is in place, and later stages have their own readers */
   var PATH = [
-    { title: "Sounds", sub: "Train the ear first", blurb: "The nine vowels, long and short, and the consonant rules that make Swedish spelling honest.", ids: ["sv_alpha", "sv_pairs", "sv_cons"] },
+    { title: "Sounds", sub: "Train the ear first", blurb: "Hear one sound at a time, from nothing: the vowels, long and short, then the letters that change their sound.", ids: ["sv_s1", "sv_s2", "sv_s3", "sv_alpha", "sv_pairs", "sv_s4", "sv_s5", "sv_s6", "sv_s7", "sv_s8", "sv_cons"] },
     { title: "First words", sub: "The words in every sentence", blurb: "Pronouns, the core verbs, numbers, time, the first nouns, and the prepositions and little words in every sentence, each on its own schedule.", ids: ["sv_v1", "sv_verbs", "sv_num", "sv_v3", "sv_v4", "sv_v15", "sv_v16"] },
-    { title: "Grammar core", sub: "Gender, forms, verb second", blurb: "The machinery: en/ett, noun forms, the four verb groups and the verbs that run sentences, verb-second order, questions, negation, adjectives and agreement, 'the red car', pronouns.", ids: ["sv_gender", "sv_nouns", "sv_pres", "sv_v17", "sv_v2", "sv_qn", "sv_v18", "sv_adj", "sv_defadj", "sv_pron"] },
+    { title: "Grammar core", sub: "Gender, forms, verb second", blurb: "The machinery: en/ett, noun forms, the four verb groups and the verbs that run sentences, verb-second order, questions, negation, colours, adjectives and agreement, 'the red car', pronouns.", ids: ["sv_gender", "sv_nouns", "sv_pres", "sv_v17", "sv_v2", "sv_qn", "sv_v18", "sv_v22", "sv_adj", "sv_defadj", "sv_pron"] },
     { title: "First conversations", sub: "Use it now", blurb: "Everything so far, put to work: the first reader, dictation, writing and conversation. The sentences stay at your level and get harder as you do.", ids: ["sv_conv", "sv_r1", "sv_dict", "sv_write", "sv_shadow"] },
     { title: "Everyday life", sub: "Past five hundred words", blurb: "The core abstract nouns, adverbs and set phrases, food, daily life, the city, work and the body, with comparison, commands and the reflexive verbs.", ids: ["sv_v19", "sv_v20", "sv_comp", "sv_v21", "sv_v5", "sv_imp", "sv_v6", "sv_v7", "sv_refl", "sv_v8", "sv_v9", "sv_r7"] },
-    { title: "Telling what happened", sub: "Past, future, BIFF", blurb: "The two pasts, the futures and modals, subordinate word order and particle verbs, with feelings, nature and three readers.", ids: ["sv_past", "sv_r2", "sv_v10", "sv_mod", "sv_v11", "sv_biff", "sv_r3", "sv_part", "sv_r8"] },
-    { title: "Joining ideas", sub: "Passive, conditions, relatives", blurb: "The -s passive, 'if I had, I would', som, vars and där, connectors, idioms, society, and three readers.", ids: ["sv_v12", "sv_pass", "sv_v13", "sv_som", "sv_r4", "sv_cond", "sv_v14", "sv_r5", "sv_r9"] },
-    { title: "Toward a thousand words", sub: "From 600 to over 1,100", blurb: "Sixteen more sets: colours and order, the strong verbs, describing people and things, the calendar, home, town, health, money, the news, nature, feelings and argument, then two B2 readers.", ids: ["sv_v22", "sv_v23", "sv_v24", "sv_v25", "sv_v26", "sv_v27", "sv_v28", "sv_v29", "sv_v30", "sv_v31", "sv_v32", "sv_v33", "sv_v34", "sv_v35", "sv_v36", "sv_v37", "sv_r6", "sv_r10"] },
+    { title: "Telling what happened", sub: "Past, future, BIFF", blurb: "The two pasts, the futures and modals, connectors, subordinate word order and particle verbs, with feelings, nature and three readers.", ids: ["sv_past", "sv_r2", "sv_v10", "sv_mod", "sv_v11", "sv_v13", "sv_biff", "sv_r3", "sv_part", "sv_r8"] },
+    { title: "Joining ideas", sub: "Passive, conditions, relatives", blurb: "The -s passive, 'if I had, I would', som, vars and där, idioms, society, and three readers.", ids: ["sv_v12", "sv_pass", "sv_som", "sv_r4", "sv_cond", "sv_v14", "sv_r5", "sv_r9"] },
+    { title: "Toward a thousand words", sub: "From 600 to over 1,100", blurb: "Fifteen more sets: the strong verbs, describing people and things, the calendar, home, town, health, money, the news, nature, feelings and argument, then two B2 readers.", ids: ["sv_v23", "sv_v24", "sv_v25", "sv_v26", "sv_v27", "sv_v28", "sv_v29", "sv_v30", "sv_v31", "sv_v32", "sv_v33", "sv_v34", "sv_v35", "sv_v36", "sv_v37", "sv_r6", "sv_r10"] },
     { title: "Past B2", sub: "Whole texts, C1 and up", blurb: "Two essays, one to read and one to hear, and the opening of Nils Holgersson. With these, the debate in Apply.", ids: ["sv_r11", "sv_r12", "sv_r13"] },
     { title: "The pro path", sub: "B1 to native", blurb: "Hours, sources, tandem speaking, and how the level model tracks the part the drills cannot do.", ids: ["sv_pro"] }
   ];
@@ -14497,19 +15369,11 @@ var SV_MORE = (function () {
       explain: ["<b>" + r[k] + "</b>", "Present: " + r[0] + " · Past: " + r[1] + " · Perfect: " + r[2] + " · Future: " + r[3]], speakAfter: tts(r[k], ctx.caps) };
   }
   var DRILLS = {
-    svletter: { name: "Letters", target: 6, gen: function (ctx) {
-      var row = pick(SV_LETTERS, ctx.rnd);
-      return { kind: "choice", question: "Which sound does <b class='tw'>" + row[0] + "</b> make?", options: lgOptions(row[1], SV_LETTERS.map(function (r) { return r[1]; }), 3, ctx.rnd, "sv"), answer: row[1], target: 6, explain: ["<b>" + row[0] + "</b>: " + row[1]], speakAfter: tts(row[0], ctx.caps) };
-    } },
     svpair: { name: "Long or short", target: 6, gen: function (ctx) {
       var p = pick(SV_PAIRS, ctx.rnd), which = ctx.rnd() < 0.5 ? 0 : 1, word = p[which];
       var expl = ["<b>" + p[0] + "</b> (long vowel) / <b>" + p[1] + "</b> (short vowel): " + p[2]];
       if (ctx.caps && ctx.caps.tts && !(ctx.caps.clip && p[3])) return { kind: "choice", question: "Listen. Which word did you hear?", options: [p[0], p[1]], answer: word, target: 6, explain: expl, speak: { text: word, lang: "sv-SE" }, hideText: true };
       return { kind: "choice", question: "Which spelling has the <b>" + (which ? "short" : "long") + "</b> vowel? (" + p[2] + ")", options: [p[0], p[1]], answer: word, target: 6, explain: expl };
-    } },
-    svsound: { name: "Sound rules", target: 6, gen: function (ctx) {
-      var row = pick(SV_SOUNDS, ctx.rnd), opts = lgOptions(row[1], SV_SOUND_RULES, 3, ctx.rnd, "sv");
-      return { kind: "choice", question: "How is the first consonant of <b class='tw'>" + row[0] + "</b> (" + row[2] + ") pronounced?", options: opts, answer: row[1], target: 6, explain: ["<b>" + row[0] + "</b>: " + row[1] + ". Look at the vowel after it: e, i, y, ä, ö soften k, g and sk."], speakAfter: tts(row[0], ctx.caps) };
     } },
     svnum: { name: "Numbers", target: 9, gen: function (ctx) {
       var n = ctx.rnd() < 0.4 ? (ctx.rnd() * 21) | 0 : ctx.rnd() < 0.7 ? 20 + ((ctx.rnd() * 80) | 0) : 100 + ((ctx.rnd() * 900) | 0);
@@ -14558,7 +15422,7 @@ var SV_MORE = (function () {
     svdict: { name: "Dictation", target: 20, gen: function (ctx) {
       var r = pick(SV_DICTATION, ctx.rnd);
       /* a third of the time, a sentence nobody has heard before */
-      if (ctx.rnd() < 0.35) { var c = clause(ctx.rnd), f = ctx.rnd() < 0.5 ? adverbs("now", ctx.rnd) : null; r = [f ? sent(invC(c, "pres", f[0], ctx.rnd() < 0.3 ? "inte" : "")) : sent(mainC(c, ctx.rnd() < 0.5 ? "past" : "pres", ctx.rnd() < 0.3 ? "inte" : "")), "A2"]; }
+      if (ctx.rnd() < 0.35) { var c = clause(ctx.rnd), f = ctx.rnd() < 0.5 ? adverbs("now", ctx.rnd) : null; var t = !f && ctx.rnd() < 0.5 ? "past" : "pres"; r = [f ? sent(invC(c, t, f[0], ctx.rnd() < 0.3 ? "inte" : "")) : sent(mainC(c, t, ctx.rnd() < 0.3 ? "inte" : "")), t === "past" ? "A2" : "A1"]; }
       return { kind: "text", question: "Type what you " + (ctx.caps && ctx.caps.tts ? "hear" : "read, after it hides") + ". <small>(" + r[1] + ")</small>", answer: r[0], accept: [r[0]], target: 20, lenient: true, explain: ["<b>" + r[0] + "</b>"], speak: tts(r[0], ctx.caps), flash: !(ctx.caps && ctx.caps.tts) ? r[0] : null, hideText: true };
     } },
     svwrite: { name: "Writing", target: 20, gen: function (ctx) {
@@ -14623,14 +15487,29 @@ var SV_MORE = (function () {
 
   var RANKS = [{ xp: 0, name: "Nybörjare" }, { xp: 300, name: "Elev" }, { xp: 1000, name: "Pratare" }, { xp: 2500, name: "Läsare" }, { xp: 5000, name: "Talare" }, { xp: 9000, name: "Flytande" }, { xp: 15000, name: "Infödd" }, { xp: 25000, name: "Mästare" }];
 
-  Object.assign(DRILLS, SV_MORE.drills);
+  Object.assign(DRILLS, SV_MORE.drills, SV_SOUNDLAB.drills);
+  /* which other forms of a word a lesson teaches: [word, lesson that owns the form, forms] */
+  var FORMS = [].concat(
+    SV_GEN.verbs.map(function (v) { return [v.inf, "", [v.pres]]; }), SV_GEN.verbs.map(function (v) { return [v.inf, "sv_past", [v.past, v.sup]]; }),
+    SV_GEN.verbs.filter(function (v) { return v.pass; }).map(function (v) { return [v.inf, "sv_pass", v.pass.concat(v.sup + "s")]; }),
+    SV_VERBS.rows.map(function (r) { return [r[0], "", [r[1]]]; }), SV_VERBS.rows.map(function (r) { return [r[0], "sv_past", r[2].split(" / ").concat(r[3])]; }),
+    SV_NOUNS.rows.map(function (r) { return [r[0].replace(/^(en|ett) /, ""), "", r.slice(1, 4)]; }), SV_ADJ.rows.map(function (r) { return [r[0], "", r.slice(1, 3)]; }));
   registerCourse({
-    id: "sv", name: "Swedish", short: "SV", glyph: "Sv", kind: "lang", lang: "sv", color: "#5B8CC4",
+    id: "sv", forms: FORMS, wordSteps: true, name: "Swedish", short: "SV", glyph: "Sv", kind: "lang", lang: "sv", color: "#5B8CC4",
     tagline: "Reading, writing, listening and speaking, from the alphabet to native.",
     blurb: "Sounds first, then the thousand words that matter, then the grammar that holds them, then output under pressure: scripted conversations, dictation, translation, and a logged immersion programme to the C levels.",
     path: PATH, lessons: LESSONS, drills: DRILLS, vocab: V, formulas: FORMULAS, glossary: GLOSSARY, reading: READING, ranks: RANKS,
     dialogues: SV_DIALOGUES, readings: SV_READINGS, need: 700,
     apply: [{ id: "conv", label: "Conversation", blurb: "Ten scenarios, graded turn by turn", min: 12 }, { id: "listen", label: "Dictation", blurb: "Hear it, write it", min: 8 }, { id: "write", label: "Writing", blurb: "Translate into Swedish", min: 8 }, { id: "log", label: "Immersion log", blurb: "Log native input and output", min: 0 }]
+  });
+  /* a reader's word list also explains the words in it that the course teaches later on */
+  var SV = COURSES.sv, at = lgFirsts(SV), means = {};
+  Object.keys(V).forEach(function (k) { V[k].forEach(function (r) { lgNorm(r[0] + " " + r[3], "sv").split(/[ ,\/]+/).forEach(function (w) { if (w && !means[w]) means[w] = r[0] === w ? r[1] : r[1] + " (" + r[0] + ")"; }); }); });
+  FORMS.forEach(function (f) { f[2].forEach(function (w) { if (!means[w] && means[f[0]]) means[w] = means[f[0]] + " (" + f[0] + ")"; }); });
+  SV.lessonList.forEach(function (L, i) {
+    if (!L.reading) return;
+    var T = L.blocks.filter(function (b) { return b.t === "tbl"; })[0], has = lgNorm(T.rows.map(function (r) { return r[0]; }).join(" "), "sv").split(" ");
+    T.rows = T.rows.concat(lgDistinct(lgNorm(L.reading.text.join(" "), "sv").split(" "), function (w) { return w; }).filter(function (w) { return at[w] > i && has.indexOf(w) < 0 && means[w]; }).map(function (w) { return [w, means[w]]; }));
   });
 })();
 
@@ -21013,7 +21892,7 @@ function laAdd(id, due, sec, title, sub, gist, blocks, key, how) {
       P(R`Most first courses in linear algebra teach you to push numbers around in grids. This one, and Axler's book, ask a different question: <b>why</b> do those methods work, and what else do they work for? You will meet a handful of definitions, and then prove things about them. The arithmetic stays small. The thinking is the hard part, and it is a new kind of thinking for almost everyone in the room.`),
       P(R`Nothing here needs calculus beyond "the derivative of \(x^2\) is \(2x\)", which appears in examples. What you do need is comfort with sets, functions and the way proofs are written. The book assumes it. Stage 0 of this path teaches it.`),
       Tbl(["Graded part", "Weight", "What it tests", "What to use here"], [
-        ["Reading quizzes", "25%", "Recall of the reading, at the start of most classes. Usually completion; occasionally graded for accuracy. Three lowest dropped.", "The lesson for that class, then its recall card in reviews"],
+        ["Reading quizzes", "25%", "Recall of the reading, at the start of most classes. Usually completion; occasionally graded for accuracy. Three lowest dropped.", "The lesson for that class, then its drill in reviews"],
         ["Homework presentations", "25%", "Explaining three problems per set at a whiteboard without notes", "Apply › Whiteboard"],
         ["Midterm, Mon Feb 8", "25%", "The schedule reaches §3E by then", "Stage 3's review, Apply › Timed set"],
         ["Final, Tue Mar 16, 3:00 pm", "25%", "The course", "The last review, Apply › Timed set"]
@@ -33798,17 +34677,19 @@ function listen(code, onResult, onErr) {
 
 /* ---- PokerPro's saved progress, read from the same browser storage ---- */
 var POKER_TOTAL_LESSONS = 42;
+/* the old "say the rule" cards are off the schedule; their records stay in the saved file */
+function pokerSkill(id) { return id.indexOf("rule:") !== 0; }
 function pokerRead() {
   var out = { has: false, lessons: 0, due: 0, dueMin: 0, rawMin: 0, overdue: 0, skills: 0, auto: 0, xp: 0, minutesToday: 0, reviewedToday: 0, level: null, streak: 0, hands: 0, quality: null, table: [0, 0], nextTitle: "", plog: {} };
   try {
     var raw = STORE.get(POKER_KEYS.course); if (!raw) return out;
     var st = JSON.parse(raw); out.has = true;
     out.lessons = Object.keys(st.progress || {}).length;
-    var sk = st.skills || {}, now = Date.now(), ids = Object.keys(sk);
+    var sk = st.skills || {}, now = Date.now(), ids = Object.keys(sk).filter(pokerSkill);
     out.skills = ids.length;
     var due = ids.filter(function (id) { return now >= (sk[id].due || 0); });
     out.due = due.length;
-    out.rawMin = due.reduce(function (a, id) { var s = sk[id]; return a + paceSkill(s, 15, id.indexOf("rule:") === 0 ? "rule" : "drill"); }, 0);
+    out.rawMin = due.reduce(function (a, id) { var s = sk[id]; return a + paceSkill(s, 15, "drill"); }, 0);
     out.dueMin = out.rawMin * paceFactor(HUB.pace, "poker:review");
     out.overdue = due.reduce(function (a, id) { return Math.max(a, sk[id].due ? (now - sk[id].due) / SRS_DAY : 0); }, 0);
     out.auto = ids.filter(function (id) { return sk[id].box >= 6; }).length;
@@ -33816,7 +34697,7 @@ function pokerRead() {
     out.xp = gmTotal(out.plog);
     var tk = out.plog[todayKey()]; out.minutesToday = tk ? tk.s / 60 : 0;
     /* of those minutes, the ones on due reviews: PokerPro counts each skill's due answers (r). Lessons and hands are not reviews, so they never finish a sitting */
-    if (tk) out.reviewedToday = Math.min(out.minutesToday, paceFactor(HUB.pace, "poker:review") * Object.keys(tk.r || {}).reduce(function (a, id) { var s = sk[id]; return a + tk.r[id] * ((s && s.n ? s.secs / s.n : 12) + (id.indexOf("rule:") === 0 ? 10 : 6)) / 60; }, 0));
+    if (tk) out.reviewedToday = Math.min(out.minutesToday, paceFactor(HUB.pace, "poker:review") * Object.keys(tk.r || {}).reduce(function (a, id) { var s = sk[id]; return a + tk.r[id] * ((s && s.n ? s.secs / s.n : 12) + 6) / 60; }, 0));
     out.streak = gmStreak(out.plog, now).days;
     var sim = STORE.get(POKER_KEYS.sim);
     if (sim) { var S = JSON.parse(sim); if (S.level) { var L = lvSummary(S.level); out.level = L; } if (S.career) { var gr = S.career.grades || {}; out.table = [(gr.Best || 0) + (gr.Good || 0), S.career.decisions || 0]; out.hands = S.career.hands || 0; out.quality = S.career.decisions ? S.career.quality : null; } }
@@ -34201,8 +35082,8 @@ function planPriority(id, v) {
    UI 2: the drill runner
    One screen asks every kind of question in the hub: a choice,
    a typed word (with an on-screen keyboard for Hebrew and the
-   accents), a number, a square or a move on a chess board, a
-   spoken answer, or a rule to recall. It times the answer, grades
+   accents), a number, a square or a move on a chess board, or
+   a spoken answer. It times the answer, grades
    it, shows the working, moves the skill on its schedule, pays XP,
    and runs sessions, checkpoints and placement tests on top.
    ============================================================ */
@@ -34295,8 +35176,8 @@ function next() {
   var pk = pickNext();
   if (!pk) { $("ask").textContent = "Nothing to drill here yet. Pass a lesson's checkpoint first."; $("controls").innerHTML = ""; return; }
   var cid, L;
-  if (pk.cp) { var c0 = COURSES[cp.course]; q = askFresh(function () { return cpQuestion(c0, c0.lessonById[cp.id], { caps: capsFor(c0.lang), box: 0, rnd: Math.random, tierOf: easeAt }, cp.asked); }); cid = c0.id; }
-  else { var info = skInfo(pk.id), sk = skills[pk.id]; q = askFresh(function () { return skQuestion(pk.id, { caps: capsFor(COURSES[info.course].lang), box: sk ? sk.box : 0, tierOf: easeAt }); }); cid = info.course; }
+  if (pk.cp) { var c0 = COURSES[cp.course]; q = askFresh(function () { return cpQuestion(c0, c0.lessonById[cp.id], { caps: capsFor(c0.lang), box: 0, rnd: Math.random, tierOf: easeAt, n: cp.marks.length, passed: function (l) { return passed(cp.course, l); } }, cp.asked); }); cid = c0.id; }
+  else { var info = skInfo(pk.id), sk = skills[pk.id]; q = askFresh(function () { return skQuestion(pk.id, { caps: capsFor(COURSES[info.course].lang), box: sk ? sk.box : 0, tierOf: easeAt, passed: function (l) { return passed(info.course, l); } }); }); cid = info.course; }
   if (sess && sess.kind === "rush") q.open = 0;
   q.course = cid;
   var skId = q.skill, s = skills[skId];
@@ -34353,9 +35234,6 @@ function buildControls() {
     c.appendChild(mic); c.appendChild(status);
     c.appendChild(btn("I said it: grade myself", "ghost sm", function () { selfGrade(c); }));
     $("hint").textContent = "Speech recognition needs a connection in most browsers; offline, grade yourself honestly.";
-  } else if (q.kind === "recall") {
-    c.appendChild(btn("Reveal the rule", "go", showRule));
-    $("hint").textContent = "Say the rule out loud first, then reveal it and grade yourself. Enter reveals.";
   } else if (q.kind === "square" || q.kind === "move") {
     $("hint").textContent = q.kind === "square" ? "Click or tap the square on the board." : "Click a piece, then its destination. Promotions default to a queen.";
   }
@@ -34367,23 +35245,12 @@ function selfGrade(c) {
   r.appendChild(btn("I had it", "go", function () { submit(q.answer, true); })); r.appendChild(btn("Missed it", "ghost", function () { submit("", true); }));
   c.appendChild(r);
 }
-function showRule() {
-  if (!q || q.kind !== "recall" || q.shown || answered) return;
-  q.shown = (performance.now() - t0) / 1000; cancelAnimationFrame(raf);
-  $("ask").appendChild(typeset(el("div", "recall", q.rule)));
-  var c = $("controls"); c.innerHTML = "";
-  c.appendChild(btn("Had it <kbd>1</kbd>", "go", function () { submit("had"); })); c.appendChild(btn("Missed <kbd>2</kbd>", "ghost", function () { submit("missed"); }));
-  $("hint").textContent = "Had it means the substance, not the wording.";
-}
-
 /* ---- grading ---- */
 function submit(raw, selfGraded) {
   if (answered || !q) return;
-  if (q.kind === "recall" && !q.shown) return;
-  var secs = q.kind === "recall" ? q.shown : (performance.now() - t0) / 1000;
+  var secs = (performance.now() - t0) / 1000;
   var g;
-  if (q.kind === "recall") g = { ok: raw === "had", said: raw };
-  else if (selfGraded) g = { ok: raw === q.answer, said: raw || "(missed)" };
+  if (selfGraded) g = { ok: raw === q.answer, said: raw || "(missed)" };
   else { g = gradeAnswer(q, raw, q.lang); if (!g) return; }
   answered = true; cancelAnimationFrame(raf); q.graded = g;
   var ok = g.ok, cid = q.course, skId = q.skill, sk = skillOf(skId), wasDue = Date.now() >= sk.due, lastSeen = sk.last;
@@ -34395,14 +35262,14 @@ function submit(raw, selfGraded) {
   q.res = srsRecord(sk, ok, secs, q.target, Date.now(), { kind: kind, hint: q.helped, gate: skGate(skId) });
   if (!cp) personalGap(skId, sk, q.res, Date.now());
   logDay(cid, Math.min(secs, q.target * 3 + 20), 1, ok ? 1 : 0);
-  q.xp = cp ? 0 : gmAnswer(cid, skId, wasDue, ok, secs <= q.goal, q.kind === "recall", q.res.ev === "up" ? q.res.box : 0);
+  q.xp = cp ? 0 : gmAnswer(cid, skId, wasDue, ok, secs <= q.goal, false, q.res.ev === "up" ? q.res.box : 0);
   doneAt = Date.now();
   if (ok && q.helped) gmToday().as = 1;   /* an assist */
-  trophyMoments(trAnswer(trNow, { ok: ok, secs: secs, goal: q.goal, clean: !q.helped && !selfGraded && q.kind !== "recall", last: lastSeen, now: doneAt, course: cid }));
+  trophyMoments(trAnswer(trNow, { ok: ok, secs: secs, goal: q.goal, clean: !q.helped && !selfGraded, last: lastSeen, now: doneAt, course: cid }));
   if (!cp) { if (!ok) srsQueueRetry(sess ? sess.ctx : freeCtx, skId); else srsAgain(sess ? sess.ctx : freeCtx, skId, q.res, kind); }
   if (q.elo && HUB.chess !== undefined && cid === "chess") { HUB.chess = HUB.chess || chlNew(); chlPuzzle(HUB.chess, q.elo, ok); }
   if (cp) { cp.marks.push(ok); if (q.qi != null) cp.asked.push(q.qi); drawCp(); }
-  if (q.kind !== "recall" && HUB.gstate.conf !== false && !selfGraded) { q.confPending = { ok: ok, said: g.said, secs: secs, near: g.near }; askConfidence(); }
+  if (HUB.gstate.conf !== false && !selfGraded) { q.confPending = { ok: ok, said: g.said, secs: secs, near: g.near }; askConfidence(); }
   else drawReveal(ok, g.said, secs, g.near);
   if (sess) drawSess();
   drawTape(); saveSoon(); drawNav();
@@ -34440,9 +35307,9 @@ function srsLine() {
 function drawReveal(ok, said, secs, near) {
   var r = $("reveal"); r.innerHTML = ""; r.hidden = false;
   var asked = q.board && $("stage").querySelector(".board"); if (asked && q.kind !== "move") asked.reveal(q.kind === "square" ? q.accept || [q.answer] : [], q.kind === "square" ? said : null);
-  var v = el("div", "verdict"), rc = q.kind === "recall";
-  v.appendChild(el("span", "badge " + (ok ? "ok" : near ? "near" : "no"), rc ? (ok ? "Had it" : "Missed") : ok ? "Correct" : near ? "One letter off" : "Off"));
-  if (!rc) v.appendChild(el("span", "said" + (q.rtl ? " rtl" : ""), "Answer <b>" + esc(q.kind === "num" ? q.answer + (q.unit || "") : q.answer) + "</b> &nbsp;·&nbsp; you said " + esc(said == null || said === "" ? "–" : said)));
+  var v = el("div", "verdict");
+  v.appendChild(el("span", "badge " + (ok ? "ok" : near ? "near" : "no"), ok ? "Correct" : near ? "One letter off" : "Off"));
+  v.appendChild(el("span", "said" + (q.rtl ? " rtl" : ""), "Answer <b>" + esc(q.kind === "num" ? q.answer + (q.unit || "") : q.answer) + "</b> &nbsp;·&nbsp; you said " + esc(said == null || said === "" ? "–" : said)));
   var fast = secs <= q.goal;
   v.appendChild(el("span", "pace " + (fast ? "fast" : "slow"), secs.toFixed(1) + "s " + (fast ? "in time" : "over " + q.goal + "s")));
   if (q.xp) v.appendChild(el("span", "xpchip", "+" + q.xp + " XP"));
@@ -34490,7 +35357,6 @@ document.addEventListener("keydown", function (e) {
   if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") && e.key !== "Enter") return;
   /* Enter on a focused button in the drill (an option, a confidence button, Next) is that button's own click; leave it alone */
   var ae = document.activeElement, onBtn = !!(ae && ae.tagName === "BUTTON" && drillHost.contains(ae));
-  if (!answered && q.kind === "recall") { if (!q.shown && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); showRule(); } else if (q.shown && (e.key === "1" || e.key === "2")) submit(e.key === "1" ? "had" : "missed"); return; }
   if (answered && q.confPending) { var ci = ["1", "2", "3"].indexOf(e.key); if (ci >= 0) { e.preventDefault(); pickConfidence(CONF[ci][0]); } else if (e.key === "Enter" && !onBtn) e.preventDefault(); return; }
   if (e.key === "Enter") { if (onBtn) return; e.preventDefault(); if (answered) advance(); else if (q.kind === "text" || q.kind === "num") { var i = $("inp"); if (i) submit(i.value); } return; }
   if (!answered && q.kind === "choice") { var n = parseInt(e.key, 10); if (n >= 1 && n <= q.options.length) submit(q.options[n - 1]); }
@@ -34599,11 +35465,11 @@ function endCp() {
       if (first) { clockLesson(c, L); gmGain(c.id, GM_XP_LESSON, "Lesson passed"); }
       saveSoon(); gmCheckTrophies();
     }
-    var i = c.lessonList.indexOf(L), nx = c.lessonList[i + 1], twice = passedNow ? lessonSkillIds(c, L).filter(function (id) { return skills[id].box === 0; }) : [], words = twice.some(function (id) { return skInfo(id).kind === "word"; });
+    var i = c.lessonList.indexOf(L), nx = c.lessonList[i + 1], twice = passedNow ? lessonSkillIds(c, L).filter(function (id) { return skills[id].box === 0; }) : [];
     d.appendChild(el("h3", passedNow ? "pass" : "fail", passedNow ? esc(L.title) + ": passed" : hits + " of " + cp.of + ". Not yet."));
-    d.appendChild(el("p", null, passedNow ? "You got " + hits + " of " + cp.of + ". " + (twice.length ? (twice.length === 1 ? (skInfo(twice[0]).kind === "rule" ? "Recall its rule" : "Recall the last word") : "Recall " + twice.length + " more " + (words ? "words" : "rules")) + " twice, about " + fmtMin(dueMinutes(twice)) + ", and everything is on your schedule. " : plural(lessonSkillIds(c, L).length, "skill is", "skills are") + " on your schedule now: first review tomorrow. ") + (nx ? "Next up: " + esc(nx.title) + "." : "That is the whole path for " + c.name + ".") : "You needed " + cp.need + ". Reread the lesson, in particular the boxed rule, then come straight back."));
+    d.appendChild(el("p", null, passedNow ? "You got " + hits + " of " + cp.of + ". " + (twice.length ? (twice.length === 1 ? "Recall the last word" : "Recall " + twice.length + " more words") + " twice, about " + fmtMin(dueMinutes(twice)) + ", and everything is on your schedule. " : lessonSkillIds(c, L).length ? plural(lessonSkillIds(c, L).length, "skill is", "skills are") + " on your schedule now: first review tomorrow. " : "") + (nx ? "Next up: " + esc(nx.title) + "." : "That is the whole path for " + c.name + ".") : "You needed " + cp.need + ". Reread the lesson, in particular the boxed rule, then come straight back."));
     var row2 = el("div", "row"), lid = L.id, cid = c.id;
-    if (twice.length) row2.appendChild(btn(words ? "Finish the words" : "Recall the rule", "go", function () { cp = null; startSession("due", cid, twice); }));
+    if (twice.length) row2.appendChild(btn("Finish the words", "go", function () { cp = null; startSession("due", cid, twice); }));
     if (passedNow) { row2.appendChild(btn(nx ? "Next: " + esc(nx.title) : "Back to the path", twice.length ? "ghost" : "go", function () { cp = null; location.hash = nx ? "#/c/" + cid + "/learn/" + nx.id : "#/c/" + cid; })); row2.appendChild(btn("Back to today", "ghost", function () { cp = null; location.hash = "#/home"; })); }
     else { row2.appendChild(btn("Try again", "go", function () { startCp(cid, lid); })); row2.appendChild(btn("Reread the lesson", "ghost", function () { cp = null; location.hash = "#/c/" + cid + "/learn/" + lid; })); }
     d.appendChild(row2);
@@ -35227,30 +36093,34 @@ function drawPath(box, c) {
     list.appendChild(li);
   });
   box.appendChild(list);
-  box.appendChild(el("details", "help", "<summary>How a lesson works</summary><ol><li><b>Read</b> the lesson: the idea, the rule in a box, worked examples, the warnings, and how the drill asks it.</li><li><b>Try one</b> question at the bottom before the checkpoint, free, to see the drill's shape.</li><li><b>Pass the checkpoint</b> and every skill the lesson teaches (its drill, its words, its rule) joins your review schedule, due tomorrow.</li><li><b>Reviews</b> then come on the days the schedule says; a skill moves up a box only on a due day: one unaided recall for a word or a rule, three different problems for a problem type. A slow right answer counts.</li></ol>"));
+  box.appendChild(el("details", "help", "<summary>How a lesson works</summary><ol><li><b>Learn</b> it: one small card at a time where the lesson has cards, each with a question about that card alone; otherwise the idea, the rule in a box and worked examples.</li><li><b>Try</b> its questions before the checkpoint, free, to see the drill's shape.</li><li><b>Pass the checkpoint</b> and every skill the lesson teaches (its drills, its words, its small questions) joins your review schedule, due tomorrow.</li><li><b>Reviews</b> then come on the days the schedule says; a skill moves up a box only on a due day: one unaided recall for a word, three different problems for a problem type. A slow right answer counts.</li></ol>"));
 }
 
 /* ---- the reader ---- */
-var SEC_NAME = { proof: "Proof", fig: "Picture", code: "In R", idea: "The idea", formula: "Formula", ex: "Worked examples", warn: "Watch out", key: "Remember", how: "In the drill", tbl: "Reference", board: "Position", verse: "The text", try: "Try one", fx: "Reference cards" };
+var SEC_NAME = { proof: "Proof", fig: "Picture", code: "In R", idea: "The idea", formula: "Formula", ex: "Worked examples", warn: "Watch out", key: "Remember", how: "In the drill", tbl: "Reference", board: "Position", verse: "The text", check: "Check yourself", try: "Try one", fx: "Reference cards" };
 var readerAt = null;   /* a section to open the next lesson at */
 function drawReader(box, c, L) {
   var brief = c.kind === "school" && curHash.split("/")[5] === "short", keep = { rule: 1, key: 1, how: 1 };
   var r = el("article", "reader"), S = c.stages[L.layer], ids = lessonSkillIds(c, L), isPassed = passed(c.id, L.id);
   var h = el("div", "rhead flood");
-  h.innerHTML = '<nav class="crumbs">' + homeCrumb(c) + '<span>›</span><a href="#/c/' + c.id + '">' + esc(c.name) + '</a><span>›</span><a href="#/c/' + c.id + '" data-stage="' + S.n + '">Stage ' + S.n + ' · ' + esc(S.title) + '</a><span>›</span>Lesson ' + (L.idx + 1) + ' of ' + L.of_n + '</nav><h1>' + esc(L.title) + '</h1><p class="rsub">' + esc(L.sub || "") + '</p><p class="rgist">' + esc(L.gist) + '</p><div class="rmeta">' + (L.due ? '<span>' + (c.classes ? "For class " : "Suggested by ") + schLocalDate(L.due).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + '</span><span>Goes with: ' + esc(L.sec) + (L.pages ? ', book pp. ' + L.pages : '') + '</span>' : '') + '<span>' + 'About ' + lessonTime(L) + ' min' + (passable(L) ? ' with the checkpoint' : '') + '</span>' + (passable(L) ? '<span>Checkpoint: ' + L.pass + ' of ' + L.of + '</span><span>' + plural(ids.length, "skill") + ' on the schedule when passed</span>' : '<span>No checkpoint: read and use</span>') + (isPassed ? '<span class="ok">✓ Passed</span>' : "") + '</div>';
+  h.innerHTML = '<nav class="crumbs">' + homeCrumb(c) + '<span>›</span><a href="#/c/' + c.id + '">' + esc(c.name) + '</a><span>›</span><a href="#/c/' + c.id + '" data-stage="' + S.n + '">Stage ' + S.n + ' · ' + esc(S.title) + '</a><span>›</span>Lesson ' + (L.idx + 1) + ' of ' + L.of_n + '</nav><h1>' + esc(L.title) + '</h1><p class="rsub">' + esc(L.sub || "") + '</p><p class="rgist">' + esc(L.gist) + '</p><div class="rmeta">' + (L.due ? '<span>' + (c.classes ? "For class " : "Suggested by ") + schLocalDate(L.due).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + '</span><span>Goes with: ' + esc(L.sec) + (L.pages ? ', book pp. ' + L.pages : '') + '</span>' : '') + '<span>' + 'About ' + lessonTime(L) + ' min' + (passable(L) ? ' with the checkpoint' : '') + '</span>' + (passable(L) ? '<span>Checkpoint: ' + L.pass + ' of ' + L.of + '</span>' + (ids.length ? '<span>' + plural(ids.length, "skill") + ' on the schedule when passed</span>' : '') : '<span>No checkpoint: read and use</span>') + (isPassed ? '<span class="ok">✓ Passed</span>' : "") + '</div>';
   h.querySelector("[data-stage]").onclick = function () { openLayer[c.id] = S.n; };
   r.appendChild(h);
   var body = el("div", "rbody"), secs = [], first = {}, exN = 0;
   function mark(kind, node) { if (first[kind]) return; first[kind] = 1; node.id = "sec-" + kind; secs.push(kind); }
   if (brief) { var bf = el("div", "placebox", "<b>The short version</b><span>What the class needs: the definitions and results, one worked example, then the checkpoint.</span>"); bf.appendChild(btn("Show the whole lesson", "ghost sm", function () { go("#/c/" + c.id + "/learn/" + L.id); })); body.appendChild(bf); }
-  L.blocks.forEach(function (b) { if (brief && !keep[b.t]) { if (b.t !== "ex" || keep.done) return; keep.done = 1; } var n = drawBlock(b, c); if (b.t === "ex") n = fadeExample(n, brief ? 0 : exampleFade(c, L, exN++)); var kind = b.t === "p" ? "idea" : b.t === "rule" ? "formula" : b.t; if (SEC_NAME[kind]) mark(kind, n); body.appendChild(n); });
+  /* a lesson in small cards: the cards first, the whole text folded under them */
+  var steps = passable(L) ? stepsOf(c, L) : null, text = body, notes = null;
+  if (steps) { drawSteps(body, c, L, steps); notes = el("details", "snotes", "<summary>" + (L.vocab ? "All the words in one list" : "Full notes") + "</summary>"); body.appendChild(notes); text = notes; }
+  L.blocks.forEach(function (b) { if (brief && !keep[b.t]) { if (b.t !== "ex" || keep.done) return; keep.done = 1; } var n = drawBlock(b, c); if (b.t === "ex") n = fadeExample(n, brief ? 0 : exampleFade(c, L, exN++)); var kind = b.t === "p" ? "idea" : b.t === "rule" ? "formula" : b.t; if (SEC_NAME[kind]) mark(kind, n); text.appendChild(n); });
   var fxs = c.formulas.filter(function (f) { return f.lesson === L.id; });
-  if (fxs.length) { var fs = el("div", "fxsec"); fs.innerHTML = '<h3 class="sech">Reference cards</h3>' + fxs.map(function (f) { return fxCard(f, c, false); }).join(""); mark("fx", fs); body.appendChild(fs); }
-  if (passable(L) && L.mode !== "quiz") { var tc = el("div", "trycard"); mark("try", tc); body.appendChild(tc); miniQ(tc, c, L); }
+  if (fxs.length) { var fs = el("div", "fxsec"); fs.innerHTML = '<h3 class="sech">Reference cards</h3>' + fxs.map(function (f) { return fxCard(f, c, false); }).join(""); mark("fx", fs); text.appendChild(fs); }
+  if (L.checks && !steps) mark("check", drawChecks(body, L));
+  if (passable(L) && L.mode !== "quiz" && !steps) { var tc = el("div", "trycard"); mark("try", tc); body.appendChild(tc); miniQ(tc, c, L); }
   r.appendChild(body);
   var jump = el("nav", "rjump"); jump.innerHTML = secs.map(function (k) { return '<a href="#sec-' + k + '" data-k="' + k + '">' + SEC_NAME[k] + '</a>'; }).join("");
   jump.onclick = function (e) { var a = e.target.closest("a[data-k]"); if (!a) return; e.preventDefault(); var t = $("sec-" + a.dataset.k); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 110, behavior: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
-  if (secs.length > 1) r.insertBefore(jump, body);
+  if (secs.length > 1 && !steps) r.insertBefore(jump, body);
   typeset(body); glossify(body, c, L.id);
   var f = el("div", "rfoot"), i = c.lessonList.indexOf(L), prev = c.lessonList[i - 1], nx = c.lessonList[i + 1];
   if (passable(L)) {
@@ -35259,9 +36129,9 @@ function drawReader(box, c, L) {
     if (!isPassed) cpBox.appendChild(el("span", "xpchip", "+" + GM_XP_LESSON + " XP"));
     f.appendChild(cpBox);
     var rec = ids.map(function (id) { var s = skills[id]; return s ? { id: id, s: s } : null; }).filter(Boolean);
-    var rb = el("div", "rrec", "<b>Your record</b>" + (rec.length ? (rec.length > 6 ? "<span><b>" + rec.length + " skills</b> from this lesson are on your schedule; " + rec.filter(function (x) { return x.s.box >= 3; }).length + " solid or better, " + rec.filter(function (x) { return Date.now() >= x.s.due; }).length + " due now.</span>" : rec.map(function (x) { var rr = srsRecent(x.s, 10); return "<span><b>" + esc(skillName(x.id)) + "</b>: " + srsLevel(x.s) + ", box " + x.s.box + (rr.n ? ", " + Math.round(100 * rr.acc) + "% recently" : "") + (Date.now() >= x.s.due ? ", <b>due now</b>" : ", next in " + fmtIn(x.s.due - Date.now())) + "</span>"; }).join("")) : "<span>Nothing yet: pass the checkpoint to put " + plural(ids.length, "skill") + " on your review schedule.</span>"));
+    var rb = el("div", "rrec", "<b>Your record</b>" + (rec.length ? (rec.length > 6 ? "<span><b>" + rec.length + " skills</b> from this lesson are on your schedule; " + rec.filter(function (x) { return x.s.box >= 3; }).length + " solid or better, " + rec.filter(function (x) { return Date.now() >= x.s.due; }).length + " due now.</span>" : rec.map(function (x) { var rr = srsRecent(x.s, 10); return "<span><b>" + esc(skillName(x.id)) + "</b>: " + srsLevel(x.s) + ", box " + x.s.box + (rr.n ? ", " + Math.round(100 * rr.acc) + "% recently" : "") + (Date.now() >= x.s.due ? ", <b>due now</b>" : ", next in " + fmtIn(x.s.due - Date.now())) + "</span>"; }).join("")) : "<span>" + (ids.length ? "Nothing yet: pass the checkpoint to put " + plural(ids.length, "skill") + " on your review schedule." : "This one mixes the drills of its stage, which are on your schedule already.") + "</span>"));
     var rr2 = el("div", "row"); rr2.style.marginTop = "8px";
-    if (L.vocab && !isPassed) {   /* new words in sets of eight, one set at a time */
+    if (L.vocab && !isPassed && !steps) {   /* new words in sets of eight, one set at a time */
       var W = (c.words[L.id] || []).map(function (it) { return it.id; }); rb.appendChild(el("span", "", "Learn the words in sets of " + WORD_SET + ", then take the checkpoint."));
       for (var wi = 0; wi < W.length; wi += WORD_SET) (function (part, n) { rr2.appendChild(btn("Set " + n, "ghost sm", function () { startSession("extra", c.id, part); if (sess) { sess.cap = part.length * 2; sess.back = "#/c/" + c.id + "/learn/" + L.id; } })); })(W.slice(wi, wi + WORD_SET), wi / WORD_SET + 1);
     } else if (ids.length) rr2.appendChild(btn("Drill this lesson", "ghost sm", function () { startSession("extra", c.id, ids); }));
@@ -35270,7 +36140,7 @@ function drawReader(box, c, L) {
   else f.appendChild(el("div", "rcp", "<b>No checkpoint on this one.</b><span>Read it, keep it, come back to it.</span>"));
   var pn = el("div", "rpn"); pn.innerHTML = (prev ? '<a href="#/c/' + c.id + '/learn/' + prev.id + '"><small>‹ Previous</small>' + esc(prev.title) + '</a>' : '<span></span>') + (nx ? '<a class="nx" href="#/c/' + c.id + '/learn/' + nx.id + '"><small>Next ›</small>' + esc(nx.title) + '</a>' : '<a class="nx" href="#/c/' + c.id + '"><small>Done</small>Back to the path</a>');
   f.appendChild(pn); r.appendChild(f); box.appendChild(r);
-  if (readerAt) { var to = readerAt; readerAt = null; setTimeout(function () { var t = $("sec-" + to); if (t) window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - 110); }, 60); }
+  if (readerAt) { var to = readerAt; readerAt = null; setTimeout(function () { var t = $("sec-" + to); if (t && t.closest("details")) t.closest("details").open = true; if (t) window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - 110); }, 60); }
 }
 var WORD_SET = 8;
 /* how much of a worked example to show, for math and statistics: the first in a lesson in full, the next with its last steps to fill in,
@@ -35324,7 +36194,7 @@ function glossify(root, c, lessonId) {
   terms.sort(function (a, b) { return b.t.length - a.t.length; });
   var re = new RegExp("\\b(" + terms.map(function (x) { return x.t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")\\b", "i");
   var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nodes = [], seen = {};
-  while (walker.nextNode()) { var nd = walker.currentNode; if (nd.parentNode.closest(".rule,.keybox,.fx,.how,.board,.verse,table,.trycard,.katex,.proof,svg,h4,code,pre") || nd.nodeValue.indexOf("\\(") >= 0 || nd.nodeValue.indexOf("\\[") >= 0) continue; nodes.push(nd); }
+  while (walker.nextNode()) { var nd = walker.currentNode; if (nd.parentNode.closest(".rule,.keybox,.fx,.how,.board,.verse,table,.trycard,.steps1,.katex,.proof,svg,h4,code,pre") || nd.nodeValue.indexOf("\\(") >= 0 || nd.nodeValue.indexOf("\\[") >= 0) continue; nodes.push(nd); }
   nodes.forEach(function (nd) {
     var m = re.exec(nd.nodeValue); if (!m) return;
     var term = terms.filter(function (x) { return x.t.toLowerCase() === m[1].toLowerCase(); })[0]; if (!term || seen[term.g[0]] || term.g[3] === lessonId) return;
@@ -35338,7 +36208,7 @@ function glossify(root, c, lessonId) {
 }
 function miniQ(box, c, L) {
   box.innerHTML = '<div class="ph"><h3>Try one</h3><span>free: it does not touch your schedule</span></div>';
-  var qq = cpQuestion(c, L, { caps: capsFor(c.lang), box: 2, tierOf: function (id) { return easeOf(skills[id]); } });
+  var qq = cpQuestion(c, L, { caps: capsFor(c.lang), box: 2, tierOf: function (id) { return easeOf(skills[id]); }, passed: function (l) { return passed(c.id, l); } });
   var ask = el("div", "ask" + (askRtl(qq) ? " rtl" : ""), qq.question); box.appendChild(ask);
   if (qq.speak) setTimeout(function () { speak(qq.speak.text, qq.speak.lang); }, 100);
   if (qq.board) box.appendChild(boardSide(qq));
@@ -35352,6 +36222,12 @@ function miniQ(box, c, L) {
 }
 
 /* ---- practice ---- */
+/* what free practice can pick from a lesson: its quiz, its words, or each of its drills */
+function freeModes(L) {
+  if (L.mode === "quiz") return ["quiz:" + L.id];
+  if (L.mode === "mixed") return [];
+  return modesOf(L).filter(function (m) { return m.indexOf("words:") === 0 || COURSES[L.course].drills[m]; });
+}
 function drawPractice(box, c, sub) {
   var ids = courseSkillIds(c.id), due = dueIds(c.id), now = Date.now();
   var today = el("div", "hero");
@@ -35367,20 +36243,19 @@ function drawPractice(box, c, sub) {
     var any = false;
     S.lessons.forEach(function (L) {
       if (!passable(L)) return;
-      var m = L.mode === "quiz" ? "quiz:" + L.id : L.mode === "mixed" ? null : L.mode; if (!m) return;
-      if (!L.vocab && m.indexOf("quiz:") < 0 && !c.drills[m]) return;
-      any = true;
-      var name = L.vocab ? L.title : (c.drills[m] ? c.drills[m].name : L.title);
-      var b = el("button", "chip"); b.type = "button"; b.textContent = name; b.setAttribute("aria-pressed", freeSel.course === c.id && freeSel.modes[m] ? "true" : "false");
-      b.onclick = function () { if (freeSel.course !== c.id) { freeSel.course = c.id; freeSel.modes = {}; } freeSel.modes[m] = !freeSel.modes[m]; b.setAttribute("aria-pressed", freeSel.modes[m] ? "true" : "false"); };
-      row.appendChild(b);
+      freeModes(L).forEach(function (m) {
+        any = true;
+        var b = el("button", "chip"); b.type = "button"; b.textContent = L.vocab || !c.drills[m] ? L.title : c.drills[m].name; b.setAttribute("aria-pressed", freeSel.course === c.id && freeSel.modes[m] ? "true" : "false");
+        b.onclick = function () { if (freeSel.course !== c.id) { freeSel.course = c.id; freeSel.modes = {}; } freeSel.modes[m] = !freeSel.modes[m]; b.setAttribute("aria-pressed", freeSel.modes[m] ? "true" : "false"); };
+        row.appendChild(b);
+      });
     });
     if (any) modes.appendChild(row);
   });
   fp.appendChild(modes);
   var r3 = el("div", "row");
   r3.appendChild(btn("Drill the selected", "go", function () { if (freeSel.course !== c.id || !Object.keys(freeSel.modes).some(function (k) { return freeSel.modes[k]; })) { toast("Pick at least one drill first.", ""); return; } sess = null; cp = null; go("#/drill"); }));
-  r3.appendChild(btn("Select all", "ghost sm", function () { freeSel.course = c.id; freeSel.modes = {}; modes.querySelectorAll(".chip").forEach(function (b) { b.setAttribute("aria-pressed", "true"); }); c.lessonList.forEach(function (L) { if (!passable(L)) return; var m = L.mode === "quiz" ? "quiz:" + L.id : L.mode === "mixed" ? null : L.mode; if (m) freeSel.modes[m] = true; }); }));
+  r3.appendChild(btn("Select all", "ghost sm", function () { freeSel.course = c.id; freeSel.modes = {}; modes.querySelectorAll(".chip").forEach(function (b) { b.setAttribute("aria-pressed", "true"); }); c.lessonList.forEach(function (L) { if (passable(L)) freeModes(L).forEach(function (m) { freeSel.modes[m] = true; }); }); }));
   fp.appendChild(r3);
   fp.appendChild(el("p", "pnote", "Free practice never moves a skill up (only a due-day review does) and pays less XP, but it is how you fix a weak spot and how you learn the drill's shape before the checkpoint."));
   box.appendChild(fp);
@@ -35443,6 +36318,100 @@ function drawCourseLibrary(box, c, sub) {
   if (sub === "cards") { var topics = {}; c.formulas.forEach(function (f) { (topics[f.topic] = topics[f.topic] || []).push(f); }); Object.keys(topics).forEach(function (t) { box.appendChild(el("h3", "sech", esc(t))); topics[t].forEach(function (f) { box.insertAdjacentHTML("beforeend", fxCard(f, c, true)); }); }); }
   else if (sub === "glossary") { var gl = el("div", "panel clist"); gl.innerHTML = c.glossary.map(function (g) { return '<div><span><b>' + esc(g[0]) + '</b>' + (g[1] && g[1].length ? ' <small>' + esc(g[1].join(", ")) + '</small>' : "") + '<small>' + esc(g[2]) + '</small></span><b><a href="#/c/' + c.id + '/learn/' + g[3] + '" style="color:var(--gold);text-decoration:none">lesson ›</a></b></div>'; }).join(""); box.appendChild(gl); }
   else { c.reading.forEach(function (g) { box.appendChild(el("h3", "sech", esc(g.g))); var p = el("div", "panel clist"); p.innerHTML = g.items.map(function (it) { return "<div><span><b>" + esc(it[0]) + "</b><small>" + esc(it[1]) + "</small></span>" + (it[2] ? '<b><a href="' + it[2] + '" target="_blank" rel="noopener">open ›</a></b>' : "") + "</div>"; }).join(""); box.appendChild(p); }); }
+}
+
+/* ============================================================
+   UI: a lesson one small card at a time
+   Each card has one idea, a few examples to tap and hear, and a
+   question or two about that idea alone. A miss is explained and
+   asked again before the card is done. Nothing here touches the
+   schedule: the checkpoint after the last card does that.
+   A lesson has steps of its own (L.steps, sb/sv_steps.js and
+   sb/sv_sounds.js), or is a word list of a course that shows its
+   words this way (c.wordSteps): four new words to a card.
+   ============================================================ */
+var WORDS_A_CARD = 4, STEP_KEY = "sb-step-v1";
+function stepsOf(c, L) {
+  if (L.steps && L.steps.length) return L.steps;
+  if (!L.vocab || !c.wordSteps) return null;
+  var W = c.words[L.id] || [], out = [];
+  for (var i = 0; i < W.length; i += WORDS_A_CARD) out.push({ h: "Words " + (i + 1) + " to " + Math.min(W.length, i + WORDS_A_CARD), x: "Tap each one, listen, and say it back.", words: W.slice(i, i + WORDS_A_CARD) });
+  return out;
+}
+/* what a card asks: its own questions, live ones from a drill, or one for each new word */
+function stepAsks(c, L, s) {
+  var caps = capsFor(c.lang), known = function (l) { return passed(c.id, l); };
+  if (s.words) return lgShuffle(s.words.slice()).map(function (it, i) { return function () { return lgWordQ(it, i % 2 ? 2 : 0, c.words[L.id], caps, Math.random); }; });
+  if (s.d) {
+    var seen = {}, draw = function () { for (var t = 0, q; t < 12; t++) { q = skQuestion(c.id + ":" + s.d, { caps: caps, passed: known }); if (!seen[q.question + q.answer]) break; } seen[q.question + q.answer] = 1; return q; };
+    return [draw, draw, draw, draw];
+  }
+  return (s.q || []).map(function (k) { return function () { return checkQ(k, Math.random); }; });
+}
+function stepAt(id, n) {   /* the card to come back to, on this device */
+  var m = null; try { m = JSON.parse(STORE.get(STEP_KEY) || "null"); } catch (e) {} if (!hsIsObj(m)) m = {};
+  if (n == null) return m[id] | 0;
+  if (n) m[id] = n; else delete m[id];
+  try { STORE.set(STEP_KEY, JSON.stringify(m)); } catch (e) {}
+}
+function drawSteps(host, c, L, steps) {
+  var code = (LG_LANG[c.lang] || {}).code, key = c.id + ":" + L.id, at = Math.min(stepAt(key), steps.length - 1), full = {}, box = el("section", "steps1");
+  box.setAttribute("aria-label", "The lesson, one card at a time");
+  var bar = el("div", "sbar"), card = el("div", "scard"), nav = el("div", "snav");
+  steps.forEach(function (s, i) { var b = el("button", "", "<i></i>"); b.type = "button"; b.setAttribute("aria-label", "Card " + (i + 1) + " of " + steps.length + ": " + s.h.replace(/<[^>]*>/g, "")); b.onclick = function () { show(i); }; bar.appendChild(b); });
+  var back = btn("Back", "ghost", function () { show(at - 1); }), fwd = btn("", "go", function () { if (at + 1 < steps.length) show(at + 1); else { stepAt(key, 0); startCp(c.id, L.id); } }), count = el("span", "scount");
+  nav.appendChild(back); nav.appendChild(count); nav.appendChild(fwd);
+  box.appendChild(bar); box.appendChild(card); box.appendChild(nav); host.appendChild(box);
+  function marks() {
+    [].forEach.call(bar.children, function (b, i) { b.className = (i < at || full[i] ? "on" : "") + (i === at ? " now" : ""); if (i === at) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+    back.disabled = !at; count.textContent = (at + 1) + " of " + steps.length;
+    fwd.innerHTML = at + 1 < steps.length ? "Next" : passed(c.id, L.id) ? "Retake checkpoint" : "Start checkpoint";
+    fwd.className = "act " + (full[at] ? "go" : "ghost");
+  }
+  function show(i, first) {
+    var dir = i < at ? -1 : 1; at = i; stepAt(key, i); voxStop();
+    var s = steps[i]; card.innerHTML = ""; card.classList.remove("in", "inb"); if (!first) { void card.offsetWidth; card.classList.add(dir > 0 ? "in" : "inb"); }
+    card.appendChild(el("h2", "", s.h)); if (s.x) card.appendChild(el("p", "sx", s.x));
+    var rows = s.words ? s.words.map(function (it) { return [it.w, it.g, "", it.ex, it.exg]; }) : s.ex || [];
+    if (rows.length) {
+      var g = el("div", "shear" + (s.words ? " words" : rows.some(function (r) { return r[0].length > 16; }) ? " long" : ""));
+      rows.forEach(function (r) {
+        var b = el("button", "sword"), j = r[2] ? r[0].indexOf(r[2]) : -1; b.type = "button"; b.lang = c.lang;
+        b.innerHTML = "<b>" + (j < 0 ? esc(r[0]) : esc(r[0].slice(0, j)) + "<b class='hl'>" + esc(r[2]) + "</b>" + esc(r[0].slice(j + r[2].length))) + '</b><span lang="en">' + esc(r[1]) + "</span>";
+        b.onclick = function () { speak(r[0], code, 0.85); b.classList.remove("ping"); void b.offsetWidth; b.classList.add("ping", "heard"); };
+        if (r[3]) { var w = el("div", "swx"); w.appendChild(b); var e = el("button", "sex", "<span>" + esc(r[3]) + '</span><small lang="en">' + esc(r[4] || "") + "</small>"); e.type = "button"; e.lang = c.lang; e.onclick = function () { speak(r[3], code, 0.85); }; w.appendChild(e); g.appendChild(w); } else g.appendChild(b);
+      });
+      card.appendChild(g);
+    }
+    var todo = stepAsks(c, L, s), all = todo.length, ask = el("div", "sask"); if (all) { card.appendChild(ask); fwd.classList.remove("nudge"); askRun(ask, todo, all, function () { full[i] = 1; marks(); fwd.classList.add("nudge"); return "That is this card. " + (i + 1 < steps.length ? "On to the next." : "You are ready for the checkpoint."); }, true); } else full[i] = 1;
+    marks(); if (!first && box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: "start" });
+  }
+  show(at, true);
+  return box;
+}
+/* the questions of a card or a lesson, one at a time; a miss goes to the back of the line. done() says the last line */
+function askRun(ask, todo, all, done, quiet) {
+  ask.innerHTML = "";
+  if (!todo.length) { ask.appendChild(el("p", "sdone", "<b>✓</b> " + done())); return; }
+  var make = todo[0], Q = make(), top = el("div", "sqh", "<span>" + (all - todo.length + 1) + " of " + all + "</span>"), p = el("div", "sq", Q.question);
+  if (Q.speak) { var play = el("button", "splay", "🔊<span>Hear it</span>"); play.type = "button"; play.onclick = function () { speak(Q.speak.text, Q.speak.lang); }; if (!quiet) speak(Q.speak.text, Q.speak.lang); }
+  var opts = el("div", "opts sopts"), say = el("div", "ssay"); say.setAttribute("aria-live", "polite");
+  Q.options.forEach(function (o) {
+    opts.appendChild(btn(esc(o), "", function () {
+      var ok = o === Q.answer; todo.shift(); if (!ok) todo.push(make);
+      [].forEach.call(opts.children, function (b, k) { b.disabled = true; b.classList.add(Q.options[k] === Q.answer ? "right" : Q.options[k] === o ? "wrong" : "rest"); });
+      var why = (Q.explain || []).filter(Boolean); if (why.length > 1 && why[0] === "<b>" + Q.answer + "</b>") why.shift();
+      say.innerHTML = '<span class="badge ' + (ok ? "ok" : "no") + '">' + (ok ? "Right" : "Not quite") + "</span><p>" + why.slice(0, 2).join(" ") + (ok ? "" : " <i>This one comes back in a moment.</i>") + "</p>";
+      if (Q.speakAfter && (!Q.speak || !ok)) speak(Q.speakAfter.text, Q.speakAfter.lang);
+      var nx = btn(todo.length ? "Next question" : "Finish", "", function () { askRun(ask, todo, all, done, false); }); say.appendChild(nx); typeset(say); nx.focus({ preventScroll: true });
+    }));
+  });
+  ask.appendChild(top); ask.appendChild(p); if (play) ask.appendChild(play); ask.appendChild(opts); ask.appendChild(say); typeset(ask);
+}
+/* a lesson without cards: its small questions, under what it says */
+function drawChecks(host, L) {
+  var box = el("section", "steps1 checks1", '<h3 class="sech">Check yourself</h3>'), ask = el("div", "sask"), todo = L.checks.map(function (k) { return function () { return checkQ(k, Math.random); }; });
+  box.appendChild(ask); host.appendChild(box); askRun(ask, todo, todo.length, function () { return "You have the ideas. Now the drill."; }, true); return box;
 }
 
 /* ============================================================
@@ -39642,7 +40611,7 @@ function weekItems(key, days) {
   var out = [], native = {}; SCHOOL_COURSES.forEach(function (sc) { if (sc.native) native[sc.native] = "school:" + sc.id; });
   function add(skill, s, target, kind, f) { var d = weekDay(s.due || 0, key); if (d >= days) return; var x = weekItem(s, target, kind, f, days); x.skill = skill; x.day = Math.max(-60, d); out.push(x); }
   allSkillIds().forEach(function (id) { var i = skInfo(id); add(native[i.course] || i.course, skills[id], i.target, i.kind, paceFactor(HUB.pace, i.course + ":review")); });
-  try { var sk = (JSON.parse(STORE.get(POKER_KEYS.course) || "null") || {}).skills || {}, pf = paceFactor(HUB.pace, "poker:review"); Object.keys(sk).forEach(function (id) { add("poker", sk[id], 15, id.indexOf("rule:") === 0 ? "rule" : "drill", pf); }); } catch (e) {}
+  try { var sk = (JSON.parse(STORE.get(POKER_KEYS.course) || "null") || {}).skills || {}, pf = paceFactor(HUB.pace, "poker:review"); Object.keys(sk).filter(pokerSkill).forEach(function (id) { add("poker", sk[id], 15, "drill", pf); }); } catch (e) {}
   var R = pmRecall(PM, key).all, each = pmRecallEach();
   Object.keys(R).forEach(function (k) { var c = PM.cards[k], b = PM.books[c.b]; if (!b || b.del || !c.q.trim()) return; var d = Math.round((plKeyDate(R[k].due) - plKeyDate(key)) / SRS_DAY); if (d < days) out.push({ skill: "polymath", day: d, min: each, next: null }); });
   return out;
@@ -41467,7 +42436,7 @@ function personalGap(id, s, res, now) {
 /* Calendar, Settings: how reviews are timed */
 function drawReviewSettings(box) {
   var S = HUB.plan, p = el("div", "panel"), C = fsCompare(RLOG, SRS_DAYS, isFact), P1 = function (x) { return (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(Math.round(x)); }; p.style.marginTop = "16px";
-  p.innerHTML = '<div class="ph"><h3>Review timing</h3><span>words, facts and rule cards</span></div><p class="pnote">The gaps are 1, 3, 7, 16, 35, 80 and 180 days. Personal timing sets each gap from your own record on that item instead. It is off, and it can be turned on once there are enough answers for a fair comparison. Turning it off brings the usual gaps back from the next review.</p>';
+  p.innerHTML = '<div class="ph"><h3>Review timing</h3><span>words and facts</span></div><p class="pnote">The gaps are 1, 3, 7, 16, 35, 80 and 180 days. Personal timing sets each gap from your own record on that item instead. It is off, and it can be turned on once there are enough answers for a fair comparison. Turning it off brings the usual gaps back from the next review.</p>';
   p.appendChild(el("p", "pnote", !C.n ? "<b>Comparison:</b> nothing to compare yet. It needs " + FS_FAIR + " answers that came a day or more after the last one." :
     "<b>Comparison over " + C.n + " answers" + (C.fair ? "" : ", of " + FS_FAIR + " for a fair one") + ".</b> You were right " + pct(C.ok / C.n) + " of the time. Personal timing expected " + pct(C.fs.sum / C.n) + " (" + P1(C.fs.off) + " points), the usual gaps " + pct(C.box.sum / C.n) + " (" + P1(C.box.off) + " points). Average error: " + C.fs.loss.toFixed(3) + " against " + C.box.loss.toFixed(3) + ", lower is better. " +
     (!C.fair ? "Too early to choose by." : C.better === "fs" ? "Personal timing predicts you better." : C.better === "box" ? "The usual gaps predict you better." : "The two do about equally well.")));
