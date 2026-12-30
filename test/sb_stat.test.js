@@ -38,7 +38,7 @@ c.lessonList.forEach(function (L) {
   if (!ctx.passable(L)) return;
   if (L.mode !== "mixed") { used[L.mode] = 1; ok(c.drills[L.mode], L.id + " names a drill"); ok(ctx.ruleOf(L), L.id + " has a key block"); ok(L.blocks.some(function (b) { return b.t === "how"; }), L.id + " says how to attack the drill"); }
   var ids = ctx.lessonSkillIds(c, L); ids.forEach(function (id) { ok(ctx.skInfo(id), "skill resolves: " + id); });
-  ok(L.mode === "mixed" || ids.length === 2, L.id + " schedules its drill and its rule");
+  ok(L.mode === "mixed" || ids.length === 1 + (ctx.checksOf(L).length ? 1 : 0), L.id + " schedules its drill, and its small questions where it has them");
   for (var k = 0; k < 20; k++) { var q = ctx.cpQuestion(c, L, { rnd: rnd }); ok(q && ctx.gradeAnswer(q, q.answer, "en").ok, L.id + " checkpoint question"); }
 });
 var variants = 0;

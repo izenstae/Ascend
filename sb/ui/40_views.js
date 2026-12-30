@@ -201,7 +201,7 @@ function drawPath(box, c) {
     list.appendChild(li);
   });
   box.appendChild(list);
-  box.appendChild(el("details", "help", "<summary>How a lesson works</summary><ol><li><b>Read</b> the lesson: the idea, the rule in a box, worked examples, the warnings, and how the drill asks it.</li><li><b>Try one</b> question at the bottom before the checkpoint, free, to see the drill's shape.</li><li><b>Pass the checkpoint</b> and every skill the lesson teaches (its drill, its words, its rule) joins your review schedule, due tomorrow.</li><li><b>Reviews</b> then come on the days the schedule says; a skill moves up a box only on a due day: one unaided recall for a word or a rule, three different problems for a problem type. A slow right answer counts.</li></ol>"));
+  box.appendChild(el("details", "help", "<summary>How a lesson works</summary><ol><li><b>Learn</b> it: one small card at a time where the lesson has cards, each with a question about that card alone; otherwise the idea, the rule in a box and worked examples.</li><li><b>Try</b> its questions before the checkpoint, free, to see the drill's shape.</li><li><b>Pass the checkpoint</b> and every skill the lesson teaches (its drills, its words, its small questions) joins your review schedule, due tomorrow.</li><li><b>Reviews</b> then come on the days the schedule says; a skill moves up a box only on a due day: one unaided recall for a word, three different problems for a problem type. A slow right answer counts.</li></ol>"));
 }
 
 /* ---- the reader ---- */
@@ -211,20 +211,23 @@ function drawReader(box, c, L) {
   var brief = c.kind === "school" && curHash.split("/")[5] === "short", keep = { rule: 1, key: 1, how: 1 };
   var r = el("article", "reader"), S = c.stages[L.layer], ids = lessonSkillIds(c, L), isPassed = passed(c.id, L.id);
   var h = el("div", "rhead flood");
-  h.innerHTML = '<nav class="crumbs">' + homeCrumb(c) + '<span>›</span><a href="#/c/' + c.id + '">' + esc(c.name) + '</a><span>›</span><a href="#/c/' + c.id + '" data-stage="' + S.n + '">Stage ' + S.n + ' · ' + esc(S.title) + '</a><span>›</span>Lesson ' + (L.idx + 1) + ' of ' + L.of_n + '</nav><h1>' + esc(L.title) + '</h1><p class="rsub">' + esc(L.sub || "") + '</p><p class="rgist">' + esc(L.gist) + '</p><div class="rmeta">' + (L.due ? '<span>' + (c.classes ? "For class " : "Suggested by ") + schLocalDate(L.due).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + '</span><span>Goes with: ' + esc(L.sec) + (L.pages ? ', book pp. ' + L.pages : '') + '</span>' : '') + '<span>' + 'About ' + lessonTime(L) + ' min' + (passable(L) ? ' with the checkpoint' : '') + '</span>' + (passable(L) ? '<span>Checkpoint: ' + L.pass + ' of ' + L.of + '</span><span>' + plural(ids.length, "skill") + ' on the schedule when passed</span>' : '<span>No checkpoint: read and use</span>') + (isPassed ? '<span class="ok">✓ Passed</span>' : "") + '</div>';
+  h.innerHTML = '<nav class="crumbs">' + homeCrumb(c) + '<span>›</span><a href="#/c/' + c.id + '">' + esc(c.name) + '</a><span>›</span><a href="#/c/' + c.id + '" data-stage="' + S.n + '">Stage ' + S.n + ' · ' + esc(S.title) + '</a><span>›</span>Lesson ' + (L.idx + 1) + ' of ' + L.of_n + '</nav><h1>' + esc(L.title) + '</h1><p class="rsub">' + esc(L.sub || "") + '</p><p class="rgist">' + esc(L.gist) + '</p><div class="rmeta">' + (L.due ? '<span>' + (c.classes ? "For class " : "Suggested by ") + schLocalDate(L.due).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + '</span><span>Goes with: ' + esc(L.sec) + (L.pages ? ', book pp. ' + L.pages : '') + '</span>' : '') + '<span>' + 'About ' + lessonTime(L) + ' min' + (passable(L) ? ' with the checkpoint' : '') + '</span>' + (passable(L) ? '<span>Checkpoint: ' + L.pass + ' of ' + L.of + '</span>' + (ids.length ? '<span>' + plural(ids.length, "skill") + ' on the schedule when passed</span>' : '') : '<span>No checkpoint: read and use</span>') + (isPassed ? '<span class="ok">✓ Passed</span>' : "") + '</div>';
   h.querySelector("[data-stage]").onclick = function () { openLayer[c.id] = S.n; };
   r.appendChild(h);
   var body = el("div", "rbody"), secs = [], first = {}, exN = 0;
   function mark(kind, node) { if (first[kind]) return; first[kind] = 1; node.id = "sec-" + kind; secs.push(kind); }
   if (brief) { var bf = el("div", "placebox", "<b>The short version</b><span>What the class needs: the definitions and results, one worked example, then the checkpoint.</span>"); bf.appendChild(btn("Show the whole lesson", "ghost sm", function () { go("#/c/" + c.id + "/learn/" + L.id); })); body.appendChild(bf); }
-  L.blocks.forEach(function (b) { if (brief && !keep[b.t]) { if (b.t !== "ex" || keep.done) return; keep.done = 1; } var n = drawBlock(b, c); if (b.t === "ex") n = fadeExample(n, brief ? 0 : exampleFade(c, L, exN++)); var kind = b.t === "p" ? "idea" : b.t === "rule" ? "formula" : b.t; if (SEC_NAME[kind]) mark(kind, n); body.appendChild(n); });
+  /* a lesson in small cards: the cards first, the whole text folded under them */
+  var steps = passable(L) ? stepsOf(c, L) : null, text = body, notes = null;
+  if (steps) { drawSteps(body, c, L, steps); notes = el("details", "snotes", "<summary>" + (L.vocab ? "All the words in one list" : "Full notes") + "</summary>"); body.appendChild(notes); text = notes; }
+  L.blocks.forEach(function (b) { if (brief && !keep[b.t]) { if (b.t !== "ex" || keep.done) return; keep.done = 1; } var n = drawBlock(b, c); if (b.t === "ex") n = fadeExample(n, brief ? 0 : exampleFade(c, L, exN++)); var kind = b.t === "p" ? "idea" : b.t === "rule" ? "formula" : b.t; if (SEC_NAME[kind]) mark(kind, n); text.appendChild(n); });
   var fxs = c.formulas.filter(function (f) { return f.lesson === L.id; });
-  if (fxs.length) { var fs = el("div", "fxsec"); fs.innerHTML = '<h3 class="sech">Reference cards</h3>' + fxs.map(function (f) { return fxCard(f, c, false); }).join(""); mark("fx", fs); body.appendChild(fs); }
-  if (passable(L) && L.mode !== "quiz") { var tc = el("div", "trycard"); mark("try", tc); body.appendChild(tc); miniQ(tc, c, L); }
+  if (fxs.length) { var fs = el("div", "fxsec"); fs.innerHTML = '<h3 class="sech">Reference cards</h3>' + fxs.map(function (f) { return fxCard(f, c, false); }).join(""); mark("fx", fs); text.appendChild(fs); }
+  if (passable(L) && L.mode !== "quiz" && !steps) { var tc = el("div", "trycard"); mark("try", tc); body.appendChild(tc); miniQ(tc, c, L); }
   r.appendChild(body);
   var jump = el("nav", "rjump"); jump.innerHTML = secs.map(function (k) { return '<a href="#sec-' + k + '" data-k="' + k + '">' + SEC_NAME[k] + '</a>'; }).join("");
   jump.onclick = function (e) { var a = e.target.closest("a[data-k]"); if (!a) return; e.preventDefault(); var t = $("sec-" + a.dataset.k); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 110, behavior: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
-  if (secs.length > 1) r.insertBefore(jump, body);
+  if (secs.length > 1 && !steps) r.insertBefore(jump, body);
   typeset(body); glossify(body, c, L.id);
   var f = el("div", "rfoot"), i = c.lessonList.indexOf(L), prev = c.lessonList[i - 1], nx = c.lessonList[i + 1];
   if (passable(L)) {
@@ -233,9 +236,9 @@ function drawReader(box, c, L) {
     if (!isPassed) cpBox.appendChild(el("span", "xpchip", "+" + GM_XP_LESSON + " XP"));
     f.appendChild(cpBox);
     var rec = ids.map(function (id) { var s = skills[id]; return s ? { id: id, s: s } : null; }).filter(Boolean);
-    var rb = el("div", "rrec", "<b>Your record</b>" + (rec.length ? (rec.length > 6 ? "<span><b>" + rec.length + " skills</b> from this lesson are on your schedule; " + rec.filter(function (x) { return x.s.box >= 3; }).length + " solid or better, " + rec.filter(function (x) { return Date.now() >= x.s.due; }).length + " due now.</span>" : rec.map(function (x) { var rr = srsRecent(x.s, 10); return "<span><b>" + esc(skillName(x.id)) + "</b>: " + srsLevel(x.s) + ", box " + x.s.box + (rr.n ? ", " + Math.round(100 * rr.acc) + "% recently" : "") + (Date.now() >= x.s.due ? ", <b>due now</b>" : ", next in " + fmtIn(x.s.due - Date.now())) + "</span>"; }).join("")) : "<span>Nothing yet: pass the checkpoint to put " + plural(ids.length, "skill") + " on your review schedule.</span>"));
+    var rb = el("div", "rrec", "<b>Your record</b>" + (rec.length ? (rec.length > 6 ? "<span><b>" + rec.length + " skills</b> from this lesson are on your schedule; " + rec.filter(function (x) { return x.s.box >= 3; }).length + " solid or better, " + rec.filter(function (x) { return Date.now() >= x.s.due; }).length + " due now.</span>" : rec.map(function (x) { var rr = srsRecent(x.s, 10); return "<span><b>" + esc(skillName(x.id)) + "</b>: " + srsLevel(x.s) + ", box " + x.s.box + (rr.n ? ", " + Math.round(100 * rr.acc) + "% recently" : "") + (Date.now() >= x.s.due ? ", <b>due now</b>" : ", next in " + fmtIn(x.s.due - Date.now())) + "</span>"; }).join("")) : "<span>" + (ids.length ? "Nothing yet: pass the checkpoint to put " + plural(ids.length, "skill") + " on your review schedule." : "This one mixes the drills of its stage, which are on your schedule already.") + "</span>"));
     var rr2 = el("div", "row"); rr2.style.marginTop = "8px";
-    if (L.vocab && !isPassed) {   /* new words in sets of eight, one set at a time */
+    if (L.vocab && !isPassed && !steps) {   /* new words in sets of eight, one set at a time */
       var W = (c.words[L.id] || []).map(function (it) { return it.id; }); rb.appendChild(el("span", "", "Learn the words in sets of " + WORD_SET + ", then take the checkpoint."));
       for (var wi = 0; wi < W.length; wi += WORD_SET) (function (part, n) { rr2.appendChild(btn("Set " + n, "ghost sm", function () { startSession("extra", c.id, part); if (sess) { sess.cap = part.length * 2; sess.back = "#/c/" + c.id + "/learn/" + L.id; } })); })(W.slice(wi, wi + WORD_SET), wi / WORD_SET + 1);
     } else if (ids.length) rr2.appendChild(btn("Drill this lesson", "ghost sm", function () { startSession("extra", c.id, ids); }));
@@ -244,7 +247,7 @@ function drawReader(box, c, L) {
   else f.appendChild(el("div", "rcp", "<b>No checkpoint on this one.</b><span>Read it, keep it, come back to it.</span>"));
   var pn = el("div", "rpn"); pn.innerHTML = (prev ? '<a href="#/c/' + c.id + '/learn/' + prev.id + '"><small>‹ Previous</small>' + esc(prev.title) + '</a>' : '<span></span>') + (nx ? '<a class="nx" href="#/c/' + c.id + '/learn/' + nx.id + '"><small>Next ›</small>' + esc(nx.title) + '</a>' : '<a class="nx" href="#/c/' + c.id + '"><small>Done</small>Back to the path</a>');
   f.appendChild(pn); r.appendChild(f); box.appendChild(r);
-  if (readerAt) { var to = readerAt; readerAt = null; setTimeout(function () { var t = $("sec-" + to); if (t) window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - 110); }, 60); }
+  if (readerAt) { var to = readerAt; readerAt = null; setTimeout(function () { var t = $("sec-" + to); if (t && t.closest("details")) t.closest("details").open = true; if (t) window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - 110); }, 60); }
 }
 var WORD_SET = 8;
 /* how much of a worked example to show, for math and statistics: the first in a lesson in full, the next with its last steps to fill in,
@@ -312,7 +315,7 @@ function glossify(root, c, lessonId) {
 }
 function miniQ(box, c, L) {
   box.innerHTML = '<div class="ph"><h3>Try one</h3><span>free: it does not touch your schedule</span></div>';
-  var qq = cpQuestion(c, L, { caps: capsFor(c.lang), box: 2, tierOf: function (id) { return easeOf(skills[id]); } });
+  var qq = cpQuestion(c, L, { caps: capsFor(c.lang), box: 2, tierOf: function (id) { return easeOf(skills[id]); }, passed: function (l) { return passed(c.id, l); } });
   var ask = el("div", "ask" + (askRtl(qq) ? " rtl" : ""), qq.question); box.appendChild(ask);
   if (qq.speak) setTimeout(function () { speak(qq.speak.text, qq.speak.lang); }, 100);
   if (qq.board) box.appendChild(boardSide(qq));
@@ -326,6 +329,12 @@ function miniQ(box, c, L) {
 }
 
 /* ---- practice ---- */
+/* what free practice can pick from a lesson: its quiz, its words, or each of its drills */
+function freeModes(L) {
+  if (L.mode === "quiz") return ["quiz:" + L.id];
+  if (L.mode === "mixed") return [];
+  return modesOf(L).filter(function (m) { return m.indexOf("words:") === 0 || COURSES[L.course].drills[m]; });
+}
 function drawPractice(box, c, sub) {
   var ids = courseSkillIds(c.id), due = dueIds(c.id), now = Date.now();
   var today = el("div", "hero");
@@ -341,20 +350,19 @@ function drawPractice(box, c, sub) {
     var any = false;
     S.lessons.forEach(function (L) {
       if (!passable(L)) return;
-      var m = L.mode === "quiz" ? "quiz:" + L.id : L.mode === "mixed" ? null : L.mode; if (!m) return;
-      if (!L.vocab && m.indexOf("quiz:") < 0 && !c.drills[m]) return;
-      any = true;
-      var name = L.vocab ? L.title : (c.drills[m] ? c.drills[m].name : L.title);
-      var b = el("button", "chip"); b.type = "button"; b.textContent = name; b.setAttribute("aria-pressed", freeSel.course === c.id && freeSel.modes[m] ? "true" : "false");
-      b.onclick = function () { if (freeSel.course !== c.id) { freeSel.course = c.id; freeSel.modes = {}; } freeSel.modes[m] = !freeSel.modes[m]; b.setAttribute("aria-pressed", freeSel.modes[m] ? "true" : "false"); };
-      row.appendChild(b);
+      freeModes(L).forEach(function (m) {
+        any = true;
+        var b = el("button", "chip"); b.type = "button"; b.textContent = L.vocab || !c.drills[m] ? L.title : c.drills[m].name; b.setAttribute("aria-pressed", freeSel.course === c.id && freeSel.modes[m] ? "true" : "false");
+        b.onclick = function () { if (freeSel.course !== c.id) { freeSel.course = c.id; freeSel.modes = {}; } freeSel.modes[m] = !freeSel.modes[m]; b.setAttribute("aria-pressed", freeSel.modes[m] ? "true" : "false"); };
+        row.appendChild(b);
+      });
     });
     if (any) modes.appendChild(row);
   });
   fp.appendChild(modes);
   var r3 = el("div", "row");
   r3.appendChild(btn("Drill the selected", "go", function () { if (freeSel.course !== c.id || !Object.keys(freeSel.modes).some(function (k) { return freeSel.modes[k]; })) { toast("Pick at least one drill first.", ""); return; } sess = null; cp = null; go("#/drill"); }));
-  r3.appendChild(btn("Select all", "ghost sm", function () { freeSel.course = c.id; freeSel.modes = {}; modes.querySelectorAll(".chip").forEach(function (b) { b.setAttribute("aria-pressed", "true"); }); c.lessonList.forEach(function (L) { if (!passable(L)) return; var m = L.mode === "quiz" ? "quiz:" + L.id : L.mode === "mixed" ? null : L.mode; if (m) freeSel.modes[m] = true; }); }));
+  r3.appendChild(btn("Select all", "ghost sm", function () { freeSel.course = c.id; freeSel.modes = {}; modes.querySelectorAll(".chip").forEach(function (b) { b.setAttribute("aria-pressed", "true"); }); c.lessonList.forEach(function (L) { if (passable(L)) freeModes(L).forEach(function (m) { freeSel.modes[m] = true; }); }); }));
   fp.appendChild(r3);
   fp.appendChild(el("p", "pnote", "Free practice never moves a skill up (only a due-day review does) and pays less XP, but it is how you fix a weak spot and how you learn the drill's shape before the checkpoint."));
   box.appendChild(fp);

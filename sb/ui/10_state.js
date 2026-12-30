@@ -458,17 +458,19 @@ function listen(code, onResult, onErr) {
 
 /* ---- PokerPro's saved progress, read from the same browser storage ---- */
 var POKER_TOTAL_LESSONS = 42;
+/* the old "say the rule" cards are off the schedule; their records stay in the saved file */
+function pokerSkill(id) { return id.indexOf("rule:") !== 0; }
 function pokerRead() {
   var out = { has: false, lessons: 0, due: 0, dueMin: 0, rawMin: 0, overdue: 0, skills: 0, auto: 0, xp: 0, minutesToday: 0, reviewedToday: 0, level: null, streak: 0, hands: 0, quality: null, table: [0, 0], nextTitle: "", plog: {} };
   try {
     var raw = STORE.get(POKER_KEYS.course); if (!raw) return out;
     var st = JSON.parse(raw); out.has = true;
     out.lessons = Object.keys(st.progress || {}).length;
-    var sk = st.skills || {}, now = Date.now(), ids = Object.keys(sk);
+    var sk = st.skills || {}, now = Date.now(), ids = Object.keys(sk).filter(pokerSkill);
     out.skills = ids.length;
     var due = ids.filter(function (id) { return now >= (sk[id].due || 0); });
     out.due = due.length;
-    out.rawMin = due.reduce(function (a, id) { var s = sk[id]; return a + paceSkill(s, 15, id.indexOf("rule:") === 0 ? "rule" : "drill"); }, 0);
+    out.rawMin = due.reduce(function (a, id) { var s = sk[id]; return a + paceSkill(s, 15, "drill"); }, 0);
     out.dueMin = out.rawMin * paceFactor(HUB.pace, "poker:review");
     out.overdue = due.reduce(function (a, id) { return Math.max(a, sk[id].due ? (now - sk[id].due) / SRS_DAY : 0); }, 0);
     out.auto = ids.filter(function (id) { return sk[id].box >= 6; }).length;
@@ -476,7 +478,7 @@ function pokerRead() {
     out.xp = gmTotal(out.plog);
     var tk = out.plog[todayKey()]; out.minutesToday = tk ? tk.s / 60 : 0;
     /* of those minutes, the ones on due reviews: PokerPro counts each skill's due answers (r). Lessons and hands are not reviews, so they never finish a sitting */
-    if (tk) out.reviewedToday = Math.min(out.minutesToday, paceFactor(HUB.pace, "poker:review") * Object.keys(tk.r || {}).reduce(function (a, id) { var s = sk[id]; return a + tk.r[id] * ((s && s.n ? s.secs / s.n : 12) + (id.indexOf("rule:") === 0 ? 10 : 6)) / 60; }, 0));
+    if (tk) out.reviewedToday = Math.min(out.minutesToday, paceFactor(HUB.pace, "poker:review") * Object.keys(tk.r || {}).reduce(function (a, id) { var s = sk[id]; return a + tk.r[id] * ((s && s.n ? s.secs / s.n : 12) + 6) / 60; }, 0));
     out.streak = gmStreak(out.plog, now).days;
     var sim = STORE.get(POKER_KEYS.sim);
     if (sim) { var S = JSON.parse(sim); if (S.level) { var L = lvSummary(S.level); out.level = L; } if (S.career) { var gr = S.career.grades || {}; out.table = [(gr.Best || 0) + (gr.Good || 0), S.career.decisions || 0]; out.hands = S.career.hands || 0; out.quality = S.career.decisions ? S.career.quality : null; } }

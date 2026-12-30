@@ -2,8 +2,8 @@
    UI 2: the drill runner
    One screen asks every kind of question in the hub: a choice,
    a typed word (with an on-screen keyboard for Hebrew and the
-   accents), a number, a square or a move on a chess board, a
-   spoken answer, or a rule to recall. It times the answer, grades
+   accents), a number, a square or a move on a chess board, or
+   a spoken answer. It times the answer, grades
    it, shows the working, moves the skill on its schedule, pays XP,
    and runs sessions, checkpoints and placement tests on top.
    ============================================================ */
@@ -96,8 +96,8 @@ function next() {
   var pk = pickNext();
   if (!pk) { $("ask").textContent = "Nothing to drill here yet. Pass a lesson's checkpoint first."; $("controls").innerHTML = ""; return; }
   var cid, L;
-  if (pk.cp) { var c0 = COURSES[cp.course]; q = askFresh(function () { return cpQuestion(c0, c0.lessonById[cp.id], { caps: capsFor(c0.lang), box: 0, rnd: Math.random, tierOf: easeAt }, cp.asked); }); cid = c0.id; }
-  else { var info = skInfo(pk.id), sk = skills[pk.id]; q = askFresh(function () { return skQuestion(pk.id, { caps: capsFor(COURSES[info.course].lang), box: sk ? sk.box : 0, tierOf: easeAt }); }); cid = info.course; }
+  if (pk.cp) { var c0 = COURSES[cp.course]; q = askFresh(function () { return cpQuestion(c0, c0.lessonById[cp.id], { caps: capsFor(c0.lang), box: 0, rnd: Math.random, tierOf: easeAt, n: cp.marks.length, passed: function (l) { return passed(cp.course, l); } }, cp.asked); }); cid = c0.id; }
+  else { var info = skInfo(pk.id), sk = skills[pk.id]; q = askFresh(function () { return skQuestion(pk.id, { caps: capsFor(COURSES[info.course].lang), box: sk ? sk.box : 0, tierOf: easeAt, passed: function (l) { return passed(info.course, l); } }); }); cid = info.course; }
   if (sess && sess.kind === "rush") q.open = 0;
   q.course = cid;
   var skId = q.skill, s = skills[skId];
@@ -154,9 +154,6 @@ function buildControls() {
     c.appendChild(mic); c.appendChild(status);
     c.appendChild(btn("I said it: grade myself", "ghost sm", function () { selfGrade(c); }));
     $("hint").textContent = "Speech recognition needs a connection in most browsers; offline, grade yourself honestly.";
-  } else if (q.kind === "recall") {
-    c.appendChild(btn("Reveal the rule", "go", showRule));
-    $("hint").textContent = "Say the rule out loud first, then reveal it and grade yourself. Enter reveals.";
   } else if (q.kind === "square" || q.kind === "move") {
     $("hint").textContent = q.kind === "square" ? "Click or tap the square on the board." : "Click a piece, then its destination. Promotions default to a queen.";
   }
@@ -168,23 +165,12 @@ function selfGrade(c) {
   r.appendChild(btn("I had it", "go", function () { submit(q.answer, true); })); r.appendChild(btn("Missed it", "ghost", function () { submit("", true); }));
   c.appendChild(r);
 }
-function showRule() {
-  if (!q || q.kind !== "recall" || q.shown || answered) return;
-  q.shown = (performance.now() - t0) / 1000; cancelAnimationFrame(raf);
-  $("ask").appendChild(typeset(el("div", "recall", q.rule)));
-  var c = $("controls"); c.innerHTML = "";
-  c.appendChild(btn("Had it <kbd>1</kbd>", "go", function () { submit("had"); })); c.appendChild(btn("Missed <kbd>2</kbd>", "ghost", function () { submit("missed"); }));
-  $("hint").textContent = "Had it means the substance, not the wording.";
-}
-
 /* ---- grading ---- */
 function submit(raw, selfGraded) {
   if (answered || !q) return;
-  if (q.kind === "recall" && !q.shown) return;
-  var secs = q.kind === "recall" ? q.shown : (performance.now() - t0) / 1000;
+  var secs = (performance.now() - t0) / 1000;
   var g;
-  if (q.kind === "recall") g = { ok: raw === "had", said: raw };
-  else if (selfGraded) g = { ok: raw === q.answer, said: raw || "(missed)" };
+  if (selfGraded) g = { ok: raw === q.answer, said: raw || "(missed)" };
   else { g = gradeAnswer(q, raw, q.lang); if (!g) return; }
   answered = true; cancelAnimationFrame(raf); q.graded = g;
   var ok = g.ok, cid = q.course, skId = q.skill, sk = skillOf(skId), wasDue = Date.now() >= sk.due, lastSeen = sk.last;
@@ -196,14 +182,14 @@ function submit(raw, selfGraded) {
   q.res = srsRecord(sk, ok, secs, q.target, Date.now(), { kind: kind, hint: q.helped, gate: skGate(skId) });
   if (!cp) personalGap(skId, sk, q.res, Date.now());
   logDay(cid, Math.min(secs, q.target * 3 + 20), 1, ok ? 1 : 0);
-  q.xp = cp ? 0 : gmAnswer(cid, skId, wasDue, ok, secs <= q.goal, q.kind === "recall", q.res.ev === "up" ? q.res.box : 0);
+  q.xp = cp ? 0 : gmAnswer(cid, skId, wasDue, ok, secs <= q.goal, false, q.res.ev === "up" ? q.res.box : 0);
   doneAt = Date.now();
   if (ok && q.helped) gmToday().as = 1;   /* an assist */
-  trophyMoments(trAnswer(trNow, { ok: ok, secs: secs, goal: q.goal, clean: !q.helped && !selfGraded && q.kind !== "recall", last: lastSeen, now: doneAt, course: cid }));
+  trophyMoments(trAnswer(trNow, { ok: ok, secs: secs, goal: q.goal, clean: !q.helped && !selfGraded, last: lastSeen, now: doneAt, course: cid }));
   if (!cp) { if (!ok) srsQueueRetry(sess ? sess.ctx : freeCtx, skId); else srsAgain(sess ? sess.ctx : freeCtx, skId, q.res, kind); }
   if (q.elo && HUB.chess !== undefined && cid === "chess") { HUB.chess = HUB.chess || chlNew(); chlPuzzle(HUB.chess, q.elo, ok); }
   if (cp) { cp.marks.push(ok); if (q.qi != null) cp.asked.push(q.qi); drawCp(); }
-  if (q.kind !== "recall" && HUB.gstate.conf !== false && !selfGraded) { q.confPending = { ok: ok, said: g.said, secs: secs, near: g.near }; askConfidence(); }
+  if (HUB.gstate.conf !== false && !selfGraded) { q.confPending = { ok: ok, said: g.said, secs: secs, near: g.near }; askConfidence(); }
   else drawReveal(ok, g.said, secs, g.near);
   if (sess) drawSess();
   drawTape(); saveSoon(); drawNav();
@@ -241,9 +227,9 @@ function srsLine() {
 function drawReveal(ok, said, secs, near) {
   var r = $("reveal"); r.innerHTML = ""; r.hidden = false;
   var asked = q.board && $("stage").querySelector(".board"); if (asked && q.kind !== "move") asked.reveal(q.kind === "square" ? q.accept || [q.answer] : [], q.kind === "square" ? said : null);
-  var v = el("div", "verdict"), rc = q.kind === "recall";
-  v.appendChild(el("span", "badge " + (ok ? "ok" : near ? "near" : "no"), rc ? (ok ? "Had it" : "Missed") : ok ? "Correct" : near ? "One letter off" : "Off"));
-  if (!rc) v.appendChild(el("span", "said" + (q.rtl ? " rtl" : ""), "Answer <b>" + esc(q.kind === "num" ? q.answer + (q.unit || "") : q.answer) + "</b> &nbsp;·&nbsp; you said " + esc(said == null || said === "" ? "–" : said)));
+  var v = el("div", "verdict");
+  v.appendChild(el("span", "badge " + (ok ? "ok" : near ? "near" : "no"), ok ? "Correct" : near ? "One letter off" : "Off"));
+  v.appendChild(el("span", "said" + (q.rtl ? " rtl" : ""), "Answer <b>" + esc(q.kind === "num" ? q.answer + (q.unit || "") : q.answer) + "</b> &nbsp;·&nbsp; you said " + esc(said == null || said === "" ? "–" : said)));
   var fast = secs <= q.goal;
   v.appendChild(el("span", "pace " + (fast ? "fast" : "slow"), secs.toFixed(1) + "s " + (fast ? "in time" : "over " + q.goal + "s")));
   if (q.xp) v.appendChild(el("span", "xpchip", "+" + q.xp + " XP"));
@@ -291,7 +277,6 @@ document.addEventListener("keydown", function (e) {
   if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") && e.key !== "Enter") return;
   /* Enter on a focused button in the drill (an option, a confidence button, Next) is that button's own click; leave it alone */
   var ae = document.activeElement, onBtn = !!(ae && ae.tagName === "BUTTON" && drillHost.contains(ae));
-  if (!answered && q.kind === "recall") { if (!q.shown && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); showRule(); } else if (q.shown && (e.key === "1" || e.key === "2")) submit(e.key === "1" ? "had" : "missed"); return; }
   if (answered && q.confPending) { var ci = ["1", "2", "3"].indexOf(e.key); if (ci >= 0) { e.preventDefault(); pickConfidence(CONF[ci][0]); } else if (e.key === "Enter" && !onBtn) e.preventDefault(); return; }
   if (e.key === "Enter") { if (onBtn) return; e.preventDefault(); if (answered) advance(); else if (q.kind === "text" || q.kind === "num") { var i = $("inp"); if (i) submit(i.value); } return; }
   if (!answered && q.kind === "choice") { var n = parseInt(e.key, 10); if (n >= 1 && n <= q.options.length) submit(q.options[n - 1]); }
@@ -400,11 +385,11 @@ function endCp() {
       if (first) { clockLesson(c, L); gmGain(c.id, GM_XP_LESSON, "Lesson passed"); }
       saveSoon(); gmCheckTrophies();
     }
-    var i = c.lessonList.indexOf(L), nx = c.lessonList[i + 1], twice = passedNow ? lessonSkillIds(c, L).filter(function (id) { return skills[id].box === 0; }) : [], words = twice.some(function (id) { return skInfo(id).kind === "word"; });
+    var i = c.lessonList.indexOf(L), nx = c.lessonList[i + 1], twice = passedNow ? lessonSkillIds(c, L).filter(function (id) { return skills[id].box === 0; }) : [];
     d.appendChild(el("h3", passedNow ? "pass" : "fail", passedNow ? esc(L.title) + ": passed" : hits + " of " + cp.of + ". Not yet."));
-    d.appendChild(el("p", null, passedNow ? "You got " + hits + " of " + cp.of + ". " + (twice.length ? (twice.length === 1 ? (skInfo(twice[0]).kind === "rule" ? "Recall its rule" : "Recall the last word") : "Recall " + twice.length + " more " + (words ? "words" : "rules")) + " twice, about " + fmtMin(dueMinutes(twice)) + ", and everything is on your schedule. " : plural(lessonSkillIds(c, L).length, "skill is", "skills are") + " on your schedule now: first review tomorrow. ") + (nx ? "Next up: " + esc(nx.title) + "." : "That is the whole path for " + c.name + ".") : "You needed " + cp.need + ". Reread the lesson, in particular the boxed rule, then come straight back."));
+    d.appendChild(el("p", null, passedNow ? "You got " + hits + " of " + cp.of + ". " + (twice.length ? (twice.length === 1 ? "Recall the last word" : "Recall " + twice.length + " more words") + " twice, about " + fmtMin(dueMinutes(twice)) + ", and everything is on your schedule. " : lessonSkillIds(c, L).length ? plural(lessonSkillIds(c, L).length, "skill is", "skills are") + " on your schedule now: first review tomorrow. " : "") + (nx ? "Next up: " + esc(nx.title) + "." : "That is the whole path for " + c.name + ".") : "You needed " + cp.need + ". Reread the lesson, in particular the boxed rule, then come straight back."));
     var row2 = el("div", "row"), lid = L.id, cid = c.id;
-    if (twice.length) row2.appendChild(btn(words ? "Finish the words" : "Recall the rule", "go", function () { cp = null; startSession("due", cid, twice); }));
+    if (twice.length) row2.appendChild(btn("Finish the words", "go", function () { cp = null; startSession("due", cid, twice); }));
     if (passedNow) { row2.appendChild(btn(nx ? "Next: " + esc(nx.title) : "Back to the path", twice.length ? "ghost" : "go", function () { cp = null; location.hash = nx ? "#/c/" + cid + "/learn/" + nx.id : "#/c/" + cid; })); row2.appendChild(btn("Back to today", "ghost", function () { cp = null; location.hash = "#/home"; })); }
     else { row2.appendChild(btn("Try again", "go", function () { startCp(cid, lid); })); row2.appendChild(btn("Reread the lesson", "ghost", function () { cp = null; location.hash = "#/c/" + cid + "/learn/" + lid; })); }
     d.appendChild(row2);

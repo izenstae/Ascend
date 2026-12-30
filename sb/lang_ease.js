@@ -58,6 +58,32 @@ function lgEaseCourse(c) {
 /* how much a right answer at each step counts toward the CEFR estimate in a dictation or writing session */
 var LG_STEP_WORTH = [1, 0.4, 0.6, 0.8, 1];
 
+/* ---- nothing asked before it is taught ----
+   Where in the path each Swedish word and form first turns up: a word at its set, the past forms at the lesson on the past. A drill
+   that builds its sentences from everything the course has is drawn again until the sentence holds only what came before (skQuestion). */
+function lgFirsts(c) {
+  if (c.firsts) return c.firsts;
+  var at = {}, idx = function (id) { return c.lessonList.indexOf(c.lessonById[id]); };
+  var put = function (text, i) { lgNorm(text, c.lang).split(/[ ,\/]+/).forEach(function (w) { if (w && (at[w] == null || at[w] > i)) at[w] = i; }); };
+  c.lessonList.forEach(function (L, i) {
+    if ((L.mode || "").indexOf("words:") === 0) c.vocab[L.mode.slice(6)].forEach(function (r) { put(r[0], i); });
+  });
+  /* the other forms count from their word on, except those a grammar lesson owns */
+  (c.forms || []).forEach(function (f) { var own = f[1] ? idx(f[1]) : -1, base = at[lgNorm(f[0], c.lang)]; f[2].forEach(function (w) { lgNorm(w, c.lang).split(" ").forEach(function (x) { var i = Math.max(own, base == null ? 0 : base); if (at[x] == null) at[x] = i; }); }); });
+  c.lessonList.forEach(function (L, i) { if ((L.mode || "").indexOf("words:") === 0) c.vocab[L.mode.slice(6)].forEach(function (r) { lgNorm(r[3], c.lang).split(/[ ,\/]+/).forEach(function (w) { if (w && at[w] == null) at[w] = i; }); }); });
+  return (c.firsts = at);
+}
+/* the words of a question that no lesson so far has taught. upTo: the place in the path of the lesson asking; passed(id): lessons passed since */
+function lgUntaught(c, q, upTo, passed) {
+  var at = lgFirsts(c), out = [], text = (q.question.match(/<(b|span) class='tw'>.*?<\/\1>/g) || []).join(" ").replace(/<[^>]*>/g, " ") + " " + (q.lang === c.lang || q.kind === "text" ? q.answer : "") + " " + ((q.speak || q.speakAfter || {}).text || "");
+  lgNorm(text, c.lang).split(/[ _…+]+/).forEach(function (w) {
+    var i = at[w]; if (i == null || i <= upTo || out.indexOf(w) >= 0) return;
+    if (passed && passed(c.lessonList[i].id)) return;
+    out.push(w);
+  });
+  return out;
+}
+
 /* ---- building blocks for the grammar lessons in sv_more.js, he_more.js and es_more.js ---- */
 function lgPick(a, rnd) { return a[(rnd() * a.length) | 0]; }
 function lgCap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }

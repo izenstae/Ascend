@@ -1,5 +1,5 @@
 /* ============================================================
-   FSRS: personal review timing for words, facts and rule cards
+   FSRS: personal review timing for words and facts
    The published FSRS-5 formulas with their default weights (the
    open-spaced-repetition project). Each item has
      S  stability: days until the chance of recall is 90%

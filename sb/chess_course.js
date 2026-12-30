@@ -369,7 +369,6 @@
     id: "chess", name: "Chess", short: "CH", glyph: "♞", kind: "chess", color: "#34A96F",
     tagline: "Rules to master, with an engine that grades every move.",
     blurb: "The board, material, tactics verified by the engine, openings, endgame technique, strategy, calculation, and the mathematics of rating and evaluation. Play graded games against six engine levels; a tactics rating that moves like Elo.",
-    ruleCards: false,
     path: PATH, lessons: LESSONS, drills: CH_DRILLS, formulas: FORMULAS, glossary: GLOSSARY, reading: READING, ranks: RANKS,
     apply: [{ id: "play", label: "Play the engine", blurb: "Six levels, every move graded", min: 15 }, { id: "rush", label: "Tactics rush", blurb: "Ten rated puzzles", min: 8 }]
   });
