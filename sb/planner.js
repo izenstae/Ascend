@@ -111,11 +111,11 @@ function plOwed(S, id, D, slow) { var n = plPace(S, id); return n > 0 && !!D && 
 
 function plMins(hhmm) { var p = String(hhmm || "0:0").split(":"); return (+p[0]) * 60 + (+p[1] || 0); }
 function plFmt(m) {
-  m = ((m % 1440) + 1440) % 1440;
+  m = ((Math.round(m) % 1440) + 1440) % 1440;
   var h = Math.floor(m / 60), mm = m % 60, ap = h < 12 ? "am" : "pm", h12 = h % 12 || 12;
   return h12 + (mm ? ":" + (mm < 10 ? "0" : "") + mm : "") + ap;
 }
-function plFmt24(m) { var h = Math.floor(m / 60), mm = m % 60; return (h < 10 ? "0" : "") + h + ":" + (mm < 10 ? "0" : "") + mm; }
+function plFmt24(m) { m = Math.round(m); var h = Math.floor(m / 60), mm = m % 60; return (h < 10 ? "0" : "") + h + ":" + (mm < 10 ? "0" : "") + mm; }
 
 /* early mornings run between two dates: S.early = { from, to, wake }, day keys, both included, either left blank for no limit.
    Outside them the day starts at `wake` at the earliest, and hockey before that hour (practice, lift, film; not a game or a trip) is not on.
@@ -319,7 +319,7 @@ function plDueAll(S, today) {
     var last = d.ad || d.min >= 720 ? d.key : plKeyAdd(d.key, -1);
     var first = plKeyAdd(d.key, -d.lead); if (first < today) first = today;
     var did = plDueWorked[d.id] || {}, before = 0; Object.keys(did).forEach(function (k) { if (k < today) before += did[k]; });
-    var need = Math.max(0, mins - before);
+    var need = Math.max(0, Math.round(mins - before));   /* logged time comes in tenths of a minute; a plan is in whole ones */
     if (last < first || mins <= 0) return;   /* with its hours done it stays on the list, asking for nothing, until it is marked finished */
     var days = [], tot = 0;
     for (var k = first; k <= last; k = plKeyAdd(k, 1)) { var f = plFreeMinutes(S, plKeyDate(k).getDay(), k); days.push({ key: k, free: f }); tot += f; }
@@ -367,7 +367,7 @@ function plProjectWeek(S, dk, today) {
     var on = week.filter(function (k) { return (!p.from || k >= p.from) && (!p.to || k <= p.to); }), did = plWorked[p.id] || {}, before = 0, all = 0;
     if (!on.length) return null;
     week.forEach(function (k) { var m = did[k] || 0; all += m; if (k < today) before += m; });
-    var goal = Math.round(p.h * 60 * on.length / 7 / 5) * 5, need = goal - before, out = { id: p.id, n: p.n, goal: goal, done: all, days: {}, short: 0 };
+    var goal = Math.round(p.h * 60 * on.length / 7 / 5) * 5, need = Math.round(goal - before), out = { id: p.id, n: p.n, goal: goal, done: all, days: {}, short: 0 };
     if (need < 15) return out;
     if (!room) {
       var due = {}; plDueAll(S, today).forEach(function (d) { d.days.forEach(function (x) { due[x.key] = (due[x.key] || 0) + x.min; }); });
@@ -435,9 +435,9 @@ function plBudget(S, wd, dk, today, more, need) {
     if (avail < cap) { cap = avail; why = why ? why + ", little free time" : "little free time"; }
     room = Math.max(0, cap - due);
   }
-  return { minutes: Math.max(0, cap), why: why, free: free, due: due, project: proj, light: light, night: night, room: room, season: !!S.season };
+  return { minutes: Math.max(0, Math.round(cap)), why: why, free: free, due: due, project: proj, light: light, night: night, room: room, season: !!S.season };
 }
-function plHours(m) { return m >= 60 ? (Math.round(m / 6) / 10) + " h" : m + " min"; }
+function plHours(m) { return m >= 60 ? (Math.round(m / 6) / 10) + " h" : Math.round(m) + " min"; }
 
 /* ---- tiers: who gets time first ----
    1 School: deadlines and exams, then MATH 250 and STAT 455, then the Series 63 hours
@@ -715,7 +715,7 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
   function review(id, most) {
     var D = demand[id]; if (!(D.due > 0)) return 0;
     if (saved[id]) { var g = saved[id], up = Math.min(PL_SIT - Math.round(D.reviewed || 0), g.total) - g.min; up = Math.max(0, Math.min(up, Math.floor(most))); if (B.light || !live(g)) return 0; g.shrink(g.min + up); used += up; firstSit[id] = g.min >= Math.min(PL_SIT - Math.round(D.reviewed || 0), g.total) ? g.min : 0; return up; }
-    var what = D.word || "review", low = D.word ? 1 : Math.min(5, small), total = Math.max(D.word ? 1 : Math.min(small, 5), Math.round(D.dueMin || D.due * 0.5)), sat = Math.round(D.reviewed || 0), sit = Math.min(B.light ? PL_LIGHT : PL_SIT, most + sat) - sat;
+    var what = D.word || "review", low = D.word ? 1 : Math.min(5, small), total = Math.max(D.word ? 1 : Math.min(small, 5), Math.round(D.dueMin || D.due * 0.5)), sat = Math.round(D.reviewed || 0), sit = Math.floor(Math.min(B.light ? PL_LIGHT : PL_SIT, most + sat) - sat + 1e-6);
     var href = D.drill ? D.drill.href : D.dueHref || "", many = D.due + " " + what + (D.due === 1 ? "" : "s");
     if (sat && (B.light ? PL_LIGHT : PL_SIT) - sat < small) { waiting += total; firstSit[id] = 0; add({ skill: id, kind: "review", min: sat, label: many + " left", href: href, done: true, why: "Today's sitting is done. The rest take about " + plHours(total) + ", and they stick better spread over days." }); return 0; }
     var m = Math.min(sit, total), b = { skill: id, kind: "review", min: m, href: href, total: total };
@@ -884,6 +884,9 @@ function plPlan(S, wd, demand, done, dayKey, opts) {
 
   /* a goal that says "never miss two in a row", the day after a miss: opts.lead(block) picks what would keep it, and that goes first */
   var lead = opts.lead ? blocks.filter(function (b) { return live(b) && opts.lead(b); })[0] : null; if (lead) { lead.lead = true; lead.why = "First today, because yesterday was missed. " + lead.why; }
+
+  /* whole minutes, whatever a block was built from */
+  blocks.forEach(function (b) { if (b.min % 1) b.min = Math.max(1, Math.round(b.min)); });
 
   /* into the free windows. A block no window can hold any more is not for today */
   plLayout(plFree(S, wd, dayKey), blocks, { S: S, wd: wd, from: opts.from, night: B.night, busy: plBusy(S, wd, dayKey), meals: plMeals(S, wd, dayKey), hours: opts.hours, mathAt: opts.mathAt });
