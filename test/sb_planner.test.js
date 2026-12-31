@@ -314,6 +314,16 @@ P.plWorked.p = { "2026-10-04": 180 };
 eq(total(week(J, "2026-10-06", "2026-10-06")), 180, "ticked time comes off the week"); eq(week(J, "2026-10-04", "2026-10-04").days["2026-10-04"], 180, "today's session stays put once it is ticked");
 P.plWorked.p = { "2026-10-04": 360 }; eq(total(week(J, "2026-10-06", "2026-10-06")), 0, "a finished week asks for nothing"); eq(total(week(J, "2026-10-11", "2026-10-06")), 360, "the next one starts over");
 delete P.plWorked.p;
+/* time logged in tenths of a minute never reaches the plan as a fraction (Dec 31, 2026: "25.80000000000001 min", "8:35.80000000000018pm") */
+function whole(o) { return Object.keys(o).every(function (k) { return o[k] % 1 === 0; }); }
+[0.1, 47.3, 64.2, 109.7, 334.2].forEach(function (m) { P.plWorked.p = { "2026-10-04": m }; var x = week(J, "2026-10-06", "2026-10-06"); ok(whole(x.days) && x.short % 1 === 0, m + " min done leaves whole minutes: " + JSON.stringify(x.days)); eq(total(x) + x.short, Math.round(360 - m), "and none are lost"); });
+delete P.plWorked.p;
+eq(P.plFmt(1235.8000000000002), "8:36pm", "a time is shown to the minute"); eq(P.plFmt(719.7), "12pm", "and rounds over the hour"); eq(P.plFmt(1439.8), "12am", "and over midnight"); eq(P.plFmt24(1235.8), "20:36", "the same in 24 hours"); eq(P.plHours(25.80000000000001), "26 min", "and so is a length");
+(function () {
+  var bad = []; for (var t = 0; t < 60; t += 0.7) { var pl = P.plPlan(withSleep(), 3, { chess: { name: "Chess", due: 40, dueMin: 31.4, overdue: 3, drill: { href: "#" } }, sv: { name: "Swedish", due: 9, dueMin: 8.3, overdue: 1, drill: { href: "#" } } }, { chess: 0, sv: t }, "2026-10-07", { fixed: [{ skill: "project:x", kind: "project", id: "session", min: 25.80000000000001, label: "x", school: true, why: "" }] });
+    pl.blocks.forEach(function (b) { if (b.min % 1 || b.at && (b.at.f % 1 || b.at.t % 1)) bad.push(b.skill + " " + b.min); }); }
+  eq(bad.join(), "", "every block of a day is whole minutes, however much was done before it");
+})();
 J.week[6] = [{ n: "Game vs Tigers", k: "hockey", f: "15:00", t: "18:00" }]; ok(!week(J, "2026-10-04", "2026-10-04").days["2026-10-10"], "nothing on a game day");
 eq(P.plProjectWeek(J, "2026-12-13", "2026-12-13").length, 0, "nothing after its last day"); eq(week(proj({ from: "2026-10-08" }), "2026-10-04", "2026-10-04").goal, Math.round(360 * 3 / 7 / 5) * 5, "a part week asks for its part");
 var K = proj({ h: 40 }); [0, 1, 2, 3, 4, 5, 6].forEach(function (d) { K.week[d] = [{ n: "x", k: "class", f: "08:00", t: "20:00" }]; }); ok(week(K, "2026-10-04", "2026-10-04").short > 0, "hours with nowhere to go are reported, not forced");

@@ -129,6 +129,7 @@ D.dueDone = {}; D.dueEst = {}; var asked = 0; P.plDueWorked[ps.id] = {};
 eq(asked, 90, "done day by day, 90 minutes of homework is 90 minutes");
 P.plDueWorked[ps.id] = { "2026-10-08": 200 }; var spentAll = P.plDueAll(D, "2026-10-09").filter(function (d) { return d.id === ps.id; })[0];
 ok(spentAll && spentAll.days.every(function (x) { return x.min === 0; }), "with its hours done it is still on the list, and asks for no more time");
+P.plDueWorked[ps.id] = { "2026-10-08": 33.4 }; eq(P.plDueAll(D, "2026-10-09").filter(function (d) { return d.id === ps.id; })[0].days.filter(function (x) { return x.min % 1; }).length, 0, "33.4 minutes done leaves whole minutes on every day");
 P.plDueWorked[ps.id] = {}; eq([9, 10, 11, 12].reduce(function (a, n) { return a + dayMin(ps.id, "2026-10-" + (n < 10 ? "0" : "") + n, "2026-10-09"); }, 0), 90, "a missed day moves its share to the days left"); delete P.plDueWorked[ps.id];
 var Z = small(); Z.share = 0; eq(P.plBudget(Z, 0).minutes, 60, "share 0: every day gets the cap");
 
